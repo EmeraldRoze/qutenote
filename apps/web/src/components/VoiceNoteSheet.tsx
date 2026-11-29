@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import DragSheet from './DragSheet'
+import { feelSuccess } from '../lib/touchFeel'
 
 // Record a voice note for a card (Emerald, Oct 23): the recipient scans the
 // QR on the printed card and hears it. Max 60 seconds. The audio stays in
@@ -116,8 +118,7 @@ export default function VoiceNoteSheet({ onDone, onClose }: {
   })
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(74,36,36,0.45)', display: 'flex', alignItems: 'flex-end' }} onClick={() => { cleanup(); onClose() }}>
-      <div style={{ width: '100%', background: 'var(--cream)', borderTop: '2px solid var(--outline)', borderRadius: '16px 16px 0 0', padding: '24px 24px calc(28px + env(safe-area-inset-bottom))' }} onClick={(e) => e.stopPropagation()}>
+    <DragSheet onClose={() => { cleanup(); onClose() }}>
         <div style={{ maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', color: 'var(--ink)', margin: '0 0 6px' }}>
             {phase === 'recorded' ? 'How does it sound?' : 'Say it out loud'}
@@ -157,7 +158,7 @@ export default function VoiceNoteSheet({ onDone, onClose }: {
               <p style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink-mid)', margin: '12px 0 0' }}>
                 {formatSeconds(takeRef.current?.duration ?? 0)} recorded
               </p>
-              <button onClick={() => { if (takeRef.current) { cleanup(); onDone(takeRef.current) } }} style={{
+              <button onClick={() => { if (takeRef.current) { feelSuccess(); cleanup(); onDone(takeRef.current) } }} style={{
                 width: '100%', marginTop: '18px', height: '54px', borderRadius: '27px',
                 boxSizing: 'border-box',
                 background: 'var(--btn)', color: 'var(--ink)', cursor: 'pointer',
@@ -179,7 +180,6 @@ export default function VoiceNoteSheet({ onDone, onClose }: {
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--error)', margin: '14px 0 0' }}>{error}</p>
           )}
         </div>
-      </div>
-    </div>
+    </DragSheet>
   )
 }

@@ -20,6 +20,7 @@ import FlowerText from '../../components/FlowerText'
 import { trackFunnel, trackFeature, trackError } from '../../lib/analytics'
 import { encodeSecret } from '../../lib/secret'
 import QIcon from '../../components/QIcon'
+import { feelSnap, feelSuccess } from '../../lib/touchFeel'
 
 // The four-step send flow, rebuilt to the Oct 15 2026 redesign:
 // pick a card → who's it for → write your note → preview and mail.
@@ -457,7 +458,8 @@ function CardPicker({ note, update, onWrite }: {
     const el = panelRef.current
     if (!el) return
     const i = Math.round(el.scrollLeft / el.clientWidth)
-    if (i !== cardIdx && DECK[i]) selectIndex(i)
+    // a card snapping home gets the detent tick — touch-feel round, Nov 29
+    if (i !== cardIdx && DECK[i]) { feelSnap(); selectIndex(i) }
   }
 
   // On load: pick up where the note left off, or select the first card.
@@ -1043,6 +1045,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
     try {
       if (editingNoteId) {
         await api.patch(`/notes/${editingNoteId}`, { noteText: note.noteText, fontChoice: note.fontChoice })
+        feelSuccess()
         onSent(editingNoteId)
       } else {
         // The voice note rides along: upload the audio first, attach its id
@@ -1065,6 +1068,8 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
             ? { scheduledFor: new Date(scheduleDate + 'T12:00:00').toISOString() }
             : {}),
         })
+        // the moment the card is truly on its way — the biggest beat in the app
+        feelSuccess()
         onSent(r.data.data.id ?? null)
       }
     } catch (err: any) {

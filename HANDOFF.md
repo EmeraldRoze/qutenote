@@ -1,5 +1,31 @@
 # QuteNote — Handoff / Status Board
-Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-11-20 (~12:45pm).
+Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-11-29.
+
+## TOUCH-FEEL ROUND Nov 29 (in progress, Qute Dev preview) — Apple-fluid physics in our paper world
+Her ask: apply the "apple-design" skill's physics (not its glass look) + haptics and sound. Decisions: carousels KEEP native iOS scroll physics (already momentum+rubber-band; JS would downgrade them), the work went into presses, sheets, and feedback.
+- BUILT, live in Qute Dev via HMR: (1) every button presses into the paper on touch-DOWN (scale 0.955 instant, springy overshoot release, tap-highlight gone; iOS needs the empty touchstart listener in main.tsx or :active never fires). (2) DragSheet.tsx — reusable bottom drawer: spring enter (damping .85 / response .34s), 1:1 finger tracking with grab offset, 8px tap-vs-drag threshold, rubber-band above rest, release velocity hands off to the spring, momentum PROJECTION decides dismiss-vs-return, fully interruptible (catch it mid-close), reduced-motion = fade. Voice sheet, QR sheet, status composer, handwriting redo sheet all converted. Drawing canvas + inputs excluded via closest('canvas,input,textarea,[data-no-drag]').
+- HAPTICS+SOUND (lib/touchFeel.ts): @capacitor/haptics installed (NEW PLUGIN — needs cap sync + native rebuild, web/old installs soft-fail). Light tick on every button touch-down (global pointerdown listener in main.tsx), selection tick when a carousel card snaps home (Home offers + Send deck), success thump + tiny synthesized two-note blip on: MAIL IT, status shared, voice note attached. Sounds are WebAudio-synthesized, no asset files, very quiet.
+- DEV SERVER LANDMINE: npx vite silently does NOTHING in apps/web (vite's binary lives in ROOT node_modules; npx finds nothing and hangs mute). Use ../../node_modules/.bin/vite. Also Claude's sandboxed shell can't bind ports — dev server must start with sandbox off.
+- NOT committed yet at time of writing; the stale Nov 20 painting-edge experiment (paintPhoto.ts mirror padding + regenerated tiles) is ALSO sitting uncommitted in the tree, unverified, kept OUT of the touch-feel commit.
+
+## SEND-AS WORKING Nov 24 ~9:45am — her Gmail now sends as emerald@qutenote.com
+- Google's own SMTP route failed her twice (auth error even after 2FA). WINNING RECIPE: Gmail "Send mail as" → SMTP smtp.resend.com, PORT 465 + SSL (587/TLS fails from Gmail, tested: 465 auths, 587 times out), username literally `resend`, password = a sending-only Resend API key. She confirmed "it worked!!".
+- Her key: "emerald-gmail-sendas" (id 959505f0-d2f0-44f7-9073-5083be5d6b82). Make a separate sending-only key per person when Ryan/Bobby want send-as.
+- ⚠️ RYAN IS ON OUTLOOK.COM which no longer supports sending through an external SMTP (Microsoft removed connected accounts). His send-as needs a different answer (e.g. use Gmail, or a real mailbox) — flag when he asks.
+- Her test mail CONFIRMED LANDED (emerald@ forward works end to end).
+
+## EMAIL Nov 24 morning — ALL THREE ADDRESSES LIVE
+- Bobby clicked his confirmation (verified ✓) after the 4h watcher expired; his rule was created by hand this morning: bobby@qutenote.com → bobby@bealsandco.com, enabled. Test mail sent via Resend (id 01a20e4b...), awaiting his confirmation it landed.
+- All 3 destinations verified, all 3 rules enabled. Catch-all exists but is DISABLED (unmatched mail to @qutenote.com bounces — ask her if she wants it pointed somewhere).
+- STILL OPEN: her + Ryan's + Bobby's confirmation the test mails arrived; Gmail "Send mail as" setup per person (future ask); token expires Jul 31 2027; .env CLOUDFLARE_ZONE_ID still the old cutenote.club zone.
+- Melissa watch: 14 users on prod (22 minus the 8 deleted junk) — far from the 30 trigger.
+
+## EMAIL ADDRESSES Nov 23 (FIREFLY) — @qutenote.com via Cloudflare Email Routing (free)
+- Her pick: Cloudflare Email Routing forwarding, not real mailboxes. emerald@qutenote.com → emerald@final.co (NOT emma@, her choice), ryan@ → ryandelros@outlook.com, bobby@ → bobby@bealsandco.com (Bobby's domain bealsandco.com).
+- DONE via API: 3 destination addresses created (verification emails sent). Rules could NOT be created until each destination verifies (CF error 2054) — a background watcher polls every minute for 2h and creates each rule as its address verifies.
+- TOKEN SAGA: the .env CLOUDFLARE_API_TOKEN (she renamed it "QuteNote", expiry Jul 31 2027 — things break that day unless she sets No expiration) originally lacked email perms; she added Zone→Email Routing Rules→Edit + Account→Email Routing Addresses→Edit. That opened /addresses and /rules endpoints BUT the settings endpoints (GET /email/routing, POST /email/routing/dns, /enable) still 403 — the on-switch needs a permission the token picker doesn't obviously expose. WORKAROUND: she clicks Email → Email Routing → Enable in the dashboard on qutenote.com (adds MX/SPF automatically).
+- AWAITING: her dashboard Enable click + 3 confirmation-email clicks. Then test by mailing each address. STILL TO DO when she asks: "Send mail as" setup in each person's Gmail so they can REPLY as name@qutenote.com.
+- Note: .env CLOUDFLARE_ZONE_ID is the OLD cutenote.club zone; qutenote.com zone is 1a320496... (look it up via /zones?name=qutenote.com). qutenote.com had NO MX/email DNS before this.
 
 ## BUILD 67 SHIPPED Nov 20 ~12:40pm (same FIREFLY round) — FAST PAINTS + CLEAN EDGES + USERNAMES
 - Her build-66 feedback, all four fixed and VERIFIED LIVE: (1) painter now runs WITHOUT the quality setting — 17-22s renders (was 40-60s), a third the cost, and the default came back as bold as "high" on gpt-image-1.5 (the muddy-without-high finding belonged to chatgpt-image-latest); her pick after side-by-side sheets on dog + family photo ("implement the fast version"). (2) STRIATIONS dead: registerToPhoto no longer pads/smears — photo backfills any unreachable sliver with a feathered hand-off; also fixed vertical drift being scaled by W/N instead of H/N. Live-proven: ink at 53% = one dog, clean edges. (3) OIL UNCAPPED to max 100/default 75 (the 60 cap was old-painter armor and made oil "weird and blurry"). (4) USERNAMES: 2-char minimum everywhere (HANDLE_RE, zod x2, PickHandle x3) + `await refreshUser()` so the new name greets you instantly — her EMA rename HAD worked, the greeting was stale.

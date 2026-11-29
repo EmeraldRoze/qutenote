@@ -278,6 +278,29 @@ button {
   font-weight: 700;
 }
 
+/* Touch-feel round (Emerald, Nov 29): every button presses into the paper the
+   INSTANT a finger lands on it — like pressing a rubber stamp — and springs
+   back with a tiny bounce on release. Feedback on touch-down, never only on
+   touch-up. The press is fast and flat; the release curve overshoots a hair,
+   which is where the "alive" feeling comes from. */
+button, [role="button"] {
+  transition: transform 260ms cubic-bezier(0.34, 1.45, 0.64, 1);
+  -webkit-tap-highlight-color: transparent; /* our press replaces the gray flash */
+}
+button:active, [role="button"]:active {
+  transform: scale(0.955);
+  transition: transform 70ms ease-out;
+}
+/* A pressed stamp sits closer to the paper, so its shadow pulls in tight. */
+.qn-stamp:active{ filter:drop-shadow(0 0 1px rgba(74,36,36,.45)) drop-shadow(0 0 2.5px rgba(74,36,36,.18)); }
+/* Don't squash whole-row list taps (settings rows, person rows): rows slide,
+   they don't press. */
+button.qn-row:active, [role="button"].qn-row:active { transform: none; }
+@media (prefers-reduced-motion: reduce){
+  button, [role="button"] { transition: none; }
+  button:active, [role="button"]:active { transform: none; opacity: 0.7; }
+}
+
 #root {
   min-height: 100vh;
 }

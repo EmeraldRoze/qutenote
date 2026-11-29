@@ -10,6 +10,7 @@ import TwinklingCake from '../components/TwinklingCake'
 import { type MyStatus } from '../components/Happenings'
 import { fetchHandwritingProgress } from '../lib/handwriting/api'
 import { remindersEnabled } from '../lib/push'
+import { feelSnap } from '../lib/touchFeel'
 import QRCodeSheet from '../components/QRCodeSheet'
 import { PENDING_SCAN_KEY } from './CardScanPage'
 import QIcon from '../components/QIcon'
@@ -86,10 +87,21 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
     el.scrollTo({ left: i * step, behavior: 'smooth' })
   }
 
+  // the detent tick as a card snaps home (touch-feel round, Nov 29)
+  const snapIdxRef = useRef(0)
+  function onTrackScroll() {
+    const el = trackRef.current
+    if (!el) return
+    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 12
+    const i = Math.round(el.scrollLeft / step)
+    if (i !== snapIdxRef.current) { snapIdxRef.current = i; feelSnap() }
+  }
+
   return (
     <div style={{ marginTop: '18px' }}>
       <div
         ref={trackRef}
+        onScroll={onTrackScroll}
         style={{
           display: 'flex', gap: '12px', overflowX: 'auto',
           scrollSnapType: 'x mandatory', scrollbarWidth: 'none',

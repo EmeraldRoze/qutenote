@@ -8,6 +8,7 @@ import { HANDWRITING_CANVAS_SIZE, HANDWRITING_BASELINE_Y, FONT_COMPILER_VERSION,
 import { segmentWord, toGlyphSpace } from '../lib/handwriting/segment'
 import { WEB_BUILD } from '../lib/buildGuard'
 import { fetchHandwritingProgress, saveHandwritingProgress } from '../lib/handwriting/api'
+import DragSheet from '../components/DragSheet'
 import QIcon from '../components/QIcon'
 
 // Teach-your-handwriting, word edition (Emerald's Oct 17 idea): people write
@@ -316,8 +317,8 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
   const sessionKey = SESSIONS.find((s) => s.chars.includes(char))?.key ?? 'punctuation'
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(74,36,36,0.45)', display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
-      <div style={{ width: '100%', background: 'var(--cream)', borderRadius: '16px 16px 0 0', padding: '22px 22px calc(26px + env(safe-area-inset-bottom))', textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
+    <DragSheet onClose={onClose}>
+      <div style={{ textAlign: 'center' }}>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 300, margin: 0 }}>{char}</h2>
         <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)', margin: '0 0 12px' }}>{charName(sessionKey, char)}, redo just this one</p>
         <canvas
@@ -358,7 +359,7 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
           </button>
         </div>
       </div>
-    </div>
+    </DragSheet>
   )
 }
 
