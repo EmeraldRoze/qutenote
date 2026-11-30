@@ -3,40 +3,36 @@
 // real event (never decorative), all senses fire on the SAME beat, and less
 // is more — over-feedback teaches people to ignore it.
 //
-// Haptics ride @capacitor/haptics (native taptic engine). Loaded lazily and
-// every call soft-fails, so the web build and old dev installs without the
-// plugin just stay silent.
+// Haptics ride @capacitor/haptics (native taptic engine). The import is
+// STATIC on purpose: a dynamic import() became its own chunk in the phone
+// bundle and silently failed to load there (Dreambound, Nov 29). Every call
+// still soft-fails, so web builds and plugin-less installs just stay silent.
 
 import { isNativeApp } from './native'
-
-type HapticsModule = typeof import('@capacitor/haptics')
-let hapticsPromise: Promise<HapticsModule | null> | null = null
-function loadHaptics(): Promise<HapticsModule | null> {
-  if (!isNativeApp) return Promise.resolve(null)
-  if (!hapticsPromise) {
-    hapticsPromise = import('@capacitor/haptics').catch(() => null)
-  }
-  return hapticsPromise
-}
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 
 /** The lightest tick — a fingertip on paper. Button presses. */
 export function hapticTap() {
-  loadHaptics().then((m) => m?.Haptics.impact({ style: m.ImpactStyle.Light }).catch(() => {}))
+  if (!isNativeApp) return
+  Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
 }
 
 /** A card snapping home, a style picked — the "click" of a detent. */
 export function hapticSnap() {
-  loadHaptics().then((m) => m?.Haptics.selectionChanged().catch(() => {}))
+  if (!isNativeApp) return
+  Haptics.selectionChanged().catch(() => {})
 }
 
 /** Something real happened: status shared, voice on the card, note mailed. */
 export function hapticSuccess() {
-  loadHaptics().then((m) => m?.Haptics.notification({ type: m.NotificationType.Success }).catch(() => {}))
+  if (!isNativeApp) return
+  Haptics.notification({ type: NotificationType.Success }).catch(() => {})
 }
 
 /** Something refused. Paired with error copy, never alone. */
 export function hapticWarn() {
-  loadHaptics().then((m) => m?.Haptics.notification({ type: m.NotificationType.Warning }).catch(() => {}))
+  if (!isNativeApp) return
+  Haptics.notification({ type: NotificationType.Warning }).catch(() => {})
 }
 
 // ── Sounds — synthesized, no files. Soft enough to feel, not perform. ──

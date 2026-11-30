@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { hapticTap } from '../lib/touchFeel'
 
 // A bottom sheet that behaves like a real drawer (touch-feel round, Nov 29).
@@ -29,7 +29,12 @@ export default function DragSheet({ onClose, children }: {
   onClose: () => void
   children: ReactNode
 }) {
-  const sheetRef = useRef<HTMLDivElement>(null)
+  // Callback ref, not a plain useRef: if this sheet is ever rendered through
+  // a Portal it mounts after hydration, a plain ref is still null when the
+  // effect runs, and the enter animation silently never starts (found on
+  // Dreambound's twin of this component, Nov 29).
+  const sheetRef = useRef<HTMLDivElement | null>(null)
+  const [sheetEl, setSheetEl] = useState<HTMLDivElement | null>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
   const closingRef = useRef(false)
 
@@ -50,7 +55,7 @@ export default function DragSheet({ onClose, children }: {
   })
 
   useEffect(() => {
-    const el = sheetRef.current
+    const el = sheetEl
     if (!el) return
     const s = state.current
     s.height = el.offsetHeight
@@ -104,7 +109,8 @@ export default function DragSheet({ onClose, children }: {
     paint()
     s.raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(s.raf)
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetEl])
 
   function dismiss() {
     if (closingRef.current) return
@@ -169,11 +175,15 @@ export default function DragSheet({ onClose, children }: {
     const s = state.current
     if (!s.dragging) return
     s.dragging = false
-    // finger velocity from the recent history
+    // finger velocity from the recent history — but a finger that PAUSED
+    // before lifting has no fresh moves, and reading the old ones replays a
+    // flick that already ended (drag, hold still, release used to dismiss).
+    // A release more than 80ms after the last move means the finger was still.
     const a = s.samples[0]
     const b = s.samples[s.samples.length - 1]
     const dt = (b.t - a.t) / 1000
-    s.v = dt > 0 ? (b.y - a.y) / dt : 0
+    const stale = performance.now() - b.t > 80
+    s.v = !stale && dt > 0 ? (b.y - a.y) / dt : 0
     s.last = performance.now()
     // momentum projection decides: where was this drag GOING?
     const destination = s.y + project(s.v)
@@ -195,7 +205,7 @@ export default function DragSheet({ onClose, children }: {
         style={{ position: 'absolute', inset: 0, background: 'rgba(74,36,36,0.45)', opacity: 0 }}
       />
       <div
-        ref={sheetRef}
+        ref={(el) => { sheetRef.current = el; setSheetEl(el) }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

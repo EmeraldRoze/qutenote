@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { isNativeApp } from './lib/native'
 import { enforceFreshBundle } from './lib/buildGuard'
+import { feelTap } from './lib/touchFeel'
 
 // iOS only honours :active press states during touch when a touchstart
 // listener exists — without this line buttons don't press under the finger.
@@ -11,13 +12,11 @@ document.addEventListener('touchstart', () => {}, { passive: true })
 
 // Touch-feel round: the lightest taptic tick the moment a finger lands on any
 // button — the same beat as the visual press, never waiting for the tap to
-// finish. (Soft-fails everywhere haptics don't exist.)
-import('./lib/touchFeel').then(({ feelTap }) => {
-  document.addEventListener('pointerdown', (e) => {
-    const btn = (e.target as HTMLElement).closest?.('button, [role="button"]')
-    if (btn && !(btn as HTMLButtonElement).disabled) feelTap()
-  }, { passive: true })
-})
+// finish. Static import: dynamic chunks can silently fail in the phone bundle.
+document.addEventListener('pointerdown', (e) => {
+  const btn = (e.target as HTMLElement).closest?.('button, [role="button"]')
+  if (btn && !(btn as HTMLButtonElement).disabled) feelTap()
+}, { passive: true })
 
 if (isNativeApp) {
   document.documentElement.classList.add('native-app')
