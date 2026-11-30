@@ -1,5 +1,12 @@
 # QuteNote — Handoff / Status Board
-Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-11-29.
+Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-11-30.
+
+## SEND-AS BROKE Nov 30 — "550 API key is invalid" bounce; NEW KEY MINTED, awaiting her Gmail re-entry
+- Her send-as (Gmail → smtp.resend.com) bounced with Resend's "550 API key is invalid". Checked the Resend account: the Nov 24 key "emerald-gmail-sendas" still EXISTS, last successful use Nov 24 — so Gmail presented a password that matches nothing (alias settings changed, or she sent from a different/older alias; the bounce doesn't show which From address).
+- Fix staged: NEW sending-only key "emerald-gmail-sendas-2" (id fccb8b91, scoped to qutenote.com only) created via API, given to her with re-entry steps (Accounts and Import → Send mail as → edit info → port 465 + SSL, username `resend`). Old key NOT deleted (deletion = FIREFLY, and another alias may still use it).
+- If her bounce's From was NOT emerald@qutenote.com, the broken alias is an older one (cutenote.club has no Resend domain, only qutenote.com + dreamboundjournal.com are verified) — that alias should be deleted or repointed, ask her.
+
+## TOUCH-FEEL FIXES Nov 30 (committed, live in Qute Dev): ported Dreambound's two DragSheet bugs back — stale-velocity (drag, hold still, release used to dismiss like a flick; releases >80ms after the last move now count as still) and Portal-late-mount (callback ref keyed effect). touchFeel.ts + main.tsx haptics imports made STATIC (dynamic chunks can silently fail in the phone bundle, Dreambound landmine).
 
 ## TOUCH-FEEL ROUND Nov 29 (in progress, Qute Dev preview) — Apple-fluid physics in our paper world
 Her ask: apply the "apple-design" skill's physics (not its glass look) + haptics and sound. Decisions: carousels KEEP native iOS scroll physics (already momentum+rubber-band; JS would downgrade them), the work went into presses, sheets, and feedback.
