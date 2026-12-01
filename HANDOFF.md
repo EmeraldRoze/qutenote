@@ -1,6 +1,12 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-11-30.
 
+## SCREEN GALLERY Nov 30 — ~/Desktop/QuteNote Screens/, 33 PNGs in 10 folders (her ask: aesthetics-only shots of every screen)
+- Technique (reusable): second vite on :5180 with QN_PROXY_PROD=1 (never touch her :5173 Qute Dev server), temp public/__shots.html that injects cn_token + qn_splash_shown then renders the route in a 390x844 IFRAME, headless Chrome at --window-size=520,980 --force-device-scale-factor=2 --virtual-time-budget=10000, PIL-crop to 780x1688. Tokens minted with jsonwebtoken ({userId}, JWT_SECRET from root .env); applereview for user screens, emeraldroze for admin. Temp page + tokens DELETED after.
+- THE OLD 70px-CLIP LANDMINE EXPLAINED: headless Chrome refuses windows narrower than 500 CSS px (--window-size=390 lays out at 500 and the capture crops the right edge). The iframe shell is the fix — layout happens at a true 390.
+- Gotchas: PublicRoute screens (welcome/login/signup) must be shot with NO token or they redirect to /home; VITE_BUILD leaks onto WelcomePage's "build N" stamp (shoot with VITE_BUILD=67); APNGs freeze on an arbitrary frame under virtual time (invite hands shot mid ta-da — acceptable, flag if she notices).
+- STRAY SERVER KILLED: a second vite (pid 8051) had sat on :5174 since Nov 29 — dev-phone.sh races my 13:36 start and slid to the next port. Check for strays after any session that started servers twice.
+
 ## SEND-AS BROKE Nov 30 — "550 API key is invalid" bounce; NEW KEY MINTED, awaiting her Gmail re-entry
 - Her send-as (Gmail → smtp.resend.com) bounced with Resend's "550 API key is invalid". Checked the Resend account: the Nov 24 key "emerald-gmail-sendas" still EXISTS, last successful use Nov 24 — so Gmail presented a password that matches nothing (alias settings changed, or she sent from a different/older alias; the bounce doesn't show which From address).
 - Fix staged: NEW sending-only key "emerald-gmail-sendas-2" (id fccb8b91, scoped to qutenote.com only) created via API, given to her with re-entry steps (Accounts and Import → Send mail as → edit info → port 465 + SSL, username `resend`). Old key NOT deleted (deletion = FIREFLY, and another alias may still use it).
