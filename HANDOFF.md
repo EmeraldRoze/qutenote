@@ -1,6 +1,14 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-01 (day).
 
+## WEBSITE TORN PAPER Dec 1 (her FIREFLY "redo the website with the new app screens") — LIVE (deployment f959a50f ACTIVE)
+- qutenote.com homepage rebuilt in the torn paper world: blue-gray #E9EDF1, tape .btn/.kicker/.pill (zigzag clip-path from her package verbatim, assembled into css/style.css by scratchpad build-sitecss.py from a template), scrap highlights on every section headline, floating paper (--float-shadow) on fields/cards/plans/rack, torn cream sheet bands (how/artists on paper-texture multiply), EVERYTHING STRAIGHT (all tilts and --r rotations stripped; data-drop keeps its rise, no rotate), FAQ dashed rosy rules, subscriber plan wears the slate 5px offset + tape tag, band slate bg, hero postcard message in Nothing You Could Do (font added to the Google link).
+- THE PHONE DEMO NOW SHOWS THE REAL APP: package screenshots (q-ts/home/write/sent, cropped 780x1640) swap per scroll step. main.js UNTOUCHED — its #typed/#done hooks live on as hidden stubs inside the scr divs (removing them crashes the whole script, incl. the reduced-motion branch).
+- New-world art: pansy cake burning (flameless + sprite flames, .tn-cake), crystal heart (baked-shadow file), package camera/party-face/present/mailboxes/pen/stamp-rainbow under assets/tn/. Old hero stack/postmark/wax-press kept (her art). ALL COPY, SEO JSON-LD, signup forms, a11y, and the .cta overflow-x landmine fix preserved.
+- NOTE: this deploy also carries the Dec 1 app polish (floating cards, cake, heart) to the WEB app (app.html). Phones remain on build 68 — the polish reaches TestFlight only with the next build (ask first).
+- Legal pages (waitlist/privacy etc.) still wear the old palette via css/legal.css — small, flag for a follow-up.
+- Verified live: ACTIVE, homepage serves the new markup, /assets/screens/* and /assets/tn/* 200, /api/health ok. Puppeteer CAN verify scroll-pinned sections (real rAF) — the old headless-CLI blank-section landmine applies only to --virtual-time-budget shots.
+
 ## POLISH-IN-QUTE-DEV Dec 1 (committed, NOT shipped — phones are on build 68, web on the torn-paper deploy)
 - PANSY CAKE ANIMATED (her ask + "fix the animation, it looks weird"): TwinklingCake = cake-1-flameless.png + the three painted flames CUT OUT as sprites dancing on their wicks (tn-flame-dance keyframes). First take (qn-flame/qn-glow overlays) read as milky smears on light backgrounds — the glow overlays are retired for this art. Dates-screen empty-state cake stays still (her design draws it so).
 - GLASS EXPERIMENT: built then REMOVED same day on her call ("didn't work"). The .tn-glass class is gone; dates card back on its lavender gradient.
