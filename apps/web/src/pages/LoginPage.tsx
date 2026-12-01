@@ -83,16 +83,18 @@ export default function LoginPage() {
           </div>
           <div />
         </header>
-        {/* the heart: down on the sheet, level with the title (Emerald,
-            Dec 1). The header box is a fixed 108px, so 165px centers it on
-            the headline at every safe-area size. Its shadow is BAKED INTO
-            the png — a CSS drop-shadow here rasterized as an opaque white
-            box on her iPhone (WKWebView filter glitch, Dec 1). The file
-            carries 36px of shadow padding: 74px wide for a 64px heart. */}
+        {/* the heart: on the blue background, centered in the empty upper
+            right corner — the air between the status bar and the sheet, to
+            the right of the logo (Emerald, Dec 1, final placement). The
+            header box is a fixed 108px and the sheet starts at 126px, so
+            90px is the vertical middle of that corner on every phone. Its
+            shadow is BAKED INTO the png — a CSS drop-shadow rasterized as
+            an opaque white box on her iPhone (WKWebView filter glitch).
+            The file carries 36px of shadow padding: 74px wide = 64px heart. */}
         <img
           src="/tn/heart-1-shadow.png" alt="" aria-hidden="true"
           style={{
-            position: 'absolute', zIndex: 5, right: '20px', top: '182px',
+            position: 'absolute', zIndex: 5, right: '18px', top: '90px',
             transform: 'translateY(-50%)', width: '74px', height: 'auto',
           }}
         />
@@ -107,11 +109,11 @@ export default function LoginPage() {
               <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
                 <h1 style={{
                   margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
-                  /* leaves clear air for the heart riding the title's right
-                     side (Emerald, Dec 1) */
-                  fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', maxWidth: '250px',
+                  fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', maxWidth: '325px',
                 }}>
-                  Welcome back, <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>QT</span>.
+                  {/* the period is glued to the scrap so it can never wrap
+                      onto a line of its own */}
+                  Welcome back, <span style={{ whiteSpace: 'nowrap' }}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>QT</span>.</span>
                 </h1>
                 <div style={{ height: '10px', flex: 'none' }} />
                 <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5 }}>
