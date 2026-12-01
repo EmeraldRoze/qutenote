@@ -1,6 +1,11 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-11-30.
 
+## SCREEN GALLERY Nov 30, round 2 — now 44 PNGs: ALL FLOWS added (her "yes we need all flows")
+- Added via puppeteer-core (scratchpad flows.mjs, Chrome executable, viewport 390x844 — real mobile emulation, no iframe shell needed): send steps 2-4 (recipient on HER account since applereview has no QTs; typed into the contentEditable note box with keyboard.type — injected values never fire its handler; review reached, MAIL IT NEVER TAPPED), recipient empty state, paint screen (dog photo uploaded as applereview → ONE Upload row on prod, no style tapped so $0), I NEED WORDS open, voice drawer open, Home status composer expanded, QR drawer, handwriting practice, delete-account check (never confirmed).
+- Robot safety rules baked into the script: never MAIL IT, never confirm a delete, never tap a paint style.
+- SELECTOR NOTES for next time: recipient rows live in [role=radiogroup]; "Search your QTs" is a placeholder (NOT in innerText — wait on CONTINUE instead); the note box is contentEditable, not a textarea.
+
 ## SCREEN GALLERY Nov 30 — ~/Desktop/QuteNote Screens/, 33 PNGs in 10 folders (her ask: aesthetics-only shots of every screen)
 - Technique (reusable): second vite on :5180 with QN_PROXY_PROD=1 (never touch her :5173 Qute Dev server), temp public/__shots.html that injects cn_token + qn_splash_shown then renders the route in a 390x844 IFRAME, headless Chrome at --window-size=520,980 --force-device-scale-factor=2 --virtual-time-budget=10000, PIL-crop to 780x1688. Tokens minted with jsonwebtoken ({userId}, JWT_SECRET from root .env); applereview for user screens, emeraldroze for admin. Temp page + tokens DELETED after.
 - THE OLD 70px-CLIP LANDMINE EXPLAINED: headless Chrome refuses windows narrower than 500 CSS px (--window-size=390 lays out at 500 and the capture crops the right edge). The iframe shell is the fix — layout happens at a true 390.
