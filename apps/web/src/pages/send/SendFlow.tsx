@@ -452,8 +452,9 @@ export default function SendFlow() {
           </TornSheet>
           <div style={{ height: '16px' }} />
 
-          {/* The recap card: what went, to whom, and where it is now */}
-          <div style={{ background: 'var(--card)', padding: '16px 20px 8px' }}>
+          {/* The recap card: what went, to whom, and where it is now.
+              Dec 1: white paper cards float on the soft fading shadow. */}
+          <div style={{ background: 'var(--card)', padding: '16px 20px 8px', boxShadow: 'var(--float-shadow)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div className="tn-photo" style={{ position: 'relative', flex: 'none', width: '64px', boxSizing: 'border-box', padding: '4px', background: 'var(--card)' }}>
                 {sentArt ? (
@@ -968,7 +969,7 @@ function WriteStep({ note, update, onNext }: {
           <button aria-expanded={false} onClick={() => setPromptsOpen(true)} style={{
             display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '52px',
             padding: '0 16px', boxSizing: 'border-box', background: 'var(--card)',
-            border: '1.5px solid var(--outline)', borderRadius: '14px', cursor: 'pointer',
+            border: 'none', boxShadow: 'var(--float-shadow)', cursor: 'pointer',
             color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '.16em',
           }}>
             <img src="/tn/cloud.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />

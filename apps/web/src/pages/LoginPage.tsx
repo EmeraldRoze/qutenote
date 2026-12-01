@@ -83,12 +83,16 @@ export default function LoginPage() {
           </div>
           <div />
         </header>
-        {/* the heart: level with the back button, tucked to the right */}
+        {/* the heart: level with the back button, tucked to the right. Its
+            shadow is BAKED INTO the png — a CSS drop-shadow here rasterized
+            as an opaque white box on her iPhone (WKWebView filter glitch,
+            Dec 1). The file carries 36px of shadow padding, so it renders
+            74px wide for the same 64px heart. */}
         <img
-          className="tn-obj" src="/tn/heart-1.png" alt="" aria-hidden="true"
+          src="/tn/heart-1-shadow.png" alt="" aria-hidden="true"
           style={{
-            position: 'absolute', zIndex: 5, right: '14px', top: `calc(${HEADER_PAD} + 27px)`,
-            transform: 'translateY(-50%)', width: '64px', height: 'auto',
+            position: 'absolute', zIndex: 5, right: '9px', top: `calc(${HEADER_PAD} + 27px)`,
+            transform: 'translateY(-50%)', width: '74px', height: 'auto',
           }}
         />
 

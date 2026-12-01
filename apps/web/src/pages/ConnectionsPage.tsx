@@ -239,10 +239,11 @@ export default function ConnectionsPage() {
           Your <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>QTs</span>
         </h1>
 
-        {/* The invite box: card-white paper, rosy outline, the INVITE tape.
-            Until contacts are synced once (native only), SYNC CONTACTS sits
-            beside INVITE — side by side, never stacked. */}
-        <div style={{ marginTop: '20px', padding: '16px 18px', background: 'var(--white)', border: '1.5px solid var(--outline)', borderRadius: '18px' }}>
+        {/* The invite box: white paper floating on the soft shadow (Emerald,
+            Dec 1: no outline, square corners), the INVITE tape. Until contacts
+            are synced once (native only), SYNC CONTACTS sits beside INVITE —
+            side by side, never stacked. */}
+        <div style={{ marginTop: '20px', padding: '16px 18px', background: 'var(--white)', boxShadow: 'var(--float-shadow)' }}>
           {needsSync ? (
             <>
               <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
@@ -498,7 +499,7 @@ export default function ConnectionsPage() {
         </div>
 
         {/* Privacy */}
-        <div style={{ marginTop: '22px', padding: '14px 16px', borderRadius: '18px', background: 'var(--white)', border: '1.5px solid var(--outline)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <div style={{ marginTop: '22px', padding: '14px 16px', background: 'var(--white)', boxShadow: 'var(--float-shadow)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           <div>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700 }}>Who sees your sends</div>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>

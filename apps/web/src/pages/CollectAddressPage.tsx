@@ -114,8 +114,7 @@ export default function CollectAddressPage() {
       <div style={{ maxWidth: '420px', margin: '0 auto', padding: '40px 20px' }}>
         {/* Intro card */}
         <div style={{
-          background: 'var(--white)', borderRadius: '20px',
-          border: '1px solid var(--border-default)', boxShadow: 'var(--shadow-card)',
+          background: 'var(--white)', boxShadow: 'var(--float-shadow)',
           padding: '28px 24px', textAlign: 'center', marginBottom: '16px',
         }}>
           <div style={{ marginBottom: '12px' }}><QEmoji name="envelope" size={44} /></div>
@@ -129,8 +128,7 @@ export default function CollectAddressPage() {
 
         {/* Address form */}
         <div style={{
-          background: 'var(--white)', borderRadius: '20px',
-          border: '1px solid var(--border-default)', boxShadow: 'var(--shadow-card)',
+          background: 'var(--white)', boxShadow: 'var(--float-shadow)',
           padding: '24px',
         }}>
           <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--ink)', marginBottom: '16px' }}>

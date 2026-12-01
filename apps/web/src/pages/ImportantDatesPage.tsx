@@ -60,10 +60,11 @@ function weekdayOf(month: number, day: number): string {
   return WEEKDAYS[next.getDay()]
 }
 
-// White paper card (the design package's .c-card)
+// White paper card floating on the soft shadow (Emerald, Dec 1: no outline,
+// square corners)
 const paperCard: React.CSSProperties = {
-  background: 'var(--card)', border: '1px solid rgba(74,36,36,.12)', borderRadius: '20px',
-  boxShadow: '0 1px 2px rgba(74,36,36,.05), 0 10px 24px rgba(74,36,36,.06)',
+  background: 'var(--card)',
+  boxShadow: 'var(--float-shadow)',
 }
 
 // The wax heart with squiggles — the one send control, same on QTs, the feed,

@@ -25,8 +25,8 @@ const TAPE_CREAM = 'rgba(251,247,239,.95)'
 
 // The floating-paper shadow (Emerald, Dec 1): no outline, square corners, a
 // shadow that starts close and fades out gradually so the card pops off the
-// background instead of sitting in a gray band.
-const FLOAT_SHADOW = '0 1px 2px rgba(74,36,36,.07), 0 8px 16px rgba(74,36,36,.09), 0 22px 44px rgba(74,36,36,.11)'
+// background instead of sitting in a gray band. Canonical value in :root.
+const FLOAT_SHADOW = 'var(--float-shadow)'
 
 interface OfferCard {
   art?: string
@@ -373,8 +373,7 @@ export default function HomePage() {
           {search.trim().length >= 2 && (
             <div style={{
               position: 'absolute', left: 0, right: 0, top: 'calc(100% + 8px)', zIndex: 40,
-              background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
-              boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 10px 18px rgba(74,36,36,.25)', overflow: 'hidden',
+              background: 'var(--card)', boxShadow: FLOAT_SHADOW, overflow: 'hidden',
             }}>
               {foundUsers.length > 0 ? (
                 foundUsers.map((u, i) => (
@@ -512,7 +511,7 @@ export default function HomePage() {
                heart on the right — no circle around it. */
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
+              background: 'var(--card)', boxShadow: FLOAT_SHADOW,
               padding: '16px 18px', marginBottom: '12px',
             }}>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -544,7 +543,7 @@ export default function HomePage() {
           ) : (
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
+              background: 'var(--card)', boxShadow: FLOAT_SHADOW,
               padding: '16px 18px', marginBottom: '12px',
             }}>
               <div style={{ flex: 1, minWidth: 0 }}>

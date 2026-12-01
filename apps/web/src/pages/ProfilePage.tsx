@@ -178,7 +178,7 @@ function CardSheet({ note, onClose }: { note: NoteThumb; onClose: () => void }) 
               ? `url(${note.cardImageUrl}) center/cover`
               : design?.art ? `url(${design.art}) center/cover` : design?.bg ?? 'var(--selected-fill)',
           }} />
-          <div style={{ marginTop: '14px', background: 'var(--card)', border: '1px solid rgba(74,36,36,.12)', borderRadius: '14px', padding: '16px' }}>
+          <div style={{ marginTop: '14px', background: 'var(--card)', boxShadow: 'var(--float-shadow)', padding: '16px' }}>
             {isFlower && !decoded ? (
               <FlowerText text={text} size={54} />
             ) : (

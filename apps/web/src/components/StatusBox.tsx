@@ -145,12 +145,13 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
         </button>
       </div>
       {/* The popup picker — only when the cloud is tapped. White paper box
-          with the rosy outline; the chosen one sits on a neon yellow scrap. */}
+          floating on the soft shadow (Emerald, Dec 1: no outline, no rounding);
+          the chosen one sits on a neon yellow scrap. */}
       {pickerOpen && (
         <div style={{
           position: 'absolute', left: 0, right: 0, top: 'calc(100% + 12px)', zIndex: 40,
-          background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
-          boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 10px 18px rgba(74,36,36,.25)', padding: '10px',
+          background: 'var(--card)',
+          boxShadow: 'var(--float-shadow)', padding: '10px',
           display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center',
         }}>
           {STATUS_EMOJI.map((e) => (
