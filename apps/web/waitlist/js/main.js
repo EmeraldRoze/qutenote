@@ -11,7 +11,7 @@
 
   var navCta = document.querySelector('.nav-cta'), heroCopy = document.querySelector('.hero-copy');
   var drops=[].slice.call(document.querySelectorAll('[data-drop]')); var rack=document.getElementById('rack'), arts=document.getElementById('artists'); var band=document.getElementById('band'); var fillW=[].slice.call(document.querySelectorAll('#fill span')); var stamp=document.getElementById('sendStamp'), ctaCard=document.getElementById('ctaCard');
-  if (reduce){ stamp.classList.add('on'); fillW.forEach(function(w){w.classList.add('lit')}); pill.classList.add('on'); if (navCta) navCta.classList.add('show'); typed.textContent = msg; qts.forEach(function(q){q.classList.add('in')}); return; }
+  if (reduce){ stamp.classList.add('on'); fillW.forEach(function(w){w.classList.add('lit')}); if (pill) pill.classList.add('on'); if (navCta) navCta.classList.add('show'); typed.textContent = msg; qts.forEach(function(q){q.classList.add('in')}); return; }
 
   function prog(el){
     var r = el.getBoundingClientRect(), span = el.offsetHeight - window.innerHeight;
@@ -26,7 +26,7 @@
       hp = Math.min(1, Math.max(0, (window.innerHeight * 0.6 - sb.top) / (window.innerHeight * 0.75)));
     } else hp = prog(hero);
     hero.style.setProperty('--p', hp.toFixed(4));
-    pill.classList.toggle('on', hp > (window.innerWidth <= 860 ? 0.3 : 0.12));
+    if (pill) pill.classList.toggle('on', hp > (window.innerWidth <= 860 ? 0.3 : 0.12));
     if (navCta) navCta.classList.toggle('show', heroCopy.getBoundingClientRect().bottom < 90);
 
     var p = prog(how);
