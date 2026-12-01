@@ -83,18 +83,19 @@ export default function LoginPage() {
           </div>
           <div />
         </header>
-        {/* the heart: on the blue background, centered in the empty upper
-            right corner — the air between the status bar and the sheet, to
-            the right of the logo (Emerald, Dec 1, final placement). The
-            header box is a fixed 108px and the sheet starts at 126px, so
-            90px is the vertical middle of that corner on every phone. Its
-            shadow is BAKED INTO the png — a CSS drop-shadow rasterized as
-            an opaque white box on her iPhone (WKWebView filter glitch).
-            The file carries 36px of shadow padding: 74px wide = 64px heart. */}
+        {/* the heart: on the blue background in the upper right corner, its
+            middle on the SAME horizontal line as the logo's middle (Emerald,
+            Dec 1). The header centers its content in the space left under
+            HEADER_PAD, so that midline is HEADER_PAD/2 + 54px — a fixed top
+            lands differently per phone because the safe area changes the
+            logo's position. Its shadow is BAKED INTO the png — a CSS
+            drop-shadow rasterized as an opaque white box on her iPhone
+            (WKWebView filter glitch). 36px shadow pad: 74px wide = 64px heart. */}
         <img
           src="/tn/heart-1-shadow.png" alt="" aria-hidden="true"
           style={{
-            position: 'absolute', zIndex: 5, right: '18px', top: '90px',
+            position: 'absolute', zIndex: 5, right: '18px',
+            top: `calc((${HEADER_PAD}) / 2 + 54px)`,
             transform: 'translateY(-50%)', width: '74px', height: 'auto',
           }}
         />
