@@ -23,14 +23,17 @@ import QIcon from '../components/QIcon'
 const TAPE_YELLOW = 'rgba(238,252,78,.93)'
 const TAPE_CREAM = 'rgba(251,247,239,.95)'
 
+// The floating-paper shadow (Emerald, Dec 1): no outline, square corners, a
+// shadow that starts close and fades out gradually so the card pops off the
+// background instead of sitting in a gray band.
+const FLOAT_SHADOW = '0 1px 2px rgba(74,36,36,.07), 0 8px 16px rgba(74,36,36,.09), 0 22px 44px rgba(74,36,36,.11)'
+
 interface OfferCard {
   art?: string
   artW?: number
   artH?: number
   /* the dates card keeps her twinkling candles instead of a still image */
   cake?: boolean
-  /* the art window is a pane of tinted glass instead of flat colour */
-  glass?: boolean
   grad: string
   tape: string
   title: string
@@ -47,7 +50,7 @@ const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
   { key: 'invite', art: '/tn/qts-bunnies.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_CREAM, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
   { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
   { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #F7F0E3 100%)', tape: TAPE_CREAM, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  { key: 'dates', cake: true, glass: true, grad: '', tape: TAPE_CREAM, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_CREAM, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
   { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #F7F0E3 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
@@ -108,7 +111,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
                 display: 'flex', flexDirection: 'column',
               }}>
               <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-50px', width: '100px', height: '22px', backgroundColor: c.tape }} />
-              <div className={c.glass ? 'tn-glass' : undefined} style={{ height: '230px', background: c.glass ? undefined : c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ height: '230px', background: c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {c.cake ? (
                   <TwinklingCake size={170} />
                 ) : (
@@ -413,10 +416,10 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* The Hi card: card-white paper with the rosy outline, the name on a
-            neon yellow scrap, and the status row stitched in under a dashed
-            line (home.html puts them on one card). */}
-        <div style={{ marginTop: '10px', padding: '20px 20px 22px', background: 'var(--white)', border: '1.5px solid var(--outline)', borderRadius: '18px' }}>
+        {/* The Hi card: square floating paper (Emerald, Dec 1 — outline gone,
+            corners square, soft gradual shadow), the name on a neon yellow
+            scrap, and the status row stitched in under a dashed line. */}
+        <div style={{ marginTop: '10px', padding: '20px 20px 22px', background: 'var(--white)', boxShadow: FLOAT_SHADOW }}>
           <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
             Hi, <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>{firstName}</span>.
           </h1>
@@ -430,10 +433,9 @@ export default function HomePage() {
         <OfferCarousel hasSentCard={!!user?.notesUsed} hasHandwriting={hasHandwriting} />
         <SetupChecklist tasks={setupTasks} />
 
-        {/* Date nudge — not in the design package; dressed as one of its
-            white paper boxes with a tape chip and a tape button. */}
+        {/* Date nudge — square floating paper like the Hi card (Emerald, Dec 1) */}
         {nudge && (
-          <div style={{ marginTop: '22px', padding: '16px 18px', borderRadius: '18px', background: 'var(--white)', border: '1.5px solid var(--outline)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ marginTop: '22px', padding: '16px 18px', background: 'var(--white)', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {/* the countdown pill sits on the right now (Emerald, Nov 2) */}
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
               <img src={/birth/i.test(nudge.label) ? '/tn/cake-3.png' : '/tn/calendar.png'} alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
