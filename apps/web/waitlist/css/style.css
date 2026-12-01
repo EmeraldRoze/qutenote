@@ -46,6 +46,17 @@ img{ max-width:100%; display:block; }
 .tn-cake .fl3{ left:59.8%; width:9%; animation-delay:-.6s; animation-duration:1.9s; }
 @media (prefers-reduced-motion: reduce){ .tn-cake .fl{ animation:none } }
 
+/* The debossed logo, four masked layers copied from welcome.html (v2):
+   white light below, pressed shadow above, silver body, inner shading. */
+.deboss{ position:relative; width:140px; height:30px; display:block; }
+.deboss span{ position:absolute; inset:0;
+  -webkit-mask:url('../assets/tn/logo-qutenote.png') center / contain no-repeat;
+  mask:url('../assets/tn/logo-qutenote.png') center / contain no-repeat; }
+.deboss span:nth-child(1){ transform:translateY(1.6px); background:#FFFFFF; filter:blur(.3px); }
+.deboss span:nth-child(2){ transform:translateY(-1.2px); background:rgba(52,64,78,.85); filter:blur(.7px); }
+.deboss span:nth-child(3){ background:linear-gradient(180deg, #A3AAB2 0%, #B7BDC4 55%, #CDD2D8 100%); }
+.deboss span:nth-child(4){ background:linear-gradient(180deg, rgba(40,50,62,.38) 0%, rgba(40,50,62,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.45) 100%); }
+
 /* nav */
 header{ position:sticky; top:env(safe-area-inset-top,0px); z-index:50; background:rgba(233,237,241,.92); backdrop-filter:blur(8px); border-bottom:1.5px dashed var(--rosy); }
 .nav{ max-width:1200px; height:72px; margin:0 auto; padding:0 clamp(20px,4vw,48px); display:flex; align-items:center; justify-content:space-between; gap:16px; }
