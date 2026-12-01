@@ -3,28 +3,33 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { uploadPhoto } from '../../lib/uploadPhoto'
 import { trackFunnel } from '../../lib/analytics'
-import QEmoji from '../../components/QEmoji'
 import QIcon from '../../components/QIcon'
 
-// Become a QuteNote artist, step 1 of 3 (her qutenote-artists package,
-// screen 02). Copy, sizes and spacing come straight from that file.
+// Become a QuteNote artist, step 1 of 3. Torn Paper round (Nov 30 2026):
+// structure, spacing and copy come from QuteNote-TornPaper/screens/artist-apply.html.
 //
-// Emerald, Oct 26: no SMS or ID service for now — we take the phone number
+// Emerald, Oct 26: no SMS or ID service for now, we take the phone number
 // and she verifies people by looking at their portfolio. The rights checkbox
 // is what actually matters legally, so it stays required.
 
 const col: React.CSSProperties = {
-  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 20px', boxSizing: 'border-box',
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+const sheetShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))'
+const tapeShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
+const chipShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
+
 const fieldRow: React.CSSProperties = {
-  display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px 16px',
-  borderBottom: '1.5px solid var(--outline)',
+  display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
+  borderBottom: '1.5px dashed var(--outline)',
+}
+const fieldLabel: React.CSSProperties = {
+  fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--ink)',
 }
 const fieldInput: React.CSSProperties = {
-  border: 0, outline: 'none', background: 'transparent', padding: 0,
-  fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', width: '100%',
+  border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
+  fontFamily: 'inherit', fontSize: '17px', color: 'var(--ink)', width: '100%',
 }
-const label: React.CSSProperties = { fontSize: '13px', color: 'var(--ink)' }
 
 const BIO_MAX = 140
 
@@ -107,159 +112,180 @@ export default function ArtistApplyPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', paddingBottom: '40px' }}>
-      <header className="title-band" style={{ height: '216px', boxSizing: 'border-box', paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 0px)' }}>
-        <div style={col}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <button onClick={() => navigate(-1)} aria-label="Back" style={{
-              width: '44px', height: '44px', flex: 'none', borderRadius: '50%', background: 'var(--light-blush)',
-              border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <QIcon name="chevron-left" size={18} />
-            </button>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Step 1 of 3</span>
-              <div aria-hidden style={{ display: 'flex', gap: '4px' }}>
-                <span style={{ width: '28px', height: '5px', borderRadius: '3px', background: 'var(--highlight)' }} />
-                <span style={{ width: '28px', height: '5px', borderRadius: '3px', background: 'var(--progress-track)' }} />
-                <span style={{ width: '28px', height: '5px', borderRadius: '3px', background: 'var(--progress-track)' }} />
-              </div>
-            </div>
-            <span style={{ width: '44px' }} />
+    <div style={{ minHeight: '100vh', paddingBottom: '34px', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ ...col, flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {/* Header row: back circle, tape step chip centered */}
+        <div style={{
+          boxSizing: 'border-box', paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 14px)',
+          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
+        }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={{
+            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)',
+            color: 'var(--ink)', border: 'none', cursor: 'pointer', padding: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+          }}>
+            <QIcon name="chevron-left" size={20} />
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <span style={{ display: 'inline-flex', filter: chipShadow }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+                STEP 1 OF 3
+              </span>
+            </span>
           </div>
-          <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h1 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: '36px', letterSpacing: '-0.01em' }}>
-              Become a QuteNote artist
-            </h1>
-            <QEmoji name="palette" size={66} style={{ flex: 'none', height: 'auto', transform: 'rotate(5deg)' }} />
-          </div>
+          <span />
         </div>
-      </header>
 
-      <div style={{ ...col, marginTop: '16px' }}>
+        {/* The one torn sheet on this screen: the application form */}
+        <div style={{ position: 'relative', marginTop: '42px' }}>
+          <div style={{ position: 'relative', flex: 'none', filter: sheetShadow }}>
+            <div aria-hidden className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px' }} />
+            <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
+                Become a QuteNote <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>artist</span>
+              </h1>
+              <div style={{ height: '8px', flex: 'none' }} />
+
+              {/* Name and phone are ours, not in the design sheet: they wear
+                  the same dashed rows so the sheet reads as one form. */}
+              <label style={fieldRow}>
+                <span style={fieldLabel}>Name</span>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="The name you sell under" style={fieldInput} />
+              </label>
+              <label style={fieldRow}>
+                <span style={fieldLabel}>City</span>
+                <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe, NM" autoComplete="address-level2" style={fieldInput} />
+              </label>
+              <label style={fieldRow}>
+                <span style={fieldLabel}>Phone number</span>
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(555) 123-4567" inputMode="tel" style={fieldInput} />
+              </label>
+              <label style={fieldRow}>
+                <span style={{ ...fieldLabel, display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Short bio</span>
+                  <span style={{ color: 'var(--ink-mid)' }}>{bio.length}/{BIO_MAX}</span>
+                </span>
+                <textarea
+                  rows={2}
+                  maxLength={BIO_MAX}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value.slice(0, BIO_MAX))}
+                  placeholder="What you make, in a sentence or two."
+                  style={{ ...fieldInput, resize: 'none', lineHeight: 1.4 }}
+                />
+              </label>
+              <label style={{ ...fieldRow, borderBottom: 'none' }}>
+                <span style={fieldLabel}>Portfolio or Instagram</span>
+                <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="@yourhandle or a link" autoCapitalize="none" style={fieldInput} />
+              </label>
+
+              <div style={{ height: '14px', flex: 'none' }} />
+              <p style={{ margin: '0 0 10px', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>SAMPLE ARTWORK</p>
+              <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onFile} />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
+                {[0, 1, 2].map((slot) => (
+                  <button
+                    key={slot}
+                    onClick={() => pickSample(slot)}
+                    aria-label={`Add sample artwork ${slot + 1}`}
+                    style={{
+                      aspectRatio: '1 / 1', border: '2px dashed var(--outline)', borderRadius: 0,
+                      background: 'rgba(255,253,248,.6)', padding: 0, overflow: 'hidden',
+                      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px',
+                      fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, color: 'var(--ink)', cursor: 'pointer',
+                    }}
+                  >
+                    {samples[slot] ? (
+                      <img src={samples[slot]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : uploadingAt === slot ? (
+                      'Adding…'
+                    ) : (
+                      <>
+                        <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                        Add
+                      </>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, marginTop: '8px' }}>
+                Up to three pieces that show your style.
+              </p>
+            </div>
+          </div>
+          <img className="tn-obj" src="/tn/paint-palette.png" alt="" style={{ position: 'absolute', width: '78px', height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />
+        </div>
+
+        <div style={{ height: '28px', flex: 'none' }} />
+
         {error && (
-          <div style={{ background: 'var(--error-pale)', border: '1px solid var(--error)', color: 'var(--ink)', borderRadius: '10px', padding: '12px 16px', marginBottom: '14px', fontSize: '14px', fontFamily: 'var(--font-body)' }}>
+          <div style={{ background: '#FFFDF8', border: '1.5px solid #9E625F', color: 'var(--ink)', padding: '12px 16px', marginBottom: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
             {error}
           </div>
         )}
 
-        <div style={{ background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px', overflow: 'hidden', boxShadow: 'var(--shadow-card)' }}>
-          <label style={fieldRow}>
-            <span style={label}>Name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="The name you sell under" style={fieldInput} />
-          </label>
-          <label style={fieldRow}>
-            <span style={label}>City</span>
-            <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe, NM" style={fieldInput} />
-          </label>
-          <label style={fieldRow}>
-            <span style={label}>Phone number</span>
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(555) 123-4567" inputMode="tel" style={fieldInput} />
-          </label>
-          <label style={fieldRow}>
-            <span style={{ ...label, display: 'flex', justifyContent: 'space-between' }}>
-              <span>Short bio</span>
-              <span>{bio.length}/{BIO_MAX}</span>
-            </span>
-            <textarea
-              rows={3}
-              maxLength={BIO_MAX}
-              value={bio}
-              onChange={(e) => setBio(e.target.value.slice(0, BIO_MAX))}
-              placeholder="What you make, in a sentence or two."
-              style={{ ...fieldInput, resize: 'none' }}
-            />
-          </label>
-          <label style={{ ...fieldRow, borderBottom: 'none' }}>
-            <span style={label}>Portfolio or Instagram</span>
-            <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="@yourhandle or a link" autoCapitalize="none" style={fieldInput} />
-          </label>
-        </div>
-
-        <h2 style={{ margin: '20px 0 8px', fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)' }}>Sample artwork</h2>
-        <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onFile} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px' }}>
-          {[0, 1, 2].map((slot) => (
-            <button
-              key={slot}
-              onClick={() => pickSample(slot)}
-              aria-label={`Add sample artwork ${slot + 1}`}
-              style={{
-                aspectRatio: '1 / 1', borderRadius: '12px', border: '1.5px solid var(--outline)',
-                background: samples[slot] ? 'var(--card)' : 'var(--light-blue)', padding: 0, overflow: 'hidden',
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px',
-                fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink)', cursor: 'pointer',
-                textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-              }}
-            >
-              {samples[slot] ? (
-                <img src={samples[slot]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              ) : uploadingAt === slot ? (
-                'Adding…'
-              ) : (
-                <>
-                  <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                  Add
-                </>
+        {/* Photo ID: the design's "Verify your phone or ID" white card with the
+            slate shadow. Ours actually takes the ID picture, so the added and
+            adding states keep their words (Emerald, Oct 26: deleted once she
+            reviews you, and that promise stays on the screen). */}
+        <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', boxShadow: '5px 5px 0 #495F68' }}>
+          <button
+            onClick={() => { slotRef.current = -1; fileRef.current?.click() }}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', width: '100%',
+              background: 'transparent', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left',
+              color: 'var(--ink)', fontFamily: 'inherit', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+            }}
+          >
+            {idPhoto
+              ? <img src={idPhoto} alt="" style={{ width: '54px', height: '36px', objectFit: 'cover', border: '1.5px solid var(--outline)', flex: 'none' }} />
+              : (
+                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
+                  <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
               )}
-            </button>
-          ))}
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <b style={{ fontSize: '15px' }}>
+                {idPhoto ? 'ID added. Tap to swap.' : uploadingAt === -1 ? 'Adding…' : 'Verify your phone or ID'}
+              </b>
+              <span style={{ fontSize: '13px' }}>
+                So we know every artist is real. Deleted once we review you.
+              </span>
+            </span>
+            <QIcon name="chevron-right" size={16} />
+          </button>
         </div>
-        <p style={{ margin: '8px 0 0', fontSize: '13px', lineHeight: '18px', fontFamily: 'var(--font-body)' }}>
-          Up to three pieces that show your style.
-        </p>
 
-        {/* Photo ID instead of the old phone row: she checks it by hand
-            alongside the sample art, and it is deleted the moment she
-            decides (Emerald, Oct 26). */}
-        <h2 style={{ margin: '22px 0 8px', fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)' }}>Photo ID</h2>
-        <button
-          onClick={() => { slotRef.current = -1; fileRef.current?.click() }}
-          className="qn-stamp"
-          style={{
-            border: '10px solid transparent', minHeight: '64px', width: '100%',
-            display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 12px',
-            background: 'transparent', cursor: 'pointer', textAlign: 'left',
-            textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-          }}
-        >
-          {idPhoto
-            ? <img src={idPhoto} alt="" style={{ width: '54px', height: '36px', objectFit: 'cover', borderRadius: '6px', border: '1.5px solid var(--outline)', flex: 'none' }} />
-            : <QEmoji name="lock" size={30} style={{ flex: 'none', height: 'auto' }} />}
-          <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)' }}>
-              {idPhoto ? 'ID added. Tap to swap.' : uploadingAt === -1 ? 'Adding…' : 'Add a photo of your ID'}
+        <div style={{ height: '18px', flex: 'none' }} />
+
+        <div style={{ padding: '10px 14px', background: 'rgba(255,253,248,.7)' }}>
+          <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.45, fontFamily: 'var(--font-body)' }}>
+            <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
+            <span aria-hidden style={{
+              width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid var(--ink)',
+              background: rights ? 'var(--btn)' : '#FFFDF8', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {rights && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
             </span>
-            <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)' }}>
-              So we know every artist is real. Deleted once we review you.
+            <span>This work is mine, and I have the right to sell prints of it.</span>
+          </label>
+        </div>
+
+        <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', justifyContent: 'center' }}>
+          <button
+            onClick={submit}
+            disabled={saving}
+            style={{
+              border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px',
+              cursor: saving ? 'default' : 'pointer', fontFamily: 'inherit', filter: tapeShadow, opacity: saving ? 0.7 : 1,
+            }}
+          >
+            <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px' }}>
+              {saving ? 'SENDING…' : 'SUBMIT APPLICATION'}
             </span>
-          </span>
-          <QIcon name="chevron-right" size={14} />
-        </button>
-
-        <label style={{ marginTop: '16px', display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: '18px', fontFamily: 'var(--font-body)' }}>
-          <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
-          <span aria-hidden style={{
-            width: '22px', height: '22px', flex: 'none', borderRadius: '6px', border: '1.5px solid var(--outline)',
-            background: rights ? 'var(--btn)' : 'var(--card)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            {rights && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
-          </span>
-          <span>This work is mine, and I have the right to sell prints of it.</span>
-        </label>
-
-        <button
-          onClick={submit}
-          disabled={saving}
-          style={{
-            marginTop: '22px', width: '100%', height: '56px', borderRadius: '28px', background: 'var(--btn)',
-            boxSizing: 'border-box', cursor: saving ? 'default' : 'pointer',
-            color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700,
-            letterSpacing: '0.08em', textIndent: '0.08em', boxShadow: 'var(--shadow-button)', opacity: saving ? 0.7 : 1,
-          }}
-        >
-          {saving ? 'SENDING…' : 'SUBMIT APPLICATION'}
-        </button>
+          </button>
+        </div>
       </div>
     </div>
   )

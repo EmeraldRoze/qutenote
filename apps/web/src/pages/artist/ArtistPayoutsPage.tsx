@@ -2,16 +2,20 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { trackFunnel } from '../../lib/analytics'
-import QEmoji from '../../components/QEmoji'
 import QIcon from '../../components/QIcon'
 
-// Step 3 of 3: get paid with PayPal (her qutenote-artists package, screen 05).
+// Step 3 of 3: get paid with PayPal. Torn Paper round (Nov 30 2026):
+// structure, spacing and copy come from
+// QuteNote-TornPaper/screens/artist-payout.html.
 // Emerald, Oct 26: no PayPal API yet — we keep the address and she pays by
 // hand, so this screen only has to collect an email it can trust.
 
 const col: React.CSSProperties = {
-  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 20px', boxSizing: 'border-box',
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+const sheetShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))'
+const tapeShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
+const chipShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
 
 export default function ArtistPayoutsPage() {
   const navigate = useNavigate()
@@ -43,73 +47,86 @@ export default function ArtistPayoutsPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', paddingBottom: '40px' }}>
-      <header className="title-band" style={{ height: '216px', boxSizing: 'border-box', paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 0px)' }}>
-        <div style={col}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <button onClick={() => navigate(-1)} aria-label="Back" style={{
-              width: '44px', height: '44px', flex: 'none', borderRadius: '50%', background: 'var(--light-blush)',
-              border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <QIcon name="chevron-left" size={18} />
-            </button>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)' }}>Step 3 of 3</span>
-              <div aria-hidden style={{ display: 'flex', gap: '4px' }}>
-                {[0, 1, 2].map((i) => <span key={i} style={{ width: '28px', height: '5px', borderRadius: '3px', background: 'var(--highlight)' }} />)}
-              </div>
-            </div>
-            <span style={{ width: '44px' }} />
+    <div style={{ minHeight: '100vh', paddingBottom: '34px', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ ...col, flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{
+          boxSizing: 'border-box', paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 14px)',
+          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
+        }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={{
+            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)',
+            color: 'var(--ink)', border: 'none', cursor: 'pointer', padding: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+          }}>
+            <QIcon name="chevron-left" size={20} />
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <span style={{ display: 'inline-flex', filter: chipShadow }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+                STEP 3 OF 3
+              </span>
+            </span>
           </div>
-          <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h1 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: '36px', letterSpacing: '-0.01em' }}>
-              Get paid with PayPal.
-            </h1>
-            <QEmoji name="money-wings" size={66} style={{ flex: 'none', height: 'auto', transform: 'rotate(-5deg)' }} />
-          </div>
+          <span />
         </div>
-      </header>
 
-      <div style={{ ...col, marginTop: '16px' }}>
-        <p className="on-paper" style={{ margin: '0 0 16px', fontSize: '15px', lineHeight: '18px', fontFamily: 'var(--font-body)' }}>
-          You earn money every time someone sends one of your cards. We pay you through PayPal.
-        </p>
+        {/* The one torn sheet on this screen: the PayPal email */}
+        <div style={{ position: 'relative', marginTop: '42px' }}>
+          <div style={{ position: 'relative', flex: 'none', filter: sheetShadow }}>
+            <div aria-hidden className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px' }} />
+            <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
+                Get paid with <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>PayPal</span>.
+              </h1>
+              <div style={{ height: '10px', flex: 'none' }} />
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5 }}>
+                You earn money every time someone sends one of your cards. We pay you through PayPal.
+              </p>
+              <div style={{ height: '6px', flex: 'none' }} />
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase' }}>PayPal email</span>
+                <input
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); setSaved(false) }}
+                  placeholder="you@email.com"
+                  type="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  style={{
+                    border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
+                    fontFamily: 'inherit', fontSize: '17px', color: 'var(--ink)', width: '100%',
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+          <img className="tn-obj" src="/tn/money-with-wings.png" alt="" style={{ position: 'absolute', width: '104px', height: 'auto', zIndex: 3, right: '-10px', top: '-36px' }} />
+        </div>
 
         {error && (
-          <div style={{ background: 'var(--error-pale)', border: '1px solid var(--error)', color: 'var(--ink)', borderRadius: '10px', padding: '12px 16px', marginBottom: '14px', fontSize: '14px', fontFamily: 'var(--font-body)' }}>
+          <div style={{ background: '#FFFDF8', border: '1.5px solid #9E625F', color: 'var(--ink)', padding: '12px 16px', marginTop: '18px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
             {error}
           </div>
         )}
 
-        <label style={{
-          display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px 16px',
-          background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px', boxShadow: 'var(--shadow-card)',
-        }}>
-          <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)' }}>PayPal email</span>
-          <input
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); setSaved(false) }}
-            placeholder="you@email.com"
-            type="email"
-            autoCapitalize="none"
-            style={{ border: 0, outline: 'none', background: 'transparent', padding: 0, fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', width: '100%' }}
-          />
-        </label>
-
-        <button
-          onClick={connect}
-          disabled={saving}
-          style={{
-            marginTop: '22px', width: '100%', height: '56px', borderRadius: '28px', background: 'var(--btn)',
-            boxSizing: 'border-box', cursor: saving ? 'default' : 'pointer',
-            color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700,
-            letterSpacing: '0.08em', textIndent: '0.08em', boxShadow: 'var(--shadow-button)', opacity: saving ? 0.7 : 1,
-          }}
-        >
-          {saving ? 'SAVING…' : saved ? 'SAVED' : 'CONNECT PAYPAL'}
-        </button>
-
-        <p className="on-paper" style={{ margin: '12px 0 0', textAlign: 'center', fontSize: '13px', fontFamily: 'var(--font-body)' }}>
+        <div style={{ height: '22px', flex: 'none' }} />
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <button
+            onClick={connect}
+            disabled={saving}
+            style={{
+              border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px',
+              cursor: saving ? 'default' : 'pointer', fontFamily: 'inherit', filter: tapeShadow, opacity: saving ? 0.7 : 1,
+            }}
+          >
+            <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px' }}>
+              {saving ? 'SAVING…' : saved ? 'SAVED' : 'CONNECT PAYPAL'}
+            </span>
+          </button>
+        </div>
+        <div style={{ height: '12px', flex: 'none' }} />
+        <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, textAlign: 'center' }}>
           You can change this anytime in Settings.
         </p>
       </div>

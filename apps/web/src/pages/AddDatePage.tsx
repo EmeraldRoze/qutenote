@@ -1,36 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
-import QEmoji from '../components/QEmoji'
 import QIcon from '../components/QIcon'
 
-// Add a date, palette 4 restyle (screens/14-add-a-date.html). No tab bar here.
+// Add a date — Torn Paper restyle (QuteNote-TornPaper/screens/add-date.html).
+// No tab bar here. Underlined inputs, 4-wide picture radios, wheel in a white
+// paper card with a neon highlight band, SAVE DATE on a blue torn label.
 
-const ROW = 34 // wheel row height, 5 rows visible
+const ROW = 38 // wheel row height, 5 rows visible (the design's 38px rows)
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 // Max days per month (Feb 29 allowed; annual dates have no year)
 const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-const TYPES: { key: string; chip: string; emoji: string; askOccasion?: boolean }[] = [
-  { key: 'Birthday', chip: 'B-Day', emoji: 'cake' },
-  { key: 'Anniversary', chip: 'Anniversary', emoji: 'party' },
-  { key: 'Hard day', chip: 'Hard day', emoji: 'crying' },
-  { key: 'Pet-iversary', chip: 'Pet-iversary', emoji: 'heart' },
-  { key: 'Tiny Triumphs', chip: 'Tiny Triumphs', emoji: 'star', askOccasion: true },
-  { key: 'Sweet Traditions', chip: 'Sweet Traditions', emoji: 'gift', askOccasion: true },
-  { key: 'Seasonal Feels', chip: 'Seasonal Feels', emoji: 'sun', askOccasion: true },
-  { key: 'Other', chip: 'Other', emoji: 'thought-bubble', askOccasion: true },
+// Labels and art straight from the design package (/tn assets)
+const TYPES: { key: string; chip: string; art: string; askOccasion?: boolean }[] = [
+  { key: 'Birthday', chip: 'B-Day', art: '/tn/cake-2.png' },
+  { key: 'Anniversary', chip: 'Anniversary', art: '/tn/party-face.png' },
+  { key: 'Hard day', chip: 'Hard day', art: '/tn/crying-face.png' },
+  { key: 'Pet-iversary', chip: 'Pet-iversary', art: '/tn/heart-2.png' },
+  { key: 'Tiny Triumphs', chip: 'Tiny triumphs', art: '/tn/hands-card-1.png', askOccasion: true },
+  { key: 'Sweet Traditions', chip: 'Sweet traditions', art: '/tn/present.png', askOccasion: true },
+  { key: 'Seasonal Feels', chip: 'Seasonal feels', art: '/tn/calendar.png', askOccasion: true },
+  { key: 'Other', chip: 'Other', art: '/tn/cloud.png', askOccasion: true },
 ]
 
 interface SearchResult { id: string; username: string; displayName: string }
 
-const sectionLabel: React.CSSProperties = {
-  margin: '20px 0 10px', fontSize: '13px', fontWeight: 700,
-  color: 'var(--ink)', fontFamily: 'var(--font-body)',
+// The design's eyebrow label: tiny, bold, tracked out, soft ink
+const eyebrow: React.CSSProperties = {
+  margin: 0, fontSize: '11px', fontWeight: 700, letterSpacing: '.16em',
+  textTransform: 'uppercase', color: 'var(--ink-mid)', fontFamily: 'var(--font-body)',
 }
-const whiteCard: React.CSSProperties = {
-  background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '18px',
+// White paper card (the design package's .c-card)
+const paperCard: React.CSSProperties = {
+  background: 'var(--card)', border: '1px solid rgba(74,36,36,.12)', borderRadius: '20px',
+  boxShadow: '0 1px 2px rgba(74,36,36,.05), 0 10px 24px rgba(74,36,36,.06)',
 }
 
 // One scroll-snap wheel column. The highlight band is drawn by the parent.
@@ -82,9 +87,9 @@ function Wheel({ items, index, onChange, flex, label }: {
               height: `${ROW}px`, scrollSnapAlign: 'start',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontFamily: 'var(--font-body)', color: 'var(--ink)', cursor: 'pointer',
-              fontSize: d === 0 ? '19px' : d === 1 ? '16px' : '14px',
+              fontSize: d === 0 ? '20px' : d === 1 ? '16px' : '14px',
               fontWeight: d === 0 ? 700 : 400,
-              opacity: d === 0 ? 1 : d === 1 ? 0.45 : 0.2,
+              opacity: d === 0 ? 1 : d === 1 ? 0.5 : 0.25,
             }}
           >
             {item}
@@ -187,54 +192,57 @@ export default function AddDatePage() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <style>{'.qn-wheel::-webkit-scrollbar{display:none}'}</style>
+      {/* Scoped to this screen: the design's underlined input (add-date.html's
+          extra style block) plus the hidden wheel scrollbar. */}
+      <style>{[
+        '.qn-wheel::-webkit-scrollbar{display:none}',
+        '.qn-adddate-input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(74,36,36,.18);outline:none;background:transparent;padding:6px 0 10px;font-family:var(--font-body);font-size:17px;color:var(--ink)}',
+        '.qn-adddate-input:focus{border-bottom-color:var(--ink)}',
+        '.qn-adddate-input::placeholder{color:#8C6A60;opacity:1}',
+      ].join('')}</style>
 
-      {/* Title band — 216px keeps the 36px ruling rhythm */}
-      <header className="title-band" style={{ height: '216px', flex: 'none' }}>
-        <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', padding: '0 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <button onClick={() => navigate('/dates')} aria-label="Back to Important dates" style={{
-              width: '44px', height: '44px', borderRadius: '50%', border: 'none',
-              background: '#E3D5CC', color: 'var(--ink)', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <QIcon name="chevron-left" size={18} />
-            </button>
+      <div style={{ flex: 1, width: '100%', maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 20px 34px', display: 'flex', flexDirection: 'column' }}>
+
+        {/* Back button with the calendar centered and level with it */}
+        <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px' }}>
+          <button onClick={() => navigate('/dates')} aria-label="Back to Important dates" style={{
+            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', border: 'none',
+            background: 'var(--cream)', color: 'var(--ink)', cursor: 'pointer', padding: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+          }}>
+            <QIcon name="chevron-left" size={18} />
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <img className="tn-obj" src="/tn/calendar.png" alt="" style={{ width: '96px', height: 'auto' }} />
           </div>
-          <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h1 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: '36px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>
-              Add a date worth celebrating.
-            </h1>
-            <QEmoji name="calendar" size={58} style={{ height: 'auto', flex: 'none', transform: 'rotate(5deg)' }} />
-          </div>
+          <span aria-hidden />
         </div>
-      </header>
 
-      <div style={{ flex: 1, width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 20px 34px', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ height: '6px', flex: 'none' }} />
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '25px', lineHeight: 1.18, letterSpacing: '-0.015em', color: 'var(--ink)' }}>
+          Add a date worth <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>celebrating</span>.
+        </h1>
+        <div style={{ height: '10px', flex: 'none' }} />
 
         {/* Who's it for */}
-        <label style={{ ...whiteCard, marginTop: '18px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <QIcon name="search" size={22} />
-          <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-            <span style={{ fontSize: '13px', color: 'var(--ink)', fontFamily: 'var(--font-body)' }}>Who's it for?</span>
-            <input
-              value={name}
-              onChange={(e) => { setName(e.target.value); setPicked(false) }}
-              placeholder="A QT, or type a name like Mom"
-              maxLength={100}
-              style={{
-                border: 0, outline: 'none', background: 'transparent', padding: 0,
-                fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', width: '100%',
-              }}
-            />
-          </span>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 0' }}>
+          <p style={eyebrow}>Who’s it for?</p>
+          <input
+            className="qn-adddate-input"
+            type="text"
+            value={name}
+            onChange={(e) => { setName(e.target.value); setPicked(false) }}
+            placeholder="A QT, or type a name like Mom"
+            maxLength={100}
+          />
         </label>
         {results.length > 0 && (
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' }}>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
             {results.slice(0, 4).map((r) => (
               <button key={r.id} onClick={() => { setName(r.displayName); setPicked(true); setResults([]) }} style={{
-                fontSize: '13px', padding: '7px 14px', borderRadius: '999px', cursor: 'pointer',
-                border: '1.5px solid var(--stone)', background: 'var(--card)', color: 'var(--ink)',
+                fontSize: '13px', minHeight: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
+                border: '1.5px solid var(--outline)', background: 'var(--card)', color: 'var(--ink)',
                 fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
               }}>
                 {r.displayName} <span style={{ color: 'var(--ink-mid)' }}>@{r.username}</span>
@@ -243,9 +251,11 @@ export default function AddDatePage() {
           </div>
         )}
 
-        {/* Type */}
-        <h2 style={sectionLabel}>What are we celebrating?</h2>
-        <div role="radiogroup" aria-label="Kind of date" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {/* Type — 4-wide grid of picture radios */}
+        <div style={{ height: '12px', flex: 'none' }} />
+        <p style={eyebrow}>What are we celebrating?</p>
+        <div style={{ height: '10px', flex: 'none' }} />
+        <div role="radiogroup" aria-label="What are we celebrating" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '8px' }}>
           {TYPES.map((t) => {
             const selected = type === t.key
             return (
@@ -255,53 +265,57 @@ export default function AddDatePage() {
                 aria-checked={selected}
                 onClick={() => setType(t.key)}
                 style={{
-                  flex: 'none', minHeight: '44px', padding: '0 14px', borderRadius: '22px',
-                  border: selected ? '2px dashed var(--stone)' : '1.5px solid var(--stone)',
-                  background: selected ? 'var(--selected-fill)' : 'var(--card)',
-                  display: 'flex', alignItems: 'center', gap: '8px',
-                  fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
+                  padding: '10px 4px', borderRadius: '16px',
+                  border: selected ? '1.5px solid var(--ink)' : '1px solid rgba(74,36,36,.12)',
+                  background: selected ? 'rgba(238,252,78,.5)' : 'var(--card)',
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
+                  fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, color: 'var(--ink)',
                   cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
                 }}
               >
-                <QEmoji name={t.emoji} size={24} style={{ height: 'auto' }} />
-                <span>{t.chip}</span>
+                <img src={t.art} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+                {t.chip}
               </button>
             )
           })}
         </div>
+
+        {/* Occasion — still only for the types that want a detail */}
         {TYPES.find((t) => t.key === type)?.askOccasion && (
-          <label style={{ ...whiteCard, marginTop: '10px', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ fontSize: '13px', color: 'var(--ink)', fontFamily: 'var(--font-body)' }}>What's the occasion?{type !== 'Other' ? ' (optional)' : ''}</span>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '16px 0 10px' }}>
+            <p style={eyebrow}>What’s the occasion?</p>
             <input
+              className="qn-adddate-input"
+              type="text"
               value={occasion}
               onChange={(e) => setOccasion(e.target.value)}
-              placeholder="Pet gotcha day, big exam, moving day…"
+              placeholder="Graduation, gotcha day, first date..."
               maxLength={50}
-              style={{
-                border: 0, outline: 'none', background: 'transparent', padding: 0,
-                fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', width: '100%',
-              }}
             />
           </label>
         )}
 
-        {/* When — month + day scroll wheels */}
-        <h2 style={sectionLabel}>When?</h2>
-        <div role="group" aria-label="Date" style={{ ...whiteCard, position: 'relative', padding: '6px 10px', display: 'flex', gap: '4px' }}>
-          <span aria-hidden style={{
-            position: 'absolute', left: '8px', right: '8px', top: `${6 + ROW * 2}px`, height: `${ROW}px`,
-            borderRadius: '12px', background: 'var(--selected-fill)', border: '1.5px solid var(--stone)',
-            boxSizing: 'border-box',
-          }} />
-          <Wheel label="Month" flex={1.6} items={MONTHS} index={monthIndex} onChange={setMonthIndex} />
-          <Wheel label="Day" flex={1} items={Array.from({ length: dayCount }, (_, i) => String(i + 1))} index={Math.min(dayIndex, dayCount - 1)} onChange={setDayIndex} />
+        {/* When — month + day scroll wheels in a white paper card */}
+        <div style={{ height: '10px', flex: 'none' }} />
+        <p style={eyebrow}>When?</p>
+        <div style={{ height: '6px', flex: 'none' }} />
+        <div style={{ ...paperCard, padding: '8px 16px' }}>
+          <div role="group" aria-label="Date" style={{ position: 'relative', display: 'flex', gap: '4px', padding: '4px 0' }}>
+            <span aria-hidden style={{
+              position: 'absolute', left: 0, right: 0, top: `${4 + ROW * 2}px`, height: `${ROW}px`,
+              borderRadius: '12px', background: 'rgba(238,252,78,.45)',
+            }} />
+            <Wheel label="Month" flex={1.6} items={MONTHS} index={monthIndex} onChange={setMonthIndex} />
+            <Wheel label="Day" flex={0.8} items={Array.from({ length: dayCount }, (_, i) => String(i + 1))} index={Math.min(dayIndex, dayCount - 1)} onChange={setDayIndex} />
+          </div>
         </div>
 
         {/* Every year */}
-        <div style={{ ...whiteCard, marginTop: '14px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Every year</span>
-            <span style={{ fontSize: '13px', color: 'var(--ink)', fontFamily: 'var(--font-body)' }}>We'll buzz you 7 days before.</span>
+        <div style={{ height: '12px', flex: 'none' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minHeight: '64px', padding: '8px 0' }}>
+          <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Every year</b>
+            <span style={{ fontSize: '13px', color: 'var(--ink-mid)', fontFamily: 'var(--font-body)' }}>We’ll buzz you 7 days before.</span>
           </span>
           <button
             role="switch"
@@ -309,15 +323,15 @@ export default function AddDatePage() {
             aria-label="Every year"
             onClick={() => setEveryYear(!everyYear)}
             style={{
-              width: '52px', height: '32px', flex: 'none', borderRadius: '16px',
-              border: '1.5px solid var(--stone)', background: everyYear ? 'var(--lime)' : '#D9CFC2',
+              flex: 'none', width: '52px', height: '32px', borderRadius: '16px',
+              border: '1.5px solid var(--ink)', background: everyYear ? 'var(--btn)' : 'var(--card)',
               position: 'relative', padding: 0, cursor: 'pointer',
             }}
           >
             <span style={{
-              position: 'absolute', top: '2px', left: everyYear ? '22px' : '2px',
-              width: '25px', height: '25px', borderRadius: '50%', background: 'var(--card)',
-              border: '1.5px solid var(--stone)', boxSizing: 'border-box', transition: 'left 0.15s ease',
+              position: 'absolute', top: '3px', left: everyYear ? '25px' : '3px',
+              width: '23px', height: '23px', borderRadius: '50%', background: 'var(--card)',
+              border: '1px solid var(--ink)', boxSizing: 'border-box', transition: 'left 0.15s ease',
             }} />
           </button>
         </div>
@@ -328,15 +342,24 @@ export default function AddDatePage() {
           </p>
         )}
 
-        <div aria-hidden style={{ flex: 1, minHeight: '24px' }} />
-        <button onClick={handleSave} disabled={saving} style={{
-          height: '56px', flex: 'none', borderRadius: '28px', 
-          background: 'var(--btn)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '15px',
-          fontWeight: 700, letterSpacing: '0.08em', cursor: saving ? 'default' : 'pointer',
-          boxSizing: 'border-box', opacity: saving ? 0.7 : 1,
-        }}>
-          {saving ? 'SAVING…' : 'SAVE DATE'}
-        </button>
+        {/* SAVE DATE on a blue torn label, centered at the bottom */}
+        <div style={{ marginTop: 'auto', paddingTop: '24px', display: 'flex', justifyContent: 'center' }}>
+          <button onClick={handleSave} disabled={saving} style={{
+            alignSelf: 'center', display: 'flex', border: 'none', background: 'none', padding: 0,
+            cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,
+            filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25)) drop-shadow(0 6px 8px rgba(74,36,36,.12))',
+          }}>
+            <span className="tn-a" style={{
+              display: 'flex', alignItems: 'center', height: '56px', padding: '0 40px',
+              backgroundColor: 'var(--light-blue)',
+              backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,253,248,.14) 0 2px, transparent 2px 6px), url(/tn/paper-texture.png)',
+              backgroundBlendMode: 'normal, multiply',
+              color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, letterSpacing: '.22em',
+            }}>
+              {saving ? 'SAVING…' : 'SAVE DATE'}
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   )

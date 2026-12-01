@@ -4,18 +4,24 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import TabBar from '../components/TabBar'
-import QEmoji from '../components/QEmoji'
 import { inviteByText } from '../lib/inviteText'
 import { contactsAvailable, readContacts, matchContactsToMembers, type MatchedMember } from '../lib/contacts'
-import QIcon from '../components/QIcon'
 import CountBadge from '../components/CountBadge'
 
-// QTs tab, restyled to palette 4 (qutenote-app-palette4, 12-qts):
-// invite box first, then search, then friends sorted by whose birthday is next.
+// QTs tab, restyled to the Torn Paper design (QuteNote-TornPaper, q-ts.html):
+// "Your QTs" headline with the yellow scrap, the invite box, the floating
+// search pill, then everyone on one flat white sheet over a slate shadow,
+// sorted by whose birthday is next, with tape chips counting down.
 // On the native app it can also sync the address book to find people already
 // on QuteNote (opened with ?sync=1, or via the Sync contacts button).
 
 const label: React.CSSProperties = { fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-mid)', fontFamily: 'var(--font-body)' }
+
+// the design's two tape colors
+const TAPE_YELLOW = 'rgba(238,252,78,.93)'
+const TAPE_CREAM = 'rgba(251,247,239,.95)'
+// the 3D hearts rows lead with, cycled so the list sparkles like the mockup
+const HEARTS = ['/tn/heart-3.png', '/tn/heart-2.png', '/tn/heart-4.png', '/tn/heart-1.png']
 
 interface Connection {
   id: string
@@ -41,6 +47,15 @@ function daysUntil(month: number, day: number): number {
   if (next < today) next = new Date(year + 1, month - 1, day)
   return Math.round((+next - +today) / 86400000)
 }
+
+// Spoken the way the mockup speaks: Tomorrow, In 5 days, 19 days.
+function chipText(days: number): string {
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Tomorrow'
+  if (days <= 7) return `In ${days} days`
+  return `${days} days`
+}
+
 export default function ConnectionsPage() {
   const navigate = useNavigate()
   const { user, refreshUser } = useAuth()
@@ -61,7 +76,7 @@ export default function ConnectionsPage() {
   // (Emerald, Oct 27).
   const SYNCED_KEY = 'qn_contacts_synced'
   // Two different things: syncedBefore is remembered forever and retires the
-  // stamp, syncState is this visit only so the results stop following her
+  // button, syncState is this visit only so the results stop following her
   // around the app (Emerald, Oct 28).
   const [syncedBefore, setSyncedBefore] = useState(
     (() => { try { return !!localStorage.getItem(SYNCED_KEY) } catch { return false } })()
@@ -171,9 +186,9 @@ export default function ConnectionsPage() {
 
   const newResults = results.filter((r) => !connections.some((c) => c.id === r.id) && r.id !== user?.id)
 
-  // People rows lead with the heart sparkle emoji (palette 4), not initials.
-  function avatar(size = 44) {
-    return <QEmoji name="heart-sparkle" size={size} style={{ flexShrink: 0 }} />
+  // People rows lead with the 3D hearts, cycled like the mockup's list.
+  function avatar(i = 0, size = 40) {
+    return <img src={HEARTS[i % HEARTS.length]} alt="" style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain', flexShrink: 0 }} />
   }
 
   const addButton = (id: string) => (
@@ -190,12 +205,13 @@ export default function ConnectionsPage() {
     </button>
   )
 
-  // Everything under the tabs lives on one sheet, and the active tab is cut
-  // from the same piece of paper — that's what makes it read as a folder
-  // (Emerald, Oct 27).
+  // Everything under the tabs lives on one flat white sheet with the slate
+  // shadow block behind it (q-ts.html); the active tab is cut from the same
+  // piece of paper — that's what makes it read as a folder (Emerald, Oct 27).
   const sheet: React.CSSProperties = {
-    background: 'var(--card)', border: '1.5px solid var(--outline)',
-    borderRadius: '0 16px 16px 16px', padding: '14px 14px 6px', position: 'relative',
+    background: 'var(--card)', border: '1.5px solid var(--ink)',
+    borderRadius: '0 2px 2px 2px', padding: '14px 20px 8px', position: 'relative',
+    boxShadow: '5px 5px 0 var(--tn-slate)',
   }
   // the lists sit ON the sheet, so they bring no box of their own
   // Native only, and only until they've synced once.
@@ -203,85 +219,87 @@ export default function ConnectionsPage() {
 
   const listCard: React.CSSProperties = { background: 'transparent', border: 0, borderRadius: 0, overflow: 'hidden' }
   const row = (last: boolean): React.CSSProperties => ({
-    display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', minHeight: '68px',
-    borderBottom: last ? 'none' : '1.5px solid var(--outline)',
+    display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 0', minHeight: '60px',
+    borderBottom: last ? 'none' : '1.5px dashed var(--outline)',
   })
 
-  return (
-    <div style={{ minHeight: '100vh', paddingBottom: '120px' }}>
+  // birthday tape chip for a row (yellow when it's about to happen)
+  const chip = (days: number) => (
+    <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.2))' }}>
+      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: days <= 7 ? TAPE_YELLOW : TAPE_CREAM, fontSize: '11px' }}>{chipText(days)}</span>
+    </span>
+  )
 
-      {/* The header holds the two stamps (Emerald, Oct 27): invite takes
-          two thirds and sync contacts a third, until you've synced — then
-          sync disappears and invite goes full width and gets its + back. */}
-      <header className="title-band" style={{ height: '180px', justifyContent: 'center' }}>
-        <div style={{ width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 20px', display: 'flex', gap: '12px' }}>
-          <div className="qn-stamp" style={{
-            flex: needsSync ? '2 1 0' : '1 1 100%', minWidth: 0,
-            border: '10px solid transparent', background: 'transparent', padding: '12px 10px',
-            display: 'flex', gap: needsSync ? '10px' : '14px', alignItems: 'center',
-          }}>
-            <QEmoji name="invite" size={needsSync ? 72 : 92} style={{ flexShrink: 0, height: 'auto' }} />
-            <p style={{ flex: 1, minWidth: 0, margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: needsSync ? '14px' : '15px', lineHeight: '18px', color: 'var(--ink)', whiteSpace: 'pre-line' }}>
-              {'Invite friends,\nget free cards.'}
-            </p>
-            {/* the + only belongs on the full-width version */}
-            {!needsSync && (
+  return (
+    <div style={{ minHeight: '100vh', paddingBottom: '128px' }}>
+
+      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '24px 20px 0' }}>
+
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+          Your <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>QTs</span>
+        </h1>
+
+        {/* The invite box: card-white paper, rosy outline, the INVITE tape.
+            Until contacts are synced once (native only), SYNC CONTACTS sits
+            beside INVITE — side by side, never stacked. */}
+        <div style={{ marginTop: '20px', padding: '16px 18px', background: 'var(--white)', border: '1.5px solid var(--outline)', borderRadius: '18px' }}>
+          {needsSync ? (
+            <>
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                Invite a friend. You both get a free card.
+              </p>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+                <button
+                  onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
+                  style={{ flex: 1, display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))' }}
+                >
+                  <span className="tn-tape" style={{ height: '44px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '13px', flex: 1 }}>INVITE</span>
+                </button>
+                <button
+                  onClick={syncContacts}
+                  disabled={syncState === 'syncing'}
+                  aria-label="Sync your contacts"
+                  style={{
+                    flex: 1, height: '44px', padding: '0 10px', border: '1.5px solid var(--outline)', borderRadius: '22px',
+                    background: 'var(--card)', color: 'var(--ink)', cursor: 'pointer',
+                    fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
+                    opacity: syncState === 'syncing' ? 0.6 : 1,
+                  }}
+                >
+                  {syncState === 'syncing' ? 'CHECKING…' : 'SYNC CONTACTS'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)', width: '160px' }}>
+                Invite a friend. You both get a free card.
+              </p>
               <button
                 onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
-                aria-label="Invite friends"
-                style={{
-                  width: '44px', height: '44px', flex: 'none', borderRadius: '50%',
-                  background: 'var(--btn)', color: 'var(--ink)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
-                  padding: 0, boxSizing: 'border-box',
-                }}
+                style={{ display: 'flex', flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))' }}
               >
-                <svg aria-hidden width="18" height="18" viewBox="0 0 18 18">
-                  <rect x="7.6" y="1.6" width="2.8" height="14.8" rx="1.4" fill="currentColor" />
-                  <rect x="1.6" y="7.6" width="14.8" height="2.8" rx="1.4" fill="currentColor" />
-                </svg>
+                <span className="tn-tape" style={{ height: '44px', padding: '0 26px', backgroundColor: TAPE_YELLOW, fontSize: '13px' }}>INVITE</span>
               </button>
-            )}
-          </div>
-
-          {needsSync && (
-            <button
-              onClick={syncContacts}
-              disabled={syncState === 'syncing'}
-              aria-label="Sync your contacts"
-              className="qn-stamp"
-              style={{
-                flex: '1 1 0', minWidth: 0, border: '10px solid transparent', background: 'transparent',
-                padding: '10px 6px', cursor: 'pointer', display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center', gap: '4px',
-                textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-              }}
-            >
-              <QEmoji name="sync" size={52} style={{ height: 'auto' }} />
-              <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, lineHeight: '14px', textAlign: 'center', color: 'var(--ink)', whiteSpace: 'pre-line' }}>
-                {syncState === 'syncing' ? 'Checking…' : 'Sync\ncontacts'}
-              </span>
-            </button>
+            </div>
           )}
         </div>
-      </header>
 
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 20px' }}>
-
-        {/* Search first */}
-        <label style={{ marginTop: '16px', height: '48px', borderRadius: '24px', background: 'var(--card)', border: '1.5px solid var(--outline)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
-          <QIcon name="search" size={22} />
+        {/* Search: the floating white pill */}
+        <label style={{ marginTop: '18px', height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
+          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search your QTs"
             aria-label="Search your QTs"
-            style={{ border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--ink)', width: '100%', height: '100%' }}
+            style={{ border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)', width: '100%', height: '100%', minWidth: 0 }}
           />
         </label>
+
         {/* Paper tabs: the active one is part of the sheet below it, like a
             file folder (Emerald's pick, Oct 27) */}
-        <div style={{ display: 'flex', gap: '6px', marginTop: '16px', marginBottom: '-1.5px', position: 'relative', zIndex: 1 }}>
+        <div style={{ display: 'flex', gap: '6px', marginTop: '18px', marginBottom: '-1.5px', position: 'relative', zIndex: 1 }}>
           {([['qts', 'YOUR QTS'], ['requests', 'REQUESTS']] as const).map(([key, text]) => {
             const on = tab === key
             return (
@@ -289,9 +307,10 @@ export default function ConnectionsPage() {
                 key={key}
                 onClick={() => setTab(key)}
                 style={{
-                  border: '1.5px solid var(--outline)', borderBottomColor: on ? 'var(--card)' : 'var(--outline)',
-                  background: on ? 'var(--card)' : 'var(--paper)',
-                  borderRadius: '12px 12px 0 0', padding: '9px 16px', cursor: 'pointer',
+                  border: on ? '1.5px solid var(--ink)' : '1.5px solid var(--outline)',
+                  borderBottomColor: on ? 'var(--card)' : 'var(--outline)',
+                  background: on ? 'var(--card)' : 'var(--selected-fill)',
+                  borderRadius: '2px 2px 0 0', padding: '9px 16px', cursor: 'pointer',
                   fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700,
                   letterSpacing: '0.06em', textIndent: '0.06em', color: 'var(--ink)',
                   position: 'relative', overflow: 'visible',
@@ -318,7 +337,7 @@ export default function ConnectionsPage() {
 
         {/* Contact matches: people already on QuteNote */}
         {syncState === 'done' && (
-          <div style={{ marginTop: '20px' }}>
+          <div style={{ marginTop: '10px' }}>
             <p style={{ ...label, margin: 0 }}>Already on QuteNote</p>
             <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-muted)' }}>
               Checked {syncChecked} contact{syncChecked === 1 ? '' : 's'} · {suggestedMatches.length} on QuteNote
@@ -331,7 +350,7 @@ export default function ConnectionsPage() {
               <div data-crumb-private="contacts already on QuteNote" style={{ ...listCard, marginTop: '10px' }}>
                 {suggestedMatches.map((m, i) => (
                   <div key={m.id} style={row(i === suggestedMatches.length - 1)}>
-                    {avatar()}
+                    {avatar(i)}
                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{m.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>@{m.username}</span>
@@ -346,12 +365,12 @@ export default function ConnectionsPage() {
 
         {/* People on QuteNote matching the search (not yet QTs) */}
         {newResults.length > 0 && (
-          <div style={{ marginTop: '20px' }}>
+          <div style={{ marginTop: '10px' }}>
             <p style={{ ...label, margin: '0 0 10px' }}>On QuteNote</p>
             <div data-crumb-private="search results" style={listCard}>
               {newResults.map((r, i) => (
                 <div key={r.id} style={row(i === newResults.length - 1)}>
-                  {avatar()}
+                  {avatar(i)}
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                     <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                     <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>@{r.username}</span>
@@ -365,42 +384,46 @@ export default function ConnectionsPage() {
 
         {tab === 'requests' && (
           <>
-            <p className="on-paper" style={{ ...label, margin: '20px 0 10px' }}>Wants to be your QT</p>
+            <p style={{ ...label, margin: '10px 0 10px' }}>Wants to be your QT</p>
             {pendingRequests.length === 0 ? (
-              <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginBottom: '8px' }}>
+              <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginBottom: '8px' }}>
                 Nobody's asked yet.
               </p>
             ) : (
               <div data-crumb-private="QT requests" style={listCard}>
                 {pendingRequests.map((r, i) => (
-                  <div key={r.requestId} style={{ ...row(i === pendingRequests.length - 1), background: 'var(--selected-fill)' }}>
-                    {avatar()}
+                  <div key={r.requestId} style={row(i === pendingRequests.length - 1)}>
+                    {avatar(i)}
                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
                     </span>
-                    <button data-crumb="accept a QT request" onClick={() => acceptRequest(r.requestId)} style={{ height: '34px', padding: '0 12px', borderRadius: '999px', border: '1.5px solid var(--outline)', background: 'var(--btn)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em', cursor: 'pointer' }}>Yes</button>
-                    <button data-crumb="decline a QT request" onClick={() => declineRequest(r.requestId)} style={{ height: '34px', padding: '0 10px', borderRadius: '999px', border: '1.5px solid var(--outline)', background: 'var(--card)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em', cursor: 'pointer' }}>No</button>
+                    <button data-crumb="accept a QT request" onClick={() => acceptRequest(r.requestId)} style={{ display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+                      <span className="tn-tape" style={{ height: '34px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px' }}>Yes</span>
+                    </button>
+                    <button data-crumb="decline a QT request" onClick={() => declineRequest(r.requestId)} style={{ height: '34px', padding: '0 10px', borderRadius: '999px', border: '1.5px solid var(--outline)', background: 'var(--card)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em', cursor: 'pointer', flexShrink: 0 }}>No</button>
                   </div>
                 ))}
               </div>
             )}
 
-            <p className="on-paper" style={{ ...label, margin: '22px 0 10px' }}>Waiting on them</p>
+            <p style={{ ...label, margin: '22px 0 10px' }}>Waiting on them</p>
             {sentRequests.length === 0 ? (
-              <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>
+              <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginBottom: '8px' }}>
                 You haven't asked anyone yet.
               </p>
             ) : (
               <div data-crumb-private="requests you sent" style={listCard}>
                 {sentRequests.map((r, i) => (
                   <div key={r.requestId} style={row(i === sentRequests.length - 1)}>
-                    {avatar()}
+                    {avatar(i)}
                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
                     </span>
-                    <span style={{ fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', background: 'var(--light-blush)', borderRadius: '10px', padding: '4px 10px' }}>Asked</span>
+                    <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.2))' }}>
+                      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: TAPE_CREAM, fontSize: '11px' }}>Asked</span>
+                    </span>
                   </div>
                 ))}
               </div>
@@ -408,8 +431,8 @@ export default function ConnectionsPage() {
           </>
         )}
 
-        {/* Friends, still sorted by whose birthday is next — the caption that
-            said so is gone (Emerald, Oct 24) */}
+        {/* Friends, sorted by whose birthday is next — the tape label says so
+            again, straight from q-ts.html */}
 
         {tab === 'qts' && (loading ? (
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', padding: '20px 0' }}>Fetching your people…</p>
@@ -418,62 +441,73 @@ export default function ConnectionsPage() {
             {query.length >= 2 ? 'No QTs match that.' : 'No QTs yet. Search for someone above, or send an invite.'}
           </p>
         ) : (
-          <div data-crumb-private="your QT list" style={{ ...listCard, marginTop: '10px' }}>
-            {shownConnections.map((c, i) => {
-              const d = dateFor(c.displayName)
-              const bMonth = c.birthdayMonth ?? d?.month ?? null
-              const bDay = c.birthdayDay ?? d?.day ?? null
-              return (
-                /* two buttons side by side, not one inside the other: a
-                   control nested in a control confuses screen readers and
-                   fails WCAG 4.1.2 (Emerald, Oct 30) */
-                <div key={c.id} style={{ ...row(i === shownConnections.length - 1) }}>
-                  <button
-                    onClick={() => navigate(`/profile/${c.username}`)}
-                    style={{
-                      flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px',
-                      border: 'none', background: 'none', padding: 0, cursor: 'pointer', textAlign: 'left',
-                      textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-                    }}
-                  >
-                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>{c.displayName}</span>
-                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>
-                      {bMonth && bDay ? `${MONTHS[bMonth - 1]} ${bDay}` : `@${c.username}`}
-                    </span>
-                  </button>
-                  <button
-                    aria-label={`Send ${c.displayName.split(' ')[0]} a little somethin'`}
-                    onClick={() => navigate(`/send?toId=${c.id}&toName=${encodeURIComponent(c.displayName)}`)}
-                    style={{
-                      flexShrink: 0, minWidth: '46px', height: '36px', display: 'flex',
-                      alignItems: 'center', justifyContent: 'center', gap: '3px', cursor: 'pointer',
-                      border: 'none', background: 'none', padding: 0,
-                    }}
-                  >
-                    <img src="/brand/wax_heart.png" alt="" style={{ width: '26px', height: 'auto' }} />
-                    <svg aria-hidden width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round">
-                      <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
-                    </svg>
-                  </button>
-                </div>
-              )
-            })}
-          </div>
+          <>
+            <span style={{ display: 'inline-flex', marginTop: '6px', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: TAPE_CREAM, fontSize: '11px' }}>SORTED BY WHOSE BIRTHDAY IS NEXT</span>
+            </span>
+            <div data-crumb-private="your QT list" style={{ ...listCard, marginTop: '8px' }}>
+              {shownConnections.map((c, i) => {
+                const d = dateFor(c.displayName)
+                const bMonth = c.birthdayMonth ?? d?.month ?? null
+                const bDay = c.birthdayDay ?? d?.day ?? null
+                const days = bMonth && bDay ? daysUntil(bMonth, bDay) : null
+                return (
+                  /* two buttons side by side, not one inside the other: a
+                     control nested in a control confuses screen readers and
+                     fails WCAG 4.1.2 (Emerald, Oct 30) */
+                  <div key={c.id} style={{ ...row(i === shownConnections.length - 1) }}>
+                    <button
+                      onClick={() => navigate(`/profile/${c.username}`)}
+                      className="qn-row"
+                      style={{
+                        flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '12px',
+                        border: 'none', background: 'none', padding: 0, cursor: 'pointer', textAlign: 'left',
+                        textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+                      }}
+                    >
+                      {avatar(i)}
+                      <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>{c.displayName}</span>
+                        <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)' }}>
+                          {bMonth && bDay ? `${MONTHS[bMonth - 1]} ${bDay}` : `@${c.username}`}
+                        </span>
+                      </span>
+                    </button>
+                    {days !== null && days !== Infinity && chip(days)}
+                    <button
+                      aria-label={`Send ${c.displayName.split(' ')[0]} a little somethin'`}
+                      onClick={() => navigate(`/send?toId=${c.id}&toName=${encodeURIComponent(c.displayName)}`)}
+                      style={{
+                        flexShrink: 0, minWidth: '46px', height: '36px', display: 'flex',
+                        alignItems: 'center', justifyContent: 'center', gap: '3px', cursor: 'pointer',
+                        border: 'none', background: 'none', padding: 0,
+                      }}
+                    >
+                      <img src="/brand/wax_heart.png" alt="" style={{ width: '26px', height: 'auto' }} />
+                      <svg aria-hidden width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round">
+                        <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
+                      </svg>
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+          </>
         ))}
 
         </div>
 
         {/* Privacy */}
-        <div style={{ marginTop: '22px', padding: '14px 16px', borderRadius: '18px', background: 'var(--card)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <div style={{ marginTop: '22px', padding: '14px 16px', borderRadius: '18px', background: 'var(--white)', border: '1.5px solid var(--outline)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           <div>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700 }}>Who sees your sends</div>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>
               {user?.isPrivate ? 'Private: your sends stay off feeds.' : 'Public: your sends show on QT feeds. Messages are never shown.'}
             </div>
           </div>
-          <span style={{ display: 'flex', padding: '3px', borderRadius: '10px', background: 'var(--light-blush)', flexShrink: 0 }}>
-            <button onClick={() => user?.isPrivate || togglePrivacy()} style={{ height: '32px', padding: '0 12px', border: 'none', borderRadius: '8px', background: user?.isPrivate ? 'var(--card)' : 'transparent', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)', cursor: 'pointer' }}>Private</button>
-            <button onClick={() => user?.isPrivate && togglePrivacy()} style={{ height: '32px', padding: '0 12px', border: 'none', borderRadius: '8px', background: user?.isPrivate ? 'transparent' : 'var(--card)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)', cursor: 'pointer' }}>Public</button>
+          <span style={{ display: 'flex', padding: '3px', borderRadius: '12px', border: '1.5px solid var(--outline)', background: 'var(--selected-fill)', flexShrink: 0 }}>
+            <button onClick={() => user?.isPrivate || togglePrivacy()} style={{ height: '32px', padding: '0 12px', border: 'none', borderRadius: '9px', background: user?.isPrivate ? 'var(--btn)' : 'transparent', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)', cursor: 'pointer' }}>Private</button>
+            <button onClick={() => user?.isPrivate && togglePrivacy()} style={{ height: '32px', padding: '0 12px', border: 'none', borderRadius: '9px', background: user?.isPrivate ? 'transparent' : 'var(--btn)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)', cursor: 'pointer' }}>Public</button>
           </span>
         </div>
       </div>

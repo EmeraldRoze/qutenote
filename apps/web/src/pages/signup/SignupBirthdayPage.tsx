@@ -4,19 +4,33 @@ import { clearSetupNext } from '../../lib/postAuthRoute'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
-import QEmoji from '../../components/QEmoji'
-import TwinklingCake from '../../components/TwinklingCake'
 import QIcon from '../../components/QIcon'
 
-// Sign-up: birthday — screen 05 of the Oct 15 2026 redesign. Month, day and
-// year on a scroll wheel (plain scroll-snap columns, no external deps).
-// Birthday is OPTIONAL: SAVE MY BIRTHDAY saves via PUT /users/me, and
-// "Skip for now" goes straight home.
+// Sign-up: birthday — Torn Paper redesign (Nov 30 2026, screens/birthday.html).
+// The cake level with the back button, one torn sheet holding the headline
+// and the scroll wheel (the chosen row sits between two dashed lines), the
+// mailbox reminder card with its slate shadow, SAVE MY BIRTHDAY tape and
+// "Skip for now" at the bottom. Month, day and year on a scroll wheel
+// (plain scroll-snap columns, no external deps). Birthday is OPTIONAL:
+// SAVE MY BIRTHDAY saves via PUT /users/me, and "Skip for now" goes home.
 
-const ROW = 36 // one notebook-ruling line per wheel row
+const ROW = 36
+
+const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 
 const col: React.CSSProperties = {
-  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 24px', boxSizing: 'border-box',
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
+}
+const backBtn: React.CSSProperties = {
+  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
+  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const tapeBtn: React.CSSProperties = {
+  border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
+  cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
+  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -25,7 +39,7 @@ const YEARS = Array.from({ length: 101 }, (_, i) => THIS_YEAR - 100 + i) // olde
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
 
 // One scroll-snap column of the wheel. The chosen row is whichever row sits
-// under the highlight band at the center; styling fades rows by distance.
+// between the dashed lines at the center; styling fades rows by distance.
 function WheelColumn({ items, index, onChange, flex }: {
   items: (string | number)[]
   index: number
@@ -64,9 +78,9 @@ function WheelColumn({ items, index, onChange, flex }: {
           <div key={String(it)} style={{
             height: `${ROW}px`, display: 'flex', alignItems: 'center', justifyContent: 'center',
             scrollSnapAlign: 'center',
-            fontSize: d === 0 ? '20px' : d === 1 ? '17px' : '15px',
+            fontSize: d === 0 ? '20px' : d === 1 ? '16px' : '14px',
             fontWeight: d === 0 ? 700 : 400,
-            opacity: d === 0 ? 1 : d === 1 ? 0.45 : 0.2,
+            opacity: d === 0 ? 1 : d === 1 ? 0.5 : 0.25,
           }}>
             {it}
           </div>
@@ -107,91 +121,98 @@ export default function SignupBirthdayPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
       <style>{`.qn-wheel::-webkit-scrollbar{display:none}`}</style>
 
-      {/* Title band — 324px, still a multiple of 36 so the ruling keeps its
-          rhythm; it grew to hold the big cake (Emerald, Oct 24). */}
-      <header className="title-band" style={{
-        height: '324px', boxSizing: 'border-box', flex: 'none',
-        paddingTop: 'max(calc(54px - env(safe-area-inset-top)), 0px)',
-      }}>
-        <div style={col}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <button onClick={() => navigate(-1)} aria-label="Back" style={{
-              width: '44px', height: '44px', borderRadius: '50%', background: 'var(--light-blush)',
-              border: 'none', cursor: 'pointer', color: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <QIcon name="chevron-left" size={18} />
-            </button>
-          </div>
-          <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h1 style={{
-              margin: 0, flex: 1, minWidth: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
-              fontSize: '26px', lineHeight: '36px', letterSpacing: '-0.02em',
-            }}>
-              When can we celebrate you?
-            </h1>
-            <TwinklingCake size={192} style={{ transform: 'rotate(-6deg)' }} />
+      <div style={{ ...col, position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
+        <header style={{
+          height: '108px', boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
+          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
+        }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={backBtn}>
+            <QIcon name="chevron-left" size={18} />
+          </button>
+          <div />
+          <div />
+        </header>
+        {/* the cake: centered, level with the back button */}
+        <img
+          className="tn-obj" src="/tn/cake-4.png" alt="" aria-hidden="true"
+          style={{
+            position: 'absolute', zIndex: 5, left: '50%', top: `calc(${HEADER_PAD} + 19px)`,
+            transform: 'translate(-50%, -50%)', width: '112px', height: '109px',
+          }}
+        />
+
+        <div style={{ position: 'relative', marginTop: '38px' }}>
+          <div style={{
+            position: 'relative', flex: 'none',
+            filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+          }}>
+            <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <h1 style={{
+                margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
+                fontSize: '27px', lineHeight: 1.2, letterSpacing: '-0.01em',
+              }}>
+                When can we <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>celebrate</span> you?
+              </h1>
+              <div style={{ height: '10px', flex: 'none' }} />
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5 }}>
+                Some birthday wishes deserve to be held.
+              </p>
+              <div style={{ height: '10px', flex: 'none' }} />
+
+              <div role="group" aria-label="Birthday" style={{ position: 'relative', display: 'flex', gap: '4px', padding: '6px 0' }}>
+                {/* The chosen row sits between two dashed lines */}
+                <span aria-hidden style={{
+                  position: 'absolute', left: 0, right: 0, top: `${6 + ROW * 2}px`, height: `${ROW}px`,
+                  borderTop: '1.5px dashed #B4897A', borderBottom: '1.5px dashed #B4897A', boxSizing: 'border-box',
+                }} />
+                <WheelColumn items={MONTHS} index={monthIdx} onChange={setMonthIdx} flex={1.6} />
+                <WheelColumn items={DAYS} index={dayIdx} onChange={setDayIdx} flex={0.7} />
+                <WheelColumn items={YEARS} index={yearIdx} onChange={setYearIdx} flex={1} />
+              </div>
+            </div>
           </div>
         </div>
-      </header>
 
-      <div style={{ ...col, flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '40px' }}>
-        <p style={{ margin: '18px 0 0', fontSize: '15px', lineHeight: '18px', color: 'var(--ink)' }}>
-          Some birthday wishes deserve to be held.
-        </p>
-
-        <div role="group" aria-label="Birthday" style={{
-          marginTop: '20px', position: 'relative', background: 'var(--card)',
-          border: '1.5px solid var(--outline)', borderRadius: '18px', padding: '8px 10px', display: 'flex', gap: '4px',
-        }}>
-          {/* The highlight band behind the chosen row */}
-          <span aria-hidden style={{
-            position: 'absolute', left: '8px', right: '8px', top: `${8 + ROW * 2}px`, height: `${ROW}px`,
-            borderRadius: '12px', background: 'var(--selected-fill)', border: '1.5px solid var(--outline)', boxSizing: 'border-box',
-          }} />
-          <WheelColumn items={MONTHS} index={monthIdx} onChange={setMonthIdx} flex={1.6} />
-          <WheelColumn items={DAYS} index={dayIdx} onChange={setDayIdx} flex={0.8} />
-          <WheelColumn items={YEARS} index={yearIdx} onChange={setYearIdx} flex={1} />
-        </div>
-
-        <div className="qn-stamp" style={{
-          marginTop: '14px', background: 'transparent', border: '10px solid transparent',
-          borderRadius: '16px', padding: '14px 6px', display: 'flex', alignItems: 'center', gap: '12px',
-        }}>
-          <QEmoji name="mailbox" size={46} style={{ flex: 'none' }} />
-          {/* the two sentences each get their own line, so the second "A"
-              never dangles at the end of the first (Emerald, Oct 25) */}
-          <p style={{ margin: 0, fontSize: '14px', lineHeight: '18px', whiteSpace: 'pre-line' }}>
-            {'A little reminder for your QTs.\nA little magic for your mailbox.'}
-          </p>
+        <div style={{ height: '20px', flex: 'none' }} />
+        <div style={{ padding: '0 10px' }}>
+          <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', boxShadow: '5px 5px 0 #495F68' }}>
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <img src="/tn/mailbox-2.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
+              {/* the two sentences each get their own line, so the second "A"
+                  never dangles at the end of the first (Emerald, Oct 25) */}
+              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
+                {'A little reminder for your QTs.\nA little magic for your mailbox.'}
+              </p>
+            </div>
+          </div>
         </div>
 
         {error && (
-          <div style={{ background: 'var(--error-pale)', border: '1px solid var(--error)', color: 'var(--error)', borderRadius: '10px', padding: '12px 16px', marginTop: '14px', fontSize: '14px' }}>
+          <div style={{
+            margin: '14px 0 0', padding: '10px 12px', background: 'var(--error-pale)',
+            border: '1.5px solid var(--error)', color: 'var(--error)', fontSize: '14px', lineHeight: 1.4,
+          }}>
             {error}
           </div>
         )}
 
-        <div style={{ marginTop: 'auto', paddingTop: '24px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <button
-            onClick={save}
-            disabled={saving}
-            style={{
-              height: '56px', borderRadius: '28px', border: '2px solid #B4897A', boxSizing: 'border-box',
-              cursor: saving ? 'not-allowed' : 'pointer',
-              background: saving ? 'var(--light-blush)' : 'var(--btn)', color: 'var(--ink)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, letterSpacing: '0.08em',
-            }}
-          >
-            {saving ? 'SAVING…' : 'SAVE MY BIRTHDAY'}
+        <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+          <button onClick={save} disabled={saving} style={{ ...tapeBtn, cursor: saving ? 'not-allowed' : 'pointer' }}>
+            <span className="tn-tape" style={{
+              height: '56px', padding: '0 26px', fontSize: '15px',
+              backgroundColor: saving ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
+            }}>
+              {saving ? 'SAVING…' : 'SAVE MY BIRTHDAY'}
+            </span>
           </button>
           <button
             onClick={() => { clearSetupNext(); navigate('/home') }}
             style={{
               minHeight: '44px', border: 'none', background: 'transparent', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)',
-              fontWeight: 400, textTransform: 'none', letterSpacing: 0,
+              fontFamily: 'inherit', fontSize: '15px', color: 'var(--ink)',
+              fontWeight: 700, textTransform: 'none', letterSpacing: 0,
             }}
           >
             Skip for now

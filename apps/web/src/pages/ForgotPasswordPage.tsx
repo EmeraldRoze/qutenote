@@ -1,10 +1,35 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import QEmoji from '../components/QEmoji'
-import Logo from '../components/Logo'
+import QIcon from '../components/QIcon'
+
+// Forgot password — Torn Paper redesign (Nov 30 2026, screens/forgot.html).
+// Back button with the mailbox level with it, one torn sheet asking for the
+// email, a full-width SEND RESET LINK tape at the bottom. The sent state
+// swaps the sheet copy for "Check your email".
+
+const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
+
+const col: React.CSSProperties = {
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
+}
+const backBtn: React.CSSProperties = {
+  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
+  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const fieldTag: React.CSSProperties = {
+  fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
+}
+const tapeBtn: React.CSSProperties = {
+  border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
+  cursor: 'pointer', fontFamily: 'inherit', width: '100%',
+  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
 
 export default function ForgotPasswordPage() {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
@@ -25,98 +50,110 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'var(--cream)' }}>
-      <div className="w-full max-w-md">
-
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '-24px', marginBottom: '34px' }}>
-          <Logo height={40} style={{ margin: '0 auto' }} />
-        </div>
-
-        <div style={{
-          background: 'var(--card)',
-          borderRadius: '28px',
-          border: '1.5px solid var(--outline)',
-          boxShadow: 'var(--shadow-card)',
-          padding: '36px 32px',
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+      <div style={{ ...col, position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
+        <header style={{
+          height: '108px', boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
+          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
-          {sent ? (
-            <>
-              <div style={{ textAlign: 'center', marginBottom: '16px' }}><QEmoji name="envelope" size={44} /></div>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 300, color: 'var(--ink)', marginBottom: '12px', textAlign: 'center' }}>
-                Check your email
-              </h2>
-              <p style={{ fontSize: '14px', color: 'var(--ink-mid)', lineHeight: '18px', textAlign: 'center', marginBottom: '24px' }}>
-                If that email is in our system, we sent you a link to reset your password. It expires in 1 hour.
-              </p>
-              <Link
-                to="/login"
-                style={{
-                  display: 'block', textAlign: 'center', fontSize: '14px',
-                  color: 'var(--ink)', fontWeight: 700,
-                }}
-              >
-                Back to login
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 300, color: 'var(--ink)', marginBottom: '8px' }}>
-                Forgot your password?
-              </h2>
-              <p style={{ fontSize: '14px', color: 'var(--ink-mid)', lineHeight: '18px', marginBottom: '24px' }}>
-                Enter your email and we'll send you a link to reset it.
-              </p>
+          <button onClick={() => navigate('/login')} aria-label="Back" style={backBtn}>
+            <QIcon name="chevron-left" size={18} />
+          </button>
+          <div />
+          <div />
+        </header>
+        {/* the mailbox: centered, level with the back button */}
+        <img
+          className="tn-obj" src="/tn/mailbox-2.png" alt="" aria-hidden="true"
+          style={{
+            position: 'absolute', zIndex: 5, left: '50%', top: `calc(${HEADER_PAD} + 27px)`,
+            transform: 'translate(-50%, -50%)', width: '100px', height: 'auto',
+          }}
+        />
 
-              {error && (
-                <div style={{ background: 'var(--error-pale)', border: '1px solid var(--error)', color: 'var(--error)', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', fontSize: '14px' }}>
-                  {error}
-                </div>
-              )}
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+          <div style={{ position: 'relative', marginTop: '38px' }}>
+            <div style={{
+              position: 'relative', flex: 'none',
+              filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+            }}>
+              <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+              <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+                {sent ? (
+                  <>
+                    <h1 style={{
+                      margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
+                      fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em',
+                    }}>
+                      Check your <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>email</span>
+                    </h1>
+                    <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, marginTop: '8px' }}>
+                      If that email is in our system, we sent you a link to reset your password. It expires in 1 hour.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h1 style={{
+                      margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
+                      fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em',
+                    }}>
+                      Forgot your <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>password</span>?
+                    </h1>
+                    <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, marginTop: '8px' }}>
+                      No stress. It happens to the best QTs.
+                    </p>
+                    <div style={{ height: '6px', flex: 'none' }} />
+                    <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5 }}>
+                      Enter your email and we&rsquo;ll send you a link to reset it.
+                    </p>
+                    <div style={{ height: '6px', flex: 'none' }} />
 
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: 'var(--ink)', marginBottom: '6px' }}>Email</label>
-                  <input
-                    type="email"
-                    placeholder="you@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    style={{
-                      width: '100%', padding: '11px 16px', fontSize: '16px',
-                      borderRadius: '10px', border: '1.5px solid #B4897A',
-                      background: 'var(--card)', color: 'var(--ink)',
-                      outline: 'none', fontFamily: 'var(--font-body)',
-                    }}
-                    onFocus={e => { e.target.style.borderColor = 'var(--ink)'; e.target.style.boxShadow = 'var(--shadow-input)' }}
-                    onBlur={e => { e.target.style.borderColor = '#B4897A'; e.target.style.boxShadow = 'none' }}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  style={{
-                    width: '100%', height: '56px', fontSize: '15px', fontWeight: 700, letterSpacing: '0.08em',
-                    borderRadius: '28px', border: '2px solid #B4897A', boxSizing: 'border-box',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    background: loading ? 'var(--light-blush)' : 'var(--btn)',
-                    color: 'var(--ink)', boxShadow: loading ? 'none' : 'var(--shadow-button)',
-                    fontFamily: 'var(--font-body)', marginTop: '4px',
-                    transition: 'background 0.15s',
-                  }}
-                >
-                  {loading ? 'SENDING...' : 'SEND RESET LINK'}
-                </button>
-              </form>
+                    {error && (
+                      <div style={{
+                        margin: '8px 0 0', padding: '10px 12px', background: 'var(--error-pale)',
+                        border: '1.5px solid var(--error)', color: 'var(--error)', fontSize: '14px', lineHeight: 1.4,
+                      }}>
+                        {error}
+                      </div>
+                    )}
 
-              <p style={{ textAlign: 'center', fontSize: '14px', color: 'var(--ink-mid)', marginTop: '24px' }}>
-                <Link to="/login" style={{ color: 'var(--ink)', fontWeight: 700 }}>
-                  Back to login
-                </Link>
-              </p>
-            </>
-          )}
-        </div>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0' }}>
+                      <span style={fieldTag}>Email</span>
+                      <input
+                        type="email" placeholder="you@email.com" autoComplete="email" required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        style={{
+                          border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
+                          fontFamily: 'inherit', fontSize: '17px', color: 'var(--ink)',
+                        }}
+                      />
+                    </label>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {!sent && (
+              <button type="submit" disabled={loading} style={{ ...tapeBtn, cursor: loading ? 'not-allowed' : 'pointer' }}>
+                <span className="tn-tape" style={{
+                  height: '56px', padding: '0 18px', fontSize: '15px', flex: 1,
+                  backgroundColor: loading ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
+                }}>
+                  {loading ? 'SENDING…' : 'SEND RESET LINK'}
+                </span>
+              </button>
+            )}
+            <Link to="/login" style={{
+              alignSelf: 'center', minHeight: '44px', display: 'flex', alignItems: 'center',
+              fontSize: '14px', fontWeight: 700, color: 'var(--ink)', textDecoration: 'none',
+            }}>
+              Back to login
+            </Link>
+          </div>
+        </form>
       </div>
     </div>
   )

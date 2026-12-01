@@ -2,25 +2,28 @@ import { useNavigate } from 'react-router-dom'
 import { encodeSecret, SECRET_FONT_FAMILY } from '../lib/secret'
 import FlowerText from '../components/FlowerText'
 import flowerGlyphs from '../lib/flowerGlyphs.json'
-import QIcon from '../components/QIcon'
 
-// The decoder key for Emerald's Secret Language: the full alphabet, the
-// vowel rules, and the standalone words — pretty enough to screenshot and
-// share with someone who just got a mysterious postcard.
+// The decoder key for Emerald's Secret Language — Torn Paper redesign
+// (screens/secret-language.html). The shush face leans on the scrap title,
+// the alphabet sits in little white paper cells, and the vowel rules get the
+// screen's one torn sheet. The Flower Language key keeps living below in the
+// same paper voice.
 
 const ROW1 = 'abcdefghijklm'.split('')
 const ROW2 = 'nopqrstuvwxyz'.split('')
+
+const cellStyle: React.CSSProperties = {
+  background: '#FFFDF8', boxShadow: '0 1px 2px rgba(74,36,36,.22), 0 4px 8px rgba(74,36,36,.1)',
+  display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 0 6px',
+}
 
 export default function SecretKeyPage() {
   const navigate = useNavigate()
 
   const cell = (ch: string) => (
-    <div key={ch} style={{
-      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
-      background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '12px', padding: '8px 2px 4px',
-    }}>
-      <span style={{ fontFamily: SECRET_FONT_FAMILY, fontSize: '30px', lineHeight: '44px', color: 'var(--ink)' }}>{ch}</span>
-      <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, color: 'var(--ink-mid)', textTransform: 'uppercase' }}>{ch}</span>
+    <div key={ch} style={cellStyle}>
+      <span style={{ fontFamily: SECRET_FONT_FAMILY, fontSize: '30px', lineHeight: '46px', color: '#4A2424' }}>{ch}</span>
+      <b style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: '#4A2424', textTransform: 'uppercase' }}>{ch}</b>
     </div>
   )
 
@@ -31,84 +34,99 @@ export default function SecretKeyPage() {
     const g = (flowerGlyphs as { letters: Record<string, { w: number; h: number }> }).letters[ch]
     if (!g) return null
     return (
-      <div key={`f-${ch}`} style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
-        background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '12px', padding: '8px 2px 4px',
-      }}>
+      <div key={`f-${ch}`} style={cellStyle}>
         <img src={`/flower/${ch}.png`} alt="" style={{ height: '44px', width: 'auto', objectFit: 'contain', filter: 'grayscale(1)' }} />
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, color: 'var(--ink-mid)', textTransform: 'uppercase' }}>{ch}</span>
+        <b style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: '#4A2424', textTransform: 'uppercase' }}>{ch}</b>
       </div>
     )
   }
 
   const example = (word: string) => (
     <div key={word} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-      <span style={{ fontFamily: SECRET_FONT_FAMILY, fontSize: '34px', lineHeight: '64px', color: 'var(--ink)' }}>{encodeSecret(word)}</span>
-      <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>{word}</span>
+      <span style={{ fontFamily: SECRET_FONT_FAMILY, fontSize: '34px', lineHeight: '64px', color: '#4A2424' }}>{encodeSecret(word)}</span>
+      <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#8C6A60' }}>{word}</span>
     </div>
   )
 
   return (
-    <div style={{ minHeight: '100vh', paddingBottom: '60px' }}>
-      {/* ON THE RULING (Emerald, Nov 18): text sits on an 18px rhythm so two
-          lines fall between each pair of ruled lines. This header used to be
-          73px tall (14 + 44 + 14 + a 1px border) and the body then added 24,
-          which is 97 — seven pixels off the grid, so every other line came
-          out struck through. 72 here and 36 below keeps the count a multiple
-          of 18 all the way down to the first paragraph. */}
-      <nav style={{ height: '72px', boxSizing: 'border-box', background: 'var(--cream)', borderBottom: '1px solid var(--stone)', padding: '0 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <button onClick={() => navigate(-1)} aria-label="Back" style={{
-          width: '44px', height: '44px', borderRadius: '50%', background: '#E3D5CC',
-          border: 'none', cursor: 'pointer', color: '#4A2424', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <QIcon name="chevron-left" size={18} />
-        </button>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 300, color: 'var(--ink)' }}>The Secret Language</span>
-      </nav>
+    <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 60px', display: 'flex', flexDirection: 'column', flex: 1 }}>
 
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '36px 20px' }}>
-        <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink-mid)', lineHeight: '18px', margin: '0 0 18px' }}>
-          Cards written with the Secret 🤫 pen use this alphabet. Decode by hand with the key below — or just reply in it and start a very qute conspiracy.
+        {/* Header: back circle */}
+        <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={{
+            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
+            border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+          }}>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'center' }} />
+          <div style={{ minWidth: '44px' }} />
+        </div>
+
+        {/* Scrap title with the shush face leaning in */}
+        <div style={{ position: 'relative', paddingRight: '78px', width: '235px', boxSizing: 'content-box' }}>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+            The secret <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>language</span>
+          </h1>
+          <img className="tn-obj" src="/tn/shush-face.png" alt="" style={{ position: 'absolute', width: '70px', height: 'auto', zIndex: 3, right: 0, top: '-8px' }} />
+        </div>
+
+        <div style={{ height: '14px', flex: 'none' }} />
+        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>
+          Cards written with the Secret pen use this alphabet. Decode by hand with the key below, or just reply in it and start a very qute conspiracy.
         </p>
+        <div style={{ height: '20px', flex: 'none' }} />
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px' }}>
+        {/* The alphabet key, A to Z */}
+        <div role="img" aria-label="Secret alphabet key, A to Z" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '8px 6px' }}>
           {ROW1.map(cell)}
           {ROW2.map(cell)}
         </div>
 
-        <div style={{ marginTop: '22px', background: '#F4ECE6', border: '2px dashed #B4897A', borderRadius: '16px', padding: '14px 16px' }}>
-          <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>The vowel rules</p>
-          <ul style={{ margin: '8px 0 0', paddingLeft: '18px', fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)', lineHeight: '18px' }}>
-            <li>a, e, i and u tuck <strong>under</strong> the letter before them</li>
-            <li>o floats <strong>over</strong> the letter before it</li>
-            <li>a word that starts with a vowel tucks it under the <strong>next</strong> letter</li>
-            <li>double vowels stack outward in order</li>
-            <li>the words “I” and “a” get their own tall marks</li>
-          </ul>
+        <div style={{ height: '26px', flex: 'none' }} />
+
+        {/* The vowel rules: the screen's one torn sheet */}
+        <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+          <div aria-hidden="true" className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px' }} />
+          <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+            <span style={{ display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>THE VOWEL RULES</span>
+            </span>
+            <div style={{ height: '8px', flex: 'none' }} />
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #B4897A', color: '#4A2424' }}>a, e, i and u tuck <b>under</b> the letter before them</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #B4897A', color: '#4A2424' }}>o floats <b>over</b> the letter before it</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #B4897A', color: '#4A2424' }}>a word that starts with a vowel tucks it under the <b>next</b> letter</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #B4897A', color: '#4A2424' }}>double vowels stack outward in order</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>the words “I” and “a” get their own tall marks</p>
+          </div>
         </div>
 
-        <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: '10px', background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '16px', padding: '14px' }}>
+        {/* Worked examples, in a white paper box */}
+        <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: '10px', background: '#FFFDF8', boxShadow: '0 1px 2px rgba(74,36,36,.22), 0 4px 8px rgba(74,36,36,.1)', padding: '14px' }}>
           {['love', 'amy', 'zoo', 'I', 'a'].map(example)}
         </div>
 
         {/* The Flower Language, same page */}
-        <h2 className="on-paper" style={{ margin: '34px 0 0', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>
+        <h2 style={{ margin: '34px 0 0', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#4A2424' }}>
           The Flower Language
         </h2>
-        <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink-mid)', lineHeight: '18px', margin: '8px 0 18px' }}>
+        <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#4A2424', lineHeight: 1.5, margin: '8px 0 18px' }}>
           Cards written with the Flowers 🌷 pen say it in blooms. Every letter is a flower, and a word gathers into one tied bouquet you read left to right.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '8px 6px' }}>
           {ROW1.map(flowerCell)}
           {ROW2.map(flowerCell)}
         </div>
 
-        <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: '18px', background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '16px', padding: '18px 14px' }}>
+        <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: '18px', background: '#FFFDF8', boxShadow: '0 1px 2px rgba(74,36,36,.22), 0 4px 8px rgba(74,36,36,.1)', padding: '18px 14px' }}>
           {['love', 'hug'].map((w) => (
             <div key={`fx-${w}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
               <FlowerText text={w} size={58} />
-              <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>{w}</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#8C6A60' }}>{w}</span>
             </div>
           ))}
         </div>

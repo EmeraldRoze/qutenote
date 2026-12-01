@@ -9,12 +9,54 @@ import { segmentWord, toGlyphSpace } from '../lib/handwriting/segment'
 import { WEB_BUILD } from '../lib/buildGuard'
 import { fetchHandwritingProgress, saveHandwritingProgress } from '../lib/handwriting/api'
 import DragSheet from '../components/DragSheet'
-import QIcon from '../components/QIcon'
 
 // Teach-your-handwriting, word edition (Emerald's Oct 17 idea): people write
 // whole little words so their letters come out of real flow instead of stiff
 // one-at-a-time drawing. The app slices each word into letters, shows the
 // slice for approval, and a touch-up mode lets you redo any single letter.
+// Torn Paper redesign (screens/handwriting.html + handwriting-practice.html):
+// the writing pad lives on the screen's one torn sheet, actions are tape
+// strips, and captured words sit on little white paper scraps.
+
+/* ── Torn-paper furniture shared by every screen here ── */
+
+const backBtnStyle: React.CSSProperties = {
+  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
+  border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const backChevron = (
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+)
+
+function TnHeader({ onBack, center }: { onBack: () => void; center?: React.ReactNode }) {
+  return (
+    <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
+      <button onClick={onBack} aria-label="Back" style={backBtnStyle}>{backChevron}</button>
+      <div style={{ display: 'flex', justifyContent: 'center' }}>{center}</div>
+      <div style={{ minWidth: '44px' }} />
+    </div>
+  )
+}
+
+function TapeButton({ label, yellow, onClick, disabled, flex }: {
+  label: string; yellow?: boolean; onClick: () => void; disabled?: boolean; flex?: boolean
+}) {
+  return (
+    <button onClick={onClick} disabled={disabled} style={{
+      flex: flex ? 1 : undefined, border: 0, background: 'transparent', padding: 0,
+      display: 'flex', minHeight: '44px', cursor: disabled ? 'default' : 'pointer',
+      opacity: disabled ? 0.5 : 1,
+      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+    }}>
+      <span className="tn-tape" style={{
+        height: '56px', padding: '0 18px', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)',
+        backgroundColor: yellow ? 'rgba(238,252,78,.93)' : 'rgba(251,247,239,.95)',
+      }}>{label}</span>
+    </button>
+  )
+}
 
 /* ── Shared ink-drawing helpers ── */
 
@@ -90,8 +132,10 @@ function WordCanvas({ strokes, onDraw }: { strokes: Stroke[]; onDraw: (s: Stroke
     <canvas
       ref={canvasRef}
       style={{
-        width: '100%', aspectRatio: `${WORD_W} / ${WORD_H}`, borderRadius: '20px',
-        background: '#FBF8F3', border: '1.5px solid #B4897A', touchAction: 'none', display: 'block',
+        // The pad IS the torn sheet now: the sheet behind supplies the paper,
+        // the canvas only carries the ink and the dashed guides.
+        width: '100%', aspectRatio: `${WORD_W} / ${WORD_H}`, borderRadius: 0,
+        background: 'transparent', border: 'none', touchAction: 'none', display: 'block',
       }}
       onPointerDown={(e) => {
         e.preventDefault()
@@ -122,10 +166,11 @@ function WordCanvas({ strokes, onDraw }: { strokes: Stroke[]; onDraw: (s: Stroke
 
 /* ── Word flow: write a word, pause, it slices and glides on — hands-free ── */
 
-function WordFlow({ session, onSaved, glyphs }: {
+function WordFlow({ session, onSaved, glyphs, onBack }: {
   session: WordSession
   glyphs: GlyphStrokes
   onSaved: (merged: GlyphStrokes) => void
+  onBack: () => void
 }) {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -215,19 +260,39 @@ function WordFlow({ session, onSaved, glyphs }: {
   }
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', padding: '20px 20px 60px', textAlign: 'center' }}>
-      <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-mid)', margin: 0 }}>
-        {session.label} · {index + 1} of {session.words.length}
-      </p>
-      <h1 style={{ fontFamily: 'var(--font-display)', fontSize: isSingleMark ? '56px' : '44px', fontWeight: 300, color: 'var(--ink)', margin: '6px 0 2px' }}>
+    <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+      {/* Header: back circle + the session tape, level with it */}
+      <TnHeader
+        onBack={onBack}
+        center={(
+          <span style={{ display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+            <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
+              {session.label} · {index + 1} of {session.words.length}
+            </span>
+          </span>
+        )}
+      />
+      <div style={{ height: '6px', flex: 'none' }} />
+
+      <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: isSingleMark || word.length <= 5 ? '64px' : '44px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#4A2424' }}>
         {word}
       </h1>
-      <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)', margin: '0 0 14px' }}>
+      <div style={{ height: '8px', flex: 'none' }} />
+      <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#4A2424' }}>
         {isSingleMark ? charName(session.key, word) : 'Write the whole word in one go, like you normally would.'}
       </p>
+      <div style={{ height: '22px', flex: 'none' }} />
 
-      <WordCanvas strokes={strokes} onDraw={onDraw} />
-      <p style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', marginTop: '8px', minHeight: '18px' }}>
+      {/* The writing pad: the screen's one torn sheet */}
+      <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+        <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+        <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '10px 18px' }}>
+          <WordCanvas strokes={strokes} onDraw={onDraw} />
+        </div>
+      </div>
+
+      <div style={{ height: '16px', flex: 'none' }} />
+      <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, textAlign: 'center', padding: '0 10px', minHeight: '20px', color: '#4A2424' }}>
         {saving
           ? 'Saving…'
           : retryNote
@@ -241,27 +306,14 @@ function WordFlow({ session, onSaved, glyphs }: {
                 : 'Sit the word on the dashed line. Flow is good, that is the whole point.'}
       </p>
 
-      {error && <p style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--error)', marginTop: '12px' }}>{error}</p>}
+      {error && <p style={{ margin: '12px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', fontWeight: 700, textAlign: 'center', color: 'var(--error)' }}>{error}</p>}
 
-      <div style={{ display: 'flex', gap: '10px', marginTop: '18px', justifyContent: 'center' }}>
-        <button onClick={() => { disarm(); setStrokes([]) }} disabled={!strokes.length || saving}
-          style={{
-            height: '48px', borderRadius: '24px', border: 'none', cursor: 'pointer', padding: '0 24px',
-            background: '#FBF8F3', color: '#4A2424', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
-            letterSpacing: '0.08em', opacity: strokes.length && !saving ? 1 : 0.5,
-          }}>
-          Clear & rewrite
-        </button>
+      {/* Two tapes, side by side, at the bottom */}
+      <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '12px', alignItems: 'center' }}>
+        <TapeButton label="CLEAR & REWRITE" onClick={() => { disarm(); setStrokes([]) }} disabled={!strokes.length || saving} flex />
         {/* Save, not a pause: she decides when the word is finished
             (Emerald, Nov 3) */}
-        <button onClick={() => finishWord(strokes, word, index)} disabled={!strokes.length || saving}
-          style={{
-            height: '48px', borderRadius: '24px', border: 'none', cursor: 'pointer', padding: '0 34px',
-            background: 'var(--btn)', color: '#4A2424', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
-            letterSpacing: '0.08em', opacity: strokes.length && !saving ? 1 : 0.5,
-          }}>
-          {saving ? 'Saving…' : 'SAVE'}
-        </button>
+        <TapeButton label={saving ? 'SAVING…' : 'SAVE'} yellow onClick={() => finishWord(strokes, word, index)} disabled={!strokes.length || saving} flex />
       </div>
     </div>
   )
@@ -319,24 +371,23 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
   return (
     <DragSheet onClose={onClose}>
       <div style={{ textAlign: 'center' }}>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 300, margin: 0 }}>{char}</h2>
-        <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)', margin: '0 0 12px' }}>{charName(sessionKey, char)}, redo just this one</p>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 300, lineHeight: 1.25, margin: 0, color: '#4A2424' }}>{char}</h2>
+        <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424', margin: '0 0 12px' }}>{charName(sessionKey, char)}, redo just this one</p>
         <canvas
           ref={canvasRef}
-          style={{ width: 'min(280px, 100%)', aspectRatio: '1', borderRadius: '20px', background: '#FBF8F3', border: '1.5px solid #B4897A', touchAction: 'none', display: 'block', margin: '0 auto' }}
+          style={{ width: 'min(280px, 100%)', aspectRatio: '1', borderRadius: 0, background: '#FFFDF8', border: '1.5px dashed #B4897A', touchAction: 'none', display: 'block', margin: '0 auto' }}
           onPointerDown={(e) => { e.preventDefault(); drawingRef.current = true; currentRef.current = [posFromEvent(e)]; canvasRef.current?.setPointerCapture(e.pointerId) }}
           onPointerMove={(e) => { if (!drawingRef.current) return; currentRef.current.push(posFromEvent(e)); redraw(currentRef.current) }}
           onPointerUp={() => { if (!drawingRef.current) return; drawingRef.current = false; if (currentRef.current.length >= 1) setStrokes([...strokes, currentRef.current]); currentRef.current = [] }}
           onPointerLeave={() => { if (!drawingRef.current) return; drawingRef.current = false; if (currentRef.current.length >= 1) setStrokes([...strokes, currentRef.current]); currentRef.current = [] }}
         />
-        <div style={{ display: 'flex', gap: '10px', marginTop: '14px' }}>
-          <button onClick={() => setStrokes([])} disabled={!strokes.length} style={{
-            flex: 1, height: '48px', borderRadius: '24px', border: '2px solid #B4897A', background: '#FBF8F3',
-            color: '#4A2424', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', opacity: strokes.length ? 1 : 0.5,
-          }}>
-            Clear
-          </button>
-          <button
+        <div style={{ display: 'flex', gap: '12px', marginTop: '14px', alignItems: 'center' }}>
+          <TapeButton label="CLEAR" onClick={() => setStrokes([])} disabled={!strokes.length} flex />
+          <TapeButton
+            label={saving ? 'SAVING…' : 'SAVE LETTER'}
+            yellow
+            flex
+            disabled={!strokes.length || saving}
             onClick={async () => {
               if (!strokes.length || saving) return
               setSaving(true)
@@ -348,15 +399,7 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
                 setSaving(false)
               }
             }}
-            disabled={!strokes.length || saving}
-            style={{
-              flex: 2, height: '48px', borderRadius: '24px', border: '2px solid #B4897A', background: '#BADAFF', color: '#4A2424',
-              cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
-              opacity: !strokes.length || saving ? 0.5 : 1,
-            }}
-          >
-            {saving ? 'Saving…' : 'Save letter'}
-          </button>
+          />
         </div>
       </div>
     </DragSheet>
@@ -392,24 +435,17 @@ export default function HandwritingPage() {
 
   const activeSession = WORD_SESSIONS.find((s) => s.key === sessionKey)
 
-  const nav = (
-    <nav style={{ background: 'var(--cream)', borderBottom: '1px solid var(--stone)', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-      <button onClick={() => { if (activeSession) navigate('/handwriting', { replace: true }); else navigate(-1) }} aria-label="Back" style={{
-        width: '44px', height: '44px', borderRadius: '50%', background: '#E3D5CC',
-        border: 'none', cursor: 'pointer', color: '#4A2424', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        <QIcon name="chevron-left" size={18} />
-      </button>
-      <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 300, color: 'var(--ink)' }}>Your handwriting</span>
-    </nav>
-  )
-
   if (activeSession) {
     if (glyphs === null) return null
     return (
-      <div style={{ minHeight: '100vh' }}>
-        {nav}
-        <WordFlow key={activeSession.key} session={activeSession} glyphs={glyphs} onSaved={setGlyphs} />
+      <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
+        <WordFlow
+          key={activeSession.key}
+          session={activeSession}
+          glyphs={glyphs}
+          onSaved={setGlyphs}
+          onBack={() => navigate('/handwriting', { replace: true })}
+        />
       </div>
     )
   }
@@ -417,21 +453,13 @@ export default function HandwritingPage() {
   // Rewriting one word from the "Your words" list — a tiny one-word session.
   if (redoWord && glyphs) {
     return (
-      <div style={{ minHeight: '100vh' }}>
-        <nav style={{ background: 'var(--cream)', borderBottom: '1px solid var(--stone)', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <button onClick={() => setRedoWord(null)} aria-label="Back" style={{
-            width: '44px', height: '44px', borderRadius: '50%', background: '#E3D5CC',
-            border: 'none', cursor: 'pointer', color: '#4A2424', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <QIcon name="chevron-left" size={18} />
-          </button>
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 300, color: 'var(--ink)' }}>Rewrite "{redoWord}"</span>
-        </nav>
+      <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
         <WordFlow
           key={`redo-${redoWord}`}
           session={{ key: `redo-${redoWord}`, label: 'Rewrite', detail: 'Write it fresh, this take becomes the one your font uses', words: [redoWord] }}
           glyphs={glyphs}
           onSaved={(g) => { setGlyphs(g); setRedoWord(null) }}
+          onBack={() => setRedoWord(null)}
         />
       </div>
     )
@@ -439,98 +467,115 @@ export default function HandwritingPage() {
 
   const doneCount = glyphs ? ALL_CHARS.filter((c) => glyphs[c]?.length).length : 0
   const writtenChars = glyphs ? ALL_CHARS.filter((c) => glyphs[c]?.length) : []
+  const allDone = doneCount >= TOTAL_CHARS
 
   return (
-    <div style={{ minHeight: '100vh', paddingBottom: '60px' }}>
-      {nav}
+    <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 60px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <TnHeader onBack={() => navigate(-1)} />
 
-      {/* 35 not 24: the header is 73 tall, so this lands the first line of
-          text at 108, a clean multiple of the 36px ruling, and no line
-          strikes through the words on open (Emerald, Nov 3) */}
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '35px 20px 24px' }}>
-        <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink-mid)', lineHeight: '18px', marginBottom: '18px' }}>
-          {doneCount >= TOTAL_CHARS
-            ? 'Yay, your handwriting is all learned! Go write a bunch of Qute Notes in it. 🖋️'
-            : 'Write a few little words and QuteNote learns your real handwriting, flow and all, then turns it into your own font.'}
-        </p>
-        {/* Same size and colour as the paragraph above (Emerald, Nov 18): at
-            13px in a lighter ink it read as a different typeface sitting
-            under the first one. */}
-        <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink-mid)', lineHeight: '18px', marginBottom: '18px' }}>
-          {/* The "26 of 26 letters learned" count is gone (Emerald, Nov 18):
-              you write little WORDS here, not letters, so counting letters
-              described a screen this no longer is. */}
-          {doneCount >= TOTAL_CHARS ? 'Rewrite any word anytime to freshen it up.' : 'Do it all now, or come back anytime.'} <span style={{ fontSize: '12px' }}>· build {WEB_BUILD || 'dev'}</span>
-        </p>
+        {/* Scrap title with her pen leaning on it */}
+        <div style={{ position: 'relative', paddingRight: '70px' }}>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+            Your <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>handwriting</span>
+          </h1>
+          <img className="tn-obj" src="/tn/pen-1.png" alt="" style={{ position: 'absolute', width: '62px', height: 'auto', zIndex: 3, right: '4px', top: '-8px' }} />
+        </div>
 
-        {WORD_SESSIONS.map((s) => {
-          const sessionChars = SESSIONS.find((x) => x.key === s.key)?.chars ?? []
-          const sessionDone = sessionChars.filter((c) => glyphs?.[c]?.length).length
-          const complete = sessionDone === sessionChars.length
-          return (
-            <button
-              key={s.key}
-              onClick={() => navigate(`/handwriting/${s.key}`, { replace: true })}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%',
-                padding: '16px 18px', borderRadius: '16px', background: 'var(--card)', border: '1.5px solid var(--stone)',
-                marginBottom: '10px', cursor: 'pointer', textAlign: 'left', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-              }}
-            >
-              <div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, color: 'var(--ink)' }}>{s.label}</div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-mid)' }}>{s.detail} · {sessionDone} of {sessionChars.length} letters</div>
-              </div>
-              <span style={{
-                fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
-                color: complete ? '#4A2424' : 'var(--ink-mid)',
-              }}>
-                {complete ? '✓ Done' : sessionDone > 0 ? 'Continue' : 'Start'}
-              </span>
-            </button>
-          )
-        })}
+        <div style={{ height: '14px', flex: 'none' }} />
+        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>
+          {allDone
+            ? 'Yay, your handwriting is all learned! Go write a bunch of Qute Notes in it. Rewrite any word anytime to freshen it up.'
+            : 'Write a few little words and QuteNote learns your real handwriting, flow and all, then turns it into your own font. Do it all now, or come back anytime.'}
+          {' '}<span style={{ fontSize: '12px', color: '#8C6A60' }}>· build {WEB_BUILD || 'dev'}</span>
+        </p>
+        <div style={{ height: '20px', flex: 'none' }} />
+
+        {/* The sessions, on the screen's one torn sheet (full bleed) */}
+        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+          <div aria-hidden="true" className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px 0' }} />
+          <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '10px 40px 12px' }}>
+            {WORD_SESSIONS.map((s, i) => {
+              const sessionChars = SESSIONS.find((x) => x.key === s.key)?.chars ?? []
+              const sessionDone = sessionChars.filter((c) => glyphs?.[c]?.length).length
+              const complete = sessionDone === sessionChars.length
+              return (
+                <button
+                  key={s.key}
+                  className="qn-row"
+                  onClick={() => navigate(`/handwriting/${s.key}`, { replace: true })}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '64px',
+                    padding: '10px 0', border: 'none', background: 'transparent', cursor: 'pointer',
+                    borderBottom: i < WORD_SESSIONS.length - 1 ? '1.5px dashed #B4897A' : 'none',
+                    textAlign: 'left', textTransform: 'none', letterSpacing: 0, fontWeight: 400, color: '#4A2424',
+                  }}
+                >
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
+                    <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px' }}>{s.label}</b>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4 }}>{s.detail} · {sessionDone} of {sessionChars.length}</span>
+                  </span>
+                  {complete ? (
+                    <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em' }}>✓ DONE</span>
+                  ) : (
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>
+                      {sessionDone > 0 ? 'Continue' : 'Start'}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
         {/* See every captured word in the real font; tap one to rewrite it */}
         {writtenChars.length > 0 && (
-          <div style={{ marginTop: '26px' }}>
-            <h2 className="on-paper" style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 300, color: 'var(--ink)', margin: '0 0 4px' }}>Your words</h2>
-            <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)', margin: '0 0 12px' }}>
+          <>
+            <div style={{ height: '30px', flex: 'none' }} />
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#4A2424' }}>Your words</h2>
+            <div style={{ height: '6px', flex: 'none' }} />
+            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
               This is how each word came out. Tap one to rewrite it.
             </p>
-            <div key={String(fontReady)} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ height: '14px', flex: 'none' }} />
+            <div key={String(fontReady)} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {WORD_SESSIONS.flatMap((s) => s.words).filter((w) => w.length > 1).map((w) => (
                 <button key={w} onClick={() => setRedoWord(w)} style={{
-                  minWidth: '64px', padding: '8px 14px', borderRadius: '12px', background: 'var(--card)',
-                  border: '1.5px solid var(--stone)', cursor: 'pointer', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-                  fontFamily: `'${HANDWRITING_FONT_FAMILY}', 'Fraunces', serif`, fontSize: '22px', color: 'var(--ink)',
+                  border: 0, background: '#FFFDF8', padding: '6px 14px 8px', minHeight: '44px',
+                  fontFamily: `'${HANDWRITING_FONT_FAMILY}', 'Nothing You Could Do', cursive`, fontSize: '20px',
+                  color: '#4A2424', cursor: 'pointer', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+                  boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 5px 9px rgba(74,36,36,.12)',
                 }}>
                   {w}
                 </button>
               ))}
             </div>
-          </div>
+          </>
         )}
 
         {/* Touch-up: redo any single letter */}
         {writtenChars.length > 0 && (
-          <div style={{ marginTop: '26px' }}>
-            <h2 className="on-paper" style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 300, color: 'var(--ink)', margin: '0 0 4px' }}>Fix one letter</h2>
-            <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)', margin: '0 0 12px' }}>
+          <>
+            <div style={{ height: '30px', flex: 'none' }} />
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#4A2424' }}>Fix one letter</h2>
+            <div style={{ height: '6px', flex: 'none' }} />
+            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
               One came out funky? Tap it and redo just that one.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ height: '14px', flex: 'none' }} />
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {writtenChars.map((c) => (
                 <button key={c} onClick={() => setFixing(c)} style={{
-                  width: '44px', height: '44px', borderRadius: '12px', background: 'var(--card)',
-                  border: '1.5px solid var(--stone)', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                  fontSize: '18px', color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+                  width: '44px', height: '44px', border: 0, background: '#FFFDF8', cursor: 'pointer',
+                  fontFamily: 'var(--font-body)', fontSize: '18px', color: '#4A2424',
+                  textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+                  boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 5px 9px rgba(74,36,36,.12)',
                 }}>
                   {c}
                 </button>
               ))}
             </div>
-          </div>
+          </>
         )}
       </div>
 

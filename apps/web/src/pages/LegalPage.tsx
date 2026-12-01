@@ -1,70 +1,79 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
-// Privacy, Terms and Support, in QuteNote's own voice on QuteNote's own paper
-// (Emerald, Oct 29). Google's OAuth verification needs all three reachable
-// without logging in, and Apple asks for the support URL at submission.
+// Privacy, Terms, Support and Accessibility, in QuteNote's own voice on
+// QuteNote's own paper. Torn Paper round (Nov 30 2026): structure, spacing
+// and copy come from QuteNote-TornPaper/screens/policy.html, terms.html,
+// support.html and accessibility.html. Google's OAuth verification needs
+// these reachable without logging in, and Apple asks for the support URL at
+// submission, so the full text stays even where the design sheet only drew
+// the top of the page.
 
-const UV = '#9E625F'
-const INK = '#4A2424'
-const INK_MID = '#5C5468'
-const CREAM = '#FBF8F4'
-const STONE = '#E6E1DC'
-
-const mono = "'Anonymous Pro', monospace"
-const display = "'Unbounded', sans-serif"
+const INK = 'var(--ink)'
+const mono = 'var(--font-body)'
+const display = 'var(--font-display)'
 
 const OPERATOR = 'Mixtape Labs LLC'
 const CONTACT = 'hello@qutenote.com'
 const UPDATED = 'October 29, 2026'
 
-const page: React.CSSProperties = {
-  minHeight: '100vh',
-  backgroundColor: CREAM,
-  backgroundImage: 'repeating-linear-gradient(transparent, transparent 31px, #EFE8DE 31px, #EFE8DE 32px)',
-}
 const wrap: React.CSSProperties = {
-  maxWidth: '760px', margin: '0 auto', padding: '48px clamp(20px, 5vw, 40px) 90px', boxSizing: 'border-box',
+  maxWidth: '640px', margin: '0 auto', padding: '0 16px 90px', boxSizing: 'border-box',
+  display: 'flex', flexDirection: 'column', alignItems: 'stretch',
 }
 const h1: React.CSSProperties = {
-  margin: '0 0 6px', fontFamily: display, fontWeight: 400, letterSpacing: '-0.02em',
-  color: INK, fontSize: 'clamp(34px, 6vw, 52px)', lineHeight: 1.06,
+  margin: 0, fontFamily: display, fontWeight: 300, letterSpacing: '-0.01em',
+  color: INK, fontSize: 'clamp(28px, 8.7vw, 40px)', lineHeight: 1.2,
 }
 const h2: React.CSSProperties = {
-  margin: '40px 0 10px', fontFamily: display, fontWeight: 400,
-  color: INK, fontSize: 'clamp(20px, 3vw, 26px)', lineHeight: 1.2,
+  margin: '28px 0 10px', fontFamily: display, fontWeight: 300,
+  color: INK, fontSize: '22px', lineHeight: 1.25,
 }
 const p: React.CSSProperties = {
-  margin: '0 0 14px', fontFamily: mono, fontSize: '16px', lineHeight: 1.7, color: INK_MID,
+  margin: '0 0 12px', fontFamily: mono, fontSize: '14px', lineHeight: 1.5, color: INK,
 }
-const stamp: React.CSSProperties = {
-  fontFamily: mono, fontWeight: 700, fontSize: '12px', letterSpacing: '0.16em',
-  textTransform: 'uppercase', color: UV,
-}
-const li: React.CSSProperties = { ...p, margin: '0 0 8px' }
-const list: React.CSSProperties = { margin: '0 0 14px', paddingLeft: '22px' }
+const li: React.CSSProperties = { ...p }
+const list: React.CSSProperties = { margin: 0, padding: 0, listStyle: 'none' }
 const foot: React.CSSProperties = {
-  marginTop: '56px', paddingTop: '20px', borderTop: `1.5px solid ${STONE}`,
+  marginTop: '56px', paddingTop: '20px', borderTop: '1.5px dashed var(--outline)',
   display: 'flex', gap: '18px', flexWrap: 'wrap',
 }
 const footLink: React.CSSProperties = {
-  fontFamily: mono, fontSize: '14px', color: UV, textDecoration: 'none', fontWeight: 700,
+  fontFamily: mono, fontSize: '14px', color: INK, textDecoration: 'none', fontWeight: 700,
 }
 
 function Mail() {
-  return <a href={`mailto:${CONTACT}`} style={{ color: UV, fontWeight: 700 }}>{CONTACT}</a>
+  return <a href={`mailto:${CONTACT}`} style={{ color: INK, fontWeight: 700 }}>{CONTACT}</a>
 }
 
-function Shell({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
+function Shell({ kicker, title, intro, children }: { kicker: string; title: string; intro: React.ReactNode; children: React.ReactNode }) {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
-    <div style={page}>
+    <div style={{ minHeight: '100vh', color: INK, fontFamily: mono }}>
       <div style={wrap}>
-        <Link to="/" style={{ ...footLink, display: 'inline-block', marginBottom: '26px' }}>← QuteNote</Link>
-        <p style={stamp}>{kicker}</p>
-        <h1 style={h1}>{title}</h1>
-        <p style={{ ...p, color: INK, marginTop: '10px' }}>Last updated {UPDATED}</p>
+        <div style={{ paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 24px)', marginBottom: '26px' }}>
+          <Link to="/" aria-label="Back to QuteNote" style={{
+            width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)', color: INK,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+          }}>
+            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+          </Link>
+        </div>
+        <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+          <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+            {kicker}
+          </span>
+        </span>
+        <div style={{ height: '10px', flex: 'none' }} />
+        <h1 style={h1}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{title}</span></h1>
+        <div style={{ height: '6px', flex: 'none' }} />
+        <p style={{ margin: 0, fontFamily: mono, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink-mid)' }}>Last updated {UPDATED}</p>
+        <div style={{ height: '18px', flex: 'none' }} />
+        <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px', backgroundColor: '#FBF7EF', boxShadow: '5px 5px 0 #495F68' }}>
+          <p style={{ ...p, margin: 0 }}>{intro}</p>
+        </div>
         {children}
         <div style={foot}>
           <Link to="/privacy" style={footLink}>Privacy</Link>
@@ -80,12 +89,11 @@ function Shell({ kicker, title, children }: { kicker: string; title: string; chi
 
 export function PrivacyPage() {
   return (
-    <Shell kicker="The short version: we keep it" title="Privacy policy">
-      <p style={p}>
-        QuteNote is run by {OPERATOR}. This explains what we collect, why, and what we will never do with it.
-        If anything here is unclear, write to <Mail /> and a person will answer.
-      </p>
-
+    <Shell
+      kicker="The short version"
+      title="Privacy policy"
+      intro={<>QuteNote is run by {OPERATOR}. This explains what we collect, why, and what we will never do with it. If anything here is unclear, write to <Mail /> and a person will answer.</>}
+    >
       <h2 style={h2}>What we collect</h2>
       <ul style={list}>
         <li style={li}><b>Your account.</b> Your name, username, email, and if you choose, your photo and birthday.</li>
@@ -118,7 +126,7 @@ export function PrivacyPage() {
       </ul>
       <p style={p}>
         QuteNote's use of information received from Google APIs follows the{' '}
-        <a href="https://developers.google.com/terms/api-services-user-data-policy" style={{ color: UV, fontWeight: 700 }}>Google API Services User Data Policy</a>,
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" style={{ color: INK, fontWeight: 700 }}>Google API Services User Data Policy</a>,
         including the Limited Use requirements. Google user data is never used for advertising, never sold, and
         never used to train any model.
       </p>
@@ -153,11 +161,11 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <Shell kicker="The deal between us" title="Terms of service">
-      <p style={p}>
-        QuteNote is run by {OPERATOR}. Using the app means you agree to what follows. It is short on purpose.
-      </p>
-
+    <Shell
+      kicker="The deal between us"
+      title="Terms of service"
+      intro={<>QuteNote is run by {OPERATOR}. Using the app means you agree to what follows. It is short on purpose.</>}
+    >
       <h2 style={h2}>Your account</h2>
       <p style={p}>
         You need to be 13 or older. Keep your login to yourself, and tell us at <Mail /> if something looks wrong
@@ -208,12 +216,11 @@ export function TermsPage() {
 
 export function AccessibilityPage() {
   return (
-    <Shell kicker="Everyone gets their mail" title="Accessibility">
-      <p style={p}>
-        QuteNote is built by {OPERATOR}, and we want it to work for everyone, including people who use a screen
-        reader, navigate by keyboard, or need larger text and stronger contrast.
-      </p>
-
+    <Shell
+      kicker="Everyone gets their mail"
+      title="Accessibility"
+      intro={<>QuteNote is built by {OPERATOR}, and we want it to work for everyone, including people who use a screen reader, navigate by keyboard, or need larger text and stronger contrast.</>}
+    >
       <h2 style={h2}>What we aim for</h2>
       <p style={p}>
         We measure ourselves against the Web Content Accessibility Guidelines, WCAG 2.1, at level AA, on both the
@@ -246,40 +253,39 @@ export function AccessibilityPage() {
 
 export function SupportPage() {
   return (
-    <Shell kicker="A person, not a bot" title="Support">
-      <p style={p}>
-        Write to <Mail /> and you will get a real answer, usually within a day or two. Tell us your username and,
-        if something looks broken, send a screenshot.
-      </p>
-
+    <Shell
+      kicker="A person, not a bot"
+      title="Support"
+      intro={<>Write to <Mail /> and you will get a real answer, usually within a day or two. Tell us your username and, if something looks broken, send a screenshot.</>}
+    >
       <h2 style={h2}>Common things</h2>
 
-      <p style={{ ...p, color: INK, fontWeight: 700, marginBottom: '4px' }}>I cannot log in</p>
+      <p style={{ ...p, fontWeight: 700, marginBottom: '2px' }}>I cannot log in</p>
       <p style={p}>
         Use Forgot password on the login screen. Your email and username are not case sensitive, so capital letters
         are not the problem. If the reset email does not arrive, check spam, then write to us.
       </p>
 
-      <p style={{ ...p, color: INK, fontWeight: 700, marginBottom: '4px' }}>Where is my card?</p>
+      <p style={{ ...p, fontWeight: 700, marginBottom: '2px' }}>Where is my card?</p>
       <p style={p}>
         Cards are printed and handed to the postal service, which usually takes a few days to deliver inside the
         United States. If it has been more than two weeks, write to us and we will reprint it or refund you.
       </p>
 
-      <p style={{ ...p, color: INK, fontWeight: 700, marginBottom: '4px' }}>Importing birthdays</p>
+      <p style={{ ...p, fontWeight: 700, marginBottom: '2px' }}>Importing birthdays</p>
       <p style={p}>
         On the Dates screen you can pull birthdays from your phone's contacts or from Google Contacts. We only
         read names and birthdays, we only keep the people you choose, and we never message anyone in your list.
       </p>
 
-      <p style={{ ...p, color: INK, fontWeight: 700, marginBottom: '4px' }}>Deleting your account</p>
+      <p style={{ ...p, fontWeight: 700, marginBottom: '2px' }}>Deleting your account</p>
       <p style={p}>
         In the app: Settings, then Account, then Delete account. It erases your profile, addresses, dates,
         connections, and cards, and it cannot be undone. Prefer we do it? Email <Mail /> from the address on your
         account.
       </p>
 
-      <p style={{ ...p, color: INK, fontWeight: 700, marginBottom: '4px' }}>Becoming an artist</p>
+      <p style={{ ...p, fontWeight: 700, marginBottom: '2px' }}>Becoming an artist</p>
       <p style={p}>
         Settings, then Become a QuteNote artist. You send samples and a photo ID, we review by hand, and you earn
         on every card sent with your art.

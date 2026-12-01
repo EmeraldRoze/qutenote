@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
-import QEmoji from '../../components/QEmoji'
 import type { NoteData } from './SendFlow'
+import { Tape, TapeButton, TornSheet, TAPE_CREAM, TAPE_YELLOW, SLATE_SHADOW, DASHED } from './SendFlow'
 import QIcon from '../../components/QIcon'
 
-// Send step 2 ("Who's it for?"), rebuilt to the Oct 15 2026 design:
-// the chosen card up top with a CHANGE link, a search field, the QT list
-// as selectable rows (birthdays coming up first), and the text-an-address
-// invite box for people who aren't on QuteNote yet.
+// Send step 2 ("Who's it for?"), restyled to the Torn Paper package:
+// the chosen card up top with a CHANGE link, the white search pill, one
+// white card (slate shadow) holding birthdays-coming-up and the QT list
+// with dashed dividers, and the text-an-address invite box for people
+// who aren't on QuteNote yet.
 
 interface Connection {
   id: string
@@ -93,6 +94,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
   }, [connections, q, dateFor])
 
   const selected = connections.find((c) => c.id === selectedId) ?? null
+  const noQtsAtAll = !loading && connections.length === 0
 
   // The chosen card, shown up top with a CHANGE link back to step 1
   const design = note.cardDesignId ? CARD_LOOKUP[note.cardDesignId] : undefined
@@ -103,9 +105,9 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
       ? `${design.title} by ${design.handle ?? design.artist}`
       : 'Pick a card'
 
-  // Hairline rows in one sheet, the way the QTs page reads. No bubble per
-  // person and no sparkle heart (Emerald, Nov 1).
-  function row(c: Connection, subtitle: string, pill?: string, last = false) {
+  // One row per person: heart sticker, name, dashed divider underneath;
+  // the picked one sits on a wash of neon yellow with a check circle.
+  function row(c: Connection, subtitle: string, pill: string | undefined, last: boolean, idx: number) {
     const isSelected = c.id === selectedId
     return (
       <button
@@ -117,48 +119,45 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         aria-checked={isSelected}
         onClick={() => setSelectedId(isSelected ? null : c.id)}
         style={{
-          width: '100%', minHeight: '56px', boxSizing: 'border-box',
-          border: 'none', borderBottom: last ? 'none' : '1.5px solid rgba(180,137,122,0.3)',
-          background: isSelected ? 'var(--selected-fill)' : 'transparent',
-          display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 4px',
+          width: 'calc(100% + 20px)', margin: '0 -10px', padding: '0 10px', boxSizing: 'border-box',
+          border: 0, borderBottom: last ? 'none' : DASHED,
+          backgroundColor: isSelected ? 'rgba(238,252,78,.3)' : 'transparent',
+          display: 'flex', alignItems: 'center', gap: '12px', minHeight: '60px',
           fontFamily: 'var(--font-body)', textAlign: 'left', color: 'var(--ink)', cursor: 'pointer',
           textTransform: 'none', letterSpacing: 0, fontWeight: 400,
         }}
       >
-        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '16px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.displayName}</span>
-          <span style={{ fontSize: '13px', color: 'var(--ink)', opacity: 0.75 }}>{subtitle}</span>
+        <img src={`/tn/heart-${(idx % 4) + 1}.png`} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <b style={{ fontSize: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.displayName}</b>
+          <span style={{ fontSize: '13px' }}>{subtitle}</span>
         </span>
-        {pill && (
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', opacity: 0.75, whiteSpace: 'nowrap' }}>{pill}</span>
+        {pill && !isSelected && (
+          <Tape bg={TAPE_YELLOW} h={26} fs={11} pad={12} style={{ flex: 'none' }}>{pill}</Tape>
         )}
-        <span style={{
-          width: '24px', height: '24px', flex: 'none', borderRadius: '50%',
-          display: isSelected ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
-          background: 'var(--stamp-center)', color: 'var(--card)',
-        }}>
-          <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-        </span>
+        {isSelected && (
+          <span aria-label="Selected" style={{
+            width: '26px', height: '26px', flex: 'none', borderRadius: '50%',
+            background: 'var(--btn)', border: '1.5px solid var(--ink)', boxSizing: 'border-box',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+        )}
       </button>
     )
   }
 
-  const sheet: React.CSSProperties = {
-    background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
-    padding: '2px 14px',
-  }
-
-  const sectionHead: React.CSSProperties = { margin: '18px 0 8px', fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
 
-      {/* Your card */}
-      <div style={{ marginTop: '16px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '16px', padding: '8px 12px 8px 8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+      {/* Your card (the design drops this recap; it stays so CHANGE always
+          has a home, dressed as a quiet dashed box) */}
+      <div style={{ marginTop: '16px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '8px 12px 8px 8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
         {cardThumb ? (
-          <img src={cardThumb} alt="" style={{ width: '40px', height: '56px', objectFit: 'cover', borderRadius: '4px', border: '1.5px solid var(--outline)', flex: 'none' }} />
+          <img src={cardThumb} alt="" className="tn-photo" style={{ width: '40px', height: '56px', objectFit: 'cover', flex: 'none' }} />
         ) : (
-          <span style={{ width: '40px', height: '56px', borderRadius: '4px', border: '1.5px solid var(--outline)', background: design?.bg ?? 'var(--selected-fill)', flex: 'none' }} />
+          <span className="tn-photo" style={{ width: '40px', height: '56px', background: design?.bg ?? 'var(--selected-fill)', flex: 'none' }} />
         )}
         <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
           <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Your card</span>
@@ -167,93 +166,127 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         <button onClick={onChangeCard} style={{
           minHeight: '44px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
           display: 'flex', alignItems: 'center', fontFamily: 'var(--font-body)',
-          fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--stamp-center)',
+          fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)',
         }}>CHANGE</button>
       </div>
 
-      {/* Search */}
-      <label style={{ marginTop: '14px', height: '48px', borderRadius: '24px', background: 'var(--card)', border: '1.5px solid var(--outline)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
-        <QIcon name="search" size={22} />
+      {/* Search: the white paper pill */}
+      <label style={{
+        marginTop: '18px', height: '46px', borderRadius: '23px', background: 'var(--card)',
+        boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)',
+        display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box',
+      }}>
+        <QIcon name="search" size={18} />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search your QTs"
           aria-label="Search your QTs"
-          style={{ border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', width: '100%' }}
+          style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)' }}
         />
       </label>
 
       {loading ? (
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-muted)', padding: '20px 0' }}>Fetching your people…</p>
+      ) : noQtsAtAll ? (
+        /* The screen's one torn sheet: nobody here yet */
+        <>
+          <div style={{ height: '22px' }} />
+          <TornSheet tear="c">
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
+              <img className="tn-obj" src="/tn/mailbox-1.png" alt="" style={{ width: '92px', height: 'auto' }} />
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', lineHeight: 1.25, color: 'var(--ink)' }}>No QTs yet.</h2>
+              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                Invite someone below and your card is the first thing in their mailbox.
+              </p>
+            </div>
+          </TornSheet>
+          <div style={{ height: '22px' }} />
+          <div className="tn-flat" style={{ position: 'relative', padding: '6px 14px', boxShadow: SLATE_SHADOW }}>
+            <button onClick={inviteThem} disabled={inviteState === 'working'} style={{
+              display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '8px 0',
+              width: '100%', border: 0, background: 'transparent', cursor: 'pointer',
+              color: 'var(--ink)', fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
+              fontWeight: 400, textAlign: 'left', opacity: inviteState === 'working' ? 0.7 : 1,
+            }}>
+              <img src="/tn/qts-bunnies.png" alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
+                <b style={{ fontSize: '15px' }}>Someone not on QuteNote yet?</b>
+                <span style={{ fontSize: '13px', lineHeight: 1.4 }}>
+                  {inviteState === 'working' ? 'Getting your link…' : inviteState === 'sent' ? 'Link ready, sent!' : "We'll text them for their address."}
+                </span>
+              </span>
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+        </>
       ) : (
         <>
-          {shown.upcoming.length > 0 && (
+          {(shown.upcoming.length > 0 || shown.rest.length > 0) ? (
             <>
-              <h2 style={sectionHead}>Birthdays coming up</h2>
-              <div role="radiogroup" aria-label="Recipient" style={sheet}>
-                {shown.upcoming.map(({ c, d, days }, i) => row(c, d ? `${MONTHS[d.month - 1]} ${d.day}` : `@${c.username}`, countdownLabel(days), i === shown.upcoming.length - 1))}
+              <div style={{ height: '16px' }} />
+              <div className="tn-flat" style={{ position: 'relative', padding: '20px 20px 22px', boxShadow: SLATE_SHADOW, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                {shown.upcoming.length > 0 && (
+                  <>
+                    <Tape bg={TAPE_CREAM} h={26} fs={11}>BIRTHDAYS COMING UP</Tape>
+                    <div style={{ height: '6px' }} />
+                    <div role="radiogroup" aria-label="Recipient" style={{ alignSelf: 'stretch' }}>
+                      {shown.upcoming.map(({ c, d, days }, i) => row(c, d ? `${MONTHS[d.month - 1]} ${d.day}` : `@${c.username}`, countdownLabel(days), i === shown.upcoming.length - 1, i))}
+                    </div>
+                    {shown.rest.length > 0 && <div style={{ height: '14px' }} />}
+                  </>
+                )}
+                {shown.rest.length > 0 && (
+                  <>
+                    <Tape bg={TAPE_CREAM} h={26} fs={11}>YOUR QTS</Tape>
+                    <div style={{ height: '6px' }} />
+                    <div role="radiogroup" aria-label="Recipient" style={{ alignSelf: 'stretch' }}>
+                      {shown.rest.map(({ c }, i) => row(c, `@${c.username}`, undefined, i === shown.rest.length - 1, shown.upcoming.length + i))}
+                    </div>
+                  </>
+                )}
               </div>
             </>
-          )}
-
-          {shown.rest.length > 0 && (
-            <>
-              <h2 style={sectionHead}>Your QTs</h2>
-              <div role="radiogroup" aria-label="Recipient" style={sheet}>
-                {shown.rest.map(({ c }, i) => row(c, `@${c.username}`, undefined, i === shown.rest.length - 1))}
-              </div>
-            </>
-          )}
-
-          {shown.upcoming.length === 0 && shown.rest.length === 0 && (
+          ) : (
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-muted)', padding: '20px 0 4px' }}>
-              {q ? 'No QTs match that.' : 'No QTs yet, invite someone below and your card is the first thing in their mailbox.'}
+              No QTs match that.
             </p>
           )}
+
+          {/* Someone not on QuteNote yet? Text them for their address. */}
+          <div style={{ height: '16px' }} />
+          <button onClick={inviteThem} disabled={inviteState === 'working'} style={{
+            width: '100%', boxSizing: 'border-box', padding: '12px 14px',
+            background: 'var(--card)', border: DASHED, borderRadius: '14px', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: '12px',
+            color: 'var(--ink)', fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
+            fontWeight: 400, textAlign: 'left', opacity: inviteState === 'working' ? 0.7 : 1,
+          }}>
+            <img src="/tn/mailbox-1.png" alt="" style={{ width: '46px', height: '46px', objectFit: 'contain', flex: 'none' }} />
+            <span style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: '15px', lineHeight: 1.5, fontWeight: 700 }}>Someone not on QuteNote yet?</span>
+              <span style={{ fontSize: '13px', lineHeight: 1.5 }}>
+                {inviteState === 'working' ? 'Getting your link…' : inviteState === 'sent' ? 'Link ready, sent!' : "We'll text them for their address."}
+              </span>
+            </span>
+          </button>
         </>
       )}
-
-      {/* Someone not on QuteNote yet? Text them for their address. */}
-      <button
-        className="qn-stamp"
-        onClick={inviteThem}
-        disabled={inviteState === 'working'}
-        style={{
-          marginTop: '14px', minHeight: '75px', boxSizing: 'border-box', borderRadius: '16px',
-          border: '10px solid transparent', background: 'transparent',
-          display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 10px',
-          color: 'var(--ink)', cursor: 'pointer', fontFamily: 'var(--font-body)',
-          textTransform: 'none', letterSpacing: 0, fontWeight: 400, textAlign: 'left',
-          opacity: inviteState === 'working' ? 0.7 : 1,
-        }}
-      >
-        <QEmoji name="mailbox" size={40} style={{ flex: 'none', height: 'auto' }} />
-        <span style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 700 }}>Someone not on QuteNote yet?</span>
-          <span style={{ fontSize: '13px', color: 'var(--ink)' }}>
-            {inviteState === 'working' ? 'Getting your link…' : inviteState === 'sent' ? 'Link ready, sent!' : "We'll text them for their address."}
-          </span>
-        </span>
-      </button>
       {inviteState === 'sent' && (
         <p style={{ margin: '8px 2px 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>
           Once they join, come back and their name will be here.
         </p>
       )}
 
-      <button
-        disabled={!selected}
-        onClick={() => selected && onNext({ recipientId: selected.id, recipientName: selected.displayName })}
-        style={{
-          marginTop: '24px', height: '56px', borderRadius: '28px', 
-          boxSizing: 'border-box', cursor: selected ? 'pointer' : 'not-allowed',
-          background: 'var(--btn)', opacity: selected ? 1 : 0.45, color: 'var(--ink)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, letterSpacing: '0.08em',
-        }}
-      >
-        CONTINUE
-      </button>
+      <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'center' }}>
+        <TapeButton
+          bg={TAPE_YELLOW} h={56} fs={15} pad={26}
+          disabled={!selected}
+          onClick={() => selected && onNext({ recipientId: selected.id, recipientName: selected.displayName })}
+        >
+          CONTINUE
+        </TapeButton>
+      </div>
     </div>
   )
 }

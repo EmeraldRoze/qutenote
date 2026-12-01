@@ -10,7 +10,6 @@ import { useHandwritingFontFace } from '../../lib/handwriting/useHandwritingFont
 import { fetchHandwritingProgress } from '../../lib/handwriting/api'
 import { varyHandwrittenText, renderAltCounts } from '../../lib/handwriting/variants'
 import { useAuth } from '../../context/AuthContext'
-import QEmoji from '../../components/QEmoji'
 import TabBar from '../../components/TabBar'
 import StepRecipient from './StepRecipient'
 import { askForAddressByText } from '../../lib/inviteText'
@@ -22,10 +21,12 @@ import { encodeSecret } from '../../lib/secret'
 import QIcon from '../../components/QIcon'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
 
-// The four-step send flow, rebuilt to the Oct 15 2026 redesign:
-// pick a card → who's it for → write your note → preview and mail.
-// When the recipient is already known (?toName= deep link from a birthday
-// or a profile), step 2 is skipped and the flow counts as 3 steps.
+// The four-step send flow, restyled to the TORN PAPER design (her
+// QuteNote-TornPaper package, Nov 30 2026): light blue-gray screens, torn
+// cream sheets, tape buttons, neon yellow scraps under the key words.
+// The flow itself is untouched: pick a card → who's it for → write your
+// note → preview and mail. When the recipient is already known (?toName=
+// deep link), step 2 is skipped and the flow counts as 3 steps.
 
 export interface NoteData {
   recipientId: string
@@ -42,18 +43,112 @@ export interface NoteData {
   voiceDuration?: number
 }
 
-const primaryPill: React.CSSProperties = {
-  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
-  width: '100%', height: '56px', borderRadius: '28px', 
-  boxSizing: 'border-box', cursor: 'pointer',
-  background: 'var(--btn)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700,
-  fontSize: '15px', letterSpacing: '0.08em', textTransform: 'uppercase',
+/* ── Torn-paper building blocks (shared with StepRecipient) ─────────
+   Colors and shadows come verbatim from the package's screens. */
+
+export const TAPE_YELLOW = 'rgba(238,252,78,.93)'
+export const TAPE_CREAM = 'rgba(251,247,239,.95)'
+export const TAPE_BLUE = 'rgba(186,218,255,.95)'
+export const LABEL_SHADOW = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
+export const TAPE_SHADOW = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
+export const SHEET_SHADOW = 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))'
+export const SLATE_SHADOW = '5px 5px 0 #495F68'
+export const DASHED = '1.5px dashed var(--outline)'
+
+// A highlighted word sitting on a neon yellow scrap of paper.
+export function Scrap({ children }: { children: React.ReactNode }) {
+  return <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>{children}</span>
 }
 
-// Secondary actions (SAVE DRAFT, Edit this note): card-white fill, same outline
-const secondaryPill: React.CSSProperties = {
-  ...primaryPill,
-  background: 'var(--card)',
+// A strip of washi tape used as a label (not a button).
+export function Tape({ children, bg = TAPE_CREAM, h = 26, fs = 11, pad = 14, style }: {
+  children: React.ReactNode
+  bg?: string
+  h?: number
+  fs?: number
+  pad?: number
+  style?: React.CSSProperties
+}) {
+  return (
+    <span style={{ display: 'inline-flex', filter: LABEL_SHADOW, ...style }}>
+      <span className="tn-tape" style={{ height: `${h}px`, padding: `0 ${pad}px`, backgroundColor: bg, fontSize: `${fs}px`, fontFamily: 'var(--font-body)' }}>
+        {children}
+      </span>
+    </span>
+  )
+}
+
+// A strip of washi tape that IS a button (semantic <button> underneath).
+export function TapeButton({ children, bg = TAPE_YELLOW, h = 56, fs = 13, pad = 18, grow, disabled, style, tapeStyle, ...rest }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    bg?: string; h?: number; fs?: number; pad?: number; grow?: boolean; tapeStyle?: React.CSSProperties
+  }) {
+  return (
+    <button disabled={disabled} {...rest} style={{
+      border: 0, padding: 0, background: 'transparent', display: 'flex',
+      cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)',
+      filter: TAPE_SHADOW, opacity: disabled ? 0.45 : 1,
+      ...(grow ? { flex: 1, minWidth: 0 } : {}), ...style,
+    }}>
+      <span className="tn-tape" style={{
+        height: `${h}px`, padding: `0 ${pad}px`, backgroundColor: bg, fontSize: `${fs}px`,
+        ...(grow ? { flex: 1 } : {}), ...tapeStyle,
+      }}>
+        {children}
+      </span>
+    </button>
+  )
+}
+
+// A torn-edge label button (the "Get her now" style): occasion chips,
+// Send now and Schedule it.
+export function TornChip({ children, selected, h = 38, fs = 12, pad = 16, ls = '.16em', style, ...rest }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    selected?: boolean; h?: number; fs?: number; pad?: number; ls?: string
+  }) {
+  return (
+    <button {...rest} style={{
+      border: 0, padding: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'var(--font-body)',
+      display: 'flex', flex: 'none', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))', ...style,
+    }}>
+      <span className="tn-a" style={{
+        display: 'flex', alignItems: 'center', height: `${h}px`, padding: `0 ${pad}px`,
+        backgroundColor: selected ? 'var(--btn)' : 'var(--selected-fill)',
+        backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,253,248,.14) 0 2px, transparent 2px 6px), url(/tn/paper-texture.png)',
+        backgroundBlendMode: 'normal, multiply',
+        color: 'var(--ink)', fontSize: `${fs}px`, fontWeight: 700, letterSpacing: ls,
+        textTransform: 'uppercase', whiteSpace: 'nowrap',
+      }}>{children}</span>
+    </button>
+  )
+}
+
+// A torn cream sheet with its white paper underlay peeking past the tear.
+// Max one per screen. fullBleed runs it off both sides so only the torn
+// top and bottom show.
+export function TornSheet({ tear = 'a', ruled, fullBleed, pad = '20px 20px 22px', style, innerStyle, children }: {
+  tear?: 'a' | 'b' | 'c'
+  ruled?: boolean
+  fullBleed?: boolean
+  pad?: string
+  style?: React.CSSProperties
+  innerStyle?: React.CSSProperties
+  children: React.ReactNode
+}) {
+  const under = { a: 'tn-ua', b: 'tn-ub', c: 'tn-uc' }[tear]
+  return (
+    <div style={{ position: 'relative', filter: SHEET_SHADOW, ...(fullBleed ? { margin: '0 -20px' } : {}), ...style }}>
+      <div aria-hidden className={`tn-u ${under}`} style={{ position: 'absolute', inset: fullBleed ? '-2px 0' : '-2px' }} />
+      <div className={`${ruled ? 'tn-ruled' : 'tn-sheet'} tn-${tear}`} style={{ position: 'relative', padding: pad, ...innerStyle }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export const H1: React.CSSProperties = {
+  margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px',
+  lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)',
 }
 
 const KNOWN_PENS = [HANDWRITING_PEN.value, ...PENS.map((p) => p.value)]
@@ -66,36 +161,23 @@ function BackCircle({ onClick }: { onClick: () => void }) {
       width: '44px', height: '44px', borderRadius: '50%', background: 'var(--light-blush)',
       border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
       color: 'var(--ink)', padding: 0,
+      boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
     }}>
       <QIcon name="chevron-left" size={18} />
     </button>
   )
 }
 
-function StepRow({ onBack, stepIndex, stepCount }: { onBack: () => void; stepIndex: number; stepCount: number }) {
+// The flow header: back circle on the left, a yellow tape step label
+// dead center (the package's STEP X OF Y strip).
+function FlowHeader({ onBack, label }: { onBack: () => void; label: string }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px', padding: '18px 0 0' }}>
       <BackCircle onClick={onBack} />
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-        <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Step {stepIndex} of {stepCount}</span>
-        <div aria-hidden style={{ display: 'flex', gap: '4px' }}>
-          {Array.from({ length: stepCount }).map((_, i) => (
-            <span key={i} style={{ width: '28px', height: '5px', borderRadius: '3px', background: i < stepIndex ? 'var(--highlight)' : 'var(--progress-track)' }} />
-          ))}
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <Tape bg={TAPE_YELLOW} h={26} fs={11}>{label}</Tape>
       </div>
-    </div>
-  )
-}
-
-// The clear header band at the top of the screen; height stays a multiple
-// of 36 so the ruled lines below keep their rhythm.
-function Band({ height, children }: { height: number; children: React.ReactNode }) {
-  return (
-    <div className="title-band" style={{ height: `${height}px` }}>
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 20px', width: '100%' }}>
-        {children}
-      </div>
+      <span />
     </div>
   )
 }
@@ -104,7 +186,8 @@ function Band({ height, children }: { height: number; children: React.ReactNode 
 // around it. Emerald, Oct 24: it IS the tab bar's SEND stamp, just without the
 // word and with the heart centered. Built at the tab bar's exact 84x94 and
 // scaled down as one piece, so the perforations keep the same proportions
-// instead of turning into chunky bites at small sizes.
+// instead of turning into chunky bites at small sizes. Torn paper round:
+// it sits perfectly straight now — nothing tilts in this design.
 const NAV_STAMP_W = 84
 const NAV_STAMP_H = 94
 
@@ -145,6 +228,7 @@ function StampSvg({ width = 56, style }: { width?: number; height?: number; styl
 
 export default function SendFlow() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [params] = useSearchParams()
   const [step, setStep] = useState<'card' | 'recipient' | 'write' | 'review' | 'sent'>('card')
   const [note, setNote] = useState<Partial<NoteData>>({ occasionType: 'JUST_BECAUSE', fontChoice: DEFAULT_PEN, toneUsed: 'HEARTFELT' })
@@ -232,6 +316,7 @@ export default function SendFlow() {
   const ORDER: string[] = skipRecipient ? ['card', 'write', 'review'] : ['card', 'recipient', 'write', 'review']
   const STEP_COUNT = ORDER.length
   const stepIndex = ORDER.indexOf(step === 'sent' ? 'review' : step) + 1
+  const stepLabel = `STEP ${stepIndex} OF ${STEP_COUNT}`
 
   function backFrom(current: typeof step) {
     if (current === 'recipient') setStep('card')
@@ -241,21 +326,28 @@ export default function SendFlow() {
 
   const content: React.CSSProperties = { maxWidth: '480px', margin: '0 auto', padding: '0 20px' }
 
+  // The chosen design, for the sent screen's little recap
+  const sentDesign = note.cardDesignId ? CARD_LOOKUP[note.cardDesignId] : undefined
+  const sentArt = note.cardImageUrl ?? sentDesign?.art
+
   return (
     <div style={{ minHeight: '100vh', paddingBottom: step === 'card' ? '140px' : '40px' }}>
 
       {/* ── STEP 1: PICK A CARD (the Send tab) ───────────────────── */}
       {step === 'card' && (
         <>
-          <Band height={144}>
-            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>Send a little somethin'</h1>
-          </Band>
           <div style={content}>
+            <div style={{ padding: '32px 0 0' }}>
+              {/* Her older ruling keeps this title; the package says "Send a
+                  card" but copy precedent wins (flagged in the handoff). */}
+              <h1 style={H1}>Send a little <Scrap>somethin'</Scrap></h1>
+            </div>
+
             {drafts.length > 0 && (
-              <div style={{ marginTop: '18px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '16px', overflow: 'hidden' }}>
+              <div style={{ marginTop: '18px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '0 14px' }}>
                 {drafts.map((d: CardDraft, i: number) => (
-                  <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderBottom: i < drafts.length - 1 ? '1px solid var(--divider)' : 'none' }}>
-                    <span style={{ fontSize: '20px' }}>📝</span>
+                  <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', padding: '8px 0', borderBottom: i < drafts.length - 1 ? DASHED : 'none' }}>
+                    <img src="/tn/pen-1.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
                     <button onClick={() => { setNote(d.note as Partial<NoteData>); setDraftId(d.id); setStep('write') }} style={{
                       flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 0,
                       fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
@@ -285,117 +377,167 @@ export default function SendFlow() {
 
       {/* ── STEP 2: WHO'S IT FOR ─────────────────────────────────── */}
       {step === 'recipient' && (
-        <>
-          <Band height={180}>
-            <StepRow onBack={() => backFrom('recipient')} stepIndex={stepIndex} stepCount={STEP_COUNT} />
-            <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <h1 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: '36px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>Who's it for?</h1>
-              <QEmoji name="bff" size={56} style={{ flex: 'none', transform: 'rotate(4deg)', height: 'auto' }} />
-            </div>
-          </Band>
-          <div style={content}>
-            <StepRecipient
-              note={note}
-              initialQuery={toName}
-              onChangeCard={() => setStep('card')}
-              onNext={(data) => { update(data); setStep('write') }}
-            />
+        <div style={content}>
+          <FlowHeader onBack={() => backFrom('recipient')} label={stepLabel} />
+          <div style={{ marginTop: '20px', position: 'relative', paddingRight: '70px' }}>
+            <h1 style={H1}>Who's it <Scrap>for</Scrap>?</h1>
+            <img className="tn-obj" src="/tn/qts-bunnies-small.png" alt="" style={{ position: 'absolute', width: '64px', height: 'auto', zIndex: 3, right: 0, top: '-14px' }} />
           </div>
-        </>
+          <StepRecipient
+            note={note}
+            initialQuery={toName}
+            onChangeCard={() => setStep('card')}
+            onNext={(data) => { update(data); setStep('write') }}
+          />
+        </div>
       )}
 
       {/* ── STEP 3: WRITE YOUR NOTE ──────────────────────────────── */}
       {step === 'write' && (
-        <>
-          <Band height={216}>
-            <StepRow onBack={() => backFrom('write')} stepIndex={stepIndex} stepCount={STEP_COUNT} />
-            <div style={{ marginTop: '16px', position: 'relative' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <QEmoji name="heart-sparkle" size={42} style={{ flex: 'none' }} />
-                <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>To:&nbsp;<span style={{ fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>{note.recipientName}</span></span>
-              </div>
-              <h1 style={{ margin: '14px 0 0', paddingRight: '90px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: '18px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>Say the thing.</h1>
-              <p style={{ margin: '6px 0 0', paddingRight: '90px', fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Put it in writing, QT</p>
-              <QEmoji name="pen" size={92} style={{ position: 'absolute', right: 0, top: '8px', height: 'auto' }} />
-            </div>
-          </Band>
-          <div style={content}>
-            <WriteStep note={note} update={update} onNext={() => setStep('review')} />
+        <div style={content}>
+          <FlowHeader onBack={() => backFrom('write')} label={stepLabel} />
+          <div style={{ marginTop: '16px' }}>
+            <Tape bg={TAPE_CREAM} h={30} fs={12}>
+              <img src="/tn/heart-1.png" alt="" style={{ width: '20px', height: '20px', objectFit: 'contain', flex: 'none' }} />
+              &nbsp;TO: {(note.recipientName ?? '').split(' ')[0]}
+            </Tape>
           </div>
-        </>
+          <div style={{ height: '14px' }} />
+          <div style={{ position: 'relative', paddingRight: '78px' }}>
+            <h1 style={{ ...H1, fontSize: '30px' }}>Say the <Scrap>thing</Scrap>.</h1>
+            <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Put it in writing, QT</p>
+            <img className="tn-obj" src="/tn/pen-2.png" alt="" style={{ position: 'absolute', width: '70px', height: 'auto', zIndex: 3, right: '4px', top: '-6px' }} />
+          </div>
+          <WriteStep note={note} update={update} onNext={() => setStep('review')} />
+        </div>
       )}
 
       {/* ── STEP 4: PREVIEW AND MAIL ─────────────────────────────── */}
       {step === 'review' && (
-        <>
-          <Band height={180}>
-            <StepRow onBack={() => backFrom('review')} stepIndex={stepIndex} stepCount={STEP_COUNT} />
-            <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <h1 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: '36px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>Looking good, QT.</h1>
-              <QEmoji name="mailbox" size={60} style={{ flex: 'none', transform: 'rotate(5deg)', height: 'auto' }} />
-            </div>
-          </Band>
-          <div style={content}>
-            <ReviewStep
-              note={note as NoteData}
-              editingNoteId={sentNoteId}
-              canEditRecipient={!skipRecipient}
-              onSent={(id) => { trackFunnel('send', 'mailed'); if (draftId) deleteDraft(draftId); setSentNoteId(id); setStep('sent') }}
-              onEditNote={() => setStep('write')}
-              onEditRecipient={() => setStep('recipient')}
-              onSaveDraft={() => {
-                trackFeature('drafts')
-                // Audio is far too big for localStorage, so drafts keep everything but the voice note
-                const { voiceDataUrl: _v, voiceDuration: _d, ...draftNote } = note
-                const d = saveDraft(draftNote as Record<string, unknown>, draftId)
-                setDraftId(d.id)
-                setDrafts(listDrafts())
-                setStep('card')
-                window.scrollTo(0, 0)
-              }}
-            />
+        <div style={content}>
+          <FlowHeader onBack={() => backFrom('review')} label={stepLabel} />
+          <div style={{ marginTop: '20px' }}>
+            <h1 style={H1}>Looking good, <Scrap>QT</Scrap>.</h1>
           </div>
-        </>
+          <ReviewStep
+            note={note as NoteData}
+            editingNoteId={sentNoteId}
+            canEditRecipient={!skipRecipient}
+            onSent={(id) => { trackFunnel('send', 'mailed'); if (draftId) deleteDraft(draftId); setSentNoteId(id); setStep('sent') }}
+            onEditNote={() => setStep('write')}
+            onEditRecipient={() => setStep('recipient')}
+            onSaveDraft={() => {
+              trackFeature('drafts')
+              // Audio is far too big for localStorage, so drafts keep everything but the voice note
+              const { voiceDataUrl: _v, voiceDuration: _d, ...draftNote } = note
+              const d = saveDraft(draftNote as Record<string, unknown>, draftId)
+              setDraftId(d.id)
+              setDrafts(listDrafts())
+              setStep('card')
+              window.scrollTo(0, 0)
+            }}
+          />
+        </div>
       )}
 
       {/* ── IT'S ON ITS WAY ──────────────────────────────────────── */}
       {step === 'sent' && (
-        <div style={{ ...content, textAlign: 'center', paddingTop: '90px' }}>
-          <QEmoji name="mailbox" size={72} />
-          <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '27px', letterSpacing: '-0.02em', color: 'var(--ink)', margin: '20px 0 10px' }}>It's on its way.</h2>
-          <p style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', marginBottom: '8px' }}>
-            {note.recipientName?.split(' ')[0]} gets a real postcard in 3 to 5 business days.
-          </p>
-          <p style={{ fontSize: '16px', fontFamily: 'var(--font-body)', fontStyle: 'italic', color: 'var(--stamp-center)', marginBottom: '10px' }}>
+        <div style={content}>
+          <div style={{ height: '32px' }} />
+          <TornSheet tear="a" fullBleed pad="22px 40px 24px">
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+              <img src="/tn/postmark-old.png" alt="Postmark stamped with the QuteNote wax heart" style={{ width: '196px', height: 'auto' }} />
+              <h1 style={{ ...H1, marginTop: '10px' }}>It's on its <Scrap>way</Scrap>.</h1>
+            </div>
+          </TornSheet>
+          <div style={{ height: '16px' }} />
+
+          {/* The recap card: what went, to whom, and where it is now */}
+          <div style={{ background: 'var(--card)', padding: '16px 20px 8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div className="tn-photo" style={{ position: 'relative', flex: 'none', width: '64px', boxSizing: 'border-box', padding: '4px', background: 'var(--card)' }}>
+                {sentArt ? (
+                  <img src={sentArt} alt="" style={{ display: 'block', width: '100%', height: '84px', objectFit: 'cover' }} />
+                ) : (
+                  <div style={{ width: '100%', height: '84px', background: sentDesign?.bg ?? 'var(--selected-fill)' }} />
+                )}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                <span style={{ fontSize: '13px' }}>You sent a card to</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <img src="/tn/heart-4.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
+                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.2 }}>{note.recipientName?.split(' ')[0]}</span>
+                </span>
+                <span style={{ fontSize: '13px' }}>
+                  {sentDesign ? `Art by ${sentDesign.handle ?? sentDesign.artist}` : 'Your photo on the front'}
+                </span>
+              </div>
+            </div>
+            <div aria-hidden style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
+              <span style={{ height: '5px', background: 'var(--btn)', outline: '1px solid rgba(74,36,36,.2)' }} />
+              <span style={{ height: '5px', background: 'rgba(74,36,36,.14)' }} />
+              <span style={{ height: '5px', background: 'rgba(74,36,36,.14)' }} />
+              <span style={{ height: '5px', background: 'rgba(74,36,36,.14)' }} />
+            </div>
+            <ol aria-label="Card status: sent, next printing" style={{
+              margin: '8px 0 6px', padding: 0, listStyle: 'none',
+              display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px',
+              fontSize: '11.5px', fontFamily: 'var(--font-body)', color: 'var(--ink)',
+            }}>
+              <li style={{ fontWeight: 700 }}>Sent</li>
+              <li>Printing</li>
+              <li>In the mail</li>
+              <li>Delivered</li>
+            </ol>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', borderBottom: DASHED, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+              <span style={{ fontSize: '13px' }}>Arrives</span>
+              <b style={{ marginLeft: 'auto', fontSize: '15px' }}>In 3 to 5 business days</b>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', borderBottom: user && typeof user.notesAllowance === 'number' && user.notesAllowance > 0 ? DASHED : 'none', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+              <span style={{ fontSize: '13px' }}>Their address</span>
+              <b style={{ marginLeft: 'auto', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
+                  <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+                Kept private
+              </b>
+            </div>
+            {user && typeof user.notesAllowance === 'number' && user.notesAllowance > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                <span style={{ fontSize: '13px' }}>This month</span>
+                <b style={{ marginLeft: 'auto', fontSize: '15px' }}>{Math.min((user.notesUsed ?? 0) + 1, user.notesAllowance)} of your {user.notesAllowance} cards</b>
+              </div>
+            )}
+          </div>
+
+          <div style={{ height: '16px' }} />
+          <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', boxShadow: SLATE_SHADOW }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <img src="/tn/pen-1.png" alt="" style={{ width: '36px', height: '36px', objectFit: 'contain', flex: 'none' }} />
+              <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, flex: 1, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                Changed your mind about a word? You have <b>2 hours</b> to edit.
+              </p>
+              <TapeButton bg={TAPE_CREAM} h={40} fs={12} pad={26} onClick={() => setStep('write')} style={{ alignSelf: 'center' }}>EDIT</TapeButton>
+            </div>
+          </div>
+
+          <p style={{ margin: '18px 0 0', textAlign: 'center', fontSize: '14px', fontStyle: 'italic', fontFamily: 'var(--font-body)', color: 'var(--stamp-center)' }}>
             Go make their day.
           </p>
-          <p style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', marginBottom: '26px' }}>
-            Changed your mind about a word? You can edit this note for the next 2 hours.
-          </p>
-          <button
-            style={{ ...secondaryPill, marginBottom: '12px' }}
-            onClick={() => setStep('write')}
-          >
-            Edit this note
-          </button>
-          <button style={primaryPill} onClick={() => { setNote({ occasionType: 'JUST_BECAUSE', fontChoice: DEFAULT_PEN, toneUsed: 'HEARTFELT' }); setSentNoteId(null); setSkipRecipient(false); setStep('card') }}>
-            Send another
-          </button>
-          <button
-            style={{ ...primaryPill, background: 'var(--light-blush)', marginTop: '12px' }}
-            onClick={() => navigate('/home')}
-          >
-            Back home
-          </button>
+
+          <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center', gap: '14px' }}>
+            <TapeButton bg={TAPE_CREAM} h={52} fs={13} pad={26} onClick={() => navigate('/home')}>BACK HOME</TapeButton>
+            <TapeButton bg={TAPE_YELLOW} h={52} fs={13} pad={26} onClick={() => { setNote({ occasionType: 'JUST_BECAUSE', fontChoice: DEFAULT_PEN, toneUsed: 'HEARTFELT' }); setSentNoteId(null); setSkipRecipient(false); setStep('card') }}>
+              SEND ANOTHER
+            </TapeButton>
+          </div>
         </div>
       )}
     </div>
   )
 }
 
-/* ── Step 1: featured swipe panel, upload tile, artist rows ─────── */
-
-const CARD_ROTATIONS = [-5, 4, -3]
+/* ── Step 1: featured swipe panel, upload tape, artist sheet ────── */
 
 function CardPicker({ note, update, onWrite }: {
   note: Partial<NoteData>
@@ -419,7 +561,7 @@ function CardPicker({ note, update, onWrite }: {
   const fileRef = useRef<HTMLInputElement>(null)
 
   // Emerald, Oct 25: your own photo rides at the FRONT of the same deck, so
-  // there is one panel, one swipe and one WRITE ON IT — no second button
+  // there is one panel, one swipe and one tap-to-write — no second button
   // sitting under the first.
   const DECK = useMemo(() => {
     const mine = note.cardImageUrl
@@ -429,7 +571,6 @@ function CardPicker({ note, update, onWrite }: {
   }, [note.cardImageUrl, LIBRARY])
 
   const current = DECK[Math.min(cardIdx, DECK.length - 1)]
-  const artist = current.artist
 
   function selectIndex(i: number) {
     const item = DECK[i]
@@ -543,8 +684,9 @@ function CardPicker({ note, update, onWrite }: {
 
   return (
     <>
-      {/* Featured swipe panel */}
-      <div style={{ marginTop: '20px', height: '400px', borderRadius: '28px', background: 'var(--light-blush)', position: 'relative', overflow: 'hidden' }}>
+      {/* Featured swipe panel: each card sits in a white paper frame with a
+          piece of yellow tape holding it to the screen. Tap it to write. */}
+      <div style={{ marginTop: '10px', position: 'relative' }}>
         <div
           ref={panelRef}
           onScroll={onPanelScroll}
@@ -557,59 +699,50 @@ function CardPicker({ note, update, onWrite }: {
         >
           {DECK.map(({ card: c, artist: a }, i) => (
             <div key={c.id} style={{
-              flex: '0 0 100%', height: '300px', scrollSnapAlign: 'start',
-              display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-              paddingTop: '26px', boxSizing: 'border-box',
+              flex: '0 0 100%', scrollSnapAlign: 'start', boxSizing: 'border-box',
+              display: 'flex', justifyContent: 'center', padding: '16px 0 10px',
             }}>
-              {c.art ? (
-                <img src={c.art} alt={a ? `${c.title} postcard by ${a.handle ?? a.name}` : 'Your photo on the postcard'} style={{
-                  height: '270px', width: 'auto', maxWidth: '86%', objectFit: 'cover', borderRadius: '4px',
-                  transform: `rotate(${CARD_ROTATIONS[i % 3]}deg)`, boxShadow: '0 12px 24px rgba(74, 36, 36, 0.2)',
-                }} />
-              ) : (
-                <div style={{
-                  height: '270px', width: '202px', borderRadius: '4px', background: c.bg,
-                  transform: `rotate(${CARD_ROTATIONS[i % 3]}deg)`, boxShadow: '0 12px 24px rgba(74, 36, 36, 0.2)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{c.title}</span>
-                </div>
-              )}
+              <div className="tn-photo" style={{ width: '268px', background: 'var(--card)', position: 'relative' }}>
+                <button
+                  aria-label={a ? `${c.title} postcard by ${a.handle ?? a.name}, write on it` : 'Your photo on the postcard, write on it'}
+                  onClick={() => { selectIndex(i); onWrite() }}
+                  style={{
+                    position: 'relative', display: 'block', width: '100%', boxSizing: 'border-box', padding: '10px 10px 0',
+                    border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left',
+                    textTransform: 'none', letterSpacing: 0,
+                  }}
+                >
+                  <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-9px', left: '50%', width: '104px', height: '20px', marginLeft: '-52px', backgroundColor: 'rgba(238,252,78,.9)', zIndex: 2 }} />
+                  {c.art ? (
+                    <img src={c.art} alt="" style={{ display: 'block', width: '100%', height: '340px', objectFit: 'cover' }} />
+                  ) : (
+                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '340px', background: c.bg }}>
+                      <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{c.title}</span>
+                    </span>
+                  )}
+                </button>
+                <p style={{ margin: 0, padding: '10px 14px 14px', fontSize: '14px', lineHeight: 1.4, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                  <b>{a ? (a.handle ?? a.name) : 'Your photo'}</b> · {a ? (a.featured ? 'Featured artist' : 'October artist') : 'Tap it to write on it'}
+                </p>
+              </div>
             </div>
           ))}
         </div>
-        <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: '318px', display: 'flex', gap: '6px', justifyContent: 'center' }}>
+        <div aria-hidden style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '2px' }}>
           {DECK.map((_, i) => (
-            <span key={i} style={{ width: i === cardIdx ? '18px' : '5px', height: '5px', borderRadius: '3px', background: i === cardIdx ? 'var(--ink)' : '#C2B6AA', transition: 'width 0.2s' }} />
+            <span key={i} style={{ width: i === cardIdx ? '18px' : '5px', height: '5px', background: i === cardIdx ? 'var(--ink)' : 'rgba(74,36,36,.25)', transition: 'width 0.2s' }} />
           ))}
         </div>
-        <div style={{ position: 'absolute', left: '18px', bottom: '18px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{artist ? (artist.featured ? 'Featured this month' : 'October artist') : 'Your photo'}</span>
-          <span style={{ fontSize: '17px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{artist ? (artist.handle ?? artist.name) : 'Tap below to swap it'}</span>
-        </div>
-        <button
-          onClick={() => {
-            selectIndex(cardIdx)
-            onWrite()
-          }}
-          style={{
-            position: 'absolute', right: '16px', bottom: '16px', height: '44px', padding: '0 18px',
-            borderRadius: '22px', background: 'var(--btn)', color: 'var(--ink)',
-            boxSizing: 'border-box', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', fontFamily: 'var(--font-body)',
-            fontSize: '14px', fontWeight: 700, letterSpacing: '0.08em',
-          }}
-        >WRITE ON IT</button>
       </div>
 
       {/* Upload your own photo */}
       <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onFilePicked} />
       {note.cardImageUrl ? (
         <div style={{
-          marginTop: '16px', width: '100%', boxSizing: 'border-box', borderRadius: '18px', 
+          marginTop: '18px', width: '100%', boxSizing: 'border-box', borderRadius: '14px', border: DASHED,
           background: 'var(--card)', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px',
         }}>
-          <img src={note.cardImageUrl} alt="" style={{ width: '48px', height: '64px', objectFit: 'cover', borderRadius: '6px', border: '1.5px solid var(--outline)', flex: 'none' }} />
+          <img src={note.cardImageUrl} alt="" style={{ width: '48px', height: '64px', objectFit: 'cover', flex: 'none' }} className="tn-photo" />
           <button onClick={() => fileRef.current?.click()} style={{
             flex: 1, minHeight: '44px', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer',
             fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
@@ -618,48 +751,44 @@ function CardPicker({ note, update, onWrite }: {
             {uploading ? 'Uploading…' : 'Your photo is on it. Tap to swap.'}
           </button>
         </div>
-      ) : null}
-
-      {!note.cardImageUrl && (
-        <button className="qn-stamp" onClick={() => fileRef.current?.click()} style={{
-          marginTop: '24px', width: '100%', minHeight: '84px', borderRadius: '18px', boxSizing: 'border-box',
-          border: '10px solid transparent', background: 'transparent',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px',
-          fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, letterSpacing: '0.08em',
-          color: 'var(--stamp-center)', cursor: 'pointer',
-        }}>
-          <QEmoji name="camera" size={54} style={{ height: '54px', width: 'auto', objectFit: 'contain', transform: 'translateY(-7px)' }} />
-          {uploading ? 'UPLOADING…' : 'UPLOAD YOUR OWN PHOTO'}
-        </button>
+      ) : (
+        <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center' }}>
+          <TapeButton bg={TAPE_CREAM} h={52} fs={13} pad={26} disabled={uploading} onClick={() => fileRef.current?.click()}>
+            <img src="/tn/camera.png" alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', flex: 'none' }} />
+            &nbsp;{uploading ? 'UPLOADING…' : 'UPLOAD YOUR OWN PHOTO'}
+          </TapeButton>
+        </div>
       )}
       {uploadError && (
         <p style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--error)', margin: '8px 0 0' }}>{uploadError}</p>
       )}
 
-      {/* Artist list */}
-      <h2 className="on-paper" style={{ margin: '30px 0 4px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>October artists</h2>
-      <p className="on-paper" style={{ margin: '0 0 14px', fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>5 artists, 3 cards each.<br /><br />New ones every month :)</p>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {/* Artist sheet: the screen's one torn sheet, run off both sides */}
+      <div style={{ height: '18px' }} />
+      <TornSheet tear="a" fullBleed pad="24px 40px 26px">
+        <Tape bg={TAPE_YELLOW} h={26} fs={12}>OCTOBER ARTISTS</Tape>
+        <div style={{ height: '10px' }} />
+        <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+          5 artists, 3 cards each. New ones every month :)
+        </p>
         {ARTISTS.map((a, i) => {
           const active = i === current.artistIdx && !note.cardImageUrl
           return (
-            <div key={a.key} style={{
-              background: 'var(--card)', borderRadius: '18px', padding: '14px',
-              border: active ? '2px solid var(--outline)' : '1.5px solid var(--outline)',
-            }}>
-              <button onClick={() => selectArtist(i)} style={{
-                display: 'flex', alignItems: 'center', gap: '10px', border: 0, background: 'transparent',
-                padding: 0, minHeight: '44px', fontFamily: 'var(--font-body)', color: 'var(--ink)',
-                cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
-              }}>
-                <span aria-hidden style={{ width: '36px', height: '36px', borderRadius: '50%', background: a.avatar ?? 'var(--light-blue)', border: '1.5px solid var(--outline)' }} />
-                <span style={{ fontSize: '16px', fontWeight: 700 }}>{a.handle ?? a.name}</span>
-              </button>
-              <div style={{ marginTop: '12px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px' }}>
+            <div key={a.key}>
+              <p style={{ margin: '16px 0 10px', fontWeight: 700, fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                <button onClick={() => selectArtist(i)} style={{
+                  border: 0, background: 'transparent', padding: 0, minHeight: '32px', cursor: 'pointer',
+                  fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 700, color: 'var(--ink)',
+                  textTransform: 'none', letterSpacing: 0,
+                }}>
+                  {active ? <Scrap>{a.handle ?? a.name}</Scrap> : (a.handle ?? a.name)}
+                </button>
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
                 {a.cards.map((c) => (
                   <button
                     key={c.id}
+                    className="tn-photo"
                     aria-label={`${c.title} card by ${a.handle ?? a.name}, write on it`}
                     onClick={() => {
                       // Tap a card, go write on it (Emerald, Oct 18)
@@ -667,23 +796,27 @@ function CardPicker({ note, update, onWrite }: {
                       onWrite()
                     }}
                     style={{
-                      height: '104px', padding: 0, borderRadius: '8px', border: '1.5px solid var(--outline)',
-                      background: c.bg ?? 'var(--card)', overflow: 'hidden', cursor: 'pointer',
+                      position: 'relative', boxSizing: 'border-box', padding: '6px', border: 0,
+                      background: 'var(--card)', cursor: 'pointer', display: 'block', width: '100%',
                     }}
                   >
-                    {c.art && <img src={c.art} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                    {c.art ? (
+                      <img src={c.art} alt="" style={{ display: 'block', width: '100%', height: '120px', objectFit: 'cover' }} />
+                    ) : (
+                      <span style={{ display: 'block', width: '100%', height: '120px', background: c.bg ?? 'var(--selected-fill)' }} />
+                    )}
                   </button>
                 ))}
               </div>
             </div>
           )
         })}
-      </div>
+      </TornSheet>
     </>
   )
 }
 
-/* ── Step 3: ruled note card with the stamp the text wraps around ──
+/* ── Step 3: the ruled torn sheet with the stamp the text wraps around ──
    The writing area is a contentEditable div, so the floated stamp in the
    top-right corner gets true text wrap (a <textarea> can't wrap around a
    float). The div stays uncontrolled — state mirrors it, never rewrites
@@ -768,27 +901,30 @@ function WriteStep({ note, update, onNext }: {
     ? { fontFamily: "'Fraunces', serif", fontStyle: 'italic' as const, fontSize: '20px' }
     : penStyle(note.fontChoice)
 
-  // Selected pen: the palette 4 selected state, dashed rosy brown on a
-  // light-blush fill (one pen stays obviously picked by the fill).
+  // Pen pills, straight from the package: white paper pills with a soft
+  // shadow; the picked one is solid white with a dashed rosy brown ring.
   const penPill = (selected: boolean): React.CSSProperties => ({
-    flex: 'none', minHeight: '52px', padding: '6px 18px', borderRadius: '26px', cursor: 'pointer',
-    border: selected ? '2px dashed var(--outline)' : '1.5px solid var(--outline)',
-    background: selected ? 'var(--selected-fill)' : 'var(--card)',
+    flex: 'none', minWidth: '96px', minHeight: '44px', padding: '6px 16px', borderRadius: '22px',
+    border: 0, cursor: 'pointer',
+    background: selected ? 'var(--card)' : 'rgba(255,253,248,.55)',
+    boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 10px rgba(74,36,36,.12)',
+    ...(selected ? { outline: '2px dashed var(--outline)', outlineOffset: '-4px' } : {}),
     color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: '18px',
   })
 
   return (
     <>
-      {/* The note card: ruled paper, stamp top-right, writing wraps around it */}
-      <div style={{ marginTop: '22px', position: 'relative' }}>
-        <div onClick={() => { if (document.activeElement !== editorRef.current) { editorRef.current?.focus(); placeCaretAtEnd(editorRef.current!) } }} style={{
-          height: '232px', boxSizing: 'border-box', overflowY: 'auto', cursor: 'text',
-          border: '1.5px solid var(--outline)', borderRadius: '18px', backgroundColor: 'var(--card)',
-          backgroundImage: "url('/brand/paper_texture.png'), repeating-linear-gradient(transparent, transparent 35px, var(--divider) 35px, var(--divider) 36px)",
-          backgroundAttachment: 'local', backgroundPosition: '0 18px',
-          padding: '18px 18px 14px 20px',
-        }}>
-          <StampSvg width={52} height={62} style={{ float: 'right', margin: '2px 0 8px 14px', transform: 'rotate(4deg)' }} />
+      {/* The note: a torn ruled sheet; the stamp floats top-right and the
+          writing wraps around it. The sheet grows with the note so the
+          ruled lines always line up with what's written on them. */}
+      <div style={{ marginTop: '16px', position: 'relative', filter: SHEET_SHADOW }}>
+        <div aria-hidden className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+        <div
+          className="tn-ruled tn-b"
+          onClick={() => { if (document.activeElement !== editorRef.current) { editorRef.current?.focus(); placeCaretAtEnd(editorRef.current!) } }}
+          style={{ position: 'relative', boxSizing: 'border-box', minHeight: '240px', padding: '14px 18px 12px', cursor: 'text' }}
+        >
+          <StampSvg width={52} style={{ float: 'right', margin: '2px 0 8px 14px' }} />
           <div
             ref={editorRef}
             contentEditable
@@ -801,88 +937,103 @@ function WriteStep({ note, update, onNext }: {
               if ((note.noteText ?? '').length >= NOTE_LIMIT && typeof e.inputType === 'string' && e.inputType.startsWith('insert')) e.preventDefault()
             }}
             style={{
-              outline: 'none', minHeight: '180px',
-              ...penFont, lineHeight: '36px', color: 'var(--note-ink)',
+              outline: 'none', minHeight: '192px',
+              ...penFont, lineHeight: '32px', color: 'var(--note-ink)',
               overflowWrap: 'break-word', whiteSpace: 'pre-wrap',
             }}
           />
           {count === 0 && (
             <span aria-hidden style={{
-              position: 'absolute', top: '18px', left: '20px', right: '86px', pointerEvents: 'none',
-              ...penFont, lineHeight: '36px', color: 'var(--placeholder)',
+              position: 'absolute', top: '14px', left: '18px', right: '86px', pointerEvents: 'none',
+              ...penFont, lineHeight: '32px', color: 'var(--placeholder)', opacity: 0.45,
             }}>
               Write from the heart. Or open a prompt below.
             </span>
           )}
+          <p style={{ margin: 0, clear: 'both', textAlign: 'right', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--ink)' }}>
+            {count}/{NOTE_LIMIT}
+          </p>
         </div>
       </div>
-      <div style={{ margin: '8px 0 0', display: 'flex', justifyContent: isSecretPen || isFlowerPen ? 'space-between' : 'flex-end', alignItems: 'center', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-        {isSecretPen && <span>🤫 Prints in the Secret Language, peek at the preview.</span>}
-        {isFlowerPen && <span>🌷 Blooms into bouquets, peek at the preview.</span>}
-        <span>{count}/{NOTE_LIMIT}</span>
-      </div>
+      {(isSecretPen || isFlowerPen) && (
+        <p style={{ margin: '8px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+          {isSecretPen ? '🤫 Prints in the Secret Language, peek at the preview.' : '🌷 Blooms into bouquets, peek at the preview.'}
+        </p>
+      )}
 
-      {/* I NEED WORDS: prompt chips, with the occasion picker inside */}
+      {/* I NEED WORDS: closed it's a quiet white box; open it becomes the
+          white card with the slate shadow, occasion chips and prompts. */}
       <div style={{ marginTop: '18px' }}>
-        <button className="qn-stamp" aria-expanded={promptsOpen} onClick={() => setPromptsOpen(!promptsOpen)} style={{
-          width: '232px', minHeight: '52px', boxSizing: 'border-box', borderRadius: '16px',
-          border: '10px solid transparent', background: 'transparent',
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '10px', padding: '0 14px',
-          fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, letterSpacing: '0.08em',
-          color: 'var(--ink)', cursor: 'pointer',
-        }}>
-          <QEmoji name="thought-bubble" size={30} style={{ height: 'auto' }} />
-          <span style={{ flex: 1, textAlign: 'left' }}>I NEED WORDS</span>
-          <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ transform: promptsOpen ? 'rotate(180deg)' : 'none' }}><path d="M6 9l6 6 6-6" /></svg>
-        </button>
-
-        {promptsOpen && (
-          <div style={{ padding: '14px', border: '1.5px solid var(--outline)', borderRadius: '16px', background: 'var(--card)', marginTop: '16px' }}>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-              {OCCASIONS.map((o) => {
-                const selected = occasion === o.value
-                return (
-                  <button key={o.value} onClick={() => update({ occasionType: o.value })} style={{
-                    display: 'flex', alignItems: 'center', gap: '6px', minHeight: '36px', padding: '4px 12px',
-                    borderRadius: '999px', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                    fontWeight: 700, fontSize: '12px', letterSpacing: '0.04em', textTransform: 'none',
-                    background: selected ? 'var(--selected-fill)' : 'var(--card)',
-                    border: selected ? '2px dashed var(--outline)' : '1.5px solid var(--outline)',
-                    color: 'var(--ink)',
-                  }}>
-                    <QEmoji name={o.art} size={16} />{o.label}
-                  </button>
-                )
-              })}
+        {!promptsOpen ? (
+          <button aria-expanded={false} onClick={() => setPromptsOpen(true)} style={{
+            display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '52px',
+            padding: '0 16px', boxSizing: 'border-box', background: 'var(--card)',
+            border: '1.5px solid var(--outline)', borderRadius: '14px', cursor: 'pointer',
+            color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '.16em',
+          }}>
+            <img src="/tn/cloud.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
+            I NEED WORDS
+            <svg aria-hidden style={{ marginLeft: 'auto' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        ) : (
+          <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px 10px', boxShadow: SLATE_SHADOW }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Tape bg={TAPE_YELLOW} h={34} fs={12}>
+                <img src="/tn/cloud.png" alt="" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+                &nbsp;I NEED WORDS
+              </Tape>
+              <button aria-label="Close" aria-expanded onClick={() => setPromptsOpen(false)} style={{
+                width: '44px', height: '44px', border: 0, background: 'transparent', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)',
+              }}>
+                <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 15l6-6 6 6" /></svg>
+              </button>
             </div>
-            {visible.map((p) => (
-              <button key={p} onClick={() => insertPrompt(p)} style={{
-                display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', marginBottom: '8px',
-                borderRadius: '10px', border: '1.5px solid var(--outline)', background: 'var(--cream)',
-                fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)', cursor: 'pointer',
-                textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-              }}>
-                {p}
-              </button>
-            ))}
-            {allPrompts.length > 3 && (
-              <button onClick={() => setPromptPage((promptPage + 1) % Math.ceil(allPrompts.length / 3))} style={{
-                background: 'none', border: 'none', color: 'var(--stamp-center)', cursor: 'pointer',
-                fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.1em',
-              }}>
-                ↻ MORE PROMPTS
-              </button>
-            )}
+            <div style={{ height: '12px' }} />
+            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>What's the occasion?</p>
+            <div style={{ height: '10px' }} />
+            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -18px', padding: '4px 18px 6px' }}>
+              {OCCASIONS.map((o) => (
+                <TornChip key={o.value} selected={occasion === o.value} aria-pressed={occasion === o.value} onClick={() => update({ occasionType: o.value })}>
+                  {o.label}
+                </TornChip>
+              ))}
+            </div>
+            <div style={{ height: '14px' }} />
+            <div style={{ borderTop: DASHED }}>
+              {visible.map((p, i) => (
+                <button key={p} onClick={() => insertPrompt(p)} style={{
+                  display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent',
+                  padding: '12px 0', minHeight: '44px',
+                  borderBottom: i < visible.length - 1 || allPrompts.length > 3 ? DASHED : 'none',
+                  fontFamily: "'Nothing You Could Do', cursive", fontSize: '18px', color: 'var(--ink)', cursor: 'pointer',
+                  textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: 1.4,
+                }}>
+                  {p}
+                </button>
+              ))}
+              {allPrompts.length > 3 && (
+                <button onClick={() => setPromptPage((promptPage + 1) % Math.ceil(allPrompts.length / 3))} style={{
+                  background: 'none', border: 'none', color: 'var(--stamp-center)', cursor: 'pointer',
+                  padding: '10px 0', minHeight: '44px',
+                  fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.16em',
+                }}>
+                  ↻ MORE PROMPTS
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
 
       {/* Pick your pen */}
-      <h2 style={{ margin: '22px 0 0', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '18px', color: 'var(--ink)' }}>Pick your pen</h2>
+      <div style={{ marginTop: '22px' }}>
+        <Tape bg={TAPE_CREAM} h={26} fs={11}>PICK YOUR PEN</Tape>
+      </div>
       {!hasHandwriting && (
-        <a href="/handwriting" style={{ display: 'block', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--stamp-center)', margin: '6px 0 0', textDecoration: 'underline' }}>Teach QuteNote your own handwriting →</a>
+        <a href="/handwriting" style={{ display: 'block', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--stamp-center)', margin: '8px 0 0', textDecoration: 'underline' }}>Teach QuteNote your own handwriting →</a>
       )}
-      <div role="radiogroup" aria-label="Pen" style={{ marginTop: '12px', display: 'flex', gap: '10px', overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: '2px' }}>
+      <div role="radiogroup" aria-label="Pick your pen" style={{ marginTop: '4px', display: 'flex', gap: '10px', overflowX: 'auto', scrollbarWidth: 'none', padding: '6px 2px 8px' }}>
         {hasHandwriting && (
           <button role="radio" aria-checked={note.fontChoice === HANDWRITING_PEN.value}
             onClick={() => update({ fontChoice: HANDWRITING_PEN.value })}
@@ -909,46 +1060,37 @@ function WriteStep({ note, update, onNext }: {
         })}
       </div>
 
-      {/* Voice note — they scan the QR on the printed card to hear it */}
-      {note.voiceDataUrl ? (
+      {/* Voice note on the card — they scan the QR on the printed card to hear it */}
+      {note.voiceDataUrl && (
         <div style={{
-          marginTop: '20px', display: 'flex', alignItems: 'center', gap: '12px',
-          background: 'var(--card)', border: '2px solid var(--outline)', borderRadius: '16px', padding: '12px 16px',
+          marginTop: '16px', display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box',
+          background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '12px 14px',
         }}>
-          <QEmoji name="mic" size={34} />
+          <img src="/tn/mic.png" alt="" style={{ width: '24px', height: '30px', objectFit: 'contain', flex: 'none' }} />
           <span style={{ flex: 1, textAlign: 'left', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>
             Voice note on the card · {formatSeconds(note.voiceDuration ?? 0)}
             <span style={{ display: 'block', fontSize: '12px', fontWeight: 400, color: 'var(--ink-mid)' }}>They scan the card to hear you</span>
           </span>
-          <button onClick={() => setRecording(true)} style={{
-            background: 'none', border: 'none', cursor: 'pointer', padding: '4px',
-            fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--stamp-center)', letterSpacing: '0.06em',
-          }}>REDO</button>
           <button aria-label="Remove voice note" onClick={() => update({ voiceDataUrl: undefined, voiceDuration: undefined })} style={{
             background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-muted)', fontSize: '16px', padding: '4px',
           }}>✕</button>
         </div>
-      ) : (
-        <button onClick={() => { trackFeature('voice-note'); setRecording(true) }} style={{
-          marginTop: '20px', width: '100%', minHeight: '56px', borderRadius: '16px', boxSizing: 'border-box',
-          background: 'var(--card)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
-          fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, letterSpacing: '0.08em',
-          color: 'var(--ink)', cursor: 'pointer',
-        }}>
-          <QEmoji name="mic" size={32} />
-          ADD A VOICE NOTE
-        </button>
       )}
 
-      <button
-        style={{ ...primaryPill, marginTop: '24px', opacity: (note.noteText ?? '').trim().length >= 3 ? 1 : 0.45 }}
-        disabled={(note.noteText ?? '').trim().length < 3}
-        onClick={onNext}
-      >
-        PREVIEW MY CARD
-        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </button>
+      {/* The two ways forward, side by side: blue tape to say it out loud,
+          yellow tape to see the card. */}
+      <div style={{ marginTop: '24px', display: 'flex', gap: '12px' }}>
+        <TapeButton bg={TAPE_BLUE} h={56} fs={13} pad={12} grow
+          onClick={() => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) }}>
+          <img src="/tn/mic.png" alt="" style={{ width: '20px', height: '26px', objectFit: 'contain', flex: 'none' }} />
+          &nbsp;VOICE NOTE
+        </TapeButton>
+        <TapeButton bg={TAPE_YELLOW} h={56} fs={13} pad={12} grow
+          disabled={(note.noteText ?? '').trim().length < 3}
+          onClick={onNext}>
+          PREVIEW CARD
+        </TapeButton>
+      </div>
 
       {recording && (
         <VoiceNoteSheet
@@ -1082,57 +1224,44 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
     }
   }
 
-  const tabStyle = (active: boolean): React.CSSProperties => ({
-    border: 0, borderRadius: '20px', background: active ? 'var(--card)' : 'transparent', cursor: 'pointer',
-    fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
-    textTransform: 'none', letterSpacing: 0,
-  })
+  const detailRow: React.CSSProperties = {
+    display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0',
+    fontFamily: 'var(--font-body)', color: 'var(--ink)',
+  }
 
   return (
     <>
-      {/* Front / Back switch */}
-      <div role="tablist" aria-label="Card side" style={{
-        marginTop: '16px', marginLeft: 'auto', marginRight: 'auto', width: '220px', height: '44px',
-        borderRadius: '22px', background: 'var(--light-blush)', padding: '4px', boxSizing: 'border-box',
-        display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-      }}>
-        <button role="tab" aria-selected={side === 'front'} onClick={() => setSide('front')} style={tabStyle(side === 'front')}>Front</button>
-        <button role="tab" aria-selected={side === 'back'} onClick={() => setSide('back')} style={tabStyle(side === 'back')}>Back</button>
+      {/* Front / Back tape tabs */}
+      <div role="tablist" aria-label="Card side" style={{ marginTop: '14px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+        <TapeButton role="tab" aria-selected={side === 'front'} bg={side === 'front' ? TAPE_YELLOW : TAPE_CREAM} h={40} fs={12} onClick={() => setSide('front')}>FRONT</TapeButton>
+        <TapeButton role="tab" aria-selected={side === 'back'} bg={side === 'back' ? TAPE_YELLOW : TAPE_CREAM} h={40} fs={12} onClick={() => setSide('back')}>BACK</TapeButton>
       </div>
 
-      {/* The card */}
-      <div style={{ marginTop: '16px', minHeight: '330px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {/* The card, in its white paper frame under a piece of tape */}
+      <div style={{ marginTop: '16px', minHeight: '384px', display: 'flex', alignItems: 'flex-start', justifyContent: 'center' }}>
         {side === 'front' ? (
-          frontArt ? (
-            <img src={frontArt} alt={design ? `Front of the card: ${design.title} by ${design.handle ?? design.artist}` : 'Front of the card: your photo'} style={{
-              maxHeight: '320px', maxWidth: '92%', width: 'auto', borderRadius: '6px',
-              transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(74, 36, 36, 0.2)',
-            }} />
-          ) : (
-            <div style={{
-              height: '320px', width: '240px', borderRadius: '6px', background: design?.bg ?? 'var(--selected-fill)',
-              transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(74, 36, 36, 0.2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{design?.title ?? 'Your card'}</span>
-            </div>
-          )
+          <div className="tn-photo" style={{ position: 'relative', width: '256px', boxSizing: 'border-box', padding: '10px', background: 'var(--card)' }}>
+            <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-9px', left: '50%', width: '99px', height: '20px', marginLeft: '-49px', backgroundColor: 'rgba(238,252,78,.9)', zIndex: 2 }} />
+            {frontArt ? (
+              <img src={frontArt} alt={design ? `Front of the card: ${design.title} by ${design.handle ?? design.artist}` : 'Front of the card: your photo'} style={{ display: 'block', width: '100%', height: '340px', objectFit: 'cover' }} />
+            ) : (
+              <div style={{ width: '100%', height: '340px', background: design?.bg ?? 'var(--selected-fill)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{design?.title ?? 'Your card'}</span>
+              </div>
+            )}
+          </div>
         ) : (
-          <div style={{
-            width: '100%', maxWidth: '360px', minHeight: '320px', boxSizing: 'border-box',
-            background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '6px',
-            transform: 'rotate(2deg)', boxShadow: '0 14px 28px rgba(74, 36, 36, 0.2)',
-            backgroundImage: "url('/brand/paper_texture.png'), repeating-linear-gradient(transparent, transparent 35px, var(--divider) 35px, var(--divider) 36px)",
-            backgroundPosition: '0 16px',
-            padding: '16px 16px 12px 18px', display: 'flex', flexDirection: 'column',
+          <div className="tn-photo tn-ruled" style={{
+            position: 'relative', width: '256px', boxSizing: 'border-box', minHeight: '360px',
+            padding: '14px 16px 12px', display: 'flex', flexDirection: 'column',
           }}>
             <div style={{ flex: 1, overflow: 'hidden' }}>
-              <StampSvg width={44} height={52} style={{ float: 'right', margin: '0 0 8px 12px', transform: 'rotate(4deg)' }} />
+              <StampSvg width={44} style={{ float: 'right', margin: '0 0 8px 12px' }} />
               {note.fontChoice === 'FLOWER' ? (
                 <FlowerText text={note.noteText ?? ''} size={58} />
               ) : (
                 <p style={{
-                  margin: 0, ...penStyle(note.fontChoice), lineHeight: '36px', color: 'var(--note-ink)',
+                  margin: 0, ...penStyle(note.fontChoice), lineHeight: '32px', color: 'var(--note-ink)',
                   whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
                   filter: 'grayscale(1)', // cards print black-and-white — emoji preview honestly
                 }}>
@@ -1140,49 +1269,53 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
                 </p>
               )}
             </div>
-            <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>To: {note.recipientName}</span>
-              <span style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)' }}>address hidden</span>
+            <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-body)' }}>
+              {design ? (
+                <span style={{ fontSize: '10px', letterSpacing: '.14em', lineHeight: 1.4, color: 'var(--ink)', textTransform: 'uppercase' }}>
+                  Art by {design.handle ?? design.artist}
+                </span>
+              ) : (
+                <span style={{ fontSize: '10px', letterSpacing: '.14em', lineHeight: 1.4, color: 'var(--ink)', textTransform: 'uppercase' }}>
+                  Your photo on the front
+                </span>
+              )}
               <button onClick={onEditNote} style={{
                 marginLeft: 'auto', minHeight: '32px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
-                fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--stamp-center)',
+                fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)',
               }}>EDIT</button>
             </div>
           </div>
         )}
       </div>
 
-      {/* Details */}
-      <div style={{ marginTop: '16px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderBottom: '1.5px solid var(--outline)' }}>
-          <span style={{ flex: 1, fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>To</span>
-          <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{note.recipientName}</span>
+      {/* Details on the screen's one torn sheet */}
+      <div style={{ height: '14px' }} />
+      <TornSheet tear="a" pad="6px 20px 10px">
+        <div style={{ ...detailRow, borderBottom: DASHED }}>
+          <span style={{ fontSize: '13px' }}>To</span>
+          <b style={{ fontSize: '15px' }}>{note.recipientName}</b>
           {canEditRecipient && (
             <button onClick={onEditRecipient} style={{
-              minHeight: '32px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
+              marginLeft: 'auto', minHeight: '44px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
               display: 'flex', alignItems: 'center',
-              fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--stamp-center)',
+              fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)',
             }}>EDIT</button>
           )}
         </div>
-        <div style={{ padding: '12px 16px', borderBottom: '1.5px solid var(--outline)' }}>
+        <div style={{ padding: '10px 0', borderBottom: DASHED }}>
           <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>When should it mail?</span>
-          <div role="radiogroup" aria-label="When to mail" style={{ marginTop: '8px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div role="radiogroup" aria-label="When to mail" style={{ marginTop: '12px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             {(['now', 'schedule'] as const).map((opt) => {
               const selected = mailWhen === opt
               return (
-                <button key={opt} role="radio" aria-checked={selected} onClick={() => setMailWhen(opt)} style={{
-                  flex: 'none', minHeight: '40px', padding: '0 14px', borderRadius: '20px',
-                  border: selected ? '2px dashed var(--outline)' : '1.5px solid var(--outline)',
-                  background: selected ? 'var(--selected-fill)' : 'var(--card)',
-                  fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
-                  textTransform: 'none', letterSpacing: 0, cursor: 'pointer',
-                }}>{opt === 'now' ? 'Send now' : 'Schedule it'}</button>
+                <TornChip key={opt} role="radio" aria-checked={selected} selected={selected} h={44} fs={12} pad={20} ls=".2em" onClick={() => setMailWhen(opt)}>
+                  {opt === 'now' ? 'SEND NOW' : 'SCHEDULE IT'}
+                </TornChip>
               )
             })}
           </div>
           {mailWhen === 'schedule' && (
-            <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
                 What day is the occasion?
                 <input
@@ -1193,7 +1326,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
                   onChange={(e) => setScheduleDate(e.target.value)}
                   style={{
                     display: 'block', marginTop: '4px', width: '100%', height: '44px', padding: '0 12px', boxSizing: 'border-box',
-                    borderRadius: '10px', border: '1.5px solid var(--outline)', background: 'var(--card)',
+                    border: DASHED, background: 'var(--card)', borderRadius: 0,
                     fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)',
                   }}
                 />
@@ -1205,66 +1338,57 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           )}
         </div>
         {note.voiceDataUrl && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderBottom: '1.5px solid var(--outline)' }}>
-            <span style={{ flex: 1, fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Voice note</span>
-            <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>🎤 {formatSeconds(note.voiceDuration ?? 0)} · they scan to hear it</span>
+          <div style={{ ...detailRow, borderBottom: DASHED }}>
+            <span style={{ fontSize: '13px' }}>Voice note</span>
+            <b style={{ marginLeft: 'auto', fontSize: '15px' }}>🎤 {formatSeconds(note.voiceDuration ?? 0)} · they scan to hear it</b>
           </div>
         )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px' }}>
-          <span style={{ flex: 1, fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>This card</span>
-          <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{allowanceLine}</span>
+        <div style={detailRow}>
+          <span style={{ fontSize: '13px' }}>This card</span>
+          <b style={{ marginLeft: 'auto', fontSize: '15px' }}>{allowanceLine}</b>
         </div>
-      </div>
-      <p style={{ margin: '10px 4px 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+      </TornSheet>
+
+      <p style={{ margin: '12px 6px 0', padding: '6px 10px', background: 'rgba(255,253,248,.6)', fontSize: '13px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
         {mailWhen === 'schedule'
           ? 'Scheduled cards wait in Settings → Scheduled cards, editable until the day they mail.'
           : 'Changed your mind? You can edit it for 2 hours after you send.'}
       </p>
 
       {error && (
-        <div style={{ background: 'var(--error-pale)', color: 'var(--error)', borderRadius: '12px', padding: '12px 16px', marginTop: '14px', fontSize: '14px', fontFamily: 'var(--font-body)' }}>
+        <div style={{ background: 'var(--error-pale)', border: '1.5px dashed var(--error)', color: 'var(--error)', padding: '12px 16px', marginTop: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
           {error}
           {/* No address? Don't dead-end — text them for it (Emerald, Oct 18) */}
           {/address/i.test(error) && (
-            <button
-              onClick={() => askForAddressByText(note.recipientName?.split(' ')[0])}
-              style={{
-                display: 'block', width: '100%', marginTop: '10px', height: '46px', borderRadius: '23px', boxSizing: 'border-box',
-                background: 'var(--btn)', color: 'var(--ink)', cursor: 'pointer',
-                fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '0.08em',
-              }}
-            >
-              TEXT THEM FOR THEIR ADDRESS
-            </button>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
+              <TapeButton bg={TAPE_YELLOW} h={46} fs={12} pad={18} onClick={() => askForAddressByText(note.recipientName?.split(' ')[0])}>
+                TEXT THEM FOR THEIR ADDRESS
+              </TapeButton>
+            </div>
           )}
         </div>
       )}
 
       {outOfCards && (
-        <div style={{ background: 'var(--error-pale)', borderRadius: '12px', padding: '12px 16px', marginTop: '14px', fontSize: '14px', fontFamily: 'var(--font-body)', color: 'var(--error)' }}>
+        <div style={{ background: 'var(--error-pale)', border: '1.5px dashed var(--error)', padding: '12px 16px', marginTop: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--error)' }}>
           You've sent all your cards for this month. More unlock on the 1st, or add one now.
-          <button onClick={buyExtraCard} disabled={buying} style={{
-            display: 'block', width: '100%', marginTop: '10px', height: '46px', borderRadius: '23px', boxSizing: 'border-box',
-            background: 'var(--btn)', color: 'var(--ink)', cursor: 'pointer', opacity: buying ? 0.7 : 1,
-            fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '0.08em',
-          }}>
-            {buying ? 'OPENING…' : 'ADD AN INDIVIDUAL CARD · $7.95'}
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
+            <TapeButton bg={TAPE_YELLOW} h={46} fs={12} pad={18} disabled={buying} onClick={buyExtraCard}>
+              {buying ? 'OPENING…' : 'ADD AN INDIVIDUAL CARD · $7.95'}
+            </TapeButton>
+          </div>
         </div>
       )}
 
-      <button style={{ ...primaryPill, marginTop: '18px', opacity: sending || outOfCards ? 0.7 : 1 }} disabled={sending || outOfCards} onClick={handleSend}>
-        {sending ? 'SENDING…' : editingNoteId ? 'SAVE CHANGES' : 'MAIL IT'}
-      </button>
-      {!editingNoteId && (
-        <button onClick={onSaveDraft} style={{
-          display: 'block', width: '100%', marginTop: '10px', height: '48px', borderRadius: '24px', boxSizing: 'border-box',
-          background: 'var(--card)', cursor: 'pointer',
-          fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '0.08em', color: 'var(--ink)',
-        }}>
-          SAVE DRAFT
-        </button>
-      )}
+      {/* MAIL IT (with SAVE DRAFT beside it, side by side, never stacked) */}
+      <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center', gap: '12px' }}>
+        {!editingNoteId && (
+          <TapeButton bg={TAPE_CREAM} h={58} fs={13} pad={18} grow onClick={onSaveDraft}>SAVE DRAFT</TapeButton>
+        )}
+        <TapeButton bg={TAPE_YELLOW} h={58} fs={16} pad={26} grow disabled={sending || outOfCards} onClick={handleSend}>
+          {sending ? 'SENDING…' : editingNoteId ? 'SAVE CHANGES' : 'MAIL IT'}
+        </TapeButton>
+      </div>
     </>
   )
 }

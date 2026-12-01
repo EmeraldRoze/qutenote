@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import CountBadge from './CountBadge'
 
-// The five-tab bar, palette 4: paper grain behind it, no top divider,
-// warm-tinted inactive tabs, and the perforated dusty rose SEND stamp.
-
+// The five-tab bar, Torn Paper (QuteNote-TornPaper package): the 3D objects —
+// adobe house, bunnies, calendar, pink sunglasses — on a fade down to the
+// blue-gray paper, with the SEND stamp (yellow wax heart on baby blue) dead
+// center. Everything sits perfectly straight (design rule: no tilt anywhere).
 
 export default function TabBar() {
   const navigate = useNavigate()
@@ -26,11 +27,11 @@ export default function TabBar() {
     return () => { alive = false; window.removeEventListener('qn-notifications-read', load) }
   }, [pathname])
 
-  const tabs: { label: string; path: string; emojiIcon: string }[] = [
-    { label: 'Home', path: '/home', emojiIcon: '/emoji/house.png' },
-    { label: 'QTs', path: '/connections', emojiIcon: '/emoji/bff.png' },
-    { label: 'Dates', path: '/dates', emojiIcon: '/emoji/calendar-v2.png' },
-    { label: 'Profile', path: `/profile/${user?.username ?? ''}`, emojiIcon: '/emoji/sunglasses.png' },
+  const tabs: { label: string; path: string; icon: string }[] = [
+    { label: 'Home', path: '/home', icon: '/tn/house-adobe.png' },
+    { label: 'QTs', path: '/connections', icon: '/tn/qts-bunnies.png' },
+    { label: 'Dates', path: '/dates', icon: '/tn/calendar.png' },
+    { label: 'Profile', path: `/profile/${user?.username ?? ''}`, icon: '/tn/sunglasses-1.png' },
   ]
 
   // Tapping the tab you are already on scrolls back to the top instead of
@@ -49,15 +50,17 @@ export default function TabBar() {
     // the tab stays dark, so it reads as somewhere you can still go.
     const active = pathname === t.path
     return (
-      <button key={t.label} onClick={() => go(t.path)} style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px',
-        color: 'var(--ink)',  // every label is full oxblood; the ICON carries the active state
+      <button key={t.label} onClick={() => go(t.path)} aria-current={active ? 'page' : undefined} style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end',
+        gap: '4px', height: '70px',
+        // active tab full oxblood, inactive faded to soft ink (per the HTML)
+        color: active ? 'var(--ink)' : 'var(--ink-mid)',
         background: 'none', border: 'none', cursor: 'pointer',
         fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-body)',
         textTransform: 'none', letterSpacing: 0, padding: 0,
       }}>
         <span style={{ position: 'relative', display: 'flex' }}>
-          <img src={t.emojiIcon} alt="" className={active ? undefined : 'tab-inactive'} style={{ height: '38px', width: 'auto' }} />
+          <img src={t.icon} alt="" className={active ? undefined : 'tab-inactive'} style={{ height: '44px', maxWidth: '64px', width: 'auto', objectFit: 'contain' }} />
           {t.label === 'QTs' && (
             <CountBadge count={unread} label="unread notifications" style={{ top: '0px', left: '-2px' }} />
           )}
@@ -68,28 +71,26 @@ export default function TabBar() {
   }
 
   return (
+    // The bar itself is the design's bottom fade: content melts into the
+    // blue-gray paper instead of hitting a solid band.
     <nav aria-label="Tabs" style={{
       position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50,
-      height: 'calc(90px + env(safe-area-inset-bottom))',
-      padding: '14px 6px env(safe-area-inset-bottom)',
-      backgroundColor: 'var(--paper)',
-      backgroundImage: 'url(/brand/paper_texture.png)',
-      display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'start',
+      height: 'calc(112px + env(safe-area-inset-bottom))',
+      boxSizing: 'border-box',
+      padding: '0 4px calc(16px + env(safe-area-inset-bottom))',
+      background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,0.94) 42%, #E9EDF1)',
+      display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'end',
     }}>
       {tab(tabs[0])}
       {tab(tabs[1])}
-      {/* The real photorealistic stamp edge now (Emerald, Oct 24): textured
-          cardstock, punched perforations and the light blue printed panel are
-          all drawn by .qn-stamp, so the button itself stays transparent. */}
+      {/* The SEND stamp: perforated cardstock with the baby blue panel, the
+          yellow wax heart and the three mail squiggles — straight, no tilt. */}
       <button onClick={() => go('/send')} aria-label="Send a card" className="qn-stamp qn-stamp-tight" style={{
-        justifySelf: 'center', marginTop: '-36px', padding: 0,
-        width: '84px', height: '94px', boxSizing: 'border-box',
-        border: 'none', transform: 'rotate(-7deg)',
-        // the stamp's own edge shading (same as every other qn-stamp, which an
-        // inline filter would otherwise wipe out) plus the lift off the bar —
-        // Emerald, Oct 24: enough contrast that the edge reads against paper
-        filter: 'drop-shadow(0 0 1.5px rgba(74, 36, 36, 0.375)) drop-shadow(0 0 4px rgba(74, 36, 36, 0.21)) drop-shadow(0 0 10px rgba(74, 36, 36, 0.105)) drop-shadow(0 8px 12px rgba(158, 98, 95, 0.225))',
-        ['--qn-panel' as string]: 'var(--btn)',
+        justifySelf: 'center', marginTop: '-30px', padding: 0,
+        width: '90px', height: '102px', boxSizing: 'border-box',
+        border: 'none',
+        filter: 'drop-shadow(0 0 1.5px rgba(74,36,36,.5)) drop-shadow(0 0 4px rgba(74,36,36,.28)) drop-shadow(0 0 10px rgba(74,36,36,.14)) drop-shadow(0 10px 12px rgba(74,36,36,.3))',
+        ['--qn-panel' as string]: 'var(--light-blue)',
         display: 'flex', cursor: 'pointer',
       }}>
         <span style={{
@@ -97,10 +98,9 @@ export default function TabBar() {
           color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700,
           fontSize: '13px', letterSpacing: '0.2em', paddingLeft: '0.2em',
         }}>
-          <svg aria-hidden width="46" height="30" viewBox="0 0 50 30">
-            <image href="/brand/send_stamp_heart.png" x="-1" y="2.5" width="29" height="25.6" />
-            {/* nudged clear of the heart, the way the wax heart reads everywhere else */}
-            <path d="M29 9c3-2 5-2 8 0s5 2 8 0M29 15c3-2 5-2 8 0s5 2 8 0M29 21c3-2 5-2 8 0s5 2 8 0" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round" />
+          <svg aria-hidden width="50" height="32" viewBox="0 0 50 32">
+            <image href="/tn/send-stamp-heart.png" x="0" y="3" width="30" height="26.5" />
+            <path d="M29 10c3-2 5-2 8 0s5 2 8 0M29 16c3-2 5-2 8 0s5 2 8 0M29 22c3-2 5-2 8 0s5 2 8 0" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
           SEND
         </span>

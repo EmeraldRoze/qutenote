@@ -1,8 +1,79 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
-import QEmoji from '../components/QEmoji'
-import Logo from '../components/Logo'
+import QIcon from '../components/QIcon'
+
+// Set a new password — no screen of its own in the Torn Paper package, so it
+// wears forgot.html's look: back button with the mailbox level with it, one
+// torn sheet with the dashed fields, a full-width tape button at the bottom.
+
+const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
+
+const col: React.CSSProperties = {
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
+}
+const backBtn: React.CSSProperties = {
+  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
+  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const fieldTag: React.CSSProperties = {
+  fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
+}
+const fieldInput: React.CSSProperties = {
+  flex: 1, minWidth: 0, width: '100%', border: 0, outline: 'none', background: 'transparent',
+  padding: '2px 0', fontFamily: 'inherit', fontSize: '17px', color: 'var(--ink)',
+}
+const tapeBtn: React.CSSProperties = {
+  border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
+  cursor: 'pointer', fontFamily: 'inherit', width: '100%',
+  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const h1Style: React.CSSProperties = {
+  margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
+  fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em',
+}
+
+function Shell({ children, bottom }: { children: React.ReactNode; bottom?: React.ReactNode }) {
+  const navigate = useNavigate()
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+      <div style={{ ...col, position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
+        <header style={{
+          height: '108px', boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
+          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
+        }}>
+          <button onClick={() => navigate('/login')} aria-label="Back" style={backBtn}>
+            <QIcon name="chevron-left" size={18} />
+          </button>
+          <div />
+          <div />
+        </header>
+        {/* the mailbox: centered, level with the back button */}
+        <img
+          className="tn-obj" src="/tn/mailbox-2.png" alt="" aria-hidden="true"
+          style={{
+            position: 'absolute', zIndex: 5, left: '50%', top: `calc(${HEADER_PAD} + 27px)`,
+            transform: 'translate(-50%, -50%)', width: '100px', height: 'auto',
+          }}
+        />
+        <div style={{ position: 'relative', marginTop: '38px' }}>
+          <div style={{
+            position: 'relative', flex: 'none',
+            filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+          }}>
+            <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              {children}
+            </div>
+          </div>
+        </div>
+        {bottom}
+      </div>
+    </div>
+  )
+}
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
@@ -35,131 +106,100 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'var(--cream)' }}>
-        <div className="w-full max-w-md text-center">
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 300, color: 'var(--ink)', marginBottom: '12px' }}>
-            Invalid reset link
-          </h1>
-          <p style={{ fontSize: '14px', color: 'var(--ink-mid)', marginBottom: '24px' }}>
-            This link is missing or broken. Try requesting a new one.
-          </p>
-          <Link to="/forgot-password" style={{ color: 'var(--ink)', fontWeight: 700, fontSize: '14px' }}>
-            Request a new reset link
-          </Link>
-        </div>
-      </div>
+      <Shell>
+        <h1 style={h1Style}>Invalid reset link</h1>
+        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, marginTop: '8px' }}>
+          This link is missing or broken. Try requesting a new one.
+        </p>
+        <Link to="/forgot-password" style={{
+          display: 'flex', alignItems: 'center', minHeight: '44px',
+          fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
+        }}>
+          Request a new reset link
+        </Link>
+      </Shell>
+    )
+  }
+
+  if (done) {
+    return (
+      <Shell
+        bottom={
+          <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <Link to="/login" style={{ ...tapeBtn, textDecoration: 'none' }}>
+              <span className="tn-tape" style={{
+                height: '56px', padding: '0 18px', fontSize: '15px', flex: 1,
+                backgroundColor: 'rgba(238,252,78,.93)',
+              }}>
+                LOG IN
+              </span>
+            </Link>
+          </div>
+        }
+      >
+        <h1 style={h1Style}>
+          Password <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>updated</span>!
+        </h1>
+        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, marginTop: '8px' }}>
+          You're all set. Log in with your new password.
+        </p>
+      </Shell>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'var(--cream)' }}>
-      <div className="w-full max-w-md">
-
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '-24px', marginBottom: '34px' }}>
-          <Logo height={40} style={{ margin: '0 auto' }} />
+    <Shell
+      bottom={
+        <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <button type="submit" form="reset-form" disabled={loading} style={{ ...tapeBtn, cursor: loading ? 'not-allowed' : 'pointer' }}>
+            <span className="tn-tape" style={{
+              height: '56px', padding: '0 18px', fontSize: '15px', flex: 1,
+              backgroundColor: loading ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
+            }}>
+              {loading ? 'UPDATING…' : 'UPDATE PASSWORD'}
+            </span>
+          </button>
         </div>
+      }
+    >
+      <h1 style={h1Style}>
+        Set a new <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>password</span>
+      </h1>
+      <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, marginTop: '8px' }}>
+        Choose something you'll remember (at least 8 characters).
+      </p>
+      <div style={{ height: '6px', flex: 'none' }} />
 
+      {error && (
         <div style={{
-          background: 'var(--card)',
-          borderRadius: '28px',
-          border: '1.5px solid var(--outline)',
-          boxShadow: 'var(--shadow-card)',
-          padding: '36px 32px',
+          margin: '8px 0 0', padding: '10px 12px', background: 'var(--error-pale)',
+          border: '1.5px solid var(--error)', color: 'var(--error)', fontSize: '14px', lineHeight: 1.4,
         }}>
-          {done ? (
-            <>
-              <div style={{ textAlign: 'center', marginBottom: '16px' }}><QEmoji name="popper" size={44} /></div>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 300, color: 'var(--ink)', marginBottom: '12px', textAlign: 'center' }}>
-                Password updated!
-              </h2>
-              <p style={{ fontSize: '14px', color: 'var(--ink-mid)', lineHeight: '18px', textAlign: 'center', marginBottom: '24px' }}>
-                You're all set. Log in with your new password.
-              </p>
-              <Link
-                to="/login"
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '56px',
-                  fontSize: '15px', fontWeight: 700, letterSpacing: '0.08em', boxSizing: 'border-box',
-                  borderRadius: '28px', border: '2px solid #B4897A', cursor: 'pointer', textAlign: 'center',
-                  background: 'var(--btn)', color: 'var(--ink)', boxShadow: 'var(--shadow-button)',
-                  fontFamily: 'var(--font-body)', textDecoration: 'none',
-                }}
-              >
-                LOG IN
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 300, color: 'var(--ink)', marginBottom: '8px' }}>
-                Set a new password
-              </h2>
-              <p style={{ fontSize: '14px', color: 'var(--ink-mid)', lineHeight: '18px', marginBottom: '24px' }}>
-                Choose something you'll remember (at least 8 characters).
-              </p>
-
-              {error && (
-                <div style={{ background: 'var(--error-pale)', border: '1px solid var(--error)', color: 'var(--error)', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', fontSize: '14px' }}>
-                  {error}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: 'var(--ink)', marginBottom: '6px' }}>New password</label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={8}
-                    style={{
-                      width: '100%', padding: '11px 16px', fontSize: '16px',
-                      borderRadius: '10px', border: '1.5px solid #B4897A',
-                      background: 'var(--card)', color: 'var(--ink)',
-                      outline: 'none', fontFamily: 'var(--font-body)',
-                    }}
-                    onFocus={e => { e.target.style.borderColor = 'var(--ink)'; e.target.style.boxShadow = 'var(--shadow-input)' }}
-                    onBlur={e => { e.target.style.borderColor = '#B4897A'; e.target.style.boxShadow = 'none' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: 'var(--ink)', marginBottom: '6px' }}>Confirm password</label>
-                  <input
-                    type="password"
-                    value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                    required
-                    minLength={8}
-                    style={{
-                      width: '100%', padding: '11px 16px', fontSize: '16px',
-                      borderRadius: '10px', border: '1.5px solid #B4897A',
-                      background: 'var(--card)', color: 'var(--ink)',
-                      outline: 'none', fontFamily: 'var(--font-body)',
-                    }}
-                    onFocus={e => { e.target.style.borderColor = 'var(--ink)'; e.target.style.boxShadow = 'var(--shadow-input)' }}
-                    onBlur={e => { e.target.style.borderColor = '#B4897A'; e.target.style.boxShadow = 'none' }}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  style={{
-                    width: '100%', height: '56px', fontSize: '15px', fontWeight: 700, letterSpacing: '0.08em',
-                    borderRadius: '28px', border: '2px solid #B4897A', boxSizing: 'border-box',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    background: loading ? 'var(--light-blush)' : 'var(--btn)',
-                    color: 'var(--ink)', boxShadow: loading ? 'none' : 'var(--shadow-button)',
-                    fontFamily: 'var(--font-body)', marginTop: '4px',
-                    transition: 'background 0.15s',
-                  }}
-                >
-                  {loading ? 'UPDATING...' : 'UPDATE PASSWORD'}
-                </button>
-              </form>
-            </>
-          )}
+          {error}
         </div>
-      </div>
-    </div>
+      )}
+
+      <form id="reset-form" onSubmit={handleSubmit}>
+        <label style={{
+          display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
+          borderBottom: '1.5px dashed #B4897A',
+        }}>
+          <span style={fieldTag}>New password</span>
+          <input
+            type="password" autoComplete="new-password" required minLength={8} style={fieldInput}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0' }}>
+          <span style={fieldTag}>Confirm password</span>
+          <input
+            type="password" autoComplete="new-password" required minLength={8} style={fieldInput}
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
+        </label>
+      </form>
+    </Shell>
   )
 }

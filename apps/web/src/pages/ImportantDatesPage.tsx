@@ -12,7 +12,10 @@ import QIcon from '../components/QIcon'
 import { App as CapApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 
-// Dates tab, palette 4 restyle (screens/13-dates.html)
+// Dates tab — Torn Paper restyle (QuteNote-TornPaper/screens/dates.html):
+// scrap-highlight title, Reminders on the screen's one torn sheet, the
+// taped photo card for the empty state, and the QUICK ADD flat box with
+// dashed chips and the pull-from-contacts rows.
 
 interface ImportantDate {
   id: string
@@ -57,10 +60,10 @@ function weekdayOf(month: number, day: number): string {
   return WEEKDAYS[next.getDay()]
 }
 
-const whiteCard: React.CSSProperties = {
-  background: 'var(--card)',
-  border: '1.5px solid var(--stone)',
-  borderRadius: '18px',
+// White paper card (the design package's .c-card)
+const paperCard: React.CSSProperties = {
+  background: 'var(--card)', border: '1px solid rgba(74,36,36,.12)', borderRadius: '20px',
+  boxShadow: '0 1px 2px rgba(74,36,36,.05), 0 10px 24px rgba(74,36,36,.06)',
 }
 
 // The wax heart with squiggles — the one send control, same on QTs, the feed,
@@ -139,7 +142,7 @@ export default function ImportantDatesPage() {
   const [googleState, setGoogleState] = useState<'idle' | 'opening' | 'loading' | 'error'>('idle')
   const [googleError, setGoogleError] = useState('')
 
-  // Each header stamp retires for good once it has done its job, the way the
+  // Each pull-in row retires for good once it has done its job, the way the
   // sync-contacts stamp does on QTs (Emerald, Oct 30).
   const PULLED_CONTACTS = 'qn_dates_pulled_contacts'
   const PULLED_GOOGLE = 'qn_dates_pulled_google'
@@ -149,8 +152,8 @@ export default function ImportantDatesPage() {
   const [pulledGoogle, setPulledGoogle] = useState(
     (() => { try { return !!localStorage.getItem(PULLED_GOOGLE) } catch { return false } })()
   )
-  const showContactsStamp = contactsAvailable && !pulledContacts
-  const showGoogleStamp = !pulledGoogle
+  const showContactsRow = contactsAvailable && !pulledContacts
+  const showGoogleRow = !pulledGoogle
 
   async function spendGooglePass(pass: string) {
     setGoogleState('loading')
@@ -333,106 +336,73 @@ export default function ImportantDatesPage() {
     [contactBdays, savedNames],
   )
 
+  // Chip copy from the design (Pet gotcha day is the Pet-iversary route);
+  // every type keeps its one-tap path into the add form.
   const quickAdd: { chip: string; to: string }[] = [
     { chip: '+ Birthday', to: '/dates/add?type=Birthday' },
     { chip: '+ Anniversary', to: '/dates/add?type=Anniversary' },
-    { chip: '+ Pet-iversary', to: '/dates/add?type=' + encodeURIComponent('Pet-iversary') },
-    { chip: '+ Tiny Triumphs', to: '/dates/add?type=' + encodeURIComponent('Tiny Triumphs') },
-    { chip: '+ Sweet Traditions', to: '/dates/add?type=' + encodeURIComponent('Sweet Traditions') },
-    { chip: '+ Seasonal Feels', to: '/dates/add?type=' + encodeURIComponent('Seasonal Feels') },
+    { chip: '+ Pet gotcha day', to: '/dates/add?type=' + encodeURIComponent('Pet-iversary') },
     { chip: '+ Hard day', to: '/dates/add?type=' + encodeURIComponent('Hard day') },
+    { chip: '+ Tiny triumphs', to: '/dates/add?type=' + encodeURIComponent('Tiny Triumphs') },
+    { chip: '+ Sweet traditions', to: '/dates/add?type=' + encodeURIComponent('Sweet Traditions') },
+    { chip: '+ Seasonal feels', to: '/dates/add?type=' + encodeURIComponent('Seasonal Feels') },
   ]
 
   const hint: React.CSSProperties = {
-    marginTop: '8px', fontSize: '12px', color: 'var(--ink-muted)', textAlign: 'center',
+    marginTop: '8px', fontSize: '12px', color: 'var(--ink-mid)', textAlign: 'center',
     fontFamily: 'var(--font-body)',
   }
 
-  return (
-    <div style={{ minHeight: '100vh', paddingBottom: '120px' }}>
-      <style>{'.qn-chips::-webkit-scrollbar{display:none}'}</style>
+  // The flat white box with the hard slate shadow (the design's .tn-flat)
+  const flatBox: React.CSSProperties = {
+    background: 'var(--card)', border: '1.5px solid var(--ink)', boxSizing: 'border-box',
+    boxShadow: '5px 5px 0 var(--tn-slate)',
+  }
 
-      {/* Title band — clear header space, 144px keeps the 36px ruling rhythm */}
-      {/* once both stamps retire there is nothing up here, so the band
-          shrinks to plain breathing room (Emerald, Oct 30) */}
-      <header className="title-band" style={{ height: showContactsStamp || showGoogleStamp ? '144px' : '96px' }}>
-        <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', padding: '0 20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* No title and no plus any more: the header is where you fill the
-              page from, and each stamp retires once you've used it. Quick add
-              below is the by-hand route (Emerald, Oct 30). */}
-          {showContactsStamp && (
-            <button
-              onClick={handlePullContacts}
-              disabled={contactsState === 'loading'}
-              className="qn-stamp"
-              style={{
-                flex: 1, minHeight: '84px', border: '10px solid transparent', background: 'transparent',
-                padding: '6px 4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                opacity: contactsState === 'loading' ? 0.6 : 1,
-              }}
-            >
-              <QEmoji name="bff" size={34} style={{ flex: 'none', height: 'auto' }} />
-              <span style={{
-                fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, lineHeight: '16px',
-                color: 'var(--ink)', textAlign: 'left', textTransform: 'none', letterSpacing: 0, whiteSpace: 'pre-line',
-              }}>{contactsState === 'loading' ? 'Reading your\ncontacts…' : 'Birthdays from\ncontacts'}</span>
-            </button>
-          )}
-          {showGoogleStamp && (
-            <button
-              onClick={startGoogle}
-              disabled={googleState === 'opening' || googleState === 'loading'}
-              className="qn-stamp"
-              style={{
-                flex: 1, minHeight: '84px', border: '10px solid transparent', background: 'transparent',
-                padding: '6px 4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                opacity: googleState === 'opening' || googleState === 'loading' ? 0.6 : 1,
-              }}
-            >
-              <QEmoji name="calendar" size={34} style={{ flex: 'none', height: 'auto' }} />
-              <span style={{
-                fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, lineHeight: '16px',
-                color: 'var(--ink)', textAlign: 'left', textTransform: 'none', letterSpacing: 0, whiteSpace: 'pre-line',
-              }}>{googleState === 'loading' ? 'Reading your\nGoogle…' : 'Birthdays from\nGoogle'}</span>
-            </button>
-          )}
-        </div>
+  return (
+    <div style={{ minHeight: '100vh', paddingBottom: '150px' }}>
+
+      {/* Title — scrap highlight on the last word */}
+      <header style={{ maxWidth: '480px', margin: '0 auto', padding: '20px 16px 0' }}>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+          Important <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>dates</span>
+        </h1>
       </header>
 
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 20px' }}>
+      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 16px' }}>
 
-        {/* Reminders — back to Light Blush like everything else (Emerald, Nov 2) */}
-        <div style={{ ...whiteCard, marginTop: '20px', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <span aria-hidden style={{
-            width: '44px', height: '44px', flex: 'none', borderRadius: '50%',
-            background: 'var(--lime)', border: '1.5px solid var(--stone)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <QIcon name="bell" size={24} />
-          </span>
-          <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Reminders</span>
-            <span style={{ fontSize: '14px', color: 'var(--ink)', fontFamily: 'var(--font-body)' }}>We'll buzz you 7 days before.</span>
-          </span>
-          <button
-            role="switch"
-            aria-checked={remindersOn}
-            aria-label="Reminders"
-            onClick={handleReminderToggle}
-            disabled={reminderStatus === 'working'}
-            style={{
-              width: '52px', height: '32px', flex: 'none', borderRadius: '16px',
-              border: '1.5px solid var(--stone)', background: remindersOn ? 'var(--lime)' : '#D9CFC2',
-              position: 'relative', padding: 0, cursor: 'pointer',
-              opacity: reminderStatus === 'working' ? 0.6 : 1,
-            }}
-          >
-            <span style={{
-              position: 'absolute', top: '2px', left: remindersOn ? '22px' : '2px',
-              width: '25px', height: '25px', borderRadius: '50%', background: 'var(--card)',
-              border: '1.5px solid var(--stone)', boxSizing: 'border-box', transition: 'left 0.15s ease',
-            }} />
-          </button>
+        {/* Reminders — the screen's one torn sheet */}
+        <div style={{ position: 'relative', marginTop: '6px', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+          <div aria-hidden className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px' }} />
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '8px 20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0' }}>
+              <span style={{ display: 'flex', flexDirection: 'column' }}>
+                <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Reminders</b>
+                <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>We’ll buzz you 7 days before.</span>
+              </span>
+              <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  role="switch"
+                  aria-checked={remindersOn}
+                  aria-label="Reminders"
+                  onClick={handleReminderToggle}
+                  disabled={reminderStatus === 'working'}
+                  style={{
+                    width: '52px', height: '32px', borderRadius: '16px', flex: 'none',
+                    border: '1.5px solid var(--ink)', background: remindersOn ? 'var(--btn)' : 'var(--card)',
+                    position: 'relative', padding: 0, cursor: 'pointer',
+                    opacity: reminderStatus === 'working' ? 0.6 : 1,
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', top: '3px', left: remindersOn ? '25px' : '3px',
+                    width: '24px', height: '24px', borderRadius: '50%', background: 'var(--card)',
+                    boxShadow: '0 1px 2px rgba(74,36,36,.3)', boxSizing: 'border-box', transition: 'left 0.15s ease',
+                  }} />
+                </button>
+              </span>
+            </div>
+          </div>
         </div>
         {reminderStatus === 'working' && <p style={hint}>Turning on…</p>}
         {reminderStatus === 'web' && <p style={hint}>Reminders come with the QuteNote iPhone app.</p>}
@@ -451,49 +421,48 @@ export default function ImportantDatesPage() {
 
         {/* Empty state, or the dates sorted by whichever comes next */}
         {loading ? (
-          <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-muted)', textAlign: 'center', padding: '24px 0 6px' }}>
+          <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)', textAlign: 'center', padding: '24px 0 6px' }}>
             Fetching your dates…
           </p>
         ) : sorted.length === 0 ? (
-          /* Rose paper ombre, like the home cards (Emerald, Nov 3) */
-          <div className="rose-paper" style={{
-            marginTop: '18px', borderRadius: '26px', padding: '26px 20px 22px',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-          }}>
-            <TwinklingCake size={110} style={{ transform: 'rotate(-4deg)' }} />
-            <h2 style={{ margin: '14px 0 0', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: '36px', color: 'var(--ink)' }}>
-              Never miss a birthday again.
-            </h2>
-            <p style={{ margin: '8px 0 0', fontSize: '15px', lineHeight: '18px', color: 'var(--ink)', maxWidth: '280px', fontFamily: 'var(--font-body)' }}>
-              Add the days that matter and we'll give you a little nudge.
-            </p>
-            {/* only as wide as its words (Emerald, Oct 25) */}
-            <button onClick={() => navigate('/dates/add')} style={{
-              marginTop: '18px', height: '50px', padding: '0 26px', borderRadius: '25px',
-              background: 'var(--btn)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '15px',
-              fontWeight: 700, letterSpacing: '0.08em', textIndent: '0.08em', cursor: 'pointer', boxSizing: 'border-box',
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'center',
-            }}>+ ADD A DATE</button>
+          /* The taped photo card: dusk gradient, cake, + ADD A DATE tape */
+          <div style={{ display: 'flex', padding: '18px 0 4px' }}>
+            <div style={{ flex: 1 }}>
+              <div className="tn-photo" style={{ position: 'relative', boxSizing: 'border-box', width: '100%', background: 'var(--card)', padding: '12px 12px 18px' }}>
+                <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-46px', width: '92px', height: '22px', backgroundColor: 'rgba(186,218,255,.95)' }} />
+                <div style={{ height: '220px', background: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <img className="tn-obj" src="/tn/cake-1.png" alt="" style={{ width: '165px', height: '165px', objectFit: 'contain' }} />
+                </div>
+                <p style={{ margin: '14px 2px 6px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)', lineHeight: 1.3 }}>Never miss a birthday</p>
+                <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>Add the days that matter and we’ll give you a little nudge.</p>
+                <div style={{ height: '12px' }} />
+                <button onClick={() => navigate('/dates/add')} style={{
+                  display: 'flex', width: '100%', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
+                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                }}>
+                  <span className="tn-tape" style={{ height: '46px', padding: '0 26px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>+ ADD A DATE</span>
+                </button>
+              </div>
+            </div>
           </div>
         ) : (
           <>
-          {/* Calendar | List, folder tabs (Emerald, Oct 27) */}
-          <div style={{ display: 'flex', gap: '6px', marginTop: '20px', marginBottom: '-1.5px', position: 'relative', zIndex: 1 }}>
+          {/* Calendar | List, folder tabs (Emerald, Oct 27) — slate tabs now */}
+          <div role="tablist" aria-label="Calendar or list" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '20px' }}>
             {([['calendar', 'CALENDAR'], ['list', 'LIST']] as const).map(([key, text]) => {
               const on = view === key
               return (
-                <button key={key} onClick={() => setView(key)} style={{
-                  border: '1.5px solid var(--stone)', borderBottomColor: on ? 'var(--card)' : 'var(--stone)',
-                  background: on ? 'var(--card)' : 'var(--paper)',
-                  borderRadius: '12px 12px 0 0', padding: '9px 16px', cursor: 'pointer',
-                  fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700,
-                  letterSpacing: '0.06em', textIndent: '0.06em', color: 'var(--ink)', opacity: on ? 1 : 0.75,
+                <button key={key} role="tab" aria-selected={on} onClick={() => setView(key)} style={{
+                  border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
+                  letterSpacing: '.16em', color: 'var(--cream-warm)', padding: '0 16px', minWidth: '44px',
+                  height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
+                  backgroundColor: on ? 'var(--tn-slate)' : 'rgba(73,95,104,.6)',
                 }}>{text}</button>
               )
             })}
           </div>
 
-          <div style={{ background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '0 16px 16px 16px', padding: '14px' }}>
+          <div style={{ ...flatBox, padding: '14px' }}>
             {view === 'calendar' ? (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
@@ -524,8 +493,8 @@ export default function ImportantDatesPage() {
                         onClick={() => setPickedDay(here.length ? (picked ? null : day) : null)}
                         aria-label={here.length ? `${day}: ${here.map((d) => d.connectionName).join(', ')}` : `${day}`}
                         style={{
-                          aspectRatio: '1 / 1', border: picked ? '1.5px solid var(--stone)' : '1.5px solid transparent',
-                          borderRadius: '10px', background: picked ? 'var(--selected-fill)' : 'transparent',
+                          aspectRatio: '1 / 1', border: picked ? '1.5px solid var(--ink)' : '1.5px solid transparent',
+                          borderRadius: '10px', background: picked ? 'rgba(238,252,78,.45)' : 'transparent',
                           cursor: here.length ? 'pointer' : 'default', padding: 0,
                           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                           fontFamily: 'var(--font-body)', fontSize: here.length ? '11px' : '13px',
@@ -548,7 +517,7 @@ export default function ImportantDatesPage() {
 
                 {/* tap a day and its people appear down here, ready to send to */}
                 {pickedDay && (byDay[pickedDay] ?? []).length > 0 && (
-                  <div style={{ marginTop: '12px', borderTop: '1.5px solid rgba(180,137,122,0.35)', paddingTop: '10px' }}>
+                  <div style={{ marginTop: '12px', borderTop: '1.5px dashed var(--outline)', paddingTop: '10px' }}>
                     {(byDay[pickedDay] ?? []).map((d) => (
                       <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 0' }}>
                         <QEmoji name={artForLabel(d.label)} size={30} style={{ flex: 'none', height: 'auto' }} />
@@ -581,7 +550,7 @@ export default function ImportantDatesPage() {
                   <SwipeRow key={d.id} onRemove={() => handleDelete(d.id)}>
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: '11px', padding: '10px 0',
-                      borderBottom: i === group.items.length - 1 ? 'none' : '1.5px solid rgba(180,137,122,0.3)',
+                      borderBottom: i === group.items.length - 1 ? 'none' : '1.5px dashed var(--outline)',
                     }}>
                       <span style={{ flex: 'none', width: '40px', textAlign: 'center', display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: 700, lineHeight: '19px', color: 'var(--ink)' }}>{d.day}</span>
@@ -613,27 +582,66 @@ export default function ImportantDatesPage() {
           </>
         )}
 
-        {/* Quick add — the plus moved down here from the header, since this is
-            the by-hand route now (Emerald, Nov 2) */}
-        <div style={{ margin: '26px 0 10px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <h2 className="on-paper" style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '18px', color: 'var(--ink)' }}>Quick add</h2>
-          <button onClick={() => navigate('/dates/add')} aria-label="Add a date" style={{
-            width: '32px', height: '32px', borderRadius: '50%', flex: 'none', boxSizing: 'border-box',
-            background: 'var(--btn)', color: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0,
-          }}>
-            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-          </button>
-        </div>
-        <div className="qn-chips" style={{ display: 'flex', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -20px', padding: '0 20px' }}>
-          {quickAdd.map((q) => (
-            <button key={q.chip} onClick={() => navigate(q.to)} style={{
-              flex: 'none', display: 'flex', alignItems: 'center', minHeight: '44px', padding: '0 16px',
-              borderRadius: '22px', border: '1.5px solid var(--stone)', background: 'var(--card)',
-              fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
-              cursor: 'pointer', textTransform: 'none', letterSpacing: 0, whiteSpace: 'nowrap',
-            }}>{q.chip}</button>
-          ))}
-          <span aria-hidden style={{ flex: 'none', width: '12px' }} />
+        {/* QUICK ADD flat box: dashed chips, then the pull-in rows below the
+            rule. The chips are the by-hand route (Emerald, Nov 2). */}
+        <div style={{ ...flatBox, marginTop: '16px', padding: '20px 20px 22px' }}>
+          <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>QUICK ADD</p>
+          <div style={{ height: '10px' }} />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+            {quickAdd.map((q) => (
+              <button key={q.chip} onClick={() => navigate(q.to)} style={{
+                border: '1.5px dashed var(--outline)', borderRadius: '22px', background: 'var(--card)',
+                minHeight: '44px', padding: '0 16px', cursor: 'pointer',
+                fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
+                textTransform: 'none', letterSpacing: 0, whiteSpace: 'nowrap',
+              }}>{q.chip}</button>
+            ))}
+          </div>
+          {(showContactsRow || showGoogleRow) && (
+            <>
+              <div style={{ height: '10px' }} />
+              <div style={{ borderTop: '1px solid var(--outline)', marginTop: '6px' }}>
+                {showContactsRow && (
+                  <button className="qn-row" onClick={handlePullContacts} disabled={contactsState === 'loading'} style={{
+                    width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
+                    padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
+                    textTransform: 'none', letterSpacing: 0, opacity: contactsState === 'loading' ? 0.6 : 1,
+                  }}>
+                    <img src="/tn/qts-bunnies-small.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
+                    <span style={{ display: 'flex', flexDirection: 'column' }}>
+                      <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                        {contactsState === 'loading' ? 'Reading your contacts…' : 'Pull birthdays from contacts'}
+                      </b>
+                      <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Fill this page in one tap</span>
+                    </span>
+                    <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+                    </span>
+                  </button>
+                )}
+                {showGoogleRow && (
+                  <button className="qn-row" onClick={startGoogle} disabled={googleState === 'opening' || googleState === 'loading'} style={{
+                    width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
+                    padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
+                    textTransform: 'none', letterSpacing: 0,
+                    borderTop: showContactsRow ? '1.5px dashed var(--outline)' : 'none',
+                    opacity: googleState === 'opening' || googleState === 'loading' ? 0.6 : 1,
+                  }}>
+                    <img src="/tn/calendar.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
+                    <span style={{ display: 'flex', flexDirection: 'column' }}>
+                      <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                        {googleState === 'loading' ? 'Reading your Google…' : 'Pull birthdays from Google'}
+                      </b>
+                      <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>From your Google contacts</span>
+                    </span>
+                    <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+                    </span>
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
         {contactsState === 'denied' && (
@@ -658,11 +666,11 @@ export default function ImportantDatesPage() {
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </button>
-            <p style={{ margin: '2px 0 10px', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-muted)' }}>
+            <p style={{ margin: '2px 0 10px', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>
               Checked {contactsChecked} contact{contactsChecked === 1 ? '' : 's'} · {remainingBdays.length} left to add
             </p>
             {!contactsOpen ? null : remainingBdays.length === 0 ? (
-              <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-muted)' }}>
+              <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>
                 {contactBdays.length > 0
                   ? 'All caught up, every contact birthday is already in your dates. 🎉'
                   : 'None of them have a birthday saved on their contact card. Add birthdays in your Contacts app, or add dates here by hand.'}
@@ -671,7 +679,7 @@ export default function ImportantDatesPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {remainingBdays.map((c) => {
                   return (
-                    <div key={c.name} style={{ ...whiteCard, padding: '10px 10px 10px 14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div key={c.name} style={{ ...paperCard, padding: '10px 10px 10px 14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <TwinklingCake size={32} />
                       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
@@ -683,8 +691,8 @@ export default function ImportantDatesPage() {
                         disabled={addingContact === c.name}
                         onClick={() => handleAddContact(c)}
                         style={{
-                          height: '34px', padding: '0 14px', borderRadius: '999px', flex: 'none',
-                          border: '1.5px solid var(--stone)', cursor: 'pointer',
+                          minHeight: '40px', padding: '0 16px', borderRadius: '20px', flex: 'none',
+                          border: '1.5px solid var(--outline)', cursor: 'pointer',
                           background: 'var(--card)', color: 'var(--ink)',
                           fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em',
                           opacity: addingContact === c.name ? 0.6 : 1,
@@ -700,6 +708,12 @@ export default function ImportantDatesPage() {
           </div>
         )}
       </div>
+
+      {/* the paper fades out under the tab bar */}
+      <div aria-hidden style={{
+        position: 'fixed', left: 0, right: 0, bottom: 0, height: '132px', zIndex: 40, pointerEvents: 'none',
+        background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #E9EDF1)',
+      }} />
       <TabBar />
     </div>
   )

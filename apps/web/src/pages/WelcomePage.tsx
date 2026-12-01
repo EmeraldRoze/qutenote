@@ -1,15 +1,41 @@
 import { useNavigate } from 'react-router-dom'
 import { WEB_BUILD } from '../lib/buildGuard'
-import { WAX_CENTER_X, WAX_CENTER_Y, WAX_WIDTH } from '../lib/wax'
-import Logo from '../components/Logo'
 
-// Welcome — screen 01 of the Oct 15 2026 redesign. The app's front door:
-// logo in the title band, headline + floating postmark stamp mid-screen on
-// the ruled lines, LOG IN and SIGN UP pinned at the bottom.
+// Welcome — Torn Paper redesign (Nov 30 2026, screens/welcome.html). The
+// app's front door: baby-blue ticker tape up top, the logo above it, one
+// torn cream sheet with the headline and the old postmark, LOG IN and
+// SIGN UP as tape buttons side by side at the bottom.
+
+// The design's 54px status band, minus whatever the native shell already
+// pads (env() is 0 in every browser, so web matches the design exactly).
+const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 
 const col: React.CSSProperties = {
-  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 24px', boxSizing: 'border-box',
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+
+const tapeBtn: React.CSSProperties = {
+  border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
+  cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
+  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+
+// Word-for-word from the design package's ticker tape
+const TICKER = [
+  'Put it in writing, babe.',
+  'Slide into their mailbox.',
+  'Make it weirdly personal.',
+  'You could text them. Or…',
+  'Some things deserve paper.',
+  'Make someone’s whole day.',
+  'A little note goes a long way.',
+  'Bring back the butterflies.',
+  'From your heart to their mailbox.',
+  'Plot twist: it’s actual mail.',
+  'Yep, an actual postcard. In an actual mailbox.',
+  'Made with love. Sent by mail.',
+  'Little card. Big feels.',
+]
 
 export default function WelcomePage() {
   const navigate = useNavigate()
@@ -17,54 +43,79 @@ export default function WelcomePage() {
     <div style={{
       height: 'calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))',
       boxSizing: 'border-box', overflow: 'hidden', display: 'flex', flexDirection: 'column',
-      fontFamily: 'var(--font-body)', color: 'var(--ink)',
+      position: 'relative', fontFamily: 'var(--font-body)', color: 'var(--ink)',
+      padding: '0 16px 34px',
     }}>
-      {/* Title band — 144px, a multiple of 36 so the ruling keeps its rhythm */}
-      <header className="title-band" style={{
-        height: '144px', boxSizing: 'border-box', flex: 'none',
-        paddingTop: 'max(calc(54px - env(safe-area-inset-top)), 0px)',
+      {/* The ticker tape runs off both edges of the screen */}
+      <div aria-hidden="true" style={{
+        position: 'absolute', left: '-20px', right: '-20px', top: `calc(${HEADER_PAD} + 66px)`,
+        filter: 'drop-shadow(0 3px 4px rgba(74,36,36,.25))', zIndex: 4,
       }}>
-        <div style={{ ...col, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Logo height={46} />
-        </div>
-      </header>
-
-      <div style={{ ...col, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <h1 style={{
-          margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '50px',
-          lineHeight: '54px', letterSpacing: '-0.03em', color: 'var(--ink)',
-          display: 'flex', flexDirection: 'column', gap: '6px',
+        <div className="tn-tape" style={{
+          height: '34px', justifyContent: 'flex-start', overflow: 'hidden',
+          backgroundColor: 'rgba(186,218,255,.97)', fontSize: '12px',
         }}>
-          <span style={{ position: 'relative' }}>
-            <span>Send</span>
-            {/* the postmark, with the wax heart being pressed live (Emerald, Oct 23) */}
-            <span style={{ position: 'absolute', left: '160px', top: '-52px', width: '196px', transform: 'rotate(-6deg)', display: 'block' }}>
-              <img src="/brand/postmark_stamp_heartless.png" alt="" style={{ width: '196px', height: 'auto', display: 'block' }} />
-              <img src="/brand/wax_press.png" alt="" style={{
-                position: 'absolute', left: `${196 * WAX_CENTER_X}px`, top: `${196 * WAX_CENTER_Y}px`,
-                width: `${Math.round(196 * WAX_WIDTH * 1.12)}px`, transform: 'translate(-50%, -50%)',
-              }} />
-            </span>
+          {/* the list twice over, so the -50% loop is seamless */}
+          <span className="tn-tick" style={{ animationDuration: '90s' }}>
+            {[...TICKER, ...TICKER].map((t, i) => (
+              <span key={i} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                <span style={{ padding: '0 18px' }}>{t}</span>
+                <span aria-hidden="true">✦</span>
+              </span>
+            ))}
           </span>
-          <span>something</span>
-          <span>real.</span>
-        </h1>
-        <p style={{ margin: '22px 0 0', fontSize: '17px', lineHeight: '18px', color: 'var(--ink)', maxWidth: '300px' }}>
-          Because sometimes a text isn't enough.
-        </p>
+        </div>
       </div>
 
-      {/* Back to the pair sitting straight, side by side (Emerald, Oct 27) */}
-      <div className="qn-actions-row" style={{ ...col, marginTop: 'auto', paddingBottom: '40px', flex: 'none' }}>
-        <button onClick={() => navigate('/login')} className="qn-stamp qn-action qn-action-square">
-          LOGIN
+      <div style={{ paddingTop: `calc(${HEADER_PAD} + 4px)`, display: 'flex', justifyContent: 'center', flex: 'none' }}>
+        <img src="/tn/logo-qutenote.png" alt="QuteNote" style={{ height: '36px', width: 'auto', display: 'block' }} />
+      </div>
+      <div style={{ height: '96px', flex: 'none' }} />
+
+      {/* The one torn sheet: headline, subline, and the old postmark */}
+      <div style={{ ...col, position: 'relative', padding: 0 }}>
+        <div style={{
+          position: 'relative', flex: 'none',
+          filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+        }}>
+          <div aria-hidden="true" className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px' }} />
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 24px 36px', height: '420px', boxSizing: 'border-box' }}>
+            <h1 style={{
+              margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '44px',
+              letterSpacing: '-0.01em', lineHeight: 1.12, position: 'relative',
+            }}>
+              Send<br />something<br />
+              <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>real.</span>
+            </h1>
+            <div style={{ height: '18px', flex: 'none' }} />
+            <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.5, maxWidth: '260px' }}>
+              Because sometimes a text isn&rsquo;t enough.
+            </p>
+            <img
+              src="/tn/postmark-old.png" alt="Postmark with the QuteNote wax heart"
+              style={{
+                position: 'absolute', width: '188px', height: '114px', zIndex: 6, left: '160px', top: '45px',
+                filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))',
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* The pair sits side by side, never stacked */}
+      <div style={{ marginTop: 'auto', display: 'flex', gap: '14px', justifyContent: 'center', flex: 'none' }}>
+        <button onClick={() => navigate('/login')} style={tapeBtn}>
+          <span className="tn-tape" style={{ height: '54px', padding: '0 26px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '15px' }}>
+            LOG IN
+          </span>
         </button>
-        <button onClick={() => navigate('/signup')} className="qn-stamp qn-action qn-action-square"
-          style={{ ['--qn-panel' as string]: 'var(--btn)' }}>
-          SIGN UP
+        <button onClick={() => navigate('/signup')} style={tapeBtn}>
+          <span className="tn-tape" style={{ height: '54px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px' }}>
+            SIGN UP
+          </span>
         </button>
       </div>
-      <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-muted)', margin: '10px 0 4px' }}>
+      <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-mid)', margin: '10px 0 0', flex: 'none' }}>
         build {WEB_BUILD || 'dev'}
       </p>
     </div>

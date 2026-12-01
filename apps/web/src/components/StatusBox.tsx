@@ -3,13 +3,23 @@ import { api } from '../lib/api'
 import QEmoji from './QEmoji'
 import { STATUS_EMOJI } from './Happenings'
 
-// Your status box (Home + Profile), palette 4: a perforated postage-stamp box
-// (.qn-stamp) with the pen emoji as the post button. Per Emerald's Oct 16
-// feedback: a status is a standing thing, not a post — once set, it shows with
-// a little pencil, and editing opens the emoji picker (the torn-paper set)
-// plus the text.
+// Your status, Torn Paper (home.html / profile.html agree): a quiet row under
+// a dashed rosy line — the 3D cloud, YOUR STATUS with the counter, the input.
+// Home and Profile both tuck this row into their own paper card, so the box
+// brings no card of its own any more. A status is a standing thing, not a
+// post (Emerald, Oct 16): once set it shows as the row, and tapping it opens
+// the editor (emoji picker + text).
 
 interface Status { id?: string; emoji: string | null; text: string }
+
+// The thought bubble wears the design's 3D cloud; every other pick keeps its
+// own art from the brand kit.
+function StatusArt({ name, size }: { name: string; size: number }) {
+  if (name === 'thought-bubble') {
+    return <img src="/tn/cloud.png" alt="" aria-hidden width={size} height={size} style={{ objectFit: 'contain', flexShrink: 0 }} />
+  }
+  return <QEmoji name={name} size={size} style={{ flexShrink: 0 }} />
+}
 
 export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void }) {
   const [status, setStatus] = useState<Status | null>(null)
@@ -47,32 +57,36 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
     }
   }
 
-  // The perforated stamp edge, paper strip, inner frame and light blue fill
-  // are all drawn by .qn-stamp — the element itself stays transparent.
-  const shell: React.CSSProperties = {
-    border: '10px solid transparent', background: 'transparent',
-    padding: '12px 8px 12px 10px',
+  // The dashed line above the row belongs to the design: the status sits at
+  // the bottom of the card, cut off by rosy stitching.
+  const row: React.CSSProperties = {
+    borderTop: '1.5px dashed var(--outline)', paddingTop: '12px',
+    display: 'flex', alignItems: 'center', gap: '10px',
+  }
+  const labelTop: React.CSSProperties = {
+    display: 'flex', justifyContent: 'space-between',
+    fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em',
+    fontFamily: 'var(--font-body)', color: 'var(--ink)',
   }
 
-  // A status is set and we're not editing. No pen any more: the whole stamp
-  // is the tap target (Emerald, Oct 27).
+  // A status is set and we're not editing. The whole row is the tap target
+  // (Emerald, Oct 27).
   if (loaded && status && !editing) {
     return (
       <div
-        className="qn-stamp"
         role="button"
         tabIndex={0}
         /* no aria-label: the spoken name is the words you can actually see,
            which is what voice control needs (Emerald, Oct 30) */
         onClick={() => setEditing(true)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setEditing(true) }}
-        style={{ ...shell, display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+        style={{ ...row, cursor: 'pointer' }}
       >
-        <QEmoji name={status.emoji ?? 'thought-bubble'} size={34} style={{ flexShrink: 0 }} />
+        <StatusArt name={status.emoji ?? 'thought-bubble'} size={40} />
         <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>Edit</span>
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Your status</span>
-          <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span style={labelTop}><span>YOUR STATUS</span></span>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {status.text}
           </span>
         </span>
@@ -80,13 +94,12 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
     )
   }
 
-  // No status yet, or editing: tap the emoji to pop up the picker
+  // No status yet, or editing: tap the cloud to pop up the picker
   // (Emerald's call: emojis hidden until you ask for them).
   return (
-    // zIndex: .qn-stamp isolates, so the picker was trapped under the carousel
-    // card below it (Emerald, Oct 24). Lift the whole box over the cards; the
-    // tab bar still sits above at 50.
-    <div className="qn-stamp" style={{ ...shell, position: 'relative', zIndex: 30, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+    // zIndex: the popup picker has to float over whatever card sits below
+    // (Emerald, Oct 24); the tab bar still sits above at 50.
+    <div style={{ ...row, position: 'relative', zIndex: 30, flexDirection: 'column', alignItems: 'stretch' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <button
           onClick={() => setPickerOpen((o) => !o)}
@@ -97,11 +110,11 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
         >
-          <QEmoji name={emoji} size={34} />
+          <StatusArt name={emoji} size={40} />
         </button>
         <label style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-            <span>Your status</span>
+          <span style={labelTop}>
+            <span>YOUR STATUS</span>
             <span>{text.length}/60</span>
           </span>
           <input
@@ -112,8 +125,8 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
             onKeyDown={(e) => { if (e.key === 'Enter') save() }}
             placeholder="What's going on this week?"
             style={{
-              border: 0, outline: 'none', background: 'transparent', padding: 0,
-              fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', width: '100%',
+              border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
+              fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)', width: '100%',
             }}
           />
         </label>
@@ -123,36 +136,38 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
           disabled={!text.trim() || saving}
           aria-label="Post your status"
           style={{
-            flexShrink: 0, height: '44px', padding: '0 2px', border: 0, background: 'transparent',
-            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700,
-            letterSpacing: '0.08em', textIndent: '0.08em', color: 'var(--ink)',
-            opacity: !text.trim() || saving ? 0.4 : 1,
+            flexShrink: 0, border: 0, background: 'none', padding: 0, cursor: 'pointer',
+            display: 'flex', opacity: !text.trim() || saving ? 0.4 : 1,
+            filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))',
           }}
-        >POST</button>
+        >
+          <span className="tn-tape" style={{ height: '30px', padding: '0 12px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>POST</span>
+        </button>
       </div>
-      {/* The popup picker — only when the emoji is tapped */}
+      {/* The popup picker — only when the cloud is tapped. White paper box
+          with the rosy outline; the chosen one sits on a neon yellow scrap. */}
       {pickerOpen && (
         <div style={{
-          position: 'absolute', left: '8px', right: '8px', top: 'calc(100% + 16px)', zIndex: 30,
-          background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '16px',
-          boxShadow: '0 10px 28px rgba(74,36,36,0.16)', padding: '10px',
+          position: 'absolute', left: 0, right: 0, top: 'calc(100% + 12px)', zIndex: 40,
+          background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
+          boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 10px 18px rgba(74,36,36,.25)', padding: '10px',
           display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center',
         }}>
           {STATUS_EMOJI.map((e) => (
             <button key={e} onClick={() => { setEmoji(e); setPickerOpen(false) }} aria-label={`Status emoji ${e}`} style={{
-              width: '44px', height: '44px', borderRadius: '22px', cursor: 'pointer',
-              background: emoji === e ? 'var(--selected-fill)' : 'transparent',
-              border: emoji === e ? '1.5px dashed var(--outline)' : '1.5px solid transparent',
+              width: '44px', height: '44px', cursor: 'pointer',
+              background: emoji === e ? 'var(--btn)' : 'transparent',
+              border: emoji === e ? '1.5px solid var(--outline)' : '1.5px solid transparent',
+              borderRadius: 0, /* everything sits perfectly straight and square */
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
             }}>
-              <QEmoji name={e} size={28} />
+              <StatusArt name={e} size={28} />
             </button>
           ))}
         </div>
       )}
       {error && (
-        <span style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--error)' }}>{error}</span>
+        <span style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--error)', marginTop: '8px' }}>{error}</span>
       )}
     </div>
   )

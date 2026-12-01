@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import QEmoji from '../components/QEmoji'
-import QIcon from '../components/QIcon'
 import AddressAutocomplete from '../components/AddressAutocomplete'
 
-// Your address ("Where you at?"), palette 4 restyle of screen 18-your-address.html.
-// No tab bar. Serves both /address and /settings/address. Save goes through the
-// existing Lob AVS verification on POST /address.
+// Your address ("Where you at?") — Torn Paper redesign
+// (screens/address-settings.html). The adobe house hangs over the top of the
+// one torn sheet; fields sit on dashed rules inside it; the privacy note is a
+// flat slate-shadowed box; SAVE ADDRESS is a yellow tape. Serves both
+// /address and /settings/address. Save goes through the existing Lob AVS
+// verification on POST /address.
 
 interface AddressData {
   line1: string
@@ -19,15 +20,16 @@ interface AddressData {
 }
 
 const fieldStyle: React.CSSProperties = {
-  border: 0, outline: 'none', background: 'transparent', padding: 0,
-  fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--ink)', width: '100%',
+  flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
+  fontFamily: 'var(--font-body)', fontSize: '17px', color: '#4A2424', width: '100%',
 }
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)',
+  fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em',
+  textTransform: 'uppercase', color: '#4A2424',
 }
 const rowStyle: React.CSSProperties = {
-  display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px 16px',
-  borderBottom: '1.5px solid var(--stone)',
+  display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
+  borderBottom: '1.5px dashed #B4897A',
 }
 
 export default function AddressPage() {
@@ -91,44 +93,101 @@ export default function AddressPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1, position: 'relative' }}>
 
-      {/* Title band */}
-      <div className="title-band" style={{ height: '144px', boxSizing: 'border-box', flex: 'none' }}>
-        <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        {/* Header: back circle; the adobe house hangs centered over the sheet */}
+        <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
-            width: '44px', height: '44px', flex: 'none', borderRadius: '50%', background: 'var(--light-blush)',
-            border: 'none', cursor: 'pointer', color: 'var(--ink)', padding: 0,
+            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
+            border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <QIcon name="chevron-left" size={18} />
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>Where you at?</h1>
+          <div style={{ display: 'flex', justifyContent: 'center' }} />
+          <div style={{ minWidth: '44px' }} />
         </div>
-      </div>
-
-      <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 20px 34px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-
-        {/* Privacy note */}
-        <div style={{ marginTop: '24px', background: 'var(--light-blush)', borderRadius: '14px', padding: '14px 16px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-          <QEmoji name="lock" size={34} style={{ flex: 'none', height: 'auto', marginTop: '1px' }} />
-          <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '15px', lineHeight: '18px', color: 'var(--ink)' }}>
-            Your address is private. It stays between us and the post office.
-          </p>
-        </div>
+        <img className="tn-obj" src="/tn/house-adobe.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '81px', transform: 'translate(-50%, -50%)', width: '140px', height: 'auto' }} />
 
         {loading ? (
-          <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '14px', padding: '40px 0' }}>Loading...</p>
+          <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: '#8C6A60', fontSize: '14px', padding: '60px 0' }}>Loading...</p>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
 
+            {/* The one torn sheet: title + fields */}
+            <div style={{ position: 'relative', marginTop: '38px' }}>
+              <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+                <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+                <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+                  <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+                    Where you <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>at</span>?
+                  </h1>
+                  <div style={{ height: '8px', flex: 'none' }} />
+
+                  <label style={rowStyle}>
+                    <span style={labelStyle}>Street address</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                      <AddressAutocomplete
+                        value={form.line1}
+                        onChange={(v: string) => setForm({ ...form, line1: v })}
+                        onPick={(a) => setForm({ ...form, line1: a.line1, city: a.city, state: a.state, zip: a.zip })}
+                        required style={fieldStyle}
+                      />
+                    </span>
+                  </label>
+                  <label style={rowStyle}>
+                    <span style={labelStyle}>Apt, suite, etc. (optional)</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                      <input value={form.line2} placeholder="Apt 4B" onChange={(e) => setForm({ ...form, line2: e.target.value })} name="address-line2" autoComplete="address-line2" style={fieldStyle} />
+                    </span>
+                  </label>
+                  <label style={rowStyle}>
+                    <span style={labelStyle}>City</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                      <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} required name="city" autoComplete="address-level2" style={fieldStyle} />
+                    </span>
+                  </label>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <label style={rowStyle}>
+                      <span style={labelStyle}>State</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                        <input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} required name="state" autoComplete="address-level1" style={fieldStyle} />
+                      </span>
+                    </label>
+                    <label style={rowStyle}>
+                      <span style={labelStyle}>ZIP code</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                        <input value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} required inputMode="numeric" name="zip" autoComplete="postal-code" style={fieldStyle} />
+                      </span>
+                    </label>
+                  </div>
+
+                  {/* Verified tape, on the sheet with the fields */}
+                  {isVerified && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px' }}>
+                      <span style={{ display: 'inline-flex' }}>
+                        <span className="tn-tape" style={{ height: '28px', padding: '0 12px', backgroundColor: 'rgba(238,252,78,.95)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
+                          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                          &nbsp;VERIFIED
+                        </span>
+                      </span>
+                      <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#4A2424' }}>Ready for mail</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Saving states the mockup doesn't draw, kept in the same paper voice */}
             {error && (
-              <div style={{ marginTop: '16px', background: 'var(--error-pale)', border: '1.5px solid var(--error)', color: 'var(--error)', borderRadius: '14px', padding: '12px 16px', fontFamily: 'var(--font-body)', fontSize: '14px' }}>
+              <div className="tn-flat" style={{ marginTop: '18px', borderColor: 'var(--error)', background: 'var(--error-pale)', padding: '12px 14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--error)', fontWeight: 700 }}>
                 {error}
               </div>
             )}
             {saved && verifyStatus !== 'BAD' && (
-              <div style={{ marginTop: '16px', background: 'var(--lime-tint)', border: '1.5px solid var(--lime-border)', color: 'var(--ink)', borderRadius: '14px', padding: '12px 16px', fontFamily: 'var(--font-body)', fontSize: '14px' }}>
+              <div className="tn-flat" style={{ marginTop: '18px', padding: '12px 14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: '#4A2424', fontWeight: 700 }}>
                 Address saved!
               </div>
             )}
@@ -137,29 +196,30 @@ export default function AddressPage() {
                 sent here are held until it is fixed, so say why, and offer
                 the corrected spelling as a single tap. */}
             {verifyStatus === 'BAD' && (
-              <div style={{ marginTop: '16px', background: 'var(--error-pale)', border: '1.5px solid var(--error)', borderRadius: '14px', padding: '14px 16px', fontFamily: 'var(--font-body)' }}>
+              <div className="tn-flat" style={{ marginTop: '18px', borderColor: 'var(--error)', background: 'var(--error-pale)', padding: '14px 16px', fontFamily: 'var(--font-body)' }}>
                 <p style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: 'var(--error)' }}>
                   The post office can't deliver here yet.
                 </p>
                 {verifyReason && (
-                  <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: '19px', color: 'var(--ink)' }}>{verifyReason}</p>
+                  <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>{verifyReason}</p>
                 )}
-                <p style={{ margin: '6px 0 0', fontSize: '13px', lineHeight: '18px', color: 'var(--ink-muted)' }}>
+                <p style={{ margin: '6px 0 0', fontSize: '13px', lineHeight: 1.5, color: '#8C6A60' }}>
                   It's saved either way, but cards can't be mailed here until it checks out.
                 </p>
                 {suggestion && (
-                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--error)' }}>
-                    <p style={{ margin: 0, fontSize: '13px', color: 'var(--ink-muted)' }}>Did you mean</p>
-                    <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: '19px', fontWeight: 700, color: 'var(--ink)' }}>
+                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1.5px dashed #B4897A' }}>
+                    <p style={{ margin: 0, fontSize: '13px', color: '#8C6A60' }}>Did you mean</p>
+                    <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#4A2424' }}>
                       {suggestion.line1}{suggestion.line2 ? `, ${suggestion.line2}` : ''}<br />
                       {suggestion.city}, {suggestion.state} {suggestion.zip}
                     </p>
                     <button type="button" onClick={acceptSuggestion} disabled={saving} style={{
-                      marginTop: '10px', border: 'none', cursor: 'pointer', borderRadius: '20px',
-                      background: 'var(--btn)', color: 'var(--ink)', padding: '9px 18px',
-                      fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700,
+                      marginTop: '10px', border: 0, background: 'transparent', padding: 0,
+                      cursor: saving ? 'default' : 'pointer', display: 'flex', minHeight: '44px',
+                      opacity: saving ? 0.6 : 1,
+                      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
                     }}>
-                      Use this instead
+                      <span className="tn-tape" style={{ height: '40px', padding: '0 16px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '12px', fontFamily: 'var(--font-body)' }}>USE THIS INSTEAD</span>
                     </button>
                   </div>
                 )}
@@ -169,68 +229,43 @@ export default function AddressPage() {
             {/* We could not reach the checker. Never pretend that means the
                 address is wrong — cards still go. */}
             {saved && verifyStatus === 'UNCHECKED' && (
-              <p style={{ margin: '10px 4px 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: '18px', color: 'var(--ink-muted)' }}>
+              <p style={{ margin: '10px 4px 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#8C6A60' }}>
                 We couldn't double-check it with the post office just now. Your cards will still go out.
               </p>
             )}
 
-            {/* Fields */}
-            <div style={{ marginTop: '20px', background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '18px', overflow: 'hidden' }}>
-              <label style={rowStyle}>
-                <span style={labelStyle}>Street address</span>
-                <AddressAutocomplete
-                  value={form.line1}
-                  onChange={(v: string) => setForm({ ...form, line1: v })}
-                  onPick={(a) => setForm({ ...form, line1: a.line1, city: a.city, state: a.state, zip: a.zip })}
-                  required style={fieldStyle}
-                />
-              </label>
-              <label style={rowStyle}>
-                <span style={labelStyle}>Apt, suite, etc. (optional)</span>
-                <input value={form.line2} placeholder="Apt 4B" onChange={(e) => setForm({ ...form, line2: e.target.value })} name="address-line2" autoComplete="address-line2" style={fieldStyle} />
-              </label>
-              <label style={rowStyle}>
-                <span style={labelStyle}>City</span>
-                <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} required name="city" autoComplete="address-level2" style={fieldStyle} />
-              </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <label style={{ ...rowStyle, borderBottom: 'none', borderRight: '1.5px solid var(--stone)' }}>
-                  <span style={labelStyle}>State</span>
-                  <input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} required name="state" autoComplete="address-level1" style={fieldStyle} />
-                </label>
-                <label style={{ ...rowStyle, borderBottom: 'none' }}>
-                  <span style={labelStyle}>ZIP code</span>
-                  <input value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} required inputMode="numeric" name="zip" autoComplete="postal-code" style={fieldStyle} />
-                </label>
+            <div style={{ height: '18px', flex: 'none' }} />
+
+            {/* Privacy note: flat box, slate shadow, dusty-rose lock */}
+            <div style={{ padding: '0 14px' }}>
+              <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', boxShadow: '5px 5px 0 #495F68' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                  <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>
+                    Your address is private. It stays between us and the post office.
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Verified tag */}
-            {isVerified && (
-              <p style={{ margin: '12px 4px 0', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--highlight)', borderRadius: '10px', padding: '3px 10px' }}>
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  Verified
-                </span>
-                <span style={{ fontWeight: 400, color: 'var(--ink)' }}>Ready for mail</span>
-              </p>
-            )}
-
             {/* Save */}
-            <div style={{ marginTop: 'auto', paddingTop: '26px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ marginTop: 'auto', paddingTop: '26px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
               <button
                 type="submit"
                 disabled={saving}
                 style={{
-                  height: '56px', borderRadius: '28px', background: 'var(--btn)', color: 'var(--ink)', boxSizing: 'border-box',
-                  fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, letterSpacing: '0.08em',
-                  cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1,
+                  border: 0, background: 'transparent', padding: 0, alignSelf: 'center',
+                  display: 'flex', minHeight: '44px', cursor: saving ? 'default' : 'pointer',
+                  opacity: saving ? 0.6 : 1,
+                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
                 }}
               >
-                {saving ? 'SAVING…' : 'SAVE ADDRESS'}
+                <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px', fontFamily: 'var(--font-body)' }}>
+                  {saving ? 'SAVING…' : 'SAVE ADDRESS'}
+                </span>
               </button>
-              <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>
-                US addresses only for now. <br />More countries coming soon.
+              <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
+                US addresses only for now. More countries coming soon.
               </p>
             </div>
           </form>

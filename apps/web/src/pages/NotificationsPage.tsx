@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import QIcon from '../components/QIcon'
-import QEmoji from '../components/QEmoji'
 
-// The bell on your profile: what actually happened. The switches for what you
-// want to hear about live in Settings now (Emerald, Oct 29).
+// The bell on your profile: what actually happened, Torn Paper (alerts.html):
+// round cream back button, "What happened" with the word on a yellow scrap,
+// the 3D bell floating at the right, and every note on one torn cream sheet
+// with dashed rosy lines between them. The switches for what you want to
+// hear about live in Settings (Emerald, Oct 29).
 
 interface Note {
   id: string
@@ -16,18 +17,19 @@ interface Note {
   createdAt: string
 }
 
+// Each kind of note leads with its 3D object from the design package.
 const NOTE_ART: Record<string, string> = {
-  NOTE_SENT: 'envelope',
-  NOTE_INCOMING: 'mailbox',
-  OCCASION_REMINDER: 'cake',
-  STREAK_NUDGE: 'star',
-  BADGE_EARNED: 'star',
-  PASS_IT_FORWARD_RECEIVED: 'gift',
-  NEW_FOLLOWER: 'bff',
-  ARTIST_APPLICATION: 'palette',
-  ARTIST_APPROVED: 'palette',
-  ARTIST_CARD_APPROVED: 'palette',
-  ARTIST_CARD_SENT: 'envelope',
+  NOTE_SENT: '/tn/mailbox-1.png',
+  NOTE_INCOMING: '/tn/mailbox-2.png',
+  OCCASION_REMINDER: '/tn/cake-3.png',
+  STREAK_NUDGE: '/tn/bell.png',
+  BADGE_EARNED: '/tn/bell.png',
+  PASS_IT_FORWARD_RECEIVED: '/tn/present.png',
+  NEW_FOLLOWER: '/tn/qts-bunnies-small.png',
+  ARTIST_APPLICATION: '/tn/paint-palette.png',
+  ARTIST_APPROVED: '/tn/paint-palette.png',
+  ARTIST_CARD_APPROVED: '/tn/paint-palette.png',
+  ARTIST_CARD_SENT: '/tn/paint-palette.png',
 }
 
 function whenPosted(iso: string): string {
@@ -61,53 +63,52 @@ export default function NotificationsPage() {
   }, [])
 
   return (
-    <div style={{ minHeight: '100vh' }}>
-      <nav style={{
-        background: 'var(--cream)', borderBottom: '1px solid var(--stone)', height: '72px', boxSizing: 'border-box', padding: '0 18px',
-        display: 'flex', alignItems: 'center', gap: '14px',
-      }}>
-        <button onClick={() => navigate(-1)} aria-label="Back" style={{
-          width: '44px', height: '44px', borderRadius: '50%', background: 'var(--light-blush)',
-          border: 'none', cursor: 'pointer', color: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <QIcon name="chevron-left" size={18} />
-        </button>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 300, color: 'var(--ink)' }}>What happened</span>
-      </nav>
+    <div style={{ minHeight: '100vh', paddingBottom: '40px' }}>
+      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '14px 20px 0' }}>
 
-      {/* ON THE RULING: text sits on an 18px rhythm, two lines between each
-          pair of ruled lines. A 73px header (14 + 44 + 14 + a 1px border)
-          plus 24 below is 97, which is 7 off the grid and strikes every
-          other line through. 72 + 36 = 108 keeps the count a multiple of 18
-          (Emerald, Nov 18). */}
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '36px 20px' }}>
+        <button onClick={() => navigate(-1)} aria-label="Back" style={{
+          width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)',
+          border: 'none', cursor: 'pointer', color: 'var(--ink)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+        }}>
+          <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+
+        <div style={{ position: 'relative', paddingRight: '58px', marginTop: '20px' }}>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+            What <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>happened</span>
+          </h1>
+          <img className="tn-obj" src="/tn/bell.png" alt="" style={{ position: 'absolute', width: '50px', height: 'auto', right: '4px', top: '-12px', zIndex: 3 }} />
+        </div>
+
+        <div style={{ height: '22px' }} />
+
         {notes === null ? (
           <p style={{ textAlign: 'center', color: 'var(--ink)', fontSize: '14px', padding: '40px 0', fontFamily: 'var(--font-body)' }}>Loading…</p>
         ) : notes.length === 0 ? (
-          <p style={{ textAlign: 'center', color: 'var(--ink)', fontSize: '14px', padding: '40px 10px', fontFamily: 'var(--font-body)' }}>
+          <p style={{ textAlign: 'center', color: 'var(--ink)', fontSize: '14px', padding: '40px 10px', fontFamily: 'var(--font-body)', lineHeight: 1.5 }}>
             Nothing yet. When a QT accepts you, a card lands, or a birthday is close, it shows up here.
           </p>
         ) : (
-          <div>
-            {/* Each one its own bubble, the same card as a status on Home
-                (Emerald, Nov 18): white, 20px corners, the same soft shadow.
-                The hairline divider goes with it, because the gap between
-                bubbles now does that job. A side benefit: the card covers the
-                ruled paper, so no line can cross the words. */}
-            {notes.map((n) => (
-              <div key={n.id} style={{
-                display: 'flex', alignItems: 'flex-start', gap: '11px',
-                background: 'var(--card)', borderRadius: '20px', padding: '16px 18px',
-                marginBottom: '12px', boxShadow: '0 4px 14px rgba(74,36,36,0.07)',
-              }}>
-                <QEmoji name={NOTE_ART[n.type] ?? 'thought-bubble'} size={28} style={{ flex: 'none', height: 'auto', marginTop: '2px' }} />
-                <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, color: 'var(--ink)' }}>{n.title}</span>
-                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>{n.body}</span>
-                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink)', opacity: 0.75, marginTop: '2px' }}>{whenPosted(n.createdAt)}</span>
-                </span>
-              </div>
-            ))}
+          /* The torn cream sheet, with the white sheet peeking out behind it */
+          <div style={{ position: 'relative', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+            <div aria-hidden className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '6px 20px 8px' }}>
+              {notes.map((n, i) => (
+                <div key={n.id} style={{
+                  display: 'flex', gap: '12px', padding: '14px 0',
+                  borderBottom: i === notes.length - 1 ? 'none' : '1.5px dashed var(--outline)',
+                }}>
+                  <img src={NOTE_ART[n.type] ?? '/tn/bell.png'} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+                  <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                    <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)' }}>{n.title}</b>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.45, color: 'var(--ink)' }}>{n.body}</span>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-mid)' }}>{whenPosted(n.createdAt)}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

@@ -3,23 +3,25 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import { waxLetterSrc, WAX_CENTER_X, WAX_CENTER_Y, WAX_WIDTH } from '../lib/wax'
-import QIcon from '../components/QIcon'
 
-// Account ("Deets"), palette 4 restyle of screen 17-account.html. No tab bar.
+// Account ("Deets") — Torn Paper redesign (screens/account.html +
+// delete-account.html). Everything lives on one torn sheet: the title scrap,
+// your wax-heart postmark, and the four fields with dashed rules.
 // Every field is editable; username/email clashes come back as a 409 with a
 // friendly message. Delete account is required by Apple, it asks the person
 // to type DELETE before anything happens.
 
 const fieldStyle: React.CSSProperties = {
-  border: 0, outline: 'none', background: 'transparent', padding: 0,
-  fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--ink)', width: '100%',
+  flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
+  fontFamily: 'var(--font-body)', fontSize: '17px', color: '#4A2424', width: '100%',
 }
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)',
+  fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em',
+  textTransform: 'uppercase', color: '#4A2424',
 }
 const rowStyle: React.CSSProperties = {
-  display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px 16px',
-  borderBottom: '1.5px solid var(--stone)',
+  display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
+  borderBottom: '1.5px dashed #B4897A',
 }
 
 function initialsOf(name: string): string {
@@ -79,69 +81,85 @@ export default function AccountSettingsPage() {
     }
   }
 
+  const canDelete = deleteText.trim().toUpperCase() === 'DELETE'
+
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1 }}>
 
-      {/* Title band */}
-      <div className="title-band" style={{ height: '144px', boxSizing: 'border-box', flex: 'none' }}>
-        <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        {/* Header: back circle */}
+        <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back to Settings" style={{
-            width: '44px', height: '44px', flex: 'none', borderRadius: '50%', background: 'var(--light-blush)',
-            border: 'none', cursor: 'pointer', color: 'var(--ink)', padding: 0,
+            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
+            border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <QIcon name="chevron-left" size={18} />
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>Deets</h1>
+          <div style={{ display: 'flex', justifyContent: 'center' }} />
+          <div style={{ minWidth: '44px' }} />
         </div>
-      </div>
+        <div style={{ height: '4px', flex: 'none' }} />
 
-      <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 20px 34px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        {/* The one torn sheet: title, your postmark, the fields */}
+        <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+          <div aria-hidden="true" className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px' }} />
+          <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+              <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Deets</span>
+            </h1>
+            <div style={{ height: '6px', flex: 'none' }} />
 
-        {/* Your stamp with your initials inside the neon yellow heart */}
-        <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ position: 'relative', width: '240px', height: '144px', transform: 'translateX(59px) rotate(-4deg)' }} role="img" aria-label={`Your stamp with your initials, ${initialsOf(displayName || user?.username || '?')}`}>
-            <img src="/brand/postmark_stamp_heartless.png" alt="" style={{ width: '240px', height: 'auto', display: 'block' }} />
-            <img src={waxLetterSrc(displayName || user?.username || '?')} alt="" style={{
-              position: 'absolute', left: `${240 * WAX_CENTER_X}px`, top: `${240 * WAX_CENTER_Y}px`,
-              width: `${Math.round(240 * WAX_WIDTH)}px`, transform: 'translate(-50%, -50%)',
-            }} />
+            {/* Your postmark: the wax heart with your own initial, sitting straight */}
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={{ position: 'relative', width: '230px' }} role="img" aria-label={`Your postmark, a wax heart seal with your initials, ${initialsOf(displayName || user?.username || '?')}`}>
+                <img src="/brand/postmark_stamp_heartless.png" alt="" style={{ width: '230px', height: 'auto', display: 'block' }} />
+                <img src={waxLetterSrc(displayName || user?.username || '?')} alt="" style={{
+                  position: 'absolute', left: `${230 * WAX_CENTER_X}px`, top: `${230 * WAX_CENTER_Y}px`,
+                  width: `${Math.round(230 * WAX_WIDTH)}px`, transform: 'translate(-50%, -50%)',
+                }} />
+              </div>
+            </div>
+
+            <label style={rowStyle}>
+              <span style={labelStyle}>Name</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                <input value={displayName} onChange={(e) => { setDisplayName(e.target.value); setSaved(false) }} maxLength={50} autoComplete="name" style={fieldStyle} />
+              </span>
+            </label>
+            <label style={rowStyle}>
+              <span style={labelStyle}>Username</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                <span style={{ fontFamily: 'var(--font-body)', color: '#9E625F', fontWeight: 700 }}>@</span>
+                <input value={username} onChange={(e) => { setUsername(e.target.value); setSaved(false) }} maxLength={20} autoCapitalize="none" autoCorrect="off" autoComplete="username" style={fieldStyle} />
+              </span>
+            </label>
+            <label style={rowStyle}>
+              <span style={labelStyle}>Email</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setSaved(false) }} autoCapitalize="none" autoCorrect="off" autoComplete="email" style={fieldStyle} />
+              </span>
+            </label>
+            <label style={{ ...rowStyle, borderBottom: 'none' }}>
+              <span style={labelStyle}>Your birthday</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                <input type="date" value={birthday} onChange={(e) => { setBirthday(e.target.value); setSaved(false) }} autoComplete="bday" style={fieldStyle} />
+              </span>
+            </label>
+            <p style={{ margin: 0, marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
+              We'll send you a Qute Note when it rolls around.
+            </p>
           </div>
         </div>
 
-        {/* Fields */}
-        <div style={{ marginTop: '26px', background: 'var(--card)', border: '1.5px solid var(--stone)', borderRadius: '18px', overflow: 'hidden' }}>
-          <label style={rowStyle}>
-            <span style={labelStyle}>Name</span>
-            <input value={displayName} onChange={(e) => { setDisplayName(e.target.value); setSaved(false) }} maxLength={50} style={fieldStyle} />
-          </label>
-          <label style={rowStyle}>
-            <span style={labelStyle}>Username</span>
-            <span style={{ display: 'flex', alignItems: 'center', fontSize: '17px' }}>
-              <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>@</span>
-              <input value={username} onChange={(e) => { setUsername(e.target.value); setSaved(false) }} maxLength={20} autoCapitalize="none" autoCorrect="off" style={fieldStyle} />
-            </span>
-          </label>
-          <label style={rowStyle}>
-            <span style={labelStyle}>Email</span>
-            <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setSaved(false) }} autoCapitalize="none" autoCorrect="off" style={fieldStyle} />
-          </label>
-          <label style={{ ...rowStyle, borderBottom: 'none' }}>
-            <span style={labelStyle}>Your birthday</span>
-            <input type="date" value={birthday} onChange={(e) => { setBirthday(e.target.value); setSaved(false) }} style={fieldStyle} />
-          </label>
-        </div>
-        <p style={{ margin: '10px 4px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: '18px', color: 'var(--ink)' }}>
-          We'll send you a Qute Note when it rolls around.
-        </p>
-
-        {/* Bottom: status + save + delete */}
-        <div style={{ marginTop: 'auto', paddingTop: '26px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {/* Bottom: status + save tape + delete link */}
+        <div style={{ marginTop: 'auto', paddingTop: '26px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
           {error && (
             <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--error)' }}>{error}</p>
           )}
           {saved && !error && (
-            <p role="status" style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--stamp-center)' }}>
+            <p role="status" style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: '#4A2424' }}>
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M8 12.5l2.7 2.7L16 9.5" /></svg>
               Saved
             </p>
@@ -150,63 +168,79 @@ export default function AccountSettingsPage() {
             onClick={save}
             disabled={saving || !displayName.trim()}
             style={{
-              height: '56px', borderRadius: '28px', background: 'var(--btn)', color: 'var(--ink)', boxSizing: 'border-box',
-              fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, letterSpacing: '0.08em',
-              cursor: saving ? 'default' : 'pointer', opacity: saving || !displayName.trim() ? 0.6 : 1,
+              border: 0, background: 'transparent', padding: 0, alignSelf: 'center',
+              display: 'flex', minHeight: '44px', cursor: saving ? 'default' : 'pointer',
+              opacity: saving || !displayName.trim() ? 0.6 : 1,
+              filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
             }}
           >
-            {saving ? 'SAVING…' : 'SAVE CHANGES'}
+            <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px', fontFamily: 'var(--font-body)' }}>
+              {saving ? 'SAVING…' : 'SAVE CHANGES'}
+            </span>
           </button>
           <button onClick={() => { setConfirmingDelete(true); setDeleteText(''); setDeleteError('') }} style={{
             minHeight: '44px', border: 0, background: 'transparent', cursor: 'pointer',
-            fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)', textDecoration: 'underline',
-            textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+            display: 'flex', alignItems: 'center', fontFamily: 'var(--font-body)',
+            fontSize: '14px', fontWeight: 700, color: '#4A2424',
+            textTransform: 'none', letterSpacing: 0,
           }}>
             Delete account
           </button>
         </div>
       </div>
 
-
+      {/* The type-DELETE sheet: a torn-top cream sheet sliding over a dimmed page */}
       {confirmingDelete && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(74,36,36,0.45)', display: 'flex', alignItems: 'flex-end' }} onClick={() => !deleting && setConfirmingDelete(false)}>
-          <div style={{ width: '100%', background: 'var(--cream)', borderRadius: '16px 16px 0 0', padding: '24px 24px calc(24px + env(safe-area-inset-bottom))', textAlign: 'center', boxSizing: 'border-box' }} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 300, marginBottom: '10px' }}>Delete your account?</h2>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: '36px', color: 'var(--ink-mid)', marginBottom: '16px' }}>
-              This erases your account, your cards and your address for good. There's no undo. Type DELETE below if you're sure.
-            </p>
-            <input
-              value={deleteText}
-              onChange={(e) => setDeleteText(e.target.value)}
-              placeholder="Type DELETE"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              style={{
-                width: '100%', boxSizing: 'border-box', height: '52px', padding: '0 16px', marginBottom: '12px',
-                borderRadius: '14px', border: '1.5px solid var(--stone)', background: 'var(--card)', outline: 'none',
-                fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', textAlign: 'center',
-              }}
-            />
-            {deleteError && (
-              <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--error)', marginBottom: '12px' }}>{deleteError}</p>
-            )}
-            <button
-              onClick={deleteAccount}
-              disabled={deleting || deleteText.trim().toUpperCase() !== 'DELETE'}
-              style={{
-                width: '100%', height: '56px', borderRadius: '28px', border: 'none',
-                background: 'var(--error)', color: 'var(--card)',
-                fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, letterSpacing: '0.08em',
-                cursor: 'pointer', opacity: deleting || deleteText.trim().toUpperCase() !== 'DELETE' ? 0.5 : 1,
-                marginBottom: '10px',
-              }}
-            >
-              {deleting ? 'DELETING…' : 'DELETE MY ACCOUNT'}
-            </button>
-            <button onClick={() => setConfirmingDelete(false)} disabled={deleting} style={{
-              background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)',
-              fontSize: '14px', color: 'var(--ink-mid)', padding: '8px', textTransform: 'none', letterSpacing: 0,
-            }}>Never mind</button>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'flex-end' }}>
+          <div aria-hidden="true" onClick={() => !deleting && setConfirmingDelete(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(74,36,36,.38)' }} />
+          <div role="dialog" aria-modal="true" aria-labelledby="del-h" style={{ position: 'relative', width: '100%', filter: 'drop-shadow(0 -6px 14px rgba(74,36,36,.25))' }}>
+            <div className="tn-sheet tn-top" style={{ padding: '34px 20px calc(34px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: '14px', boxSizing: 'border-box' }}>
+              <h2 id="del-h" style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', lineHeight: 1.25, textAlign: 'center', color: '#4A2424' }}>Delete your account?</h2>
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#4A2424' }}>
+                This erases your account, your cards and your address for good. There's no undo. Type DELETE below if you're sure.
+              </p>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <span style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden' }}>Type DELETE to confirm</span>
+                <input
+                  value={deleteText}
+                  onChange={(e) => setDeleteText(e.target.value)}
+                  placeholder="Type DELETE"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  style={{
+                    height: '52px', border: '1.5px dashed #B4897A', background: '#FFFDF8', outline: 'none',
+                    padding: '0 14px', fontFamily: 'var(--font-body)', fontSize: '17px', color: '#4A2424',
+                    textAlign: 'center', width: '100%', boxSizing: 'border-box',
+                  }}
+                />
+              </label>
+              {deleteError && (
+                <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', textAlign: 'center', fontWeight: 700, color: 'var(--error)' }}>{deleteError}</p>
+              )}
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                <button onClick={() => setConfirmingDelete(false)} disabled={deleting} style={{
+                  flex: 1, border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
+                  display: 'flex', minHeight: '44px',
+                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+                }}>
+                  <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>NEVER MIND</span>
+                </button>
+                <button
+                  onClick={deleteAccount}
+                  disabled={deleting || !canDelete}
+                  style={{
+                    flex: 1, border: 0, background: 'transparent', padding: 0,
+                    cursor: deleting || !canDelete ? 'default' : 'pointer',
+                    display: 'flex', minHeight: '44px', opacity: deleting || !canDelete ? 0.5 : 1,
+                    filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+                  }}
+                >
+                  <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '13px', flex: 1, color: '#4A2424', fontFamily: 'var(--font-body)' }}>
+                    {deleting ? 'DELETING…' : 'DELETE IT'}
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

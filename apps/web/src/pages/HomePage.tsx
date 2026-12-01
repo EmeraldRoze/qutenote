@@ -15,58 +15,38 @@ import QRCodeSheet from '../components/QRCodeSheet'
 import { PENDING_SCAN_KEY } from './CardScanPage'
 import QIcon from '../components/QIcon'
 
-// Home tab, restyled to palette 4 (qutenote-app-palette4, 10-home).
+// Home tab, restyled to the Torn Paper design (QuteNote-TornPaper, home.html):
+// search pill up top, the Hi card with the status row stitched in, polaroid
+// offer cards held by tape, the GET SET torn sheet, and the flat quiet box.
+
+// The two tape colors the polaroids alternate between (straight, never tilted)
+const TAPE_YELLOW = 'rgba(238,252,78,.93)'
+const TAPE_CREAM = 'rgba(251,247,239,.95)'
 
 interface OfferCard {
-  art: string
-  artWidth: number
-  artBoxH?: number
-  ombre?: string
-  /* false = the ombre holds still (her Lavender dusk card ships that way) */
-  live?: boolean
-  /* the ombre is one of her gradient pictures, so it drifts and drifts back
-     instead of wrapping (Emerald, Oct 29) */
-  artOmbre?: boolean
+  art?: string
+  artW?: number
+  artH?: number
+  /* the dates card keeps her twinkling candles instead of a still image */
+  cake?: boolean
+  grad: string
+  tape: string
   title: string
   cta: string
   onClick: (navigate: ReturnType<typeof useNavigate>) => void
 }
-// Copy comes straight from 10-home.html, plus the handwriting card
-// (Emerald, Oct 18). Invite + photo live forever; the others retire once done.
-// Every card wears the same Rose paper ombre now (.rose-paper).
-
-// The band of light that travels through a card's ombre (.ombre-live animates
-// this layer's position). The ombre underneath never moves — Emerald, Oct 24:
-// the card must read as a full ombre at every moment, never one solid color.
-// Emerald, Oct 25: this used to be ONE band stretched across the whole layer,
-// so when the ten-second drift restarted the light jumped back across the
-// card. It now repeats on the SAME 320px period as the colors underneath, so
-// the end of the loop is pixel-identical to the start.
-const SHEEN = 'repeating-linear-gradient(145deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 72px, rgba(255,255,255,0.42) 160px, rgba(255,255,255,0.06) 248px, rgba(255,255,255,0) 320px)'
-// The sheen on HER gradient cards has to repeat on the same rhythm the card
-// drifts, or the shine snaps back at the end of the loop and the whole card
-// looks like it slid sideways (Emerald, Oct 30: "then all of a sudden the card
-// slides away"). The art tile travels 360 across and 514 down per loop, which
-// is 627.5px along the 145deg axis, so the sheen period is exactly half that.
+// Copy and gradients come straight from home.html. The handwriting and dates
+// cards aren't in the design package but their features live on (Emerald's
+// standing rule: nothing retires silently), dressed as the same polaroids.
+// Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const SHEEN_ART = 'repeating-linear-gradient(145deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 70.6px, rgba(255,255,255,0.42) 156.9px, rgba(255,255,255,0.06) 243.1px, rgba(255,255,255,0) 313.77px)'
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  // Her own gradients now, not mixes of them (Emerald, Oct 29): lemon sky on
-  // the hands, apricot sky on the camera, periwinkle pink on the cake.
-  { key: 'invite', art: 'bff-live', artWidth: 525, artBoxH: 253, artOmbre: true, ombre: `${SHEEN_ART}, url('/brand/lemon-sky-tile.webp')`, title: 'Invite friends,\nget free cards.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
-  // her animated mailbox instead of the gift box (Emerald, Nov 2)
-  { key: 'first-card', art: 'mailbox-live', artWidth: 170, ombre: `${SHEEN}, repeating-linear-gradient(145deg, #AE8FD1 0px, #D6C7DF 80px, #EFE7E0 160px, #D6C7DF 240px, #AE8FD1 320px)`, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
-  // Mailbox wears her Lavender paper, camera wears her Apricot sky (Emerald,
-  // Oct 24; colors sampled from her gradient files), each the full diagonal
-  // spread of the art — it stays put while the sheen passes through it.
-  // the present lives here now; the mailbox is the first-card art (Emerald, Nov 2)
-  { key: 'alerts', art: 'gift', artWidth: 165, ombre: `${SHEEN}, repeating-linear-gradient(145deg, #AE8FD1 0px, #D6C7DF 80px, #EFE7E0 160px, #D6C7DF 240px, #AE8FD1 320px)`, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
-  { key: 'handwriting', art: 'pen', artWidth: 150, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  // Her Lavender dusk card (qutenote-home-dates-card package, Oct 24): slate
-  // into dusty lavender into baby blue, a glossy streak and a soft bottom
-  // shadow, no paper grain, and it does not drift like the others.
-  { key: 'dates', art: 'cake', artWidth: 160, artOmbre: true, ombre: `${SHEEN_ART}, url('/brand/periwinkle-pink-tile.webp')`, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
-  { key: 'photo', art: 'camera', artWidth: 190, artOmbre: true, ombre: `${SHEEN_ART}, url('/brand/apricot-sky-tile.webp')`, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-card-1.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_YELLOW, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'invite', art: '/tn/qts-bunnies.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_CREAM, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
+  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
+  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #F7F0E3 100%)', tape: TAPE_CREAM, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
+  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_CREAM, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #F7F0E3 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
 function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
@@ -83,7 +63,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
   function scrollToCard(i: number) {
     const el = trackRef.current
     if (!el) return
-    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 12
+    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 16
     el.scrollTo({ left: i * step, behavior: 'smooth' })
   }
 
@@ -92,19 +72,20 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
   function onTrackScroll() {
     const el = trackRef.current
     if (!el) return
-    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 12
+    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 16
     const i = Math.round(el.scrollLeft / step)
     if (i !== snapIdxRef.current) { snapIdxRef.current = i; feelSnap() }
   }
 
   return (
-    <div style={{ marginTop: '18px' }}>
+    // bleeds to the screen edges so the next polaroid peeks in from the right
+    <div style={{ margin: '8px -20px 0', padding: '0 20px', boxSizing: 'border-box' }}>
       <div
         ref={trackRef}
         onScroll={onTrackScroll}
         style={{
-          display: 'flex', gap: '12px', overflowX: 'auto',
-          scrollSnapType: 'x mandatory', scrollbarWidth: 'none',
+          display: 'flex', gap: '16px', overflowX: 'auto',
+          scrollSnapType: 'x mandatory', scrollPadding: '0 20px', scrollbarWidth: 'none',
         }}
         /* a scrolling strip has to be reachable and arrow-key scrollable by
            keyboard, not mouse-only (Emerald, Oct 30) */
@@ -113,83 +94,99 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
         aria-label="Things you can do"
       >
         {OFFER_CARDS.map((c, i) => (
-          /* Every card is the whole tap target now, the gradients hold still,
-             and there is no button inside — they all read like the invite card
-             did (Emerald, Nov 2). */
-          /* her Rose paper ombre on every card, held still (Emerald, Nov 2) */
-          <div key={i} className="rose-paper"
-            onClick={() => c.onClick(navigate)}
-            style={{
-            cursor: 'pointer',
-            flex: '0 0 calc(100% - 32px)', height: '370px', scrollSnapAlign: 'start',
-            position: 'relative', borderRadius: '26px', boxSizing: 'border-box',
-            padding: '26px 22px', display: 'flex', flexDirection: 'column',
-            alignItems: 'center', justifyContent: 'center', gap: '4px', textAlign: 'center',
-          }}>
-            <div style={{ height: `${c.artBoxH ?? 170}px`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {c.art === 'cake' ? (
-                <TwinklingCake size={c.artWidth} style={{ transform: 'rotate(-4deg)' }} />
-              ) : (
-                <QEmoji name={c.art} size={c.artWidth} style={{ maxHeight: `${c.artBoxH ?? 170}px`, transform: 'rotate(-4deg)' }} />
+          /* Each card is a white polaroid held by a straight piece of tape;
+             the whole card is still the tap target (Emerald, Nov 2), and the
+             tape CTA at the bottom is a real button besides. */
+          <div key={c.key} style={{ flex: '0 0 calc(100% - 32px)', boxSizing: 'border-box', scrollSnapAlign: 'start', padding: '14px 0 18px' }}>
+            <div className="tn-photo"
+              onClick={() => c.onClick(navigate)}
+              style={{
+                cursor: 'pointer', position: 'relative', height: '100%', boxSizing: 'border-box',
+                background: 'var(--card)', padding: '10px 10px 14px',
+                display: 'flex', flexDirection: 'column',
+              }}>
+              <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-50px', width: '100px', height: '22px', backgroundColor: c.tape }} />
+              <div style={{ height: '230px', background: c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {c.cake ? (
+                  <TwinklingCake size={170} />
+                ) : (
+                  <img className="tn-obj" src={c.art} alt="" style={{ width: `${c.artW}px`, height: `${c.artH}px`, objectFit: 'contain' }} />
+                )}
+              </div>
+              <p style={{ margin: '12px 2px 10px', flex: 1, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)' }}>
+                {c.title}
+              </p>
+              {/* stopPropagation: the card is itself a tap target, so without
+                  it the button's tap would fire the card's too (Emerald, Oct 25) */}
+              <button onClick={(e) => { e.stopPropagation(); c.onClick(navigate) }} style={{
+                display: 'flex', width: '100%', border: 0, background: 'none', padding: 0,
+                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+              }}>
+                <span className="tn-tape" style={{ height: '40px', padding: '0 14px', backgroundColor: c.tape, fontSize: '12px', flex: 1 }}>{c.cta}</span>
+              </button>
+              {i > 0 && (
+                <button aria-label="Previous card" onClick={(e) => { e.stopPropagation(); scrollToCard(i - 1) }} style={{
+                  position: 'absolute', left: '2px', top: '115px', transform: 'translateY(-50%)',
+                  background: 'none', border: 'none', cursor: 'pointer', padding: '8px', opacity: 0.45, color: 'var(--ink)',
+                }}>
+                  <QIcon name="chevron-left" size={18} />
+                </button>
+              )}
+              {i < OFFER_CARDS.length - 1 && (
+                <button aria-label="Next card" onClick={(e) => { e.stopPropagation(); scrollToCard(i + 1) }} style={{
+                  position: 'absolute', right: '2px', top: '115px', transform: 'translateY(-50%)',
+                  background: 'none', border: 'none', cursor: 'pointer', padding: '8px', opacity: 0.45, color: 'var(--ink)',
+                }}>
+                  <QIcon name="chevron-right" size={14} />
+                </button>
               )}
             </div>
-            <p style={{ margin: '16px 0 0', fontFamily: 'var(--font-display)', fontSize: '22px', lineHeight: '36px', letterSpacing: '-0.01em', color: 'var(--ink)', whiteSpace: 'pre-line' }}>
-              {c.title}
-            </p>
-            {/* stopPropagation on the arrows: the invite card is itself a tap
-                target, so without it the arrow opened the invite page instead
-                of turning to the next card (Emerald, Oct 25) */}
-            {i > 0 && (
-              <button aria-label="Previous card" onClick={(e) => { e.stopPropagation(); scrollToCard(i - 1) }} style={{
-                position: 'absolute', left: '6px', top: '50%', transform: 'translateY(-50%)',
-                background: 'none', border: 'none', cursor: 'pointer', padding: '8px', opacity: 0.45, color: 'var(--ink)',
-              }}>
-                <QIcon name="chevron-left" size={18} />
-              </button>
-            )}
-            {i < OFFER_CARDS.length - 1 && (
-              <button aria-label="Next card" onClick={(e) => { e.stopPropagation(); scrollToCard(i + 1) }} style={{
-                position: 'absolute', right: '6px', top: '50%', transform: 'translateY(-50%)',
-                background: 'none', border: 'none', cursor: 'pointer', padding: '8px', opacity: 0.45, color: 'var(--ink)',
-              }}>
-                <QIcon name="chevron-right" size={14} />
-              </button>
-            )}
           </div>
         ))}
       </div>
-
     </div>
   )
 }
 
-interface SetupTask { key: string; art: string; artSize?: number; label: string; done: boolean; onClick: (navigate: ReturnType<typeof useNavigate>) => void }
+interface SetupTask { key: string; art: string; label: string; done: boolean; onClick: (navigate: ReturnType<typeof useNavigate>) => void }
 
-// "Get set up": progress out of 5; each tile disappears once its task is done.
+// "Get set": the full-bleed torn cream sheet. Done rows stay and get struck
+// through (home.html); the sheet retires only when all five are done.
 function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
   const navigate = useNavigate()
   const done = tasks.filter((t) => t.done).length
   const total = tasks.length
   if (done >= total) return null
   return (
-    <div style={{ marginTop: '30px' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 300 }}>Get set</h2>
-        <span style={{ fontSize: '14px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{done} of {total} done</span>
-      </div>
-      <div aria-hidden style={{ marginTop: '10px', height: '8px', borderRadius: '4px', background: 'var(--progress-track)' }}>
-        <div style={{ width: `${(done / total) * 100}%`, height: '8px', borderRadius: '4px', background: 'var(--highlight)', transition: 'width 0.3s' }} />
-      </div>
-      <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px' }}>
-        {tasks.filter((t) => !t.done).map((t) => (
-          <button key={t.key} onClick={() => t.onClick(navigate)} style={{
-            minHeight: '168px', borderRadius: '22px', background: 'var(--card)', border: '1.5px solid var(--outline)',
-            padding: '18px 14px', cursor: 'pointer', display: 'flex', flexDirection: 'column',
-            justifyContent: 'center', alignItems: 'center', gap: '14px', textAlign: 'center',
-            textTransform: 'none', letterSpacing: 0,
+    <div style={{ position: 'relative', margin: '14px -28px 0', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
+      {/* the white sheet peeking out behind the cream one */}
+      <div aria-hidden className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px 0' }} />
+      <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '24px 40px 26px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+            <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px' }}>GET SET</span>
+          </span>
+          <span style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{done} of {total} done</span>
+        </div>
+        <div aria-hidden style={{ margin: '12px 0 4px', display: 'grid', gridTemplateColumns: `repeat(${total}, 1fr)`, gap: '4px' }}>
+          {tasks.map((_, i) => (
+            <span key={i} style={{ height: '5px', background: i < done ? 'var(--btn)' : 'rgba(74,36,36,.14)', outline: i < done ? '1px solid rgba(74,36,36,.2)' : 'none' }} />
+          ))}
+        </div>
+        {tasks.map((t, i) => (
+          <button key={t.key} className="qn-row" onClick={() => t.onClick(navigate)} style={{
+            display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '54px',
+            padding: '6px 0', border: 0,
+            borderBottom: i === tasks.length - 1 ? 'none' : '1.5px dashed var(--outline)',
+            background: 'none', cursor: 'pointer', textAlign: 'left',
+            color: 'var(--ink)', fontFamily: 'var(--font-body)',
+            textTransform: 'none', letterSpacing: 0, fontWeight: 400,
           }}>
-            <QEmoji name={t.art} size={t.artSize ?? 72} />
-            <span style={{ fontSize: '16px', fontWeight: 700, lineHeight: '18px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{t.label}</span>
+            <img src={t.art} alt="" style={{ width: '34px', height: '34px', objectFit: 'contain', flex: 'none' }} />
+            <span style={{ fontSize: '15px', textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.55 : 1 }}>{t.label}</span>
+            <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+            </span>
           </button>
         ))}
       </div>
@@ -313,12 +310,13 @@ export default function HomePage() {
   }
 
   // Five tasks; the address one counts as done at sign-up.
+  // Each one leads with its 3D object from the design package.
   const setupTasks: SetupTask[] = [
-    { key: 'address', art: 'house', label: 'Add your address', done: hasAddress !== false, onClick: (nav) => nav('/address') },
-    { key: 'friends', art: 'bff', artSize: 86, label: 'Find your people', done: !!friendCount && friendCount > 0, onClick: (nav) => nav('/connections') },
-    { key: 'birthday', art: 'cake', label: 'Add your birthday. Get Qute Notes.', done: !!user?.birthday, onClick: (nav) => nav('/signup/birthday') },
-    { key: 'status', art: 'thought-bubble', label: 'Set your status', done: !!myStatus, onClick: () => focusStatusBox() },
-    { key: 'handwriting', art: 'pen', label: 'Teach us your handwriting', done: hasHandwriting, onClick: (nav) => nav('/handwriting') },
+    { key: 'address', art: '/tn/house-airstream.png', label: 'Add your address', done: hasAddress !== false, onClick: (nav) => nav('/address') },
+    { key: 'friends', art: '/tn/qts-bunnies-small.png', label: 'Find your people', done: !!friendCount && friendCount > 0, onClick: (nav) => nav('/connections') },
+    { key: 'birthday', art: '/tn/cake-3.png', label: 'Add your birthday. Get Qute Notes.', done: !!user?.birthday, onClick: (nav) => nav('/signup/birthday') },
+    { key: 'status', art: '/tn/cloud.png', label: 'Set your status', done: !!myStatus, onClick: () => focusStatusBox() },
+    { key: 'handwriting', art: '/tn/pen-1.png', label: 'Teach us your handwriting', done: hasHandwriting, onClick: (nav) => nav('/handwriting') },
   ]
   const setupDone = setupTasks.filter((t) => t.done).length >= setupTasks.length
 
@@ -338,96 +336,91 @@ export default function HomePage() {
     try { await api.post('/statuses/heart', { targetType, targetId: item.id }) } catch { /* refreshed on next load */ }
   }
 
+  // the design's floating white pill (search) shadow
+  const pillShadow = '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)'
+
   return (
-    <div style={{ minHeight: '100vh', paddingBottom: '120px' }}>
+    <div style={{ minHeight: '100vh', paddingBottom: '128px' }}>
 
-      {/* Title band: clear header space, like the top of notebook paper */}
-      {/* The search sits right at the top of the page, not floating in the
-          middle of a tall band (Emerald, Oct 24). The body already carries the
-          status-bar inset in the app, so 12px is all the breathing room it needs. */}
-      <header className="title-band" style={{ height: '186px', justifyContent: 'flex-start', paddingTop: '12px' }}>
-        <div style={{ width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 20px' }}>
+      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '12px 20px 0' }}>
 
-          {/* Search + QR row */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
-            <label style={{ flex: 1, height: '48px', borderRadius: '24px', background: 'var(--card)', border: '1.5px solid var(--outline)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
-              <QIcon name="search" size={22} />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && search.trim()) navigate(`/connections?q=${encodeURIComponent(search.trim())}`) }}
-                placeholder="Find a QT"
-                aria-label="Find a QT"
-                style={{ border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '17px', color: 'var(--ink)', width: '100%', height: '100%' }}
-              />
-            </label>
-            <button onClick={() => setShowQR(true)} aria-label="Your QR code" style={{
-              width: '48px', height: '48px', borderRadius: '50%', border: '1.5px solid var(--outline)', background: 'var(--card)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)', cursor: 'pointer', flexShrink: 0,
+        {/* Search + QR row — the floating white pill from the design; the QR
+            button isn't in the HTML but its feature stays, dressed to match. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
+          <label style={{ flex: 1, height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: pillShadow, display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
+            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && search.trim()) navigate(`/connections?q=${encodeURIComponent(search.trim())}`) }}
+              placeholder="Find a QT"
+              aria-label="Find a QT"
+              style={{ border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)', width: '100%', height: '100%', minWidth: 0 }}
+            />
+          </label>
+          <button onClick={() => setShowQR(true)} aria-label="Your QR code" style={{
+            width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: 'var(--card)', boxShadow: pillShadow,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)', cursor: 'pointer', flexShrink: 0,
+          }}>
+            <QIcon name="qr" size={22} />
+          </button>
+          {/* Matches drop in under the bar as you type */}
+          {search.trim().length >= 2 && (
+            <div style={{
+              position: 'absolute', left: 0, right: 0, top: 'calc(100% + 8px)', zIndex: 40,
+              background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
+              boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 10px 18px rgba(74,36,36,.25)', overflow: 'hidden',
             }}>
-              <QIcon name="qr" size={22} />
-            </button>
-            {/* Matches drop in under the bar as you type */}
-            {search.trim().length >= 2 && (
-              <div style={{
-                position: 'absolute', left: 0, right: 0, top: 'calc(100% + 8px)', zIndex: 40,
-                background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
-                boxShadow: '0 12px 30px rgba(74,36,36,0.16)', overflow: 'hidden',
-              }}>
-                {foundUsers.length > 0 ? (
-                  foundUsers.map((u, i) => (
-                    <button key={u.id} onClick={() => { setSearch(''); navigate(`/profile/${u.username}`) }} style={{
-                      display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px 14px',
-                      background: 'none', border: 0, borderTop: i === 0 ? 'none' : '1px solid var(--divider)',
-                      cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-body)',
-                      textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-                    }}>
-                      {u.avatarUrl
-                        ? <img src={u.avatarUrl} alt="" style={{ width: '36px', height: '36px', borderRadius: '18px', objectFit: 'cover', flex: 'none' }} />
-                        : <QEmoji name="heart-sparkle" size={34} style={{ flex: 'none' }} />}
-                      <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.displayName}</span>
-                        <span style={{ fontSize: '13px', color: 'var(--ink-mid)' }}>@{u.username}</span>
-                      </span>
-                    </button>
-                  ))
-                ) : searching ? (
-                  <p style={{ margin: 0, padding: '14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>Looking…</p>
-                ) : (
-                  <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>
-                      No one on QuteNote by that name.
-                    </p>
-                    <button disabled={inviting} onClick={async () => {
-                      setInviting(true)
-                      try { await inviteByText() } finally { setInviting(false) }
-                    }} style={{
-                      height: '46px', borderRadius: '23px', background: 'var(--btn)',
-                      color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700,
-                      letterSpacing: '0.08em', cursor: 'pointer', opacity: inviting ? 0.6 : 1,
-                    }}>INVITE THEM BY TEXT</button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Greeting */}
-          <div style={{ marginTop: '20px' }}>
-            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', letterSpacing: '-0.02em', color: 'var(--ink)' }}>Hi, {firstName}.</h1>
-            <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)' }}>
-              Feelin' Qute?
-            </p>
-          </div>
-
+              {foundUsers.length > 0 ? (
+                foundUsers.map((u, i) => (
+                  <button key={u.id} onClick={() => { setSearch(''); navigate(`/profile/${u.username}`) }} style={{
+                    display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px 14px',
+                    background: 'none', border: 0, borderTop: i === 0 ? 'none' : '1.5px dashed var(--outline)',
+                    cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-body)',
+                    textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+                  }}>
+                    {u.avatarUrl
+                      ? <img src={u.avatarUrl} alt="" style={{ width: '36px', height: '36px', borderRadius: '18px', objectFit: 'cover', flex: 'none' }} />
+                      : <img src="/tn/heart-3.png" alt="" style={{ width: '34px', height: '34px', objectFit: 'contain', flex: 'none' }} />}
+                    <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.displayName}</span>
+                      <span style={{ fontSize: '13px', color: 'var(--ink-mid)' }}>@{u.username}</span>
+                    </span>
+                  </button>
+                ))
+              ) : searching ? (
+                <p style={{ margin: 0, padding: '14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>Looking…</p>
+              ) : (
+                <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>
+                    No one on QuteNote by that name.
+                  </p>
+                  <button disabled={inviting} onClick={async () => {
+                    setInviting(true)
+                    try { await inviteByText() } finally { setInviting(false) }
+                  }} style={{
+                    display: 'flex', width: '100%', border: 0, background: 'none', padding: 0,
+                    cursor: 'pointer', opacity: inviting ? 0.6 : 1,
+                    filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                  }}>
+                    <span className="tn-tape" style={{ height: '44px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px', flex: 1 }}>INVITE THEM BY TEXT</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      </header>
 
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 20px' }}>
-
-        {/* Status box: always visible, right under the greeting */}
-        <div ref={statusBoxRef} style={{ marginTop: '18px' }}>
-          <StatusBox onPosted={(s) => setMyStatus(s)} />
+        {/* The Hi card: card-white paper with the rosy outline, the name on a
+            neon yellow scrap, and the status row stitched in under a dashed
+            line (home.html puts them on one card). */}
+        <div style={{ marginTop: '10px', padding: '20px 20px 22px', background: 'var(--white)', border: '1.5px solid var(--outline)', borderRadius: '18px' }}>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+            Hi, <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>{firstName}</span>.
+          </h1>
+          <div ref={statusBoxRef} style={{ marginTop: '18px' }}>
+            <StatusBox onPosted={(s) => setMyStatus(s)} />
+          </div>
         </div>
 
         {/* The offer carousel lives on Home forever (Emerald, Oct 18) —
@@ -435,39 +428,40 @@ export default function HomePage() {
         <OfferCarousel hasSentCard={!!user?.notesUsed} hasHandwriting={hasHandwriting} />
         <SetupChecklist tasks={setupTasks} />
 
-        {/* Date nudge */}
+        {/* Date nudge — not in the design package; dressed as one of its
+            white paper boxes with a tape chip and a tape button. */}
         {nudge && (
-          <div style={{ marginTop: '18px', padding: '16px', borderRadius: '22px', background: 'var(--card)', border: '1.5px solid var(--outline)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ marginTop: '22px', padding: '16px 18px', borderRadius: '18px', background: 'var(--white)', border: '1.5px solid var(--outline)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {/* the countdown pill sits on the right now (Emerald, Nov 2) */}
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-              <QEmoji name={/birth/i.test(nudge.label) ? 'cake' : 'star'} size={48} />
+              <img src={/birth/i.test(nudge.label) ? '/tn/cake-3.png' : '/tn/calendar.png'} alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 300, letterSpacing: '-0.01em' }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>
                   {nudge.connectionName}'s {nudge.label.toLowerCase()}
                 </div>
                 {/* the actual date, so you know WHEN, not just how far off
                     (Emerald, Nov 2) */}
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', marginTop: '2px', color: 'var(--ink)', opacity: 0.75 }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', marginTop: '2px', color: 'var(--ink-mid)' }}>
                   {MONTHS[nudge.month - 1]} {nudge.day}
                 </div>
               </div>
-              <div style={{
-                flex: 'none', fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)',
-                background: 'var(--lime)', padding: '3px 9px', borderRadius: '10px', whiteSpace: 'nowrap',
-              }}>
-                {nudge.days === 0 ? 'Today' : `In ${nudge.days} day${nudge.days === 1 ? '' : 's'}`}
-              </div>
+              <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+                <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: nudge.days <= 7 ? TAPE_YELLOW : TAPE_CREAM, fontSize: '11px' }}>
+                  {nudge.days === 0 ? 'Today' : `In ${nudge.days} day${nudge.days === 1 ? '' : 's'}`}
+                </span>
+              </span>
             </div>
-            <div style={{ fontSize: '15px', lineHeight: '18px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+            <div style={{ fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
               Schedule it now.
             </div>
             <button onClick={() => navigate(`/send?toName=${encodeURIComponent(nudge.connectionName.split(' ')[0])}`)} style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', height: '50px',
-              borderRadius: '25px', background: 'var(--btn)', color: 'var(--ink)', cursor: 'pointer',
-              fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '15px', letterSpacing: '0.08em',
+              display: 'flex', width: '100%', border: 0, background: 'none', padding: 0,
+              cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
             }}>
-              Write to {nudge.connectionName.split(' ')[0]}
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+              <span className="tn-tape" style={{ height: '40px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px', flex: 1, gap: '8px' }}>
+                Write to {nudge.connectionName.split(' ')[0]}
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+              </span>
             </button>
           </div>
         )}
@@ -475,8 +469,8 @@ export default function HomePage() {
         {/* Address nudge: safety net once the checklist above is no longer showing it */}
         {setupDone && hasAddress === false && (
           <button onClick={() => navigate('/address')} style={{
-            width: '100%', marginTop: '14px', padding: '12px 16px', borderRadius: '22px',
-            border: '2px dashed var(--outline)', background: 'var(--selected-fill)', cursor: 'pointer',
+            width: '100%', marginTop: '14px', padding: '12px 16px', borderRadius: '18px',
+            border: '1.5px dashed var(--outline)', background: 'var(--selected-fill)', cursor: 'pointer',
             fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)', fontWeight: 700,
             textTransform: 'uppercase', letterSpacing: '0.12em',
           }}>
@@ -485,18 +479,21 @@ export default function HomePage() {
         )}
 
         {/* From your QTs */}
-        <h2 className="on-paper" style={{ margin: '30px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px' }}>From your QTs</h2>
+        <h2 style={{ margin: '30px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>From your QTs</h2>
 
         {feed.length === 0 && (
-          <div className="qn-stamp" style={{ border: '10px solid transparent', background: 'transparent', padding: '14px 12px', display: 'flex', gap: '16px', alignItems: 'center' }}>
-            <QEmoji name="mailbox" size={84} style={{ flexShrink: 0 }} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '15px', lineHeight: '18px', color: 'var(--ink)' }}>
-                It's quiet in here. Once friends join, their birthdays, news and sends show up here.
+          /* The flat quiet box: white paper, oxblood frame, the slate shadow
+             block behind it, everything centered (home.html). */
+          <div className="tn-flat" style={{ position: 'relative', padding: '20px 20px 22px', boxShadow: '5px 5px 0 var(--tn-slate)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
+              <img src="/tn/mailbox-2.png" alt="" style={{ width: '70px', height: '70px', objectFit: 'contain', flex: 'none' }} />
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, maxWidth: '280px', color: 'var(--ink)' }}>
+                It’s quiet in here. Add friends to see birthdays, news and sends.
               </p>
               <button onClick={() => navigate('/connections?sync=1')} style={{
-                alignSelf: 'flex-start', height: '44px', padding: '0 18px', borderRadius: '22px', cursor: 'pointer',
-                background: 'var(--btn)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, letterSpacing: '0.08em', boxSizing: 'border-box',
+                alignSelf: 'center', height: '48px', padding: '0 28px', border: '1.5px solid var(--outline)',
+                borderRadius: '24px', background: 'var(--card)', color: 'var(--ink)', cursor: 'pointer',
+                fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.18em', boxSizing: 'border-box',
               }}>SYNC CONTACTS</button>
             </div>
           </div>
@@ -511,18 +508,18 @@ export default function HomePage() {
                heart on the right — no circle around it. */
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', borderRadius: '20px', padding: '16px 18px',
-              marginBottom: '12px', boxShadow: '0 4px 14px rgba(74,36,36,0.07)',
+              background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
+              padding: '16px 18px', marginBottom: '12px',
             }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink)', opacity: 0.75, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <QEmoji name={item.emoji || 'thought-bubble'} size={20} style={{ height: 'auto' }} />
                   <span>{item.user?.displayName} · {whenPosted(item.createdAt)}</span>
                   {+new Date(item.createdAt) > lastSeen && (
                     <span style={{ width: '9px', height: '9px', borderRadius: '5px', background: 'var(--highlight)', border: '1.5px solid var(--outline)' }} />
                   )}
                 </div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '18px', lineHeight: '24px', color: 'var(--ink)', margin: '6px 0 0' }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '17px', lineHeight: '22px', color: 'var(--ink)', margin: '6px 0 0' }}>
                   {item.text}
                 </div>
               </div>
@@ -543,15 +540,15 @@ export default function HomePage() {
           ) : (
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', borderRadius: '20px', padding: '16px 18px',
-              marginBottom: '12px', boxShadow: '0 4px 14px rgba(74,36,36,0.07)',
+              background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
+              padding: '16px 18px', marginBottom: '12px',
             }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink)', opacity: 0.75, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <QEmoji name={OCCASION_ART[item.occasionType ?? 'CUSTOM'] ?? 'envelope'} size={20} style={{ height: 'auto' }} />
                   <span>{whenPosted(item.createdAt)}</span>
                 </div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '18px', lineHeight: '24px', color: 'var(--ink)', margin: '6px 0 0' }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '17px', lineHeight: '22px', color: 'var(--ink)', margin: '6px 0 0' }}>
                   {item.sender?.displayName} sent a card
                 </div>
               </div>

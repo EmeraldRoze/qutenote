@@ -3,16 +3,19 @@ import { api } from '../../lib/api'
 import { uploadPhoto } from '../../lib/uploadPhoto'
 import { trackFeature, trackError, trackScreen } from '../../lib/analytics'
 import QIcon from '../../components/QIcon'
-import QEmoji from '../../components/QEmoji'
+import { Scrap, Tape, TapeButton, TAPE_CREAM, TAPE_YELLOW } from './SendFlow'
 
 // Making your photo into a painting, on its own screen (Emerald, Nov 19:
 // "it is weird that it all happens on this page... it needs to happen on its
-// own screen").
+// own screen"). Torn Paper round (Nov 30): the photo hangs in a white paper
+// frame under a strip of tape, the looks are little paper tiles, and the two
+// ways out are tape buttons side by side — RETAKE and WRITE ON IT.
 //
 // Three things she asked for and the reasons they matter:
 //   - a BACK button, because the editing step had no way out;
-//   - a way to CHANGE THE PHOTO without leaving, because the first thing
-//     anyone does after seeing a painting they dislike is try another photo;
+//   - a way to CHANGE THE PHOTO without leaving (RETAKE), because the first
+//     thing anyone does after seeing a painting they dislike is try another
+//     photo;
 //   - room to actually see the picture, which a strip squeezed under the
 //     card carousel never had.
 //
@@ -191,52 +194,78 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
     } finally { setSaving(false) }
   }
 
+  const tile = (selected: boolean, locked: boolean): React.CSSProperties => ({
+    flex: 'none', width: '88px', border: 0, padding: '5px 5px 7px',
+    background: 'var(--card)', cursor: locked ? 'default' : 'pointer',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px',
+    fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'var(--ink)',
+    boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 10px rgba(74,36,36,.15)',
+    ...(selected ? { outline: '2px dashed var(--outline)', outlineOffset: '-3px' } : {}),
+    textTransform: 'none', letterSpacing: 0, opacity: locked && !selected ? 0.5 : 1,
+  })
+
   // A real full screen, not a section inside the send page (Emerald, Nov 19).
-  // It sits OVER everything: the "Send a little somethin'" band, the ruled
-  // paper and the tab bar were all still showing underneath, which pushed the
-  // styles and the button below the fold. Plain background, no ruling, and a
-  // column that fits the screen exactly so nothing ever needs scrolling.
+  // It sits OVER everything, on the calm light blue-gray paper.
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 120,
       background: 'var(--paper)',
       display: 'flex', flexDirection: 'column',
+      overflowY: 'auto',
       paddingTop: 'env(safe-area-inset-top)',
       paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)',
     }}>
-      {/* Nothing up here but the way back and the way to another photo. */}
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 16px 2px' }}>
+      {/* The way back on the left, the screen's tape label dead center */}
+      <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px', padding: '8px 16px 0' }}>
         <button onClick={onBack} aria-label="Back" style={{
           width: '44px', height: '44px', borderRadius: '50%', background: 'var(--light-blush)',
           border: 'none', cursor: 'pointer', color: 'var(--ink)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', padding: 0,
+          boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
         }}>
           <QIcon name="chevron-left" size={18} />
         </button>
-        <span style={{ flex: 1 }} />
-        <button onClick={() => fileRef.current?.click()} disabled={swapping} aria-label="Choose a different photo" style={{
-          width: '44px', height: '44px', borderRadius: '50%', background: 'var(--card)',
-          border: '1.5px solid var(--outline)', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', padding: 0,
-        }}>
-          <QEmoji name="camera" size={24} style={{ height: '24px', width: 'auto', objectFit: 'contain' }} />
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <Tape bg={TAPE_YELLOW} h={26} fs={11}>YOUR PHOTO</Tape>
+        </div>
+        <span />
       </div>
       <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={swapPhoto} />
 
-      {/* The picture takes whatever room is left over, and no more. */}
-      <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px 16px' }}>
-        <canvas ref={canvasRef} style={{
-          maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto',
-          objectFit: 'contain', borderRadius: '14px',
-          display: painting ? 'block' : 'none',
-        }} />
-        {!painting && (
-          <img src={photoUrl} alt="Your photo" style={{
-            maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto',
-            objectFit: 'contain', borderRadius: '14px', display: 'block',
+      {/* Title block, with the camera peeking in from the right */}
+      <div style={{ flex: 'none', position: 'relative', padding: '10px 16px 0', paddingRight: '96px' }}>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+          Paint your <Scrap>photo</Scrap>.
+        </h1>
+        <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+          Pick a look. We'll print it on the front.
+        </p>
+        <img className="tn-obj" src="/tn/camera.png" alt="" style={{ position: 'absolute', width: '72px', height: 'auto', zIndex: 3, right: '16px', top: '-4px' }} />
+      </div>
+
+      {/* The picture hangs in a white paper frame under a strip of tape and
+          takes whatever room is left over, no more. */}
+      <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 16px 8px' }}>
+        <div className="tn-photo" style={{
+          position: 'relative', background: 'var(--card)', padding: '10px 10px 14px', boxSizing: 'border-box',
+          maxWidth: '100%', display: 'flex',
+        }}>
+          <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-46px', width: '92px', height: '22px', backgroundColor: TAPE_CREAM, zIndex: 2 }} />
+          {/* The picture is capped against the viewport (the frame has no
+              height of its own to measure against), so the looks and the
+              tape buttons always stay on screen. */}
+          <canvas ref={canvasRef} style={{
+            maxWidth: '100%', maxHeight: 'max(200px, calc(100vh - 470px))', width: 'auto', height: 'auto',
+            objectFit: 'contain',
+            display: painting ? 'block' : 'none',
           }} />
-        )}
+          {!painting && (
+            <img src={photoUrl} alt="Your photo" style={{
+              maxWidth: '100%', maxHeight: 'max(200px, calc(100vh - 470px))', width: 'auto', height: 'auto',
+              objectFit: 'contain', display: 'block',
+            }} />
+          )}
+        </div>
       </div>
 
       {/* What's happening, right under the picture and centred (Emerald,
@@ -253,8 +282,8 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
       </div>
 
       {/* Everything else lives along the bottom, Instagram-style (her
-          reference, Nov 19): the choices under the picture, and the way
-          forward centred beneath them (Emerald, Nov 20). */}
+          reference, Nov 19): the looks under the picture, and the ways
+          forward beneath them. */}
       <div style={{ flex: 'none', padding: '0 14px' }}>
         {painting && (
           <input
@@ -265,22 +294,21 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
               setStrength(v)
               if (medium && madeRef.current[medium]) madeRef.current[medium]!.strength = v
             }}
-            style={{ width: '100%', margin: '0 0 8px' }}
+            style={{ width: '100%', margin: '0 0 8px', accentColor: 'var(--ink)' }}
           />
         )}
 
-        <div role="group" aria-label="Painting styles" style={{ display: 'flex', gap: '9px', overflowX: 'auto', paddingBottom: '2px' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
+          <Tape bg={TAPE_CREAM} h={26} fs={11}>PICK A LOOK</Tape>
+        </div>
+
+        <div role="group" aria-label="Painting styles" style={{ display: 'flex', gap: '9px', overflowX: 'auto', padding: '3px 3px 6px' }}>
           {/* The photo as it came, so going back to no filter is one tap. */}
           <button onClick={() => { mediumRef.current = null; setPainting(null); setMedium(null); setError('') }}
             disabled={swapping} aria-pressed={!medium}
-            style={{
-              flex: 'none', width: '88px', padding: '4px', borderRadius: '11px', cursor: 'pointer',
-              border: `2px solid ${!medium ? 'var(--ink)' : 'var(--outline)'}`,
-              background: !medium ? 'var(--selected-fill)' : 'var(--card)',
-              textTransform: 'none', letterSpacing: 0,
-            }}>
-            <img src={photoUrl} alt="" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: '7px', display: 'block' }} />
-            <span style={{ display: 'block', marginTop: '3px', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'var(--ink)' }}>Original</span>
+            style={tile(!medium, swapping)}>
+            <img src={photoUrl} alt="" style={{ width: '100%', height: '82px', objectFit: 'cover', display: 'block' }} />
+            <span style={{ display: 'block', whiteSpace: 'nowrap' }}>Original</span>
           </button>
 
           {MEDIA.map((m) => {
@@ -290,28 +318,23 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
             const locked = swapping || (busy && !madeRef.current[m.key] && inFlightRef.current !== m.key)
             return (
               <button key={m.key} onClick={() => choose(m.key)} disabled={locked} aria-pressed={on}
-                style={{
-                  flex: 'none', width: '88px', padding: '4px', borderRadius: '11px',
-                  cursor: locked ? 'default' : 'pointer',
-                  border: `2px solid ${on ? 'var(--ink)' : 'var(--outline)'}`,
-                  background: on ? 'var(--selected-fill)' : 'var(--card)',
-                  textTransform: 'none', letterSpacing: 0, opacity: locked && !on ? 0.5 : 1,
-                }}>
+                style={tile(on, locked)}>
                 <img src={`/paint-samples/${m.key}.jpg`} alt=""
-                  style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: '7px', display: 'block' }} />
-                <span style={{ display: 'block', marginTop: '3px', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.label}</span>
+                  style={{ width: '100%', height: '82px', objectFit: 'cover', display: 'block' }} />
+                <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{m.label}</span>
               </button>
             )
           })}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px', minHeight: '46px' }}>
-          {/* A rectangle with the words on ONE line, not the square stamp
-              (Emerald, Nov 19). .qn-action-square forces 102x102 and wraps. */}
-          <button className="qn-stamp qn-action" disabled={saving || swapping || (busy && !painting)} onClick={next}
-            style={{ flex: 'none', whiteSpace: 'nowrap' }}>
+        {/* The two ways out, side by side on tape */}
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '10px' }}>
+          <TapeButton bg={TAPE_CREAM} h={56} fs={13} grow disabled={swapping} onClick={() => fileRef.current?.click()}>
+            RETAKE
+          </TapeButton>
+          <TapeButton bg={TAPE_YELLOW} h={56} fs={13} grow disabled={saving || swapping || (busy && !painting)} onClick={next}>
             {saving ? 'SAVING…' : 'WRITE ON IT'}
-          </button>
+          </TapeButton>
         </div>
       </div>
     </div>

@@ -5,13 +5,16 @@ import { trackFunnel } from '../../lib/analytics'
 import QIcon from '../../components/QIcon'
 import { IDEAL_PX, MIN_PX } from '../../lib/printSpec'
 
-// Step 2 of 3: your three cards (her qutenote-artists package, screen 04).
+// Step 2 of 3: your three cards. Torn Paper round (Nov 30 2026): structure,
+// spacing and copy come from QuteNote-TornPaper/screens/artist-upload.html.
+// The design's spec line said "at least 1800 x 1200"; the real floor lives in
+// lib/printSpec, so the sentence quotes printSpec instead of a stale number.
 //
 // These are PRINT files, not previews, so they do not go through the usual
 // photo shrink. We measure the file in the browser and refuse a small one
 // before it is ever uploaded.
 //
-// THE NUMBERS, AND WHY THEY ARE TWO (Emerald, Nov 9 2026 — "raise the artist
+// THE NUMBERS, AND WHY THEY ARE TWO (Emerald, Nov 9 2026, "raise the artist
 // minimum to whatever is feasible"). We print in-house now and Ryan's
 // InDesign template is built at 600 DPI. A 6x4 card with 0.125in bleed is
 // 6.25 x 4.25in, so:
@@ -28,8 +31,12 @@ import { IDEAL_PX, MIN_PX } from '../../lib/printSpec'
 // Emerald in the review desk and for Ryan in the print data.
 
 const col: React.CSSProperties = {
-  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 20px', boxSizing: 'border-box',
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+const sheetShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))'
+const tapeShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
+const chipShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
+
 // Numbers come from lib/printSpec so the card's measurements live in one file.
 const MIN_LONG = MIN_PX.w
 const MIN_SHORT = MIN_PX.h
@@ -124,134 +131,160 @@ export default function ArtistUploadPage() {
     if (!status) return null
     const approved = status === 'APPROVED'
     return (
-      <span style={{
-        fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', padding: '3px 9px', borderRadius: '10px',
-        background: approved ? 'var(--highlight)' : 'var(--light-blush)', color: 'var(--ink)', whiteSpace: 'nowrap',
-      }}>
-        {approved ? 'Approved' : 'In review'}
+      <span style={{ alignSelf: 'flex-start', display: 'inline-flex' }}>
+        <span className="tn-tape" style={{
+          height: '24px', padding: '0 10px', fontSize: '10px',
+          backgroundColor: approved ? 'rgba(238,252,78,.95)' : 'rgba(251,247,239,.95)',
+        }}>
+          {approved ? 'APPROVED' : 'IN REVIEW'}
+        </span>
       </span>
     )
   }
 
-  return (
-    <div style={{ minHeight: '100vh', paddingBottom: '40px' }}>
-      <header className="title-band" style={{ height: '216px', boxSizing: 'border-box', paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 0px)' }}>
-        <div style={col}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <button onClick={() => navigate(-1)} aria-label="Back" style={{
-              width: '44px', height: '44px', flex: 'none', borderRadius: '50%', background: 'var(--light-blush)',
-              border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <QIcon name="chevron-left" size={18} />
-            </button>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)' }}>Step 2 of 3</span>
-              <div aria-hidden style={{ display: 'flex', gap: '4px' }}>
-                <span style={{ width: '28px', height: '5px', borderRadius: '3px', background: 'var(--highlight)' }} />
-                <span style={{ width: '28px', height: '5px', borderRadius: '3px', background: 'var(--highlight)' }} />
-                <span style={{ width: '28px', height: '5px', borderRadius: '3px', background: 'var(--progress-track)' }} />
-              </div>
-            </div>
-            <span style={{ width: '44px' }} />
-          </div>
-          <h1 style={{ margin: '14px 0 0', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: '36px', letterSpacing: '-0.01em' }}>
-            You're in! Add your cards.
-          </h1>
-        </div>
-      </header>
+  const filledCount = cards.filter(Boolean).length
 
-      <div style={{ ...col, marginTop: '16px' }}>
+  return (
+    <div style={{ minHeight: '100vh', paddingBottom: '34px', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ ...col, flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{
+          boxSizing: 'border-box', paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 14px)',
+          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
+        }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={{
+            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)',
+            color: 'var(--ink)', border: 'none', cursor: 'pointer', padding: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+          }}>
+            <QIcon name="chevron-left" size={20} />
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <span style={{ display: 'inline-flex', filter: chipShadow }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+                STEP 2 OF 3
+              </span>
+            </span>
+          </div>
+          <span />
+        </div>
+
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png" style={{ display: 'none' }} onChange={onFile} />
+
+        {/* The one torn sheet on this screen: the three cards */}
+        <div style={{ position: 'relative', marginTop: '50px' }}>
+          <div style={{ position: 'relative', flex: 'none', filter: sheetShadow }}>
+            <div aria-hidden className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
+            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
+                You&rsquo;re in! Add your <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>cards</span>.
+              </h1>
+              <div style={{ height: '10px', flex: 'none' }} />
+
+              {[0, 1, 2].map((slot) => {
+                const card = cards[slot]
+                if (!card) {
+                  return (
+                    <button
+                      key={slot}
+                      onClick={() => addAt(slot)}
+                      aria-label={`Add card ${slot + 1}`}
+                      style={{
+                        width: '100%', minHeight: '96px', marginTop: '12px', border: '2px dashed var(--outline)',
+                        borderRadius: 0, background: 'rgba(255,253,248,.6)', display: 'flex', alignItems: 'center',
+                        justifyContent: 'center', gap: '8px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700,
+                        color: 'var(--ink)', cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
+                      }}
+                    >
+                      <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                      {busy && slotRef.current === slot ? 'Adding…' : `Add your ${['first', 'second', 'third'][slot]} card`}
+                    </button>
+                  )
+                }
+                const lastFilled = slot === filledCount - 1 && filledCount === 3
+                return (
+                  <div key={slot} style={{ display: 'flex', gap: '14px', alignItems: 'center', padding: '10px 0', borderBottom: lastFilled ? 'none' : '1.5px dashed var(--outline)' }}>
+                    <button
+                      onClick={() => addAt(slot)}
+                      aria-label={`Replace card ${slot + 1}`}
+                      className="tn-photo"
+                      style={{
+                        position: 'relative', flex: 'none', width: '72px', boxSizing: 'border-box', padding: '4px',
+                        background: '#FFFDF8', border: 0, borderRadius: 0, cursor: 'pointer',
+                      }}
+                    >
+                      <img src={card.url} alt="" style={{ display: 'block', width: '100%', height: '86px', objectFit: 'contain' }} />
+                    </button>
+                    <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <input
+                        value={card.title}
+                        aria-label="Card title"
+                        onChange={(e) => setCards((prev) => {
+                          const next = [...prev]
+                          next[slot] = { ...next[slot], title: e.target.value }
+                          return next
+                        })}
+                        placeholder="Give it a title"
+                        style={{
+                          border: 0, borderBottom: '1px solid var(--outline)', outline: 'none', background: 'transparent',
+                          padding: '0 0 4px', fontFamily: 'inherit', fontSize: '16px', fontWeight: 700, color: 'var(--ink)', width: '100%',
+                        }}
+                      />
+                      <span style={{ fontSize: '12px', color: 'var(--ink-mid)' }}>{card.width} × {card.height}</span>
+                      {tag(card.status)}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <img className="tn-obj" src="/tn/party-face.png" alt="" style={{ position: 'absolute', width: '72px', height: 'auto', zIndex: 3, right: '-4px', top: '-40px' }} />
+        </div>
+
+        <div style={{ height: '30px', flex: 'none' }} />
+        <p style={{ margin: 0, padding: '0 4px', fontSize: '13px', lineHeight: 1.5 }}>
+          <b>Print-ready files only.</b> 4 × 6 inches, at least {MIN_LONG} × {MIN_SHORT} pixels, and {IDEAL_LONG} × {IDEAL_SHORT} prints sharper. JPG or PNG. We check every card before it goes live.
+        </p>
+
         {error && (
-          <div style={{ background: 'var(--error-pale)', border: '1px solid var(--error)', color: 'var(--ink)', borderRadius: '10px', padding: '12px 16px', marginBottom: '14px', fontSize: '14px', fontFamily: 'var(--font-body)' }}>
+          <div style={{ background: '#FFFDF8', border: '1.5px solid #9E625F', color: 'var(--ink)', padding: '12px 16px', marginTop: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
             {error}
           </div>
         )}
         {notice && (
-          <div style={{ background: 'var(--light-blush)', border: '1px solid var(--stone)', color: 'var(--ink)', borderRadius: '10px', padding: '12px 16px', marginBottom: '14px', fontSize: '14px', lineHeight: '19px', fontFamily: 'var(--font-body)' }}>
+          <div style={{ background: 'rgba(255,253,248,.7)', border: '1.5px dashed var(--outline)', color: 'var(--ink)', padding: '12px 16px', marginTop: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
             {notice}
           </div>
         )}
 
-        <div className="qn-stamp" style={{ border: '10px solid transparent', padding: '14px 12px' }}>
-          <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)' }}>Print-ready files only.</p>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', lineHeight: '18px', fontFamily: 'var(--font-body)' }}>
-            4 × 6 inches at 600 DPI, so {IDEAL_LONG} × {IDEAL_SHORT} pixels. JPG or PNG. We'll take {MIN_LONG} × {MIN_SHORT} at a push, but bigger prints sharper. We check every card before it goes live.
-          </p>
+        <div style={{ height: '26px', flex: 'none' }} />
+        <div className="tn-flat" style={{ position: 'relative', padding: '14px 16px', boxShadow: '5px 5px 0 #495F68' }}>
+          <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.45, fontFamily: 'var(--font-body)' }}>
+            <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
+            <span aria-hidden style={{
+              width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid var(--ink)',
+              background: rights ? 'var(--btn)' : '#FFFDF8', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {rights && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+            </span>
+            <span>These are my original works, and I have the right to sell prints of them.</span>
+          </label>
         </div>
 
-        <h2 className="on-paper" style={{ margin: '22px 0 10px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px' }}>Your three cards</h2>
-
-        <input ref={fileRef} type="file" accept="image/jpeg,image/png" style={{ display: 'none' }} onChange={onFile} />
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {[0, 1, 2].map((slot) => {
-            const card = cards[slot]
-            return (
-              <div key={slot} style={{
-                background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
-                padding: '10px 12px', display: 'flex', alignItems: 'center', gap: '12px', boxShadow: 'var(--shadow-card)',
-              }}>
-                <button
-                  onClick={() => addAt(slot)}
-                  aria-label={card ? `Replace card ${slot + 1}` : `Add card ${slot + 1}`}
-                  style={{
-                    width: '66px', height: '88px', flex: 'none', borderRadius: '8px', overflow: 'hidden', padding: 0,
-                    border: '1.5px solid var(--outline)', background: 'var(--light-blue)', cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}
-                >
-                  {card
-                    ? <img src={card.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    : <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>}
-                </button>
-                <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <input
-                    value={card?.title ?? ''}
-                    onChange={(e) => setCards((prev) => {
-                      const next = [...prev]
-                      next[slot] = { ...(next[slot] ?? { uploadId: '', url: '', width: 0, height: 0 }), title: e.target.value }
-                      return next
-                    })}
-                    placeholder={card ? 'Give it a title' : `Add your ${['first', 'second', 'third'][slot]} card`}
-                    disabled={!card}
-                    style={{
-                      border: 0, outline: 'none', background: 'transparent', padding: 0, width: '100%',
-                      fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)',
-                    }}
-                  />
-                  <span style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                    {card ? `${card.width} × ${card.height}` : `JPG or PNG, ${IDEAL_LONG} × ${IDEAL_SHORT} ideally`}
-                  </span>
-                </span>
-                {tag(card?.status)}
-              </div>
-            )
-          })}
+        <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', justifyContent: 'center' }}>
+          <button
+            onClick={submit}
+            disabled={busy || loading}
+            style={{
+              border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px',
+              cursor: busy ? 'default' : 'pointer', fontFamily: 'inherit', filter: tapeShadow, opacity: busy ? 0.7 : 1,
+            }}
+          >
+            <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px' }}>
+              {busy ? 'WORKING…' : 'SUBMIT FOR REVIEW'}
+            </span>
+          </button>
         </div>
-
-        <label style={{ marginTop: '18px', display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: '18px', fontFamily: 'var(--font-body)' }}>
-          <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
-          <span aria-hidden style={{
-            width: '22px', height: '22px', flex: 'none', borderRadius: '6px', border: '1.5px solid var(--outline)',
-            background: rights ? 'var(--btn)' : 'var(--card)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            {rights && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
-          </span>
-          <span>These are my original works, and I have the right to sell prints of them.</span>
-        </label>
-
-        <button
-          onClick={submit}
-          disabled={busy || loading}
-          style={{
-            marginTop: '22px', width: '100%', height: '56px', borderRadius: '28px', background: 'var(--btn)',
-            boxSizing: 'border-box', cursor: busy ? 'default' : 'pointer',
-            color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700,
-            letterSpacing: '0.08em', textIndent: '0.08em', boxShadow: 'var(--shadow-button)', opacity: busy ? 0.7 : 1,
-          }}
-        >
-          {busy ? 'WORKING…' : 'SUBMIT FOR REVIEW'}
-        </button>
       </div>
     </div>
   )
