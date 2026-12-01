@@ -1,5 +1,12 @@
 # QuteNote — Handoff / Status Board
-Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-01 (early morning).
+Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-01 (day).
+
+## POLISH-IN-QUTE-DEV Dec 1 (committed, NOT shipped — phones are on build 68, web on the torn-paper deploy)
+- PANSY CAKE ANIMATED (her ask + "fix the animation, it looks weird"): TwinklingCake = cake-1-flameless.png + the three painted flames CUT OUT as sprites dancing on their wicks (tn-flame-dance keyframes). First take (qn-flame/qn-glow overlays) read as milky smears on light backgrounds — the glow overlays are retired for this art. Dates-screen empty-state cake stays still (her design draws it so).
+- GLASS EXPERIMENT: built then REMOVED same day on her call ("didn't work"). The .tn-glass class is gone; dates card back on its lavender gradient.
+- FLOATING PAPER SWEEP (her ruling "shadow look all across the app"): white cards lose rosy outlines + rounded corners, wear --float-shadow (:root; 3 layers fading gradually). Swept via 3 agents + hand fixes: Home (Hi/nudge/feed/search dropdown/StatusBox picker), Connections invite+privacy boxes, Dates+AddDate+Scheduled paperCards, Profile note box, CollectAddress, CardScan, sent-screen recap, the closed I NEED WORDS box (a button, but it reads as a card). KEPT by the ruling: tn-flat slate 5px-offset boxes (her package design), torn sheets, tn-photo frames, dashed affordances, pills/inputs/error boxes.
+- LOGIN HEART WHITE-BOX (her screenshot): NOT the asset (checked: alpha clean) and NOT reproducible in Chrome — an iOS WKWebView glitch where filter:drop-shadow on a floating img rasterizes an opaque backdrop. Fix: shadow BAKED into /tn/heart-1-shadow.png (PIL, two tinted blur layers, 36px pad), filter dropped on Login. If she reports more white boxes on floating art (.tn-obj imgs), bake those the same way.
+- NEXT SHIP will carry: all of the above + whatever else lands in Qute Dev. ASK before building (standing rule).
 
 ## TORN PAPER ROUND Nov 30–Dec 1 (her FIREFLY "full new app design, ship it everywhere") — FULL REDESIGN
 - Package: ~/Downloads/QuteNote-TornPaper.zip (47 screen HTMLs = source of truth, screenshots, assets→public/tn/, fonts→public/fonts/tn/ incl. Nothing You Could Do, README with palette/type/rules). Design: light blue-gray #E9EDF1 screens, torn cream sheets (clip-path classes tn-a/b/c + white underlays), tape/torn-label/box/pill buttons, NEON YELLOW is now the primary button, soft ink #8C6A60 returns for secondary text, NOTEBOOK RULING RETIRED, everything perfectly straight (all rotations removed incl. the tab-bar SEND stamp tilt).
