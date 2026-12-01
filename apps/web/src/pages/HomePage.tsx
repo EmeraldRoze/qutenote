@@ -29,6 +29,8 @@ interface OfferCard {
   artH?: number
   /* the dates card keeps her twinkling candles instead of a still image */
   cake?: boolean
+  /* the art window is a pane of tinted glass instead of flat colour */
+  glass?: boolean
   grad: string
   tape: string
   title: string
@@ -45,7 +47,7 @@ const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
   { key: 'invite', art: '/tn/qts-bunnies.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_CREAM, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
   { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
   { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #F7F0E3 100%)', tape: TAPE_CREAM, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_CREAM, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'dates', cake: true, glass: true, grad: '', tape: TAPE_CREAM, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
   { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #F7F0E3 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
@@ -106,7 +108,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
                 display: 'flex', flexDirection: 'column',
               }}>
               <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-50px', width: '100px', height: '22px', backgroundColor: c.tape }} />
-              <div style={{ height: '230px', background: c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div className={c.glass ? 'tn-glass' : undefined} style={{ height: '230px', background: c.glass ? undefined : c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {c.cake ? (
                   <TwinklingCake size={170} />
                 ) : (
