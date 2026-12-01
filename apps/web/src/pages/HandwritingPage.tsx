@@ -14,45 +14,57 @@ import DragSheet from '../components/DragSheet'
 // whole little words so their letters come out of real flow instead of stiff
 // one-at-a-time drawing. The app slices each word into letters, shows the
 // slice for approval, and a touch-up mode lets you redo any single letter.
-// Torn Paper redesign (screens/handwriting.html + handwriting-practice.html):
-// the writing pad lives on the screen's one torn sheet, actions are tape
-// strips, and captured words sit on little white paper scraps.
+// Torn Paper v2 (her Dec 1 package, screens/handwriting.html +
+// handwriting-practice.html): yellow caret back with the title inline, the
+// writing pad on the screen's one full-bleed torn sheet, pill buttons only
+// as wide as their text, and captured words on little white paper scraps.
 
 /* ── Torn-paper furniture shared by every screen here ── */
 
-const backBtnStyle: React.CSSProperties = {
-  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-  border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
-}
-const backChevron = (
-  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-)
-
-function TnHeader({ onBack, center }: { onBack: () => void; center?: React.ReactNode }) {
+function TnHeader({ onBack, title, center }: { onBack: () => void; title?: React.ReactNode; center?: React.ReactNode }) {
   return (
-    <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
-      <button onClick={onBack} aria-label="Back" style={backBtnStyle}>{backChevron}</button>
-      <div style={{ display: 'flex', justifyContent: 'center' }}>{center}</div>
-      <div style={{ minWidth: '44px' }} />
+    <div style={{ minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
+      <button onClick={onBack} aria-label="Back" style={{
+        flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
+        cursor: 'pointer', color: '#4A2424', padding: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+      </button>
+      {title ? (
+        <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
+          <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>{title}</h1>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', justifyContent: 'center' }}>{center}</div>
+      )}
+      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
     </div>
   )
 }
 
-function TapeButton({ label, yellow, onClick, disabled, flex }: {
-  label: string; yellow?: boolean; onClick: () => void; disabled?: boolean; flex?: boolean
+// The five-finish pills; slices copied exactly from the screen HTML.
+const PILL_FINISHES = {
+  neonYellow: { img: '/tn/button-neon-yellow.png', slice: '0 70 0 88', widths: '0 24px 0 30px' },
+  glassBlue: { img: '/tn/button-glass-blue.png', slice: '0 82 0 83', widths: '0 28px 0 28px' },
+} as const
+
+function PillButton({ label, finish, onClick, disabled }: {
+  label: string; finish: keyof typeof PILL_FINISHES; onClick: () => void; disabled?: boolean
 }) {
+  const f = PILL_FINISHES[finish]
   return (
     <button onClick={onClick} disabled={disabled} style={{
-      flex: flex ? 1 : undefined, border: 0, background: 'transparent', padding: 0,
-      display: 'flex', minHeight: '44px', cursor: disabled ? 'default' : 'pointer',
-      opacity: disabled ? 0.5 : 1,
+      border: 0, background: 'transparent', padding: 0,
+      display: 'flex', justifyContent: 'center', minHeight: '44px',
+      cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1,
       filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
     }}>
-      <span className="tn-tape" style={{
-        height: '56px', padding: '0 18px', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)',
-        backgroundColor: yellow ? 'rgba(238,252,78,.93)' : 'rgba(251,247,239,.95)',
+      <span className="tn-pill" style={{
+        height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+        fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+        borderStyle: 'solid', borderColor: 'transparent', borderWidth: f.widths,
+        borderImage: `url(${f.img}) ${f.slice} fill / ${f.widths} stretch`,
       }}>{label}</span>
     </button>
   )
@@ -261,7 +273,7 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
 
   return (
     <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-      {/* Header: back circle + the session tape, level with it */}
+      {/* Header: yellow caret + the session tape chip, level with it */}
       <TnHeader
         onBack={onBack}
         center={(
@@ -277,21 +289,20 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
       <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: isSingleMark || word.length <= 5 ? '64px' : '44px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#4A2424' }}>
         {word}
       </h1>
-      <div style={{ height: '8px', flex: 'none' }} />
+      <div style={{ height: '20px', flex: 'none' }} />
       <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#4A2424' }}>
         {isSingleMark ? charName(session.key, word) : 'Write the whole word in one go, like you normally would.'}
       </p>
-      <div style={{ height: '22px', flex: 'none' }} />
+      <div style={{ height: '34px', flex: 'none' }} />
 
-      {/* The writing pad: the screen's one torn sheet */}
-      <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-        <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
-        <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '10px 18px' }}>
+      {/* The writing pad: the screen's one torn sheet, full bleed */}
+      <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+        <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '10px 40px 10px' }}>
           <WordCanvas strokes={strokes} onDraw={onDraw} />
         </div>
       </div>
 
-      <div style={{ height: '16px', flex: 'none' }} />
+      <div style={{ height: '28px', flex: 'none' }} />
       <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, textAlign: 'center', padding: '0 10px', minHeight: '20px', color: '#4A2424' }}>
         {saving
           ? 'Saving…'
@@ -308,12 +319,12 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
 
       {error && <p style={{ margin: '12px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', fontWeight: 700, textAlign: 'center', color: 'var(--error)' }}>{error}</p>}
 
-      {/* Two tapes, side by side, at the bottom */}
-      <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '12px', alignItems: 'center' }}>
-        <TapeButton label="CLEAR & REWRITE" onClick={() => { disarm(); setStrokes([]) }} disabled={!strokes.length || saving} flex />
+      {/* Two pills, side by side, centered at the bottom */}
+      <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
+        <PillButton label="CLEAR & REWRITE" finish="neonYellow" onClick={() => { disarm(); setStrokes([]) }} disabled={!strokes.length || saving} />
         {/* Save, not a pause: she decides when the word is finished
             (Emerald, Nov 3) */}
-        <TapeButton label={saving ? 'SAVING…' : 'SAVE'} yellow onClick={() => finishWord(strokes, word, index)} disabled={!strokes.length || saving} flex />
+        <PillButton label={saving ? 'SAVING…' : 'SAVE'} finish="glassBlue" onClick={() => finishWord(strokes, word, index)} disabled={!strokes.length || saving} />
       </div>
     </div>
   )
@@ -381,12 +392,11 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
           onPointerUp={() => { if (!drawingRef.current) return; drawingRef.current = false; if (currentRef.current.length >= 1) setStrokes([...strokes, currentRef.current]); currentRef.current = [] }}
           onPointerLeave={() => { if (!drawingRef.current) return; drawingRef.current = false; if (currentRef.current.length >= 1) setStrokes([...strokes, currentRef.current]); currentRef.current = [] }}
         />
-        <div style={{ display: 'flex', gap: '12px', marginTop: '14px', alignItems: 'center' }}>
-          <TapeButton label="CLEAR" onClick={() => setStrokes([])} disabled={!strokes.length} flex />
-          <TapeButton
+        <div style={{ display: 'flex', gap: '12px', marginTop: '14px', alignItems: 'center', justifyContent: 'center' }}>
+          <PillButton label="CLEAR" finish="neonYellow" onClick={() => setStrokes([])} disabled={!strokes.length} />
+          <PillButton
             label={saving ? 'SAVING…' : 'SAVE LETTER'}
-            yellow
-            flex
+            finish="glassBlue"
             disabled={!strokes.length || saving}
             onClick={async () => {
               if (!strokes.length || saving) return
@@ -472,28 +482,27 @@ export default function HandwritingPage() {
   return (
     <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
       <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 60px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <TnHeader onBack={() => navigate(-1)} />
+        <TnHeader
+          onBack={() => navigate(-1)}
+          title={<>Your <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>handwriting</span></>}
+        />
 
-        {/* Scrap title with her pen leaning on it */}
+        {/* Her pen leans in from the right, just under the title */}
         <div style={{ position: 'relative', paddingRight: '70px' }}>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
-            Your <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>handwriting</span>
-          </h1>
           <img className="tn-obj" src="/tn/pen-1.png" alt="" style={{ position: 'absolute', width: '62px', height: 'auto', zIndex: 3, right: '4px', top: '-8px' }} />
         </div>
 
-        <div style={{ height: '14px', flex: 'none' }} />
+        <div style={{ height: '26px', flex: 'none' }} />
         <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>
           {allDone
             ? 'Yay, your handwriting is all learned! Go write a bunch of Qute Notes in it. Rewrite any word anytime to freshen it up.'
             : 'Write a few little words and QuteNote learns your real handwriting, flow and all, then turns it into your own font. Do it all now, or come back anytime.'}
           {' '}<span style={{ fontSize: '12px', color: '#8C6A60' }}>· build {WEB_BUILD || 'dev'}</span>
         </p>
-        <div style={{ height: '20px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
 
         {/* The sessions, on the screen's one torn sheet (full bleed) */}
-        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-          <div aria-hidden="true" className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px 0' }} />
+        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
           <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '10px 40px 12px' }}>
             {WORD_SESSIONS.map((s, i) => {
               const sessionChars = SESSIONS.find((x) => x.key === s.key)?.chars ?? []
@@ -531,13 +540,13 @@ export default function HandwritingPage() {
         {/* See every captured word in the real font; tap one to rewrite it */}
         {writtenChars.length > 0 && (
           <>
-            <div style={{ height: '30px', flex: 'none' }} />
+            <div style={{ height: '42px', flex: 'none' }} />
             <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#4A2424' }}>Your words</h2>
             <div style={{ height: '6px', flex: 'none' }} />
             <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
               This is how each word came out. Tap one to rewrite it.
             </p>
-            <div style={{ height: '14px', flex: 'none' }} />
+            <div style={{ height: '26px', flex: 'none' }} />
             <div key={String(fontReady)} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {WORD_SESSIONS.flatMap((s) => s.words).filter((w) => w.length > 1).map((w) => (
                 <button key={w} onClick={() => setRedoWord(w)} style={{
@@ -556,13 +565,13 @@ export default function HandwritingPage() {
         {/* Touch-up: redo any single letter */}
         {writtenChars.length > 0 && (
           <>
-            <div style={{ height: '30px', flex: 'none' }} />
+            <div style={{ height: '42px', flex: 'none' }} />
             <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#4A2424' }}>Fix one letter</h2>
             <div style={{ height: '6px', flex: 'none' }} />
             <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
               One came out funky? Tap it and redo just that one.
             </p>
-            <div style={{ height: '14px', flex: 'none' }} />
+            <div style={{ height: '26px', flex: 'none' }} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {writtenChars.map((c) => (
                 <button key={c} onClick={() => setFixing(c)} style={{

@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { WEB_BUILD } from '../lib/buildGuard'
 
-// Welcome — Torn Paper redesign (Nov 30 2026, screens/welcome.html). The
-// app's front door: baby-blue ticker tape up top, the logo above it, one
-// torn cream sheet with the headline and the old postmark, LOG IN and
-// SIGN UP as tape buttons side by side at the bottom.
+// Welcome — Torn Paper v2 (Dec 1 2026, screens/welcome.html). The app's
+// front door: baby-blue ticker tape up top, the DEBOSSED logo above it, one
+// full-bleed torn sheet (real paper photo) with the headline, the postmark
+// and the ANIMATED wax-heart press. LOG IN and SIGN UP are glass/iridescent
+// pills side by side at the bottom — tape buttons are gone.
 
 // The design's 54px status band, minus whatever the native shell already
 // pads (env() is 0 in every browser, so web matches the design exactly).
@@ -14,10 +15,35 @@ const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
 
-const tapeBtn: React.CSSProperties = {
+// Pill buttons: the photo finish comes from a border-image 9-slice; the
+// wrapper button stays semantic for the global touch-feel.
+const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const pillBase: React.CSSProperties = {
+  height: '54px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  textTransform: 'uppercase', letterSpacing: '.12em',
+}
+const pillGlassLilac: React.CSSProperties = {
+  ...pillBase,
+  borderWidth: '0 23px 0 28px',
+  borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 23px 0 28px stretch',
+}
+const pillIridescentBlue: React.CSSProperties = {
+  ...pillBase,
+  borderWidth: '0 24px 0 32px',
+  borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 24px 0 32px stretch',
+}
+
+// Debossed logo: the logo png used as a mask over layered pressed-metal
+// gradients (copied exactly from the design's welcome.html).
+const logoMask: React.CSSProperties = {
+  position: 'absolute', inset: 0,
+  WebkitMask: 'url(/tn/logo-qutenote.png) center / contain no-repeat',
+  mask: 'url(/tn/logo-qutenote.png) center / contain no-repeat',
 }
 
 // Word-for-word from the design package's ticker tape
@@ -67,19 +93,25 @@ export default function WelcomePage() {
         </div>
       </div>
 
-      <div style={{ paddingTop: `calc(${HEADER_PAD} + 4px)`, display: 'flex', justifyContent: 'center', flex: 'none' }}>
-        <img src="/tn/logo-qutenote.png" alt="QuteNote" style={{ height: '36px', width: 'auto', display: 'block' }} />
+      {/* The debossed logo, pressed into the blue-gray background */}
+      <div style={{ paddingTop: HEADER_PAD, display: 'flex', justifyContent: 'center', flex: 'none' }}>
+        <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '205px', height: '44px' }}>
+          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(2px)', background: '#FFFFFF', filter: 'blur(.3px)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(-1.5px)', background: 'rgba(52,64,78,.85)', filter: 'blur(.8px)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, #A3AAB2 0%, #B7BDC4 55%, #CDD2D8 100%)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, rgba(40,50,62,.38) 0%, rgba(40,50,62,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.45) 100%)' }} />
+        </div>
       </div>
       <div style={{ height: '96px', flex: 'none' }} />
 
-      {/* The one torn sheet: headline, subline, and the old postmark */}
-      <div style={{ ...col, position: 'relative', padding: 0 }}>
+      {/* The one torn sheet, full bleed: headline, subline, postmark and the
+          animated wax-heart press */}
+      <div style={{ ...col, position: 'relative', padding: 0, height: '402px' }}>
         <div style={{
-          position: 'relative', flex: 'none',
-          filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+          position: 'relative', flex: 'none', margin: '0 -24px',
+          filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
         }}>
-          <div aria-hidden="true" className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px' }} />
-          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 24px 36px', height: '420px', boxSizing: 'border-box' }}>
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 40px 36px', height: '420px', boxSizing: 'border-box' }}>
             <h1 style={{
               margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '44px',
               letterSpacing: '-0.01em', lineHeight: 1.12, position: 'relative',
@@ -92,27 +124,30 @@ export default function WelcomePage() {
               Because sometimes a text isn&rsquo;t enough.
             </p>
             <img
-              src="/tn/postmark-old.png" alt="Postmark with the QuteNote wax heart"
+              src="/tn/postmark-no-heart.png" alt=""
               style={{
                 position: 'absolute', width: '188px', height: '114px', zIndex: 6, left: '160px', top: '45px',
                 filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))',
+              }}
+            />
+            <img
+              src="/tn/wax-heart-press-animated.png" alt="QuteNote wax heart being pressed onto the postmark"
+              style={{
+                position: 'absolute', width: '68px', height: 'auto', zIndex: 7, left: '174px', top: '74px',
+                filter: 'drop-shadow(0 2px 3px rgba(74,36,36,.28))',
               }}
             />
           </div>
         </div>
       </div>
 
-      {/* The pair sits side by side, never stacked */}
+      {/* The pair sits side by side, never stacked; only as wide as the text */}
       <div style={{ marginTop: 'auto', display: 'flex', gap: '14px', justifyContent: 'center', flex: 'none' }}>
-        <button onClick={() => navigate('/login')} style={tapeBtn}>
-          <span className="tn-tape" style={{ height: '54px', padding: '0 26px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '15px' }}>
-            LOG IN
-          </span>
+        <button onClick={() => navigate('/login')} style={pillBtn}>
+          <span className="tn-pill" style={pillGlassLilac}>LOG IN</span>
         </button>
-        <button onClick={() => navigate('/signup')} style={tapeBtn}>
-          <span className="tn-tape" style={{ height: '54px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px' }}>
-            SIGN UP
-          </span>
+        <button onClick={() => navigate('/signup')} style={pillBtn}>
+          <span className="tn-pill" style={pillIridescentBlue}>SIGN UP</span>
         </button>
       </div>
       <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-mid)', margin: '10px 0 0', flex: 'none' }}>

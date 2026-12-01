@@ -6,12 +6,12 @@ import { postSocialAuthRoute, setSetupNext, clearSetupNext } from '../lib/postAu
 import { useAuth } from '../context/AuthContext'
 import { isNativeApp } from '../lib/native'
 import { appleSignIn, openGoogleSignIn } from '../lib/nativeAuth'
-import QIcon from '../components/QIcon'
 
-// Log in — Torn Paper redesign (Nov 30 2026, screens/login.html). Back button
-// and small logo up top with the heart level with them, one torn sheet with
-// Apple/Google first and the dashed email form below, SIGN UP and LOG IN as
-// tape buttons side by side at the bottom.
+// Log in — Torn Paper v2 (Dec 1 2026, screens/login.html). Yellow glass
+// caret and small logo up top with the heart level with them, one full-bleed
+// torn sheet (real paper photo) with Apple/Google first and the dashed email
+// form below, SIGN UP and LOG IN as glass/iridescent pills side by side at
+// the bottom.
 // Log in only signs into an existing account; it never creates one — but if
 // Apple/Google end up creating a brand-new account, we still route them to
 // pick their handle.
@@ -21,11 +21,15 @@ const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+// Back button is the small yellow glass caret — no circle
 const backBtn: React.CSSProperties = {
-  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  flex: 'none', width: '44px', height: '44px', marginLeft: '-10px',
+  border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--ink)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const backCaret: React.CSSProperties = {
+  width: '12px', height: '17.4px', display: 'block',
+  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
 }
 const fieldTag: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
@@ -39,10 +43,27 @@ const roundBtn: React.CSSProperties = {
   background: '#FFFDF8', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
   boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.15)',
 }
-const tapeBtn: React.CSSProperties = {
+// Pill buttons: the photo finish is a border-image 9-slice on the span; the
+// wrapper button stays semantic for the global touch-feel.
+const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const pillBase: React.CSSProperties = {
+  height: '54px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  textTransform: 'uppercase', letterSpacing: '.12em',
+}
+const pillGlassLilac: React.CSSProperties = {
+  ...pillBase,
+  borderWidth: '0 23px 0 28px',
+  borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 23px 0 28px stretch',
+}
+const pillIridescentBlue: React.CSSProperties = {
+  ...pillBase,
+  borderWidth: '0 24px 0 32px',
+  borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 24px 0 32px stretch',
 }
 
 export default function LoginPage() {
@@ -76,7 +97,7 @@ export default function LoginPage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate('/welcome')} aria-label="Back" style={backBtn}>
-            <QIcon name="chevron-left" size={18} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <img src="/tn/logo-qutenote.png" alt="QuteNote" style={{ height: '24px', width: 'auto' }} />
@@ -103,11 +124,10 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
           <div style={{ position: 'relative', marginTop: '18px' }}>
             <div style={{
-              position: 'relative', flex: 'none',
-              filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+              position: 'relative', flex: 'none', margin: '0 -24px',
+              filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
             }}>
-              <div aria-hidden="true" className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px' }} />
-              <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
                 <h1 style={{
                   margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
                   fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', maxWidth: '325px',
@@ -227,19 +247,14 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* two buttons side by side, never stacked — the SIGN UP tape is how
+          {/* two buttons side by side, never stacked — the SIGN UP pill is how
               a logged-out tester finds their way to a new account */}
           <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
-            <button type="button" onClick={() => navigate('/signup')} style={tapeBtn}>
-              <span className="tn-tape" style={{ height: '54px', padding: '0 26px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '15px' }}>
-                SIGN UP
-              </span>
+            <button type="button" onClick={() => navigate('/signup')} style={pillBtn}>
+              <span className="tn-pill" style={pillGlassLilac}>SIGN UP</span>
             </button>
-            <button type="submit" disabled={loading} style={{ ...tapeBtn, cursor: loading ? 'not-allowed' : 'pointer' }}>
-              <span className="tn-tape" style={{
-                height: '54px', padding: '0 26px', fontSize: '15px',
-                backgroundColor: loading ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
-              }}>
+            <button type="submit" disabled={loading} style={{ ...pillBtn, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}>
+              <span className="tn-pill" style={pillIridescentBlue}>
                 {loading ? 'LOGGING IN…' : 'LOG IN'}
               </span>
             </button>

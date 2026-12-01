@@ -12,10 +12,11 @@ import QIcon from '../components/QIcon'
 import { App as CapApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 
-// Dates tab — Torn Paper restyle (QuteNote-TornPaper/screens/dates.html):
-// scrap-highlight title, Reminders on the screen's one torn sheet, the
-// taped photo card for the empty state, and the QUICK ADD flat box with
-// dashed chips and the pull-from-contacts rows.
+// Dates tab — Torn Paper v2, Dec 1 (QuteNote-TornPaper/screens/dates.html):
+// scrap-highlight title, Reminders on the screen's one full-bleed torn sheet,
+// the taped photo card for the empty state with the iridescent lilac
+// + ADD A DATE pill, manila folder tabs for Calendar | List, and the QUICK
+// ADD rounded shadow box with dashed chips and the pull-from-contacts rows.
 
 interface ImportantDate {
   id: string
@@ -112,7 +113,7 @@ function SwipeRow({ onRemove, children }: { onRemove: () => void; children: Reac
         }}
         onTouchEnd={() => { setOpen((drag ?? 0) < -REVEAL / 2); setDrag(null) }}
         style={{
-          background: 'var(--card)', position: 'relative',
+          background: 'var(--cream)', position: 'relative',
           transform: `translateX(${x}px)`,
           transition: drag === null ? 'transform 0.18s ease' : 'none',
         }}
@@ -354,10 +355,10 @@ export default function ImportantDatesPage() {
     fontFamily: 'var(--font-body)',
   }
 
-  // The flat white box with the hard slate shadow (the design's .tn-flat)
-  const flatBox: React.CSSProperties = {
-    background: 'var(--card)', border: '1.5px solid var(--ink)', boxSizing: 'border-box',
-    boxShadow: '5px 5px 0 var(--tn-slate)',
+  // The rounded white shadow box (the design's QUICK ADD card)
+  const shadowBox: React.CSSProperties = {
+    backgroundColor: 'var(--card)', borderRadius: '16px',
+    boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
   }
 
   return (
@@ -372,10 +373,9 @@ export default function ImportantDatesPage() {
 
       <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 16px' }}>
 
-        {/* Reminders — the screen's one torn sheet */}
-        <div style={{ position: 'relative', marginTop: '6px', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-          <div aria-hidden className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px' }} />
-          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '8px 20px' }}>
+        {/* Reminders — the screen's one torn sheet, full bleed both sides (v2) */}
+        <div style={{ position: 'relative', margin: '6px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '8px 40px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0' }}>
               <span style={{ display: 'flex', flexDirection: 'column' }}>
                 <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Reminders</b>
@@ -426,8 +426,9 @@ export default function ImportantDatesPage() {
             Fetching your dates…
           </p>
         ) : sorted.length === 0 ? (
-          /* The taped photo card: dusk gradient, cake, + ADD A DATE tape */
-          <div style={{ display: 'flex', padding: '18px 0 4px' }}>
+          /* The taped photo card: dusk gradient, cake, and the + ADD A DATE
+             iridescent lilac pill (v2 — pills replace tape) */
+          <div style={{ display: 'flex', padding: '36px 0 4px' }}>
             <div style={{ flex: 1 }}>
               <div className="tn-photo" style={{ position: 'relative', boxSizing: 'border-box', width: '100%', background: 'var(--card)', padding: '12px 12px 18px' }}>
                 <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-46px', width: '92px', height: '22px', backgroundColor: 'rgba(186,218,255,.95)' }} />
@@ -438,32 +439,40 @@ export default function ImportantDatesPage() {
                 <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>Add the days that matter and we’ll give you a little nudge.</p>
                 <div style={{ height: '12px' }} />
                 <button onClick={() => navigate('/dates/add')} style={{
-                  display: 'flex', width: '100%', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
-                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                  display: 'flex', width: '100%', justifyContent: 'center', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
+                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))', fontFamily: 'inherit',
                 }}>
-                  <span className="tn-tape" style={{ height: '46px', padding: '0 26px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>+ ADD A DATE</span>
+                  <span className="tn-pill" style={{
+                    height: '46px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+                    borderStyle: 'solid', borderColor: 'transparent',
+                    borderWidth: '0 19px 0 21px',
+                    borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 19px 0 21px stretch',
+                    textTransform: 'uppercase', letterSpacing: '.12em',
+                  }}>+ ADD A DATE</span>
                 </button>
               </div>
             </div>
           </div>
         ) : (
           <>
-          {/* Calendar | List, folder tabs (Emerald, Oct 27) — slate tabs now */}
-          <div role="tablist" aria-label="Calendar or list" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '20px' }}>
+          {/* Calendar | List, folder tabs (Emerald, Oct 27) — solid manila now
+              (v2): cream front folder, darker manila behind, slate folders out */}
+          <div style={{ marginTop: '28px', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.18)) drop-shadow(0 12px 18px rgba(74,36,36,.2))' }}>
+          <div role="tablist" aria-label="Calendar or list" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
             {([['calendar', 'CALENDAR'], ['list', 'LIST']] as const).map(([key, text]) => {
               const on = view === key
               return (
                 <button key={key} role="tab" aria-selected={on} onClick={() => setView(key)} style={{
                   border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
-                  letterSpacing: '.16em', color: 'var(--cream-warm)', padding: '0 16px', minWidth: '44px',
+                  letterSpacing: '.16em', color: on ? 'var(--ink)' : '#6E4B44', padding: '0 16px', minWidth: '44px',
                   height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
-                  backgroundColor: on ? 'var(--tn-slate)' : 'rgba(73,95,104,.6)',
+                  backgroundColor: on ? 'var(--cream)' : '#E2D2C0',
                 }}>{text}</button>
               )
             })}
           </div>
 
-          <div style={{ ...flatBox, padding: '14px' }}>
+          <div style={{ backgroundColor: 'var(--cream)', borderRadius: '0 12px 12px 12px', padding: '14px' }}>
             {view === 'calendar' ? (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
@@ -580,12 +589,13 @@ export default function ImportantDatesPage() {
           </div>
             )}
           </div>
+          </div>
           </>
         )}
 
-        {/* QUICK ADD flat box: dashed chips, then the pull-in rows below the
-            rule. The chips are the by-hand route (Emerald, Nov 2). */}
-        <div style={{ ...flatBox, marginTop: '16px', padding: '20px 20px 22px' }}>
+        {/* QUICK ADD rounded shadow box: dashed chips, then the pull-in rows
+            below the rule. The chips are the by-hand route (Emerald, Nov 2). */}
+        <div style={{ ...shadowBox, marginTop: '28px', padding: '20px 20px 22px' }}>
           <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>QUICK ADD</p>
           <div style={{ height: '10px' }} />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>

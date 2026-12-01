@@ -5,9 +5,10 @@ import { feelSuccess } from '../lib/touchFeel'
 // Record a voice note for a card (Emerald, Oct 23): the recipient scans the
 // QR on the printed card and hears it. Max 60 seconds. The audio stays in
 // memory as a data URL until MAIL IT uploads it with the note.
-// Torn Paper round (Nov 30): the mic sits in a big white paper circle with
-// a dashed ring, a little bar waveform fills as you talk, and the two ways
-// out are tape buttons side by side — START OVER and ADD TO CARD.
+// Torn Paper round (Dec 1 revision): the mic sits in a big white paper
+// circle with a dashed ring, a little bar waveform fills as you talk, and
+// the two ways out are chrome pills side by side — START OVER (neon yellow)
+// and ADD TO CARD (clear blue glass).
 
 const MAX_SECONDS = 60
 
@@ -39,21 +40,35 @@ async function blobToDataUrl(blob: Blob, mime: string): Promise<string> {
   return `data:${mime};base64,${raw.slice(raw.indexOf(',') + 1)}`
 }
 
-// The package's washi-tape button, local to this sheet (the sheet lives in
-// components/, so it keeps its own copy instead of reaching into pages/).
-function SheetTape({ children, yellow, grow, disabled, onClick, ...rest }:
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { yellow?: boolean; grow?: boolean }) {
+// The package's chrome pill button (Dec 1), local to this sheet (the sheet
+// lives in components/, so it keeps its own copy instead of reaching into
+// pages/). Two finishes appear here: the neon yellow pill for START OVER and
+// the clear blue glass pill for ADD TO CARD. The slice numbers come verbatim
+// from the package; every strip is 164px tall, so the border widths scale
+// from the slices (at h=56 they land on the package's exact 24/30 and 28/28).
+const SHEET_PILLS = {
+  neon: { img: '/tn/button-neon-yellow.png', r: 70, l: 88 },
+  glassBlue: { img: '/tn/button-glass-blue.png', r: 82, l: 83 },
+}
+
+function SheetPill({ children, chrome = 'neon', disabled, onClick, ...rest }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { chrome?: keyof typeof SHEET_PILLS }) {
+  const { img, r, l } = SHEET_PILLS[chrome]
+  const h = 56
+  const R = Math.round((r * h) / 164)
+  const L = Math.round((l * h) / 164)
   return (
     <button disabled={disabled} onClick={onClick} {...rest} style={{
-      border: 0, padding: 0, background: 'transparent', display: 'flex',
+      border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
       cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)',
       filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
-      opacity: disabled ? 0.45 : 1, ...(grow ? { flex: 1, minWidth: 0 } : {}),
+      opacity: disabled ? 0.45 : 1,
     }}>
-      <span className="tn-tape" style={{
-        height: '56px', padding: '0 18px', fontSize: '13px',
-        backgroundColor: yellow ? 'rgba(238,252,78,.93)' : 'rgba(251,247,239,.95)',
-        ...(grow ? { flex: 1 } : {}),
+      <span className="tn-pill" style={{
+        height: `${h}px`, padding: '0 10px', fontSize: '13px', flexShrink: 0,
+        fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+        borderStyle: 'solid', borderColor: 'transparent', borderWidth: `0 ${R}px 0 ${L}px`,
+        borderImage: `url(${img}) 0 ${r} 0 ${l} fill / 0 ${R}px 0 ${L}px stretch`,
       }}>
         {children}
       </span>
@@ -177,14 +192,14 @@ export default function VoiceNoteSheet({ onDone, onClose }: {
 
           {phase === 'idle' && (
             <button aria-label="Start recording" onClick={startRecording} style={paperCircle}>
-              <img className="tn-obj" src="/tn/mic.png" alt="" style={{ height: '88px', width: 'auto' }} />
+              <img className="tn-obj" src="/tn/mic.png" alt="" style={{ height: '96px', width: 'auto' }} />
             </button>
           )}
 
           {phase === 'recording' && (
             <>
               <button aria-label="Stop recording" onClick={stopRecording} style={paperCircle}>
-                <img className="tn-obj" src="/tn/mic.png" alt="" style={{ height: '88px', width: 'auto' }} />
+                <img className="tn-obj" src="/tn/mic.png" alt="" style={{ height: '96px', width: 'auto' }} />
               </button>
               <div style={{ marginTop: '16px' }}>
                 <Waveform fraction={seconds / MAX_SECONDS} />
@@ -210,13 +225,13 @@ export default function VoiceNoteSheet({ onDone, onClose }: {
               <p style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)', margin: '12px 0 0' }}>
                 <b>{formatSeconds(takeRef.current?.duration ?? 0)}</b> recorded
               </p>
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '18px' }}>
-                <SheetTape grow onClick={() => { takeRef.current = null; setPhase('idle'); setSeconds(0) }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginTop: '18px' }}>
+                <SheetPill chrome="neon" onClick={() => { takeRef.current = null; setPhase('idle'); setSeconds(0) }}>
                   START OVER
-                </SheetTape>
-                <SheetTape grow yellow onClick={() => { if (takeRef.current) { feelSuccess(); cleanup(); onDone(takeRef.current) } }}>
+                </SheetPill>
+                <SheetPill chrome="glassBlue" onClick={() => { if (takeRef.current) { feelSuccess(); cleanup(); onDone(takeRef.current) } }}>
                   ADD TO CARD
-                </SheetTape>
+                </SheetPill>
               </div>
             </>
           )}

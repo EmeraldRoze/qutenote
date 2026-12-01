@@ -3,16 +3,16 @@ import { trackFunnel } from '../../lib/analytics'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { setSetupNext } from '../../lib/postAuthRoute'
-import QIcon from '../../components/QIcon'
 import AddressAutocomplete from '../../components/AddressAutocomplete'
 
-// Sign-up: address — Torn Paper redesign (Nov 30 2026, screens/address.html).
-// The airstream level with the back button, one torn sheet with dashed
-// fields (the design shows street + apt; city/state/zip stay because the
-// server needs them when autocomplete has nothing to say), the private-
-// address card below with its slate shadow, VERIFY ADDRESS tape at the
-// bottom. Same endpoints as the settings AddressPage (POST /address runs
-// Lob verification server-side). On save → /signup/birthday.
+// Sign-up: address — Torn Paper v2 (Dec 1 2026, screens/address.html).
+// The airstream level with the yellow glass caret, one full-bleed torn sheet
+// (real paper photo) with dashed fields (the design shows street + apt;
+// city/state/zip stay because the server needs them when autocomplete has
+// nothing to say), the private-address card below as a rounded soft-shadow
+// box, VERIFY ADDRESS as the iridescent lilac pill at the bottom. Same
+// endpoints as the settings AddressPage (POST /address runs Lob verification
+// server-side). On save → /signup/birthday.
 // The design shows no skip path, so there isn't one.
 
 const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
@@ -20,11 +20,15 @@ const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+// Back button is the small yellow glass caret — no circle
 const backBtn: React.CSSProperties = {
-  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  flex: 'none', width: '44px', height: '44px', marginLeft: '-10px',
+  border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--ink)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const backCaret: React.CSSProperties = {
+  width: '12px', height: '17.4px', display: 'block',
+  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
 }
 const fieldTag: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
@@ -37,10 +41,19 @@ const fieldRow: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
   borderBottom: '1.5px dashed #B4897A',
 }
-const tapeBtn: React.CSSProperties = {
+// Pill button: the photo finish is a border-image 9-slice on the span; the
+// wrapper button stays semantic for the global touch-feel.
+const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const pillIridescentLilac: React.CSSProperties = {
+  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  borderWidth: '0 24px 0 25px',
+  borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 24px 0 25px stretch',
+  textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
 export default function SignupAddressPage() {
@@ -82,7 +95,7 @@ export default function SignupAddressPage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={backBtn}>
-            <QIcon name="chevron-left" size={18} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />
@@ -99,11 +112,10 @@ export default function SignupAddressPage() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
           <div style={{ position: 'relative', marginTop: '38px' }}>
             <div style={{
-              position: 'relative', flex: 'none',
-              filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+              position: 'relative', flex: 'none', margin: '0 -24px',
+              filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
             }}>
-              <div aria-hidden="true" className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px' }} />
-              <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '20px 40px 22px' }}>
                 <h1 style={{
                   margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
                   fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em',
@@ -182,9 +194,13 @@ export default function SignupAddressPage() {
             </div>
           </div>
 
-          <div style={{ height: '18px', flex: 'none' }} />
+          <div style={{ height: '34px', flex: 'none' }} />
           <div style={{ padding: '0 18px' }}>
-            <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', boxShadow: '5px 5px 0 #495F68' }}>
+            {/* shadow box: white, rounded, soft shadow, no outline (v2) */}
+            <div style={{
+              position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', borderRadius: '16px',
+              boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+            }}>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
                   <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -198,11 +214,8 @@ export default function SignupAddressPage() {
           </div>
 
           <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', justifyContent: 'center' }}>
-            <button type="submit" disabled={saving} style={{ ...tapeBtn, cursor: saving ? 'not-allowed' : 'pointer' }}>
-              <span className="tn-tape" style={{
-                height: '56px', padding: '0 26px', fontSize: '15px',
-                backgroundColor: saving ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
-              }}>
+            <button type="submit" disabled={saving} style={{ ...pillBtn, cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.7 : 1 }}>
+              <span className="tn-pill" style={pillIridescentLilac}>
                 {saving ? 'VERIFYING…' : 'VERIFY ADDRESS'}
               </span>
             </button>

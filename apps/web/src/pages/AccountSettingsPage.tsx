@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import { waxLetterSrc, WAX_CENTER_X, WAX_CENTER_Y, WAX_WIDTH } from '../lib/wax'
 
-// Account ("Deets") — Torn Paper redesign (screens/account.html +
-// delete-account.html). Everything lives on one torn sheet: the title scrap,
-// your wax-heart postmark, and the four fields with dashed rules.
+// Account ("Deets"), Torn Paper v2 (Dec 1 package, screens/account.html +
+// delete-account.html). The title scrap sits in the header beside the yellow
+// caret; one full-bleed torn sheet holds your wax-heart postmark and the four
+// fields with dashed rules. SAVE CHANGES is the iridescent blue pill.
 // Every field is editable; username/email clashes come back as a 409 with a
 // friendly message. Delete account is required by Apple, it asks the person
 // to type DELETE before anything happens.
@@ -87,29 +88,28 @@ export default function AccountSettingsPage() {
     <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
       <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1 }}>
 
-        {/* Header: back circle */}
-        <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
+        {/* Header: yellow glass caret, title inline with it */}
+        <div style={{ minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back to Settings" style={{
-            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-            border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
+            cursor: 'pointer', color: '#4A2424', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
           </button>
-          <div style={{ display: 'flex', justifyContent: 'center' }} />
-          <div style={{ minWidth: '44px' }} />
-        </div>
-        <div style={{ height: '4px', flex: 'none' }} />
-
-        {/* The one torn sheet: title, your postmark, the fields */}
-        <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-          <div aria-hidden="true" className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px' }} />
-          <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
-            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
+            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
               <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Deets</span>
             </h1>
-            <div style={{ height: '6px', flex: 'none' }} />
+          </div>
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
+        </div>
+        <div style={{ height: '4px', flex: 'none' }} />
+        <div style={{ height: '34px', flex: 'none' }} />
+
+        {/* The one torn sheet, full bleed: your postmark, the fields */}
+        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+          <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
 
             {/* Your postmark: the wax heart with your own initial, sitting straight */}
             <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -153,7 +153,7 @@ export default function AccountSettingsPage() {
           </div>
         </div>
 
-        {/* Bottom: status + save tape + delete link */}
+        {/* Bottom: status + save pill + delete link */}
         <div style={{ marginTop: 'auto', paddingTop: '26px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
           {error && (
             <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--error)' }}>{error}</p>
@@ -174,7 +174,12 @@ export default function AccountSettingsPage() {
               filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
             }}
           >
-            <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px', fontFamily: 'var(--font-body)' }}>
+            <span className="tn-pill" style={{
+              height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+              fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 25px 0 33px',
+              borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 25px 0 33px stretch',
+            }}>
               {saving ? 'SAVING…' : 'SAVE CHANGES'}
             </span>
           </button>
@@ -182,7 +187,7 @@ export default function AccountSettingsPage() {
             minHeight: '44px', border: 0, background: 'transparent', cursor: 'pointer',
             display: 'flex', alignItems: 'center', fontFamily: 'var(--font-body)',
             fontSize: '14px', fontWeight: 700, color: '#4A2424',
-            textTransform: 'none', letterSpacing: 0,
+            textTransform: 'none', letterSpacing: 0, textDecoration: 'underline',
           }}>
             Delete account
           </button>
@@ -217,25 +222,35 @@ export default function AccountSettingsPage() {
               {deleteError && (
                 <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', textAlign: 'center', fontWeight: 700, color: 'var(--error)' }}>{deleteError}</p>
               )}
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
                 <button onClick={() => setConfirmingDelete(false)} disabled={deleting} style={{
-                  flex: 1, border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
-                  display: 'flex', minHeight: '44px',
+                  border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
+                  display: 'flex', justifyContent: 'center', minHeight: '44px',
                   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
                 }}>
-                  <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>NEVER MIND</span>
+                  <span className="tn-pill" style={{
+                    height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+                    fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px 0 29px',
+                    borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 24px 0 29px stretch',
+                  }}>NEVER MIND</span>
                 </button>
                 <button
                   onClick={deleteAccount}
                   disabled={deleting || !canDelete}
                   style={{
-                    flex: 1, border: 0, background: 'transparent', padding: 0,
+                    border: 0, background: 'transparent', padding: 0,
                     cursor: deleting || !canDelete ? 'default' : 'pointer',
-                    display: 'flex', minHeight: '44px', opacity: deleting || !canDelete ? 0.5 : 1,
+                    display: 'flex', justifyContent: 'center', minHeight: '44px', opacity: deleting || !canDelete ? 0.5 : 1,
                     filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
                   }}
                 >
-                  <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '13px', flex: 1, color: '#4A2424', fontFamily: 'var(--font-body)' }}>
+                  <span className="tn-pill" style={{
+                    height: '56px', padding: '0 10px', fontSize: '13px', color: '#4A2424', flexShrink: 0,
+                    fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 25px 0 33px',
+                    borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 25px 0 33px stretch',
+                  }}>
                     {deleting ? 'DELETING…' : 'DELETE IT'}
                   </span>
                 </button>

@@ -15,13 +15,41 @@ import QRCodeSheet from '../components/QRCodeSheet'
 import { PENDING_SCAN_KEY } from './CardScanPage'
 import QIcon from '../components/QIcon'
 
-// Home tab, restyled to the Torn Paper design (QuteNote-TornPaper, home.html):
-// search pill up top, the Hi card with the status row stitched in, polaroid
-// offer cards held by tape, the GET SET torn sheet, and the flat quiet box.
+// Home tab, restyled to the Torn Paper DECEMBER 1 design (QuteNote-TornPaper,
+// home.html): search pill up top, the Hi card with the status row stitched in,
+// polaroid offer cards held by tape with PILL buttons in the five finishes
+// (buttons are only as wide as their text now, never full width), the GET SET
+// torn sheet, and the quiet box as a floating shadow box.
 
 // The two tape colors the polaroids alternate between (straight, never tilted)
 const TAPE_YELLOW = 'rgba(238,252,78,.93)'
 const TAPE_CREAM = 'rgba(251,247,239,.95)'
+
+// The five pill finishes (December 1): each glossy button PNG is a 9-slice
+// with its own cap widths. Slice values copied EXACTLY from the package's
+// inline styles; border widths are per-height, also straight from the HTML.
+// "Send a card" is ALWAYS the neon yellow pill.
+export const PILL_ART = {
+  yellow: { img: '/tn/button-neon-yellow.png', slice: '0 70 0 88' },
+  glassLilac: { img: '/tn/button-glass-lilac.png', slice: '0 69 0 84' },
+  glassBlue: { img: '/tn/button-glass-blue.png', slice: '0 82 0 83' },
+  iridBlue: { img: '/tn/button-iridescent-blue.png', slice: '0 74 0 96' },
+  iridLilac: { img: '/tn/button-iridescent-lilac.png', slice: '0 69 0 74' },
+} as const
+export type PillFinish = keyof typeof PILL_ART
+
+// right/left cap widths — the order matches CSS border-width shorthand
+// (0 right 0 left), exactly as the package writes it
+export function pillStyle(finish: PillFinish, height: number, right: number, left: number, fontSize: number): React.CSSProperties {
+  const { img, slice } = PILL_ART[finish]
+  return {
+    height: `${height}px`, padding: '0 10px', fontSize: `${fontSize}px`, flexShrink: 0,
+    borderStyle: 'solid', borderColor: 'transparent',
+    borderWidth: `0 ${right}px 0 ${left}px`,
+    borderImage: `url(${img}) ${slice} fill / 0 ${right}px 0 ${left}px stretch`,
+    textTransform: 'uppercase', letterSpacing: '.12em', fontFamily: 'var(--font-body)',
+  }
+}
 
 // The floating-paper shadow (Emerald, Dec 1): no outline, square corners, a
 // shadow that starts close and fades out gradually so the card pops off the
@@ -36,22 +64,27 @@ interface OfferCard {
   cake?: boolean
   grad: string
   tape: string
+  /* which glossy pill the CTA wears, with its exact cap widths at 40px tall */
+  finish: PillFinish
+  capR: number
+  capL: number
   title: string
   cta: string
   onClick: (navigate: ReturnType<typeof useNavigate>) => void
 }
-// Copy and gradients come straight from home.html. The handwriting and dates
-// cards aren't in the design package but their features live on (Emerald's
-// standing rule: nothing retires silently), dressed as the same polaroids.
+// Copy, gradients, finishes and cap widths come straight from home.html. The
+// handwriting and dates cards aren't in the design package but their features
+// live on (Emerald's standing rule: nothing retires silently), dressed as the
+// same polaroids in the two finishes the package doesn't use on Home.
 // Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  { key: 'first-card', art: '/tn/hands-card-1.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_YELLOW, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
-  { key: 'invite', art: '/tn/qts-bunnies.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_CREAM, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
-  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
-  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #F7F0E3 100%)', tape: TAPE_CREAM, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_CREAM, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
-  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #F7F0E3 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-card-1.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'invite', art: '/tn/qts-bunnies.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_CREAM, finish: 'glassLilac', capR: 17, capL: 20, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
+  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'iridBlue', capR: 18, capL: 23, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
+  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #F7F0E3 100%)', tape: TAPE_CREAM, finish: 'iridLilac', capR: 17, capL: 18, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
+  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_CREAM, finish: 'glassBlue', capR: 20, capL: 20, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #F7F0E3 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
 function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
@@ -101,7 +134,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
         {OFFER_CARDS.map((c, i) => (
           /* Each card is a white polaroid held by a straight piece of tape;
              the whole card is still the tap target (Emerald, Nov 2), and the
-             tape CTA at the bottom is a real button besides. */
+             glossy pill CTA at the bottom is a real button besides. */
           <div key={c.key} style={{ flex: '0 0 calc(100% - 32px)', boxSizing: 'border-box', scrollSnapAlign: 'start', padding: '14px 0 18px' }}>
             <div className="tn-photo"
               onClick={() => c.onClick(navigate)}
@@ -122,12 +155,13 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
                 {c.title}
               </p>
               {/* stopPropagation: the card is itself a tap target, so without
-                  it the button's tap would fire the card's too (Emerald, Oct 25) */}
+                  it the button's tap would fire the card's too (Emerald, Oct 25).
+                  The CTA is a centered glossy pill, only as wide as its text. */}
               <button onClick={(e) => { e.stopPropagation(); c.onClick(navigate) }} style={{
-                display: 'flex', width: '100%', border: 0, background: 'none', padding: 0,
+                display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
                 cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
               }}>
-                <span className="tn-tape" style={{ height: '40px', padding: '0 14px', backgroundColor: c.tape, fontSize: '12px', flex: 1 }}>{c.cta}</span>
+                <span className="tn-pill" style={pillStyle(c.finish, 40, c.capR, c.capL, 12)}>{c.cta}</span>
               </button>
               {i > 0 && (
                 <button aria-label="Previous card" onClick={(e) => { e.stopPropagation(); scrollToCard(i - 1) }} style={{
@@ -163,9 +197,9 @@ function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
   const total = tasks.length
   if (done >= total) return null
   return (
-    <div style={{ position: 'relative', margin: '14px -28px 0', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-      {/* the white sheet peeking out behind the cream one */}
-      <div aria-hidden className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px 0' }} />
+    // One real torn sheet (December 1): .tn-sheet is the 9-slice of the new
+    // torn-paper-sheet.png and bleeds itself; no underlay behind it any more.
+    <div style={{ position: 'relative', margin: '26px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
       <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '24px 40px 26px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
@@ -403,11 +437,11 @@ export default function HomePage() {
                     setInviting(true)
                     try { await inviteByText() } finally { setInviting(false) }
                   }} style={{
-                    display: 'flex', width: '100%', border: 0, background: 'none', padding: 0,
+                    display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
                     cursor: 'pointer', opacity: inviting ? 0.6 : 1,
                     filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
                   }}>
-                    <span className="tn-tape" style={{ height: '44px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px', flex: 1 }}>INVITE THEM BY TEXT</span>
+                    <span className="tn-pill" style={pillStyle('yellow', 44, 19, 23, 12)}>INVITE THEM BY TEXT</span>
                   </button>
                 </div>
               )}
@@ -434,7 +468,7 @@ export default function HomePage() {
 
         {/* Date nudge — square floating paper like the Hi card (Emerald, Dec 1) */}
         {nudge && (
-          <div style={{ marginTop: '22px', padding: '16px 18px', background: 'var(--white)', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ marginTop: '26px', padding: '16px 18px', background: 'var(--white)', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {/* the countdown pill sits on the right now (Emerald, Nov 2) */}
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
               <img src={/birth/i.test(nudge.label) ? '/tn/cake-3.png' : '/tn/calendar.png'} alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
@@ -458,10 +492,12 @@ export default function HomePage() {
               Schedule it now.
             </div>
             <button onClick={() => navigate(`/send?toName=${encodeURIComponent(nudge.connectionName.split(' ')[0])}`)} style={{
-              display: 'flex', width: '100%', border: 0, background: 'none', padding: 0,
+              display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
               cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
             }}>
-              <span className="tn-tape" style={{ height: '40px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px', flex: 1, gap: '8px' }}>
+              {/* writing to someone starts a send, so it wears the neon
+                  yellow pill like every send button (December 1) */}
+              <span className="tn-pill" style={{ ...pillStyle('yellow', 40, 17, 21, 12), gap: '8px' }}>
                 Write to {nudge.connectionName.split(' ')[0]}
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
               </span>
@@ -482,22 +518,25 @@ export default function HomePage() {
         )}
 
         {/* From your QTs */}
-        <h2 style={{ margin: '30px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>From your QTs</h2>
+        {/* more breathing room between sections (December 1) */}
+        <h2 style={{ margin: '34px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>From your QTs</h2>
 
         {feed.length === 0 && (
-          /* The flat quiet box: white paper, oxblood frame, the slate shadow
-             block behind it, everything centered (home.html). */
-          <div className="tn-flat" style={{ position: 'relative', padding: '20px 20px 22px', boxShadow: '5px 5px 0 var(--tn-slate)' }}>
+          /* The quiet box (December 1): plain white paper floating on the soft
+             shadow — the oxblood frame and slate block are gone — with the
+             SYNC CONTACTS pill in clear lilac glass (home.html). */
+          <div style={{ position: 'relative', padding: '20px 20px 22px', background: 'var(--card)', boxShadow: 'var(--float-shadow)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
               <img src="/tn/mailbox-2.png" alt="" style={{ width: '70px', height: '70px', objectFit: 'contain', flex: 'none' }} />
               <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, maxWidth: '280px', color: 'var(--ink)' }}>
                 It’s quiet in here. Add friends to see birthdays, news and sends.
               </p>
               <button onClick={() => navigate('/connections?sync=1')} style={{
-                alignSelf: 'center', height: '48px', padding: '0 28px', border: '1.5px solid var(--outline)',
-                borderRadius: '24px', background: 'var(--card)', color: 'var(--ink)', cursor: 'pointer',
-                fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.18em', boxSizing: 'border-box',
-              }}>SYNC CONTACTS</button>
+                alignSelf: 'center', display: 'flex', border: 0, background: 'none', padding: 0,
+                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+              }}>
+                <span className="tn-pill" style={pillStyle('glassLilac', 48, 20, 25, 13)}>SYNC CONTACTS</span>
+              </button>
             </div>
           </div>
         )}

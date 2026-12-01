@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import AddressAutocomplete from '../components/AddressAutocomplete'
 
-// Your address ("Where you at?") — Torn Paper redesign
+// Your address ("Where you at?") — Torn Paper v2, Dec 1 package
 // (screens/address-settings.html). The adobe house hangs over the top of the
-// one torn sheet; fields sit on dashed rules inside it; the privacy note is a
-// flat slate-shadowed box; SAVE ADDRESS is a yellow tape. Serves both
+// one torn sheet, which now bleeds off both sides; fields sit on dashed rules
+// inside it; the privacy note is a rounded white shadow box; SAVE ADDRESS is
+// the clear lilac glass pill; back is the yellow glass caret. Serves both
 // /address and /settings/address. Save goes through the existing Lob AVS
 // verification on POST /address.
 
@@ -96,31 +97,29 @@ export default function AddressPage() {
     <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
       <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1, position: 'relative' }}>
 
-        {/* Header: back circle; the adobe house hangs centered over the sheet */}
+        {/* Header: yellow glass caret; the adobe house hangs centered over the sheet */}
         <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
-            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-            border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
+            cursor: 'pointer', color: '#4A2424', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }} />
           <div style={{ minWidth: '44px' }} />
         </div>
-        <img className="tn-obj" src="/tn/house-adobe.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '81px', transform: 'translate(-50%, -50%)', width: '140px', height: 'auto' }} />
+        <img className="tn-obj" src="/tn/house-adobe.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '74px', transform: 'translate(-50%, -50%)', width: '140px', height: 'auto' }} />
 
         {loading ? (
           <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: '#8C6A60', fontSize: '14px', padding: '60px 0' }}>Loading...</p>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
 
-            {/* The one torn sheet: title + fields */}
+            {/* The one torn sheet, full bleed: title + fields */}
             <div style={{ position: 'relative', marginTop: '38px' }}>
-              <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-                <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
-                <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+                <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 40px 22px' }}>
                   <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
                     Where you <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>at</span>?
                   </h1>
@@ -219,7 +218,12 @@ export default function AddressPage() {
                       opacity: saving ? 0.6 : 1,
                       filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
                     }}>
-                      <span className="tn-tape" style={{ height: '40px', padding: '0 16px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '12px', fontFamily: 'var(--font-body)' }}>USE THIS INSTEAD</span>
+                      <span className="tn-pill" style={{
+                        height: '40px', padding: '0 10px', fontSize: '12px', flexShrink: 0,
+                        fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+                        borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 17px 0 21px',
+                        borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 17px 0 21px stretch',
+                      }}>USE THIS INSTEAD</span>
                     </button>
                   </div>
                 )}
@@ -234,11 +238,11 @@ export default function AddressPage() {
               </p>
             )}
 
-            <div style={{ height: '18px', flex: 'none' }} />
+            <div style={{ height: '34px', flex: 'none' }} />
 
-            {/* Privacy note: flat box, slate shadow, dusty-rose lock */}
+            {/* Privacy note: rounded white shadow box, dusty-rose lock */}
             <div style={{ padding: '0 14px' }}>
-              <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', boxShadow: '5px 5px 0 #495F68' }}>
+              <div style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', borderRadius: '16px', boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)' }}>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
                   <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>
@@ -260,7 +264,12 @@ export default function AddressPage() {
                   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
                 }}
               >
-                <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px', fontFamily: 'var(--font-body)' }}>
+                <span className="tn-pill" style={{
+                  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+                  fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+                  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px 0 29px',
+                  borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 24px 0 29px stretch',
+                }}>
                   {saving ? 'SAVING…' : 'SAVE ADDRESS'}
                 </span>
               </button>

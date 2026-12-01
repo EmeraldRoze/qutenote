@@ -8,10 +8,13 @@ import { inviteByText } from '../lib/inviteText'
 import { contactsAvailable, readContacts, matchContactsToMembers, type MatchedMember } from '../lib/contacts'
 import CountBadge from '../components/CountBadge'
 
-// QTs tab, restyled to the Torn Paper design (QuteNote-TornPaper, q-ts.html):
-// "Your QTs" headline with the yellow scrap, the invite box, the floating
-// search pill, then everyone on one flat white sheet over a slate shadow,
-// sorted by whose birthday is next, with tape chips counting down.
+// QTs tab, restyled to the Torn Paper DECEMBER 1 design (QuteNote-TornPaper,
+// q-ts.html): "Your QTs" headline with the yellow scrap, the invite box on a
+// GLASS BLOCK (glass-block.png 9-slice) with the yellow INVITE tape, the
+// floating search pill, then everyone in a solid MANILA folder (the folder
+// tabs the design keeps for Sent/Received everywhere: #F0E5DB in front,
+// #E2D2C0 behind — slate folders are out), sorted by whose birthday is next,
+// with tape chips counting down.
 // On the native app it can also sync the address book to find people already
 // on QuteNote (opened with ?sync=1, or via the Sync contacts button).
 
@@ -191,13 +194,15 @@ export default function ConnectionsPage() {
     return <img src={HEARTS[i % HEARTS.length]} alt="" style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain', flexShrink: 0 }} />
   }
 
+  // December 1: small secondary actions wear the dotted outline pill (white
+  // with a dashed rose outline — no solid rose outlines anywhere).
   const addButton = (id: string) => (
     <button
       disabled={requested.has(id)}
       onClick={() => sendRequest(id)}
       style={{
         height: '34px', padding: '0 12px', borderRadius: '999px', cursor: 'pointer', flexShrink: 0,
-        border: '1.5px solid var(--outline)', background: requested.has(id) ? 'var(--selected-fill)' : 'var(--card)',
+        border: '1.5px dashed var(--outline)', background: requested.has(id) ? 'var(--selected-fill)' : 'var(--card)',
         color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em',
       }}
     >
@@ -205,13 +210,13 @@ export default function ConnectionsPage() {
     </button>
   )
 
-  // Everything under the tabs lives on one flat white sheet with the slate
-  // shadow block behind it (q-ts.html); the active tab is cut from the same
-  // piece of paper — that's what makes it read as a folder (Emerald, Oct 27).
+  // Everything under the tabs lives in the manila folder (December 1: folders
+  // are solid manila #F0E5DB in front, #E2D2C0 behind — no outline, no slate
+  // shadow block); the open tab is cut from the same manila, which is what
+  // makes it read as a folder (Emerald, Oct 27).
   const sheet: React.CSSProperties = {
-    background: 'var(--card)', border: '1.5px solid var(--ink)',
-    borderRadius: '0 2px 2px 2px', padding: '14px 20px 8px', position: 'relative',
-    boxShadow: '5px 5px 0 var(--tn-slate)',
+    background: '#F0E5DB', border: 0,
+    borderRadius: '0 12px 12px 12px', padding: '14px 20px 8px', position: 'relative',
   }
   // the lists sit ON the sheet, so they bring no box of their own
   // Native only, and only until they've synced once.
@@ -239,15 +244,20 @@ export default function ConnectionsPage() {
           Your <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>QTs</span>
         </h1>
 
-        {/* The invite box: white paper floating on the soft shadow (Emerald,
-            Dec 1: no outline, square corners), the INVITE tape. Until contacts
-            are synced once (native only), SYNC CONTACTS sits beside INVITE —
-            side by side, never stacked. */}
-        <div style={{ marginTop: '20px', padding: '16px 18px', background: 'var(--white)', boxShadow: 'var(--float-shadow)' }}>
+        {/* The invite box on a glass block (q-ts.html's exact 9-slice recipe):
+            the bold line, the yellow INVITE tape, and the design's own 10px of
+            air underneath. Until contacts are synced once (native only),
+            SYNC CONTACTS sits beside INVITE — side by side, never stacked. */}
+        <div style={{
+          marginTop: '22px', padding: 0,
+          borderStyle: 'solid', borderWidth: '22px',
+          borderImage: 'url(/tn/glass-block.png) 44 fill / 22px stretch',
+          filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.12))',
+        }}>
           {needsSync ? (
             <>
               <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                Invite a friend. You both get a free card.
+                Invite friends. You both get free cards.
               </p>
               <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
                 <button
@@ -261,33 +271,43 @@ export default function ConnectionsPage() {
                   disabled={syncState === 'syncing'}
                   aria-label="Sync your contacts"
                   style={{
-                    flex: 1, height: '44px', padding: '0 10px', border: '1.5px solid var(--outline)', borderRadius: '22px',
-                    background: 'var(--card)', color: 'var(--ink)', cursor: 'pointer',
-                    fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em',
+                    flex: 1, display: 'flex', justifyContent: 'center', border: 0, background: 'none', padding: 0,
+                    cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
                     opacity: syncState === 'syncing' ? 0.6 : 1,
                   }}
                 >
-                  {syncState === 'syncing' ? 'CHECKING…' : 'SYNC CONTACTS'}
+                  {/* clear lilac glass, like Home's SYNC CONTACTS pill */}
+                  <span className="tn-pill" style={{
+                    height: '44px', padding: '0 10px', fontSize: '12px', flexShrink: 0,
+                    borderStyle: 'solid', borderColor: 'transparent',
+                    borderWidth: '0 18px 0 22px',
+                    borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 18px 0 22px stretch',
+                    textTransform: 'uppercase', letterSpacing: '.12em', fontFamily: 'var(--font-body)',
+                  }}>{syncState === 'syncing' ? 'CHECKING…' : 'SYNC CONTACTS'}</span>
                 </button>
               </div>
+              <div style={{ height: '10px' }} />
             </>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)', width: '160px' }}>
-                Invite a friend. You both get a free card.
-              </p>
-              <button
-                onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
-                style={{ display: 'flex', flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))' }}
-              >
-                <span className="tn-tape" style={{ height: '44px', padding: '0 26px', backgroundColor: TAPE_YELLOW, fontSize: '13px' }}>INVITE</span>
-              </button>
-            </div>
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)', width: '171px' }}>
+                  Invite friends. You both get free cards.
+                </p>
+                <button
+                  onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
+                  style={{ display: 'flex', flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))' }}
+                >
+                  <span className="tn-tape" style={{ height: '44px', padding: '0 26px', backgroundColor: TAPE_YELLOW, fontSize: '13px' }}>INVITE</span>
+                </button>
+              </div>
+              <div style={{ height: '10px' }} />
+            </>
           )}
         </div>
 
-        {/* Search: the floating white pill */}
-        <label style={{ marginTop: '18px', height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
+        {/* Search: the floating white pill (more breathing room, December 1) */}
+        <label style={{ marginTop: '30px', height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input
             value={query}
@@ -298,27 +318,31 @@ export default function ConnectionsPage() {
           />
         </label>
 
-        {/* Paper tabs: the active one is part of the sheet below it, like a
-            file folder (Emerald's pick, Oct 27) */}
-        <div style={{ display: 'flex', gap: '6px', marginTop: '18px', marginBottom: '-1.5px', position: 'relative', zIndex: 1 }}>
+        {/* Folder tabs, solid manila (December 1 — the exact recipe the
+            package draws on every folder): the open one is tall #F0E5DB and
+            becomes the folder body; the sleeping one is shorter #E2D2C0
+            peeking from behind. The tabs feature stays (Emerald's pick,
+            Oct 27), dressed as the design's folders. */}
+        <div role="tablist" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '30px', position: 'relative', zIndex: 1 }}>
           {([['qts', 'YOUR QTS'], ['requests', 'REQUESTS']] as const).map(([key, text]) => {
             const on = tab === key
             return (
               <button
                 key={key}
+                role="tab"
+                aria-selected={on}
                 onClick={() => setTab(key)}
                 style={{
-                  border: on ? '1.5px solid var(--ink)' : '1.5px solid var(--outline)',
-                  borderBottomColor: on ? 'var(--card)' : 'var(--outline)',
-                  background: on ? 'var(--card)' : 'var(--selected-fill)',
-                  borderRadius: '2px 2px 0 0', padding: '9px 16px', cursor: 'pointer',
-                  fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700,
-                  letterSpacing: '0.06em', textIndent: '0.06em', color: 'var(--ink)',
+                  border: 0, cursor: 'pointer',
+                  fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
+                  letterSpacing: '.16em', color: on ? 'var(--ink)' : '#6E4B44',
+                  padding: '0 16px', minWidth: '44px', height: on ? '44px' : '38px',
+                  borderRadius: '9px 9px 0 0',
+                  backgroundColor: on ? '#F0E5DB' : '#E2D2C0',
                   position: 'relative', overflow: 'visible',
                 }}
               >
-                {/* the label dims when the tab is asleep, the badge never does */}
-                <span style={{ opacity: on ? 1 : 0.75 }}>{text}</span>
+                {text}
                 {/* the count stays until she accepts or clears it (Emerald, Oct 29) */}
                 {key === 'requests' && (
                   <CountBadge count={pendingRequests.length} label="requests waiting" style={{ top: '-8px', right: '-7px', opacity: 1 }} />
@@ -402,7 +426,7 @@ export default function ConnectionsPage() {
                     <button data-crumb="accept a QT request" onClick={() => acceptRequest(r.requestId)} style={{ display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
                       <span className="tn-tape" style={{ height: '34px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px' }}>Yes</span>
                     </button>
-                    <button data-crumb="decline a QT request" onClick={() => declineRequest(r.requestId)} style={{ height: '34px', padding: '0 10px', borderRadius: '999px', border: '1.5px solid var(--outline)', background: 'var(--card)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em', cursor: 'pointer', flexShrink: 0 }}>No</button>
+                    <button data-crumb="decline a QT request" onClick={() => declineRequest(r.requestId)} style={{ height: '34px', padding: '0 10px', borderRadius: '999px', border: '1.5px dashed var(--outline)', background: 'var(--card)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em', cursor: 'pointer', flexShrink: 0 }}>No</button>
                   </div>
                 ))}
               </div>

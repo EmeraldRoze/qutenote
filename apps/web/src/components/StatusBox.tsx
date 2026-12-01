@@ -130,7 +130,9 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
             }}
           />
         </label>
-        {/* bye-bye pen (Emerald, Oct 28): the word posts it, and so does Enter */}
+        {/* bye-bye pen (Emerald, Oct 28): the word posts it, and so does Enter.
+            December 1: buttons are glossy pills now, so POST wears a small
+            neon yellow one (text-width, like every pill). */}
         <button
           onClick={save}
           disabled={!text.trim() || saving}
@@ -141,12 +143,20 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
             filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))',
           }}
         >
-          <span className="tn-tape" style={{ height: '30px', padding: '0 12px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>POST</span>
+          <span className="tn-pill" style={{
+            height: '32px', padding: '0 10px', fontSize: '11px', flexShrink: 0,
+            borderStyle: 'solid', borderColor: 'transparent',
+            borderWidth: '0 14px 0 17px',
+            borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 14px 0 17px stretch',
+            textTransform: 'uppercase', letterSpacing: '.12em', fontFamily: 'var(--font-body)',
+          }}>POST</span>
         </button>
       </div>
       {/* The popup picker — only when the cloud is tapped. White paper box
           floating on the soft shadow (Emerald, Dec 1: no outline, no rounding);
-          the chosen one sits on a neon yellow scrap. */}
+          the chosen one sits on a neon yellow scrap, like a highlighted word
+          (emoji-sheet.html keeps the brand-kit art for every pick that has no
+          3D object yet; the thought bubble wears the 3D cloud). */}
       {pickerOpen && (
         <div style={{
           position: 'absolute', left: 0, right: 0, top: 'calc(100% + 12px)', zIndex: 40,
@@ -155,13 +165,16 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
           display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center',
         }}>
           {STATUS_EMOJI.map((e) => (
-            <button key={e} onClick={() => { setEmoji(e); setPickerOpen(false) }} aria-label={`Status emoji ${e}`} style={{
-              width: '44px', height: '44px', cursor: 'pointer',
-              background: emoji === e ? 'var(--btn)' : 'transparent',
-              border: emoji === e ? '1.5px solid var(--outline)' : '1.5px solid transparent',
-              borderRadius: 0, /* everything sits perfectly straight and square */
-              display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
-            }}>
+            <button key={e} onClick={() => { setEmoji(e); setPickerOpen(false) }} aria-label={`Status emoji ${e}`}
+              className={emoji === e ? 'tn-scrap' : undefined}
+              style={{
+                width: '44px', height: '44px', cursor: 'pointer',
+                background: emoji === e ? 'var(--btn)' : 'transparent',
+                border: 0, padding: 0,
+                borderRadius: 0, /* everything sits perfectly straight and square */
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                margin: 0, /* .tn-scrap brings its own margin; a grid of squares shouldn't */
+              }}>
               <StatusArt name={e} size={28} />
             </button>
           ))}

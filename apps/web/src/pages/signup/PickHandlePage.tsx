@@ -3,33 +3,46 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import { setSetupNext } from '../../lib/postAuthRoute'
-import QIcon from '../../components/QIcon'
 
-// Pick your handle — Torn Paper redesign (Nov 30 2026, screens/handle.html).
+// Pick your handle — Torn Paper v2 (Dec 1 2026, screens/handle.html).
 // Shown only after Apple or Google just created a NEW account (they don't
 // give us a username). Pre-fills the auto-generated handle, checks
 // availability live (tape chip says AVAILABLE or TAKEN), and offers free
-// alternatives as tappable tape chips. CONTINUE tape at the bottom.
+// alternatives as tappable tape chips (the chips stay tape in the design).
+// CONTINUE is the iridescent blue pill at the bottom.
 
 const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+// Back button is the small yellow glass caret — no circle
 const backBtn: React.CSSProperties = {
-  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  flex: 'none', width: '44px', height: '44px', marginLeft: '-10px',
+  border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--ink)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const backCaret: React.CSSProperties = {
+  width: '12px', height: '17.4px', display: 'block',
+  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
 }
 const chipBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
   display: 'flex', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
 }
-const tapeBtn: React.CSSProperties = {
+// Pill button: the photo finish is a border-image 9-slice on the span; the
+// wrapper button stays semantic for the global touch-feel.
+const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const pillIridescentBlue: React.CSSProperties = {
+  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  borderWidth: '0 25px 0 33px',
+  borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 25px 0 33px stretch',
+  textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
 export default function PickHandlePage() {
@@ -93,7 +106,7 @@ export default function PickHandlePage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={backBtn}>
-            <QIcon name="chevron-left" size={18} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />
@@ -109,11 +122,10 @@ export default function PickHandlePage() {
 
         <div style={{ position: 'relative', marginTop: '38px' }}>
           <div style={{
-            position: 'relative', flex: 'none',
-            filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+            position: 'relative', flex: 'none', margin: '0 -24px',
+            filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
           }}>
-            <div aria-hidden="true" className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px' }} />
-            <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+            <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
               <h1 style={{
                 margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
                 fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em',
@@ -195,15 +207,12 @@ export default function PickHandlePage() {
             onClick={save}
             disabled={saving || status === 'taken' || invalid}
             style={{
-              ...tapeBtn,
+              ...pillBtn,
               cursor: saving ? 'not-allowed' : 'pointer',
-              opacity: status === 'taken' || invalid ? 0.5 : 1,
+              opacity: saving ? 0.7 : status === 'taken' || invalid ? 0.5 : 1,
             }}
           >
-            <span className="tn-tape" style={{
-              height: '56px', padding: '0 26px', fontSize: '15px',
-              backgroundColor: saving ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
-            }}>
+            <span className="tn-pill" style={pillIridescentBlue}>
               {saving ? 'SAVING…' : 'CONTINUE'}
             </span>
           </button>

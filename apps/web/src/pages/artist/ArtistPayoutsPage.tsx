@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { trackFunnel } from '../../lib/analytics'
-import QIcon from '../../components/QIcon'
 
-// Step 3 of 3: get paid with PayPal. Torn Paper round (Nov 30 2026):
+// Step 3 of 3: get paid with PayPal. Torn Paper round, December 1 revision:
 // structure, spacing and copy come from
-// QuteNote-TornPaper/screens/artist-payout.html.
+// QuteNote-TornPaper/screens/artist-payout.html (yellow caret, full-bleed
+// sheet, clear blue glass pill).
 // Emerald, Oct 26: no PayPal API yet — we keep the address and she pays by
 // hand, so this screen only has to collect an email it can trust.
 
 const col: React.CSSProperties = {
-  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
+  width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px 34px', boxSizing: 'border-box',
 }
-const sheetShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))'
-const tapeShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
+const sheetShadow = 'drop-shadow(0 6px 12px rgba(74,36,36,.10))'
+const pillShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
 const chipShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
 
 export default function ArtistPayoutsPage() {
@@ -47,19 +47,18 @@ export default function ArtistPayoutsPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', paddingBottom: '34px', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
       <div style={{ ...col, flex: 1, display: 'flex', flexDirection: 'column' }}>
         <div style={{
-          boxSizing: 'border-box', paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 14px)',
-          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
+          minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px',
+          display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
-            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)',
-            color: 'var(--ink)', border: 'none', cursor: 'pointer', padding: 0,
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
+            color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <QIcon name="chevron-left" size={20} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
@@ -68,14 +67,13 @@ export default function ArtistPayoutsPage() {
               </span>
             </span>
           </div>
-          <span />
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
 
-        {/* The one torn sheet on this screen: the PayPal email */}
-        <div style={{ position: 'relative', marginTop: '42px' }}>
-          <div style={{ position: 'relative', flex: 'none', filter: sheetShadow }}>
-            <div aria-hidden className="tn-u tn-uc" style={{ position: 'absolute', inset: '-2px' }} />
-            <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+        {/* The one torn sheet on this screen: the PayPal email, full bleed */}
+        <div style={{ position: 'relative', marginTop: '18px' }}>
+          <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: sheetShadow }}>
+            <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
               <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
                 Get paid with <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>PayPal</span>.
               </h1>
@@ -105,27 +103,32 @@ export default function ArtistPayoutsPage() {
         </div>
 
         {error && (
-          <div style={{ background: '#FFFDF8', border: '1.5px solid #9E625F', color: 'var(--ink)', padding: '12px 16px', marginTop: '18px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
+          <div className="tn-flat" style={{ color: 'var(--ink)', padding: '12px 16px', marginTop: '18px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
             {error}
           </div>
         )}
 
-        <div style={{ height: '22px', flex: 'none' }} />
+        <div style={{ height: '34px', flex: 'none' }} />
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <button
             onClick={connect}
             disabled={saving}
             style={{
               border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px',
-              cursor: saving ? 'default' : 'pointer', fontFamily: 'inherit', filter: tapeShadow, opacity: saving ? 0.7 : 1,
+              cursor: saving ? 'default' : 'pointer', fontFamily: 'inherit', filter: pillShadow, opacity: saving ? 0.7 : 1,
             }}
           >
-            <span className="tn-tape" style={{ height: '56px', padding: '0 26px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '15px' }}>
+            <span className="tn-pill" style={{
+              height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px 0 28px',
+              borderImage: 'url(/tn/button-glass-blue.png) 0 82 0 83 fill / 0 28px 0 28px stretch',
+              fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: '.12em',
+            }}>
               {saving ? 'SAVING…' : saved ? 'SAVED' : 'CONNECT PAYPAL'}
             </span>
           </button>
         </div>
-        <div style={{ height: '12px', flex: 'none' }} />
+        <div style={{ height: '24px', flex: 'none' }} />
         <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, textAlign: 'center' }}>
           You can change this anytime in Settings.
         </p>

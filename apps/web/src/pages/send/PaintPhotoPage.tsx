@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api'
 import { uploadPhoto } from '../../lib/uploadPhoto'
 import { trackFeature, trackError, trackScreen } from '../../lib/analytics'
-import QIcon from '../../components/QIcon'
-import { Scrap, Tape, TapeButton, TAPE_CREAM, TAPE_YELLOW } from './SendFlow'
+import { Scrap, Tape, PillButton, BackCaret, TAPE_CREAM, TAPE_YELLOW } from './SendFlow'
 
 // Making your photo into a painting, on its own screen (Emerald, Nov 19:
 // "it is weird that it all happens on this page... it needs to happen on its
-// own screen"). Torn Paper round (Nov 30): the photo hangs in a white paper
-// frame under a strip of tape, the looks are little paper tiles, and the two
-// ways out are tape buttons side by side — RETAKE and WRITE ON IT.
+// own screen"). Torn Paper round (Dec 1 revision): the photo hangs in a
+// white paper frame under a strip of tape, the looks are little paper tiles,
+// and the two ways out are chrome pills side by side — RETAKE (lilac glass)
+// and WRITE ON IT (iridescent blue).
 //
 // Three things she asked for and the reasons they matter:
 //   - a BACK button, because the editing step had no way out;
@@ -215,16 +215,10 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
       paddingTop: 'env(safe-area-inset-top)',
       paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)',
     }}>
-      {/* The way back on the left, the screen's tape label dead center */}
+      {/* The yellow glass caret on the left (no circle), the screen's tape
+          label dead center */}
       <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px', padding: '8px 16px 0' }}>
-        <button onClick={onBack} aria-label="Back" style={{
-          width: '44px', height: '44px', borderRadius: '50%', background: 'var(--light-blush)',
-          border: 'none', cursor: 'pointer', color: 'var(--ink)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', padding: 0,
-          boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
-        }}>
-          <QIcon name="chevron-left" size={18} />
-        </button>
+        <BackCaret onClick={onBack} />
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <Tape bg={TAPE_YELLOW} h={26} fs={11}>YOUR PHOTO</Tape>
         </div>
@@ -233,21 +227,21 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
       <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={swapPhoto} />
 
       {/* Title block, with the camera peeking in from the right */}
-      <div style={{ flex: 'none', position: 'relative', padding: '10px 16px 0', paddingRight: '96px' }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+      <div style={{ flex: 'none', position: 'relative', padding: '10px 16px 0', paddingRight: '104px' }}>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
           Paint your <Scrap>photo</Scrap>.
         </h1>
-        <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+        <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
           Pick a look. We'll print it on the front.
         </p>
-        <img className="tn-obj" src="/tn/camera.png" alt="" style={{ position: 'absolute', width: '72px', height: 'auto', zIndex: 3, right: '16px', top: '-4px' }} />
+        <img className="tn-obj" src="/tn/camera.png" alt="" style={{ position: 'absolute', width: '81px', height: 'auto', zIndex: 3, right: '16px', top: '-10px' }} />
       </div>
 
       {/* The picture hangs in a white paper frame under a strip of tape and
           takes whatever room is left over, no more. */}
       <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 16px 8px' }}>
         <div className="tn-photo" style={{
-          position: 'relative', background: 'var(--card)', padding: '10px 10px 14px', boxSizing: 'border-box',
+          position: 'relative', background: 'var(--card)', padding: '12px 12px 16px', boxSizing: 'border-box',
           maxWidth: '100%', display: 'flex',
         }}>
           <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-46px', width: '92px', height: '22px', backgroundColor: TAPE_CREAM, zIndex: 2 }} />
@@ -327,14 +321,15 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
           })}
         </div>
 
-        {/* The two ways out, side by side on tape */}
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '10px' }}>
-          <TapeButton bg={TAPE_CREAM} h={56} fs={13} grow disabled={swapping} onClick={() => fileRef.current?.click()}>
+        {/* The two ways out, side by side, only as wide as their words:
+            lilac glass to retake, iridescent blue to go write */}
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginTop: '10px' }}>
+          <PillButton chrome="glassLilac" h={56} fs={13} disabled={swapping} onClick={() => fileRef.current?.click()}>
             RETAKE
-          </TapeButton>
-          <TapeButton bg={TAPE_YELLOW} h={56} fs={13} grow disabled={saving || swapping || (busy && !painting)} onClick={next}>
+          </PillButton>
+          <PillButton chrome="iridBlue" h={56} fs={13} disabled={saving || swapping || (busy && !painting)} onClick={next}>
             {saving ? 'SAVING…' : 'WRITE ON IT'}
-          </TapeButton>
+          </PillButton>
         </div>
       </div>
     </div>

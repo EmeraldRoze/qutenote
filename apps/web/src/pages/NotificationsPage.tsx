@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 
-// The bell on your profile: what actually happened, Torn Paper (alerts.html):
-// round cream back button, "What happened" with the word on a yellow scrap,
-// the 3D bell floating at the right, and every note on one torn cream sheet
-// with dashed rosy lines between them. The switches for what you want to
-// hear about live in Settings (Emerald, Oct 29).
+// The bell on your profile: what actually happened, Torn Paper December 1
+// (alerts.html): the back button is the small yellow glass caret (no circle),
+// sitting in line with "What happened" and its yellow scrap; the 3D bell
+// floats at the right, and every note sits on ONE full-bleed torn cream
+// sheet with dashed rosy lines between them. The switches for what you want
+// to hear about live in Settings (Emerald, Oct 29).
 
 interface Note {
   id: string
@@ -66,23 +67,29 @@ export default function NotificationsPage() {
     <div style={{ minHeight: '100vh', paddingBottom: '40px' }}>
       <div style={{ maxWidth: '480px', margin: '0 auto', padding: '14px 20px 0' }}>
 
-        <button onClick={() => navigate(-1)} aria-label="Back" style={{
-          width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)',
-          border: 'none', cursor: 'pointer', color: 'var(--ink)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
-        }}>
-          <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-        </button>
+        {/* The header row from alerts.html: the yellow glass caret (no circle)
+            sitting in line with the title. */}
+        <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={{
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px',
+            background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink)', padding: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+          </button>
+          <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
+            <h1 style={{ margin: 0, textAlign: 'left', fontSize: '26px', fontFamily: 'var(--font-display)', fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+              What <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>happened</span>
+            </h1>
+          </div>
+        </div>
 
-        <div style={{ position: 'relative', paddingRight: '58px', marginTop: '20px' }}>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
-            What <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>happened</span>
-          </h1>
+        <div style={{ position: 'relative', paddingRight: '58px' }}>
           <img className="tn-obj" src="/tn/bell.png" alt="" style={{ position: 'absolute', width: '50px', height: 'auto', right: '4px', top: '-12px', zIndex: 3 }} />
         </div>
 
-        <div style={{ height: '22px' }} />
+        {/* more breathing room before the sheet (December 1) */}
+        <div style={{ height: '34px' }} />
 
         {notes === null ? (
           <p style={{ textAlign: 'center', color: 'var(--ink)', fontSize: '14px', padding: '40px 0', fontFamily: 'var(--font-body)' }}>Loading…</p>
@@ -91,10 +98,10 @@ export default function NotificationsPage() {
             Nothing yet. When a QT accepts you, a card lands, or a birthday is close, it shows up here.
           </p>
         ) : (
-          /* The torn cream sheet, with the white sheet peeking out behind it */
-          <div style={{ position: 'relative', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-            <div aria-hidden className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
-            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '6px 20px 8px' }}>
+          /* ONE real torn cream sheet, full bleed off both sides (December 1);
+             .tn-sheet self-bleeds, no underlay behind it any more */
+          <div style={{ position: 'relative', margin: '0 -28px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '6px 40px 8px' }}>
               {notes.map((n, i) => (
                 <div key={n.id} style={{
                   display: 'flex', gap: '12px', padding: '14px 0',

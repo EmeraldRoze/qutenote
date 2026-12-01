@@ -4,12 +4,12 @@ import { clearSetupNext } from '../../lib/postAuthRoute'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
-import QIcon from '../../components/QIcon'
 
-// Sign-up: birthday — Torn Paper redesign (Nov 30 2026, screens/birthday.html).
-// The cake level with the back button, one torn sheet holding the headline
-// and the scroll wheel (the chosen row sits between two dashed lines), the
-// mailbox reminder card with its slate shadow, SAVE MY BIRTHDAY tape and
+// Sign-up: birthday — Torn Paper v2 (Dec 1 2026, screens/birthday.html).
+// The cake level with the yellow glass caret, one full-bleed torn sheet
+// (real paper photo) holding the headline and the scroll wheel (the chosen
+// row sits between two dashed lines), the mailbox reminder card as a rounded
+// soft-shadow box, SAVE MY BIRTHDAY as the iridescent lilac pill and
 // "Skip for now" at the bottom. Month, day and year on a scroll wheel
 // (plain scroll-snap columns, no external deps). Birthday is OPTIONAL:
 // SAVE MY BIRTHDAY saves via PUT /users/me, and "Skip for now" goes home.
@@ -21,16 +21,29 @@ const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+// Back button is the small yellow glass caret — no circle
 const backBtn: React.CSSProperties = {
-  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  flex: 'none', width: '44px', height: '44px', marginLeft: '-10px',
+  border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--ink)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
 }
-const tapeBtn: React.CSSProperties = {
+const backCaret: React.CSSProperties = {
+  width: '12px', height: '17.4px', display: 'block',
+  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
+}
+// Pill button: the photo finish is a border-image 9-slice on the span; the
+// wrapper button stays semantic for the global touch-feel.
+const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const pillIridescentLilac: React.CSSProperties = {
+  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  borderWidth: '0 24px 0 25px',
+  borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 24px 0 25px stretch',
+  textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -127,7 +140,7 @@ export default function SignupBirthdayPage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={backBtn}>
-            <QIcon name="chevron-left" size={18} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />
@@ -143,11 +156,10 @@ export default function SignupBirthdayPage() {
 
         <div style={{ position: 'relative', marginTop: '38px' }}>
           <div style={{
-            position: 'relative', flex: 'none',
-            filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+            position: 'relative', flex: 'none', margin: '0 -24px',
+            filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
           }}>
-            <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
-            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+            <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 40px 22px' }}>
               <h1 style={{
                 margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
                 fontSize: '27px', lineHeight: 1.2, letterSpacing: '-0.01em',
@@ -174,9 +186,13 @@ export default function SignupBirthdayPage() {
           </div>
         </div>
 
-        <div style={{ height: '20px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
         <div style={{ padding: '0 10px' }}>
-          <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', boxShadow: '5px 5px 0 #495F68' }}>
+          {/* shadow box: white, rounded, soft shadow, no outline (v2) */}
+          <div style={{
+            position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', borderRadius: '16px',
+            boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+          }}>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
               <img src="/tn/mailbox-2.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
               {/* the two sentences each get their own line, so the second "A"
@@ -198,11 +214,8 @@ export default function SignupBirthdayPage() {
         )}
 
         <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-          <button onClick={save} disabled={saving} style={{ ...tapeBtn, cursor: saving ? 'not-allowed' : 'pointer' }}>
-            <span className="tn-tape" style={{
-              height: '56px', padding: '0 26px', fontSize: '15px',
-              backgroundColor: saving ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
-            }}>
+          <button onClick={save} disabled={saving} style={{ ...pillBtn, cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.7 : 1 }}>
+            <span className="tn-pill" style={pillIridescentLilac}>
               {saving ? 'SAVING…' : 'SAVE MY BIRTHDAY'}
             </span>
           </button>

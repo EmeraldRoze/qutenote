@@ -2,12 +2,14 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 // Privacy, Terms, Support and Accessibility, in QuteNote's own voice on
-// QuteNote's own paper. Torn Paper round (Nov 30 2026): structure, spacing
-// and copy come from QuteNote-TornPaper/screens/policy.html, terms.html,
-// support.html and accessibility.html. Google's OAuth verification needs
-// these reachable without logging in, and Apple asks for the support URL at
-// submission, so the full text stays even where the design sheet only drew
-// the top of the page.
+// QuteNote's own paper. Torn Paper round, December 1 revision: structure,
+// spacing and copy come from QuteNote-TornPaper/screens/policy.html,
+// terms.html, support.html and accessibility.html (yellow caret back button
+// with the title in line with it, kicker tape below the header). The package's
+// privacy.html is a privacy SETTINGS screen, not this page. Google's OAuth
+// verification needs these reachable without logging in, and Apple asks for
+// the support URL at submission, so the full text stays even where the design
+// sheet only drew the top of the page.
 
 const INK = 'var(--ink)'
 const mono = 'var(--font-body)'
@@ -22,11 +24,11 @@ const wrap: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', alignItems: 'stretch',
 }
 const h1: React.CSSProperties = {
-  margin: 0, fontFamily: display, fontWeight: 300, letterSpacing: '-0.01em',
-  color: INK, fontSize: 'clamp(28px, 8.7vw, 40px)', lineHeight: 1.2,
+  margin: 0, textAlign: 'left', fontFamily: display, fontWeight: 300, letterSpacing: '-0.01em',
+  color: INK, fontSize: '26px', lineHeight: 1.2,
 }
 const h2: React.CSSProperties = {
-  margin: '28px 0 10px', fontFamily: display, fontWeight: 300,
+  margin: '40px 0 22px', fontFamily: display, fontWeight: 300,
   color: INK, fontSize: '22px', lineHeight: 1.25,
 }
 const p: React.CSSProperties = {
@@ -52,25 +54,30 @@ function Shell({ kicker, title, intro, children }: { kicker: string; title: stri
   return (
     <div style={{ minHeight: '100vh', color: INK, fontFamily: mono }}>
       <div style={wrap}>
-        <div style={{ paddingTop: 'max(calc(40px - env(safe-area-inset-top)), 24px)', marginBottom: '26px' }}>
+        {/* Header: yellow caret, title in line with it */}
+        <div style={{
+          minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none',
+          display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px',
+        }}>
           <Link to="/" aria-label="Back to QuteNote" style={{
-            width: '44px', height: '44px', borderRadius: '50%', background: 'var(--cream)', color: INK,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', color: INK,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none',
           }}>
-            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
           </Link>
+          <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
+            <h1 style={h1}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{title}</span></h1>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
         <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
           <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
             {kicker}
           </span>
         </span>
-        <div style={{ height: '10px', flex: 'none' }} />
-        <h1 style={h1}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{title}</span></h1>
-        <div style={{ height: '6px', flex: 'none' }} />
+        <div style={{ height: '28px', flex: 'none' }} />
         <p style={{ margin: 0, fontFamily: mono, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink-mid)' }}>Last updated {UPDATED}</p>
-        <div style={{ height: '18px', flex: 'none' }} />
+        <div style={{ height: '30px', flex: 'none' }} />
         <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px', backgroundColor: '#FBF7EF', boxShadow: '5px 5px 0 #495F68' }}>
           <p style={{ ...p, margin: 0 }}>{intro}</p>
         </div>

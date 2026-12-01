@@ -7,10 +7,12 @@ import { remindersEnabled, lastReminderFailure, type ReminderResult } from '../l
 import { isNativeApp } from '../lib/native'
 import { fetchHandwritingProgress } from '../lib/handwriting/api'
 
-// Settings — Torn Paper redesign (her Nov 30 package, screens/settings.html).
-// One torn sheet holds the whole list; the artist invite is a flat slate-
-// shadowed box; LOG OUT is a tape strip. Free mode: no Membership or
-// Payment methods rows.
+// Settings — Torn Paper v2 (her Dec 1 package, screens/settings.html).
+// One torn sheet holds the whole list (Settings is the one screen where the
+// sheet does NOT bleed off the sides); the artist invite is a white outline
+// box with the slate block shadow; LOG OUT is an iridescent lilac pill; back
+// is the yellow glass caret with the title inline. Free mode: no Membership
+// or Payment methods rows.
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '54px',
@@ -56,32 +58,27 @@ export default function SettingsPage() {
     <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
       <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1 }}>
 
-        {/* Header: back circle, nothing else */}
-        <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
+        {/* Header: yellow glass caret, title inline with it */}
+        <div style={{ minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
-            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-            border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
+            cursor: 'pointer', color: '#4A2424', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
           </button>
-          <div style={{ display: 'flex', justifyContent: 'center' }} />
-          <div style={{ minWidth: '44px' }} />
+          <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
+            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+              <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Settings</span>
+            </h1>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
-
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
-          <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Settings</span>
-        </h1>
-        <div style={{ height: '18px', flex: 'none' }} />
+        <div style={{ height: '30px', flex: 'none' }} />
 
         {/* The one torn sheet: every settings row */}
-        <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-          <div aria-hidden="true" className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px' }} />
+        <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '20px 20px 22px' }}>
-            <span style={{ display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
-              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '11px' }}>YOUR ACCOUNT</span>
-            </span>
             <div style={{ height: '6px', flex: 'none' }} />
 
             <button className="qn-row" style={rowStyle} onClick={() => navigate('/settings/account')}>
@@ -201,10 +198,10 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div style={{ height: '18px', flex: 'none' }} />
+        <div style={{ height: '30px', flex: 'none' }} />
 
-        {/* Become a QuteNote artist — flat yellow-washed box with the slate shadow */}
-        <div className="tn-flat" style={{ position: 'relative', flex: 'none', padding: '12px 14px', backgroundColor: 'rgba(238,252,78,.6)', backgroundBlendMode: 'multiply', boxShadow: '5px 5px 0 #495F68' }}>
+        {/* Become a QuteNote artist — white outline box with the slate block shadow */}
+        <div className="tn-flat" style={{ position: 'relative', flex: 'none', padding: '12px 14px', backgroundColor: '#FFFDF8', boxShadow: '5px 5px 0 #495F68' }}>
           <button className="qn-row" onClick={() => navigate('/artist/apply')} style={{
             display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '60px',
             border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left',
@@ -219,7 +216,7 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        {/* LOG OUT: a tape strip, centered at the bottom */}
+        {/* LOG OUT: iridescent lilac pill, centered at the bottom */}
         <div style={{ marginTop: 'auto', paddingTop: '28px', display: 'flex', justifyContent: 'center' }}>
           <button
             onClick={() => { logout(); navigate('/') }}
@@ -229,7 +226,12 @@ export default function SettingsPage() {
               filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
             }}
           >
-            <span className="tn-tape" style={{ height: '48px', padding: '0 26px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '13px', fontFamily: 'var(--font-body)' }}>LOG OUT</span>
+            <span className="tn-pill" style={{
+              height: '48px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+              fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 20px 0 22px',
+              borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 20px 0 22px stretch',
+            }}>LOG OUT</span>
           </button>
         </div>
 

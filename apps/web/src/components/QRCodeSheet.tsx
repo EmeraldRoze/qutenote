@@ -4,9 +4,10 @@ import DragSheet from './DragSheet'
 
 // A real, scannable QR code for adding someone in person — shared by Home
 // and Profile so both "QR" entry points open the same sheet. Torn Paper
-// (add-in-person.html): the code sits on a white polaroid held by a straight
-// piece of baby blue tape, with the handle underneath and the COPY LINK
-// INSTEAD tape at the bottom. The DragSheet stays the container.
+// December 1 (add-in-person.html): the code sits on a white polaroid held by
+// a straight piece of baby blue tape, with the handle underneath and the
+// COPY LINK INSTEAD pill in clear blue glass at the bottom (text-width,
+// centered). The DragSheet stays the container.
 export default function QRCodeSheet({ username, onClose }: { username: string; onClose: () => void }) {
   const [dataUrl, setDataUrl] = useState('')
   const link = `https://qutenote.com/profile/${username}`
@@ -28,10 +29,11 @@ export default function QRCodeSheet({ username, onClose }: { username: string; o
           <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-body)', fontSize: '15px', lineHeight: 1.5, color: 'var(--ink)' }}>
             Have them scan this with their camera.
           </p>
-          <img className="tn-obj" src="/tn/qts-bunnies.png" alt="" style={{ position: 'absolute', width: '52px', height: 'auto', right: '4px', top: '-10px', zIndex: 3 }} />
+          <img className="tn-obj" src="/tn/qts-bunnies.png" alt="" style={{ position: 'absolute', width: '52px', height: 'auto', right: '4px', top: '-14px', zIndex: 3 }} />
         </div>
 
-        <div style={{ height: '28px' }} />
+        {/* more breathing room (December 1): the exact spacers from the HTML */}
+        <div style={{ height: '42px' }} />
 
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <div className="tn-photo" style={{ position: 'relative', background: 'var(--card)', padding: '18px 18px 14px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -45,15 +47,22 @@ export default function QRCodeSheet({ username, onClose }: { username: string; o
           </div>
         </div>
 
-        <p style={{ margin: '22px 0 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', padding: '0 12px', color: 'var(--ink)' }}>
+        <p style={{ margin: '34px 0 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', padding: '0 12px', color: 'var(--ink)' }}>
           They land on your profile and can add you as a QT in one tap.
         </p>
 
         <button onClick={() => { navigator.clipboard?.writeText(link); onClose() }} style={{
-          display: 'flex', width: '100%', marginTop: '18px', border: 0, background: 'none', padding: 0,
+          display: 'flex', justifyContent: 'center', width: '100%', marginTop: '18px', minHeight: '44px', border: 0, background: 'none', padding: 0,
           cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
         }}>
-          <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '15px', flex: 1 }}>COPY LINK INSTEAD</span>
+          {/* the clear blue glass pill, slices copied exactly from the HTML */}
+          <span className="tn-pill" style={{
+            height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+            borderStyle: 'solid', borderColor: 'transparent',
+            borderWidth: '0 28px 0 28px',
+            borderImage: 'url(/tn/button-glass-blue.png) 0 82 0 83 fill / 0 28px 0 28px stretch',
+            textTransform: 'uppercase', letterSpacing: '.12em', fontFamily: 'var(--font-body)',
+          }}>COPY LINK INSTEAD</span>
         </button>
       </div>
     </DragSheet>

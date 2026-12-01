@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
-import QIcon from '../components/QIcon'
 
-// Add a date — Torn Paper restyle (QuteNote-TornPaper/screens/add-date.html).
-// No tab bar here. Underlined inputs, 4-wide picture radios, wheel in a white
-// paper card with a neon highlight band, SAVE DATE on a blue torn label.
+// Add a date — Torn Paper v2, Dec 1 (QuteNote-TornPaper/screens/add-date.html).
+// No tab bar here. Yellow caret back (no circle), underlined inputs, the
+// 4-wide picture radios in one white shadow box, wheel in a soft white card
+// with a neon highlight band, SAVE DATE on the neon yellow pill.
 
 const ROW = 38 // wheel row height, 5 rows visible (the design's 38px rows)
 
@@ -32,11 +32,24 @@ const eyebrow: React.CSSProperties = {
   margin: 0, fontSize: '11px', fontWeight: 700, letterSpacing: '.16em',
   textTransform: 'uppercase', color: 'var(--ink-mid)', fontFamily: 'var(--font-body)',
 }
-// White paper card floating on the soft shadow (Emerald, Dec 1: no outline,
-// square corners)
-const paperCard: React.CSSProperties = {
-  background: 'var(--card)',
-  boxShadow: 'var(--float-shadow)',
+// The design's soft white card (add-date.html's .c-card): rounded, hairline
+// outline, gentle shadow
+const softCard: React.CSSProperties = {
+  backgroundColor: 'var(--card)', border: '1px solid rgba(74,36,36,.12)', borderRadius: '20px',
+  boxShadow: '0 1px 2px rgba(74,36,36,.05), 0 10px 24px rgba(74,36,36,.06)',
+}
+// SAVE DATE is the neon yellow pill (v2 — the one main action on this screen)
+const pillBtn: React.CSSProperties = {
+  border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
+  cursor: 'pointer', fontFamily: 'inherit', justifyContent: 'center',
+  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25)) drop-shadow(0 6px 8px rgba(74,36,36,.12))',
+}
+const pillNeonYellow: React.CSSProperties = {
+  height: '56px', padding: '0 10px', fontSize: '15px', fontWeight: 700, flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  borderWidth: '0 24px 0 30px',
+  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 24px 0 30px stretch',
+  letterSpacing: '.22em',
 }
 
 // One scroll-snap wheel column. The highlight band is drawn by the parent.
@@ -204,15 +217,14 @@ export default function AddDatePage() {
 
       <div style={{ flex: 1, width: '100%', maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 20px 34px', display: 'flex', flexDirection: 'column' }}>
 
-        {/* Back button with the calendar centered and level with it */}
+        {/* Yellow caret back (no circle) with the calendar centered over the header */}
         <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate('/dates')} aria-label="Back to Important dates" style={{
-            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', border: 'none',
-            background: 'var(--cream)', color: 'var(--ink)', cursor: 'pointer', padding: 0,
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none',
+            background: 'none', color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <QIcon name="chevron-left" size={18} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <img className="tn-obj" src="/tn/calendar.png" alt="" style={{ width: '96px', height: 'auto' }} />
@@ -243,7 +255,7 @@ export default function AddDatePage() {
             {results.slice(0, 4).map((r) => (
               <button key={r.id} onClick={() => { setName(r.displayName); setPicked(true); setResults([]) }} style={{
                 fontSize: '13px', minHeight: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
-                border: '1.5px solid var(--outline)', background: 'var(--card)', color: 'var(--ink)',
+                border: '1.5px dashed var(--outline)', background: 'var(--card)', color: 'var(--ink)',
                 fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
               }}>
                 {r.displayName} <span style={{ color: 'var(--ink-mid)' }}>@{r.username}</span>
@@ -252,11 +264,15 @@ export default function AddDatePage() {
           </div>
         )}
 
-        {/* Type — 4-wide grid of picture radios */}
-        <div style={{ height: '12px', flex: 'none' }} />
+        {/* Type — 4-wide picture radios, all in one white shadow box (v2) */}
+        <div style={{ height: '14px', flex: 'none' }} />
         <p style={eyebrow}>What are we celebrating?</p>
-        <div style={{ height: '10px', flex: 'none' }} />
-        <div role="radiogroup" aria-label="What are we celebrating" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '8px' }}>
+        <div style={{ height: '14px', flex: 'none' }} />
+        <div role="radiogroup" aria-label="What are we celebrating" style={{
+          display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '4px',
+          padding: '12px', backgroundColor: 'var(--card)',
+          boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+        }}>
           {TYPES.map((t) => {
             const selected = type === t.key
             return (
@@ -266,9 +282,8 @@ export default function AddDatePage() {
                 aria-checked={selected}
                 onClick={() => setType(t.key)}
                 style={{
-                  padding: '10px 4px', borderRadius: '16px',
-                  border: selected ? '1.5px solid var(--ink)' : '1px solid rgba(74,36,36,.12)',
-                  background: selected ? 'rgba(238,252,78,.5)' : 'var(--card)',
+                  padding: '10px 4px', borderRadius: '12px', border: 0,
+                  background: selected ? 'rgba(238,252,78,.6)' : 'transparent',
                   display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
                   fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, color: 'var(--ink)',
                   cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
@@ -296,11 +311,11 @@ export default function AddDatePage() {
           </label>
         )}
 
-        {/* When — month + day scroll wheels in a white paper card */}
-        <div style={{ height: '10px', flex: 'none' }} />
+        {/* When — month + day scroll wheels in the soft white card */}
+        <div style={{ height: '14px', flex: 'none' }} />
         <p style={eyebrow}>When?</p>
         <div style={{ height: '6px', flex: 'none' }} />
-        <div style={{ ...paperCard, padding: '8px 16px' }}>
+        <div style={{ ...softCard, padding: '8px 16px' }}>
           <div role="group" aria-label="Date" style={{ position: 'relative', display: 'flex', gap: '4px', padding: '4px 0' }}>
             <span aria-hidden style={{
               position: 'absolute', left: 0, right: 0, top: `${4 + ROW * 2}px`, height: `${ROW}px`,
@@ -343,20 +358,13 @@ export default function AddDatePage() {
           </p>
         )}
 
-        {/* SAVE DATE on a blue torn label, centered at the bottom */}
+        {/* SAVE DATE on the neon yellow pill, centered at the bottom (v2) */}
         <div style={{ marginTop: 'auto', paddingTop: '24px', display: 'flex', justifyContent: 'center' }}>
           <button onClick={handleSave} disabled={saving} style={{
-            alignSelf: 'center', display: 'flex', border: 'none', background: 'none', padding: 0,
+            ...pillBtn, alignSelf: 'center',
             cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,
-            filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25)) drop-shadow(0 6px 8px rgba(74,36,36,.12))',
           }}>
-            <span className="tn-a" style={{
-              display: 'flex', alignItems: 'center', height: '56px', padding: '0 40px',
-              backgroundColor: 'var(--light-blue)',
-              backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,253,248,.14) 0 2px, transparent 2px 6px), url(/tn/paper-texture.png)',
-              backgroundBlendMode: 'normal, multiply',
-              color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, letterSpacing: '.22em',
-            }}>
+            <span className="tn-pill" style={pillNeonYellow}>
               {saving ? 'SAVING…' : 'SAVE DATE'}
             </span>
           </button>

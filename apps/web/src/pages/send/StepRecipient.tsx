@@ -3,7 +3,7 @@ import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
 import type { NoteData } from './SendFlow'
-import { Tape, TapeButton, TornSheet, TAPE_CREAM, TAPE_YELLOW, SLATE_SHADOW, DASHED } from './SendFlow'
+import { Tape, PillButton, TornSheet, TAPE_CREAM, TAPE_YELLOW, SLATE_SHADOW, DASHED } from './SendFlow'
 import QIcon from '../../components/QIcon'
 
 // Send step 2 ("Who's it for?"), restyled to the Torn Paper package:
@@ -172,7 +172,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
 
       {/* Search: the white paper pill */}
       <label style={{
-        marginTop: '18px', height: '46px', borderRadius: '23px', background: 'var(--card)',
+        marginTop: '22px', height: '46px', borderRadius: '23px', background: 'var(--card)',
         boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)',
         display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box',
       }}>
@@ -189,10 +189,10 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
       {loading ? (
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-muted)', padding: '20px 0' }}>Fetching your people…</p>
       ) : noQtsAtAll ? (
-        /* The screen's one torn sheet: nobody here yet */
+        /* The screen's one torn sheet, run off both sides: nobody here yet */
         <>
-          <div style={{ height: '22px' }} />
-          <TornSheet tear="c">
+          <div style={{ height: '34px' }} />
+          <TornSheet tear="c" fullBleed pad="20px 40px 22px">
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
               <img className="tn-obj" src="/tn/mailbox-1.png" alt="" style={{ width: '92px', height: 'auto' }} />
               <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', lineHeight: 1.25, color: 'var(--ink)' }}>No QTs yet.</h2>
@@ -201,7 +201,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
               </p>
             </div>
           </TornSheet>
-          <div style={{ height: '22px' }} />
+          <div style={{ height: '34px' }} />
           <div className="tn-flat" style={{ position: 'relative', padding: '6px 14px', boxShadow: SLATE_SHADOW }}>
             <button onClick={inviteThem} disabled={inviteState === 'working'} style={{
               display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '8px 0',
@@ -224,7 +224,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         <>
           {(shown.upcoming.length > 0 || shown.rest.length > 0) ? (
             <>
-              <div style={{ height: '16px' }} />
+              <div style={{ height: '28px' }} />
               <div className="tn-flat" style={{ position: 'relative', padding: '20px 20px 22px', boxShadow: SLATE_SHADOW, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                 {shown.upcoming.length > 0 && (
                   <>
@@ -254,7 +254,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           )}
 
           {/* Someone not on QuteNote yet? Text them for their address. */}
-          <div style={{ height: '16px' }} />
+          <div style={{ height: '28px' }} />
           <button onClick={inviteThem} disabled={inviteState === 'working'} style={{
             width: '100%', boxSizing: 'border-box', padding: '12px 14px',
             background: 'var(--card)', border: DASHED, borderRadius: '14px', cursor: 'pointer',
@@ -278,14 +278,15 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         </p>
       )}
 
+      {/* CONTINUE: the iridescent lilac pill, centered, text-width */}
       <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'center' }}>
-        <TapeButton
-          bg={TAPE_YELLOW} h={56} fs={15} pad={26}
+        <PillButton
+          chrome="iridLilac" h={56} fs={15}
           disabled={!selected}
           onClick={() => selected && onNext({ recipientId: selected.id, recipientName: selected.displayName })}
         >
           CONTINUE
-        </TapeButton>
+        </PillButton>
       </div>
     </div>
   )

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
-import { waxLetterSrc, WAX_CENTER_X, WAX_CENTER_Y, WAX_WIDTH } from '../lib/wax'
+import { waxLetterSrc } from '../lib/wax'
 import QEmoji from '../components/QEmoji'
 import TabBar from '../components/TabBar'
 import StatusBox from '../components/StatusBox'
@@ -16,11 +16,12 @@ import { trackFeature } from '../lib/analytics'
 import QIcon from '../components/QIcon'
 import CountBadge from '../components/CountBadge'
 
-// Profile tab — Torn Paper restyle (QuteNote-TornPaper/screens/profile.html +
-// profile-public.html): big straight postmark running off the right edge,
-// scrap-highlighted name, torn-label buttons, slate folder tabs with the
-// photo grid, centered cards-left with the hard-shadow SEND A CARD, and the
-// stamp collection on the screen's one torn sheet (full bleed).
+// Profile tab — Torn Paper v2, Dec 1 (QuteNote-TornPaper/screens/profile.html
+// + profile-public.html): big straight postmark running off the right edge,
+// scrap-highlighted name, white rounded pill buttons, manila folder tabs with
+// the photo grid, cards-left beside the neon SEND A CARD pill, the stamp
+// collection on the screen's one full-bleed torn sheet, and Your address in
+// a white shadow box.
 
 // One collectible stamp earned per postcard sent, cycling the four designs
 // in the package's order. Everything sits perfectly straight now.
@@ -73,27 +74,44 @@ function initialsOf(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-// Header circles (bell, settings, QR, back): cream paper buttons that float
+// Header circles (bell, settings, QR, back): paper buttons that float
+// (the design's #F7F0E3 circles)
 const circleBtn: React.CSSProperties = {
   flex: 'none', width: '44px', height: '44px', borderRadius: '50%', border: 'none',
-  background: 'var(--cream)', color: 'var(--ink)', cursor: 'pointer', padding: 0,
+  background: '#F7F0E3', color: 'var(--ink)', cursor: 'pointer', padding: 0,
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
 }
+// SEND A CARD is always the neon yellow pill (v2)
+const pillNeonYellow: React.CSSProperties = {
+  height: '54px', padding: '0 10px', fontSize: '14px', flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  borderWidth: '0 23px 0 29px',
+  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 23px 0 29px stretch',
+  textTransform: 'uppercase', letterSpacing: '.12em',
+}
 
-// The big postmark with her wax-letter initial pressed in. The design's
-// treatment: straight (no tilt), tall, and the rings run off the right edge.
-// We keep the wax alphabet (lib/wax.ts) so everyone gets their own initial —
-// the package's stamp-wax-heart-A.png has Emerald's A baked in.
+// The big postmark with her wax-letter initial pressed in. The v2 package's
+// treatment (stamp-wax-heart-A.png, 214px strip, heart on the ring's center):
+// straight, tall, waves running off the right edge. We keep the wax alphabet
+// (lib/wax.ts) so everyone gets their own initial — the package's art has
+// Emerald's A baked in, so we rebuild it from /tn/postmark-no-heart.png.
+// Geometry measured off the assets: at a 400px render the ring's center sits
+// 109px in and 127px down, and the design's heart is 0.668 of the ring wide.
 function Postmark({ displayName }: { displayName: string }) {
-  const W = 390 // rendered postmark width; 1272x766 source → 235px tall
+  const W = 400           // rendered width of postmark-no-heart.png (610x367 source)
+  const RING_X = 109      // ring center within the rendered image
+  const RING_Y = 127
+  const HEART_W = 137     // 0.668 x the rendered ring diameter (205px)
+  const TOP = -23         // lifts the image so the ring center sits at y=104, like the design
   return (
-    <div role="img" aria-label="Your postmark, a wax heart seal" style={{ position: 'relative', alignSelf: 'stretch', height: '235px', margin: '-4px 0 8px' }}>
-      <div style={{ position: 'absolute', left: 'calc(50% - 116px)', top: 0, width: `${W}px`, maxWidth: 'none' }}>
-        <img src="/brand/postmark_stamp_heartless.png" alt="" style={{ width: `${W}px`, maxWidth: 'none', height: 'auto', display: 'block' }} />
+    <div role="img" aria-label="Your postmark, a wax heart seal" style={{ position: 'relative', alignSelf: 'stretch', height: '214px', margin: '-4px 0 8px' }}>
+      <div style={{ position: 'absolute', left: `calc(50% - ${RING_X}px)`, top: `${TOP}px`, width: `${W}px`, maxWidth: 'none' }}>
+        <img src="/tn/postmark-no-heart.png" alt="" style={{ width: `${W}px`, maxWidth: 'none', height: 'auto', display: 'block' }} />
         <img src={waxLetterSrc(displayName)} alt={`Wax seal with the initial ${initialsOf(displayName)[0]}`} style={{
-          position: 'absolute', left: `${W * WAX_CENTER_X}px`, top: `${W * WAX_CENTER_Y}px`,
-          width: `${Math.round(W * WAX_WIDTH)}px`, maxWidth: 'none', transform: 'translate(-50%, -50%)',
+          position: 'absolute', left: `${RING_X}px`, top: `${RING_Y}px`,
+          width: `${HEART_W}px`, maxWidth: 'none', transform: 'translate(-50%, -50%)',
+          filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.3))',
         }} />
       </div>
     </div>
@@ -111,19 +129,19 @@ function ScrapName({ name }: { name: string }) {
   )
 }
 
-// The torn-label button (ADD FRIENDS / HANDWRITING)
-function TornLabel({ onClick, icon, children }: { onClick: () => void; icon: string; children: React.ReactNode }) {
+// The white rounded pill button (ADD FRIENDS / HANDWRITING) — v2 swaps the
+// torn labels for pills, only as wide as their text
+function PillLabel({ onClick, icon, children }: { onClick: () => void; icon: string; children: React.ReactNode }) {
   return (
     <button onClick={onClick} style={{
-      display: 'flex', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
-      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+      display: 'flex', justifyContent: 'center', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
+      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))', fontFamily: 'inherit',
     }}>
-      <span className="tn-a" style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, height: '48px', padding: '0 10px',
-        backgroundColor: 'var(--selected-fill)',
-        backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,253,248,.14) 0 2px, transparent 2px 6px), url(/tn/paper-texture.png)',
-        backgroundBlendMode: 'normal, multiply',
-        color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.18em', whiteSpace: 'nowrap',
+      <span style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center', height: '48px', padding: '0 18px',
+        borderRadius: '999px', backgroundColor: 'var(--card)',
+        boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 6px 14px rgba(74,36,36,.14)',
+        color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
       }}>
         <img src={icon} alt="" style={{ width: '26px', height: '26px', objectFit: 'contain', flex: 'none' }} />
         {' '}{children}
@@ -132,11 +150,11 @@ function TornLabel({ onClick, icon, children }: { onClick: () => void; icon: str
   )
 }
 
-// The full-bleed torn sheet the stamp collection sits on
+// The full-bleed torn sheet the stamp collection sits on (v2: the real
+// self-bleeding sheet, soft shadow, no underlay)
 function StampSheet({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ position: 'relative', zIndex: 2, margin: '18px -24px 0', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-      <div aria-hidden className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px 0' }} />
+    <div style={{ position: 'relative', zIndex: 2, margin: '30px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
       <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 28px' }}>
         {children}
       </div>
@@ -187,24 +205,38 @@ function CardSheet({ note, onClose }: { note: NoteThumb; onClose: () => void }) 
               </p>
             )}
           </div>
+          {/* v2: buttons only as wide as their text, centered — DECODE on the
+              neon yellow pill, the voice note on a dashed rosy pill */}
           {(isSecret || isFlower) && (
-            <button onClick={() => { if (!decoded) trackFeature('decode'); setDecoded((d) => !d) }} style={{
-              width: '100%', marginTop: '12px', height: '56px', border: 'none',
-              background: 'var(--btn)', boxShadow: '0 6px 0 var(--ink)', color: 'var(--ink)', cursor: 'pointer', boxSizing: 'border-box',
-              fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '15px', letterSpacing: '0.08em',
-            }}>
-              {decoded ? 'HIDE IT AGAIN 🤫' : 'DECODE THE SECRET'}
-            </button>
+            <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center' }}>
+              <button onClick={() => { if (!decoded) trackFeature('decode'); setDecoded((d) => !d) }} style={{
+                display: 'flex', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit',
+                filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25)) drop-shadow(0 6px 8px rgba(74,36,36,.12))',
+              }}>
+                <span className="tn-pill" style={{
+                  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+                  fontFamily: 'var(--font-body)',
+                  borderStyle: 'solid', borderColor: 'transparent',
+                  borderWidth: '0 24px 0 30px',
+                  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 24px 0 30px stretch',
+                  letterSpacing: '.08em',
+                }}>
+                  {decoded ? 'HIDE IT AGAIN 🤫' : 'DECODE THE SECRET'}
+                </span>
+              </button>
+            </div>
           )}
           {note.voiceUploadId && (
-            <button onClick={toggleVoice} style={{
-              width: '100%', marginTop: '12px', height: '56px', borderRadius: '28px',
-              border: '1.5px solid var(--outline)',
-              background: 'var(--card)', color: 'var(--ink)', cursor: 'pointer', boxSizing: 'border-box',
-              fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '15px', letterSpacing: '0.08em',
-            }}>
-              {playing ? '❚❚ PAUSE' : '🎤 LISTEN TO VOICE NOTE'}
-            </button>
+            <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center' }}>
+              <button onClick={toggleVoice} style={{
+                minHeight: '56px', padding: '0 24px', borderRadius: '28px',
+                border: '1.5px dashed var(--outline)',
+                background: 'var(--card)', color: 'var(--ink)', cursor: 'pointer', boxSizing: 'border-box',
+                fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '15px', letterSpacing: '0.08em',
+              }}>
+                {playing ? '❚❚ PAUSE' : '🎤 LISTEN TO VOICE NOTE'}
+              </button>
+            </div>
           )}
           <p style={{ margin: '12px 0 0', textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>
             {note.sender ? `From ${note.sender.displayName}` : note.recipient ? `To ${note.recipient.displayName}` : ''} · {new Date(note.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -349,19 +381,20 @@ export default function ProfilePage() {
             <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>@{profile.username}</p>
           </div>
 
-          {/* status under a dashed rule, like the design's YOUR STATUS row */}
-          <div style={{ marginTop: '16px', borderTop: '1.5px dashed var(--outline)', paddingTop: '12px' }}>
+          {/* the YOUR STATUS row — no rule above it in v2, just air */}
+          <div style={{ marginTop: '16px' }}>
             <StatusBox onPosted={() => refreshUser?.()} />
           </div>
 
-          {/* two torn labels, side by side */}
-          <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <TornLabel onClick={() => navigate('/invite')} icon="/tn/qts-bunnies-small.png">ADD FRIENDS</TornLabel>
-            <TornLabel onClick={() => navigate('/handwriting')} icon="/tn/pen-1.png">HANDWRITING</TornLabel>
+          {/* two white pills, side by side, never stacked */}
+          <div style={{ marginTop: '28px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <PillLabel onClick={() => navigate('/invite')} icon="/tn/qts-bunnies-small.png">ADD FRIENDS</PillLabel>
+            <PillLabel onClick={() => navigate('/handwriting')} icon="/tn/pen-1.png">HANDWRITING</PillLabel>
           </div>
 
-          {/* Sent / Received as slate folder tabs over the photo grid */}
-          <div style={{ marginTop: '18px', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.18)) drop-shadow(0 12px 18px rgba(74,36,36,.2))' }}>
+          {/* Sent / Received as solid manila folder tabs over the photo grid
+              (v2: cream front, darker manila behind — slate folders out) */}
+          <div style={{ marginTop: '30px', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.18)) drop-shadow(0 12px 18px rgba(74,36,36,.2))' }}>
             <div role="tablist" aria-label="Your cards" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
               {([['sent', 'SENT'], ['received', 'RECEIVED']] as const).map(([key, text]) => {
                 const on = tab === key
@@ -373,9 +406,9 @@ export default function ProfilePage() {
                     onClick={() => setTab(key)}
                     style={{
                       border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
-                      letterSpacing: '.16em', color: 'var(--cream-warm)', padding: '0 16px', minWidth: '44px',
+                      letterSpacing: '.16em', color: on ? 'var(--ink)' : '#6E4B44', padding: '0 16px', minWidth: '44px',
                       height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
-                      backgroundColor: on ? 'var(--tn-slate)' : 'rgba(73,95,104,.6)',
+                      backgroundColor: on ? 'var(--cream)' : '#E2D2C0',
                     }}
                   >
                     {text}
@@ -383,9 +416,9 @@ export default function ProfilePage() {
                 )
               })}
             </div>
-            <div style={{ backgroundColor: 'var(--tn-slate)', borderRadius: '0 12px 12px 12px', overflow: 'hidden' }}>
+            <div style={{ backgroundColor: 'var(--cream)', borderRadius: '0 12px 12px 12px', overflow: 'hidden' }}>
               {notes.length === 0 ? (
-                <p style={{ margin: 0, padding: '14px 16px', fontFamily: 'var(--font-body)', fontSize: '13px', textAlign: 'center', color: 'var(--cream-warm)' }}>
+                <p style={{ margin: 0, padding: '14px 16px', fontFamily: 'var(--font-body)', fontSize: '13px', textAlign: 'center', color: 'var(--ink)' }}>
                   {tab === 'sent' ? 'None sent yet.' : 'None received yet.'}
                 </p>
               ) : (
@@ -406,23 +439,23 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Left this month, free mode: no prices */}
-          <div style={{ marginTop: '18px', padding: '20px 0 22px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+          {/* Left this month, free mode: no prices. The count sits beside the
+              neon yellow SEND A CARD pill, side by side (v2). */}
+          <div style={{ marginTop: '30px', padding: '20px 0 22px', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '22px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
               <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '44px', lineHeight: 1, color: 'var(--ink)' }}>{cardsLeft}</span>
               <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-                <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>cards left this month</b>
+                <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>cards left&nbsp;</b>
                 <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{renewLabel}</span>
               </span>
             </div>
-            <div style={{ height: '12px' }} />
-            {/* the yellow box button with the hard oxblood shadow */}
             <button onClick={() => navigate('/send')} style={{
-              alignSelf: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              height: '54px', padding: '0 30px', marginBottom: '6px', border: 'none',
-              background: 'var(--btn)', boxShadow: '0 6px 0 var(--ink)', color: 'var(--ink)', cursor: 'pointer',
-              fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, letterSpacing: '.2em',
-            }}>SEND A CARD</button>
+              alignSelf: 'center', display: 'flex', border: 'none', background: 'none', padding: 0,
+              cursor: 'pointer', fontFamily: 'inherit',
+              filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+            }}>
+              <span className="tn-pill" style={pillNeonYellow}>SEND A CARD</span>
+            </button>
           </div>
 
           {/* Stamp collection, one stamp per postcard sent — the one torn
@@ -451,8 +484,8 @@ export default function ProfilePage() {
             )}
           </StampSheet>
 
-          {/* Your address, between dashed rules */}
-          <div style={{ marginTop: '18px', padding: '0 4px', borderTop: '1.5px dashed var(--outline)', borderBottom: '1.5px dashed var(--outline)' }}>
+          {/* Your address, in a white shadow box (v2) */}
+          <div style={{ marginTop: '30px', padding: '2px 14px', backgroundColor: 'var(--card)', boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)' }}>
             <button className="qn-row" onClick={() => navigate('/settings/address')} style={{
               width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
               padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
@@ -530,8 +563,12 @@ export default function ProfilePage() {
       <div style={{ maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 16px 0', position: 'relative' }}>
         {/* Someone else's profile was a dead end — you could tap a QT and then
             had no way back except the tab bar (Emerald, Nov 18). */}
-        <button onClick={() => navigate(-1)} aria-label="Back" style={{ ...circleBtn, position: 'absolute', left: '16px', top: '14px', zIndex: 2 }}>
-          <QIcon name="chevron-left" size={18} />
+        <button onClick={() => navigate(-1)} aria-label="Back" style={{
+          position: 'absolute', left: '10px', top: '14px', zIndex: 2, width: '44px', height: '44px',
+          border: 'none', background: 'none', cursor: 'pointer', padding: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
         </button>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', paddingTop: '44px' }}>
@@ -556,7 +593,14 @@ export default function ProfilePage() {
                   opacity: requested || profile.connectionStatus === 'PENDING' ? 0.6 : 1,
                 }}
               >
-                <span className="tn-tape" style={{ height: '46px', padding: '0 26px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '13px', fontFamily: 'var(--font-body)' }}>
+                <span className="tn-pill" style={{
+                  height: '46px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+                  fontFamily: 'var(--font-body)',
+                  borderStyle: 'solid', borderColor: 'transparent',
+                  borderWidth: '0 19px 0 21px',
+                  borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 19px 0 21px stretch',
+                  textTransform: 'uppercase', letterSpacing: '.12em',
+                }}>
                   {requested || profile.connectionStatus === 'PENDING' ? 'Requested' : 'Add QT'}
                 </span>
               </button>
@@ -566,7 +610,7 @@ export default function ProfilePage() {
                 onClick={removeQT}
                 style={{
                   minHeight: '44px', padding: '0 20px', borderRadius: '22px', cursor: 'pointer',
-                  border: `1.5px solid ${removeArmed ? 'var(--error)' : 'var(--outline)'}`, boxSizing: 'border-box',
+                  border: `1.5px dashed ${removeArmed ? 'var(--error)' : 'var(--outline)'}`, boxSizing: 'border-box',
                   background: removeArmed ? 'var(--error-pale)' : 'var(--card)',
                   color: removeArmed ? 'var(--error)' : 'var(--ink)',
                   fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '0.1em',

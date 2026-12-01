@@ -4,9 +4,10 @@ import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { inviteByText } from '../lib/inviteText'
 
-// "Invite friends" — Torn Paper redesign (screens/invite.html). The present
-// hangs over the header, the tally sits in two flat slate-shadowed boxes,
-// and the invite preview rides the one full-bleed torn sheet.
+// "Invite friends" — Torn Paper v2 (Dec 1 package, screens/invite.html). The
+// present hangs over the header, the tally sits in two flat slate-shadowed
+// boxes, the invite preview rides the one full-bleed torn sheet with the
+// animated wax press on the postmark, and the actions are glass pills.
 
 interface Invite { id: string; recipientName: string; status: string; completedAt: string | null }
 
@@ -14,6 +15,25 @@ const inviteInputStyle: React.CSSProperties = {
   width: '100%', height: '52px', boxSizing: 'border-box', padding: '0 14px',
   border: '1.5px dashed #B4897A', background: '#FFFDF8', outline: 'none',
   fontFamily: 'var(--font-body)', fontSize: '15px', color: '#4A2424',
+}
+
+// Pill button chrome, slices copied exactly from screens/invite.html
+const pillButtonStyle: React.CSSProperties = {
+  border: 0, background: 'transparent', padding: 0, display: 'flex', justifyContent: 'center',
+  minHeight: '44px', cursor: 'pointer',
+  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const pillGlassBlue: React.CSSProperties = {
+  height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0, fontFamily: 'var(--font-body)',
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px 0 28px',
+  borderImage: 'url(/tn/button-glass-blue.png) 0 82 0 83 fill / 0 28px 0 28px stretch',
+  textTransform: 'uppercase', letterSpacing: '.12em',
+}
+const pillLilac: React.CSSProperties = {
+  height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0, fontFamily: 'var(--font-body)',
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px 0 25px',
+  borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 24px 0 25px stretch',
+  textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
 export default function InvitePage() {
@@ -68,18 +88,17 @@ export default function InvitePage() {
     <div style={{ minHeight: '100vh', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
       <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto', boxSizing: 'border-box', padding: '0 16px 34px', display: 'flex', flexDirection: 'column', flex: 1, position: 'relative' }}>
 
-        {/* Header: back circle; the present hangs centered on top */}
+        {/* Header: yellow glass caret; the present hangs centered on top */}
         <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
-            flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-            border: 'none', cursor: 'pointer', color: '#4A2424', padding: 0,
+            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
+            cursor: 'pointer', color: '#4A2424', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
           }}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }} />
-          <div style={{ minWidth: '44px' }} />
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
         <img className="tn-obj" src="/tn/present.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '81px', transform: 'translate(-50%, -50%)', width: '96px', height: 'auto' }} />
 
@@ -87,11 +106,11 @@ export default function InvitePage() {
         <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#4A2424' }}>
           Every 10 friends who join = a <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>free card</span>.
         </h1>
-        <div style={{ height: '8px', flex: 'none' }} />
+        <div style={{ height: '20px', flex: 'none' }} />
         <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#4A2424' }}>
           They each get one too. No catch.
         </p>
-        <div style={{ height: '20px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
 
         {/* The tally: two flat boxes side by side */}
         <div style={{ display: 'flex', gap: '14px' }}>
@@ -119,11 +138,10 @@ export default function InvitePage() {
           </div>
         )}
 
-        <div style={{ height: '26px', flex: 'none' }} />
+        <div style={{ height: '38px', flex: 'none' }} />
 
         {/* What they get: the one full-bleed torn sheet */}
-        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))' }}>
-          <div aria-hidden="true" className="tn-u tn-ua" style={{ position: 'absolute', inset: '-2px 0' }} />
+        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '24px 40px 26px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '12px' }}>
               <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
@@ -132,7 +150,10 @@ export default function InvitePage() {
               <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '19px', lineHeight: 1.25, color: '#4A2424' }}>
                 You've been invited to join QuteNote
               </h2>
-              <img src="/tn/postmark-old.png" alt="" style={{ width: '200px', height: 'auto' }} />
+              <span role="img" aria-label="Postmark with the QuteNote wax heart" style={{ position: 'relative', display: 'block', flex: 'none', width: '200px' }}>
+                <img src="/tn/postmark-no-heart.png" alt="" style={{ display: 'block', width: '100%', height: 'auto' }} />
+                <img src="/tn/wax-heart-press-animated.png" alt="" style={{ position: 'absolute', left: '7.5%', top: '25.5%', width: '36%', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(74,36,36,.28))' }} />
+              </span>
               <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#4A2424' }}>
                 Where birthdays are celebrated, hard times are acknowledged, and little surprises find their way to your mailbox.
               </p>
@@ -148,31 +169,21 @@ export default function InvitePage() {
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Their first name" required style={inviteInputStyle} />
               <input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="(555) 123-4567" inputMode="tel" required style={inviteInputStyle} />
               {error && <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--error)' }}>{error}</p>}
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                <button type="submit" disabled={loading} style={{
-                  flex: 1, border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px',
-                  cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.7 : 1,
-                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
-                }}>
-                  <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
+                <button type="submit" disabled={loading} style={{ ...pillButtonStyle, cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.7 : 1 }}>
+                  <span className="tn-pill" style={pillGlassBlue}>
                     {loading ? 'SENDING…' : 'SEND THE TEXT'}
                   </span>
                 </button>
-                <button type="button" onClick={() => setComposing(false)} style={{
-                  flex: 1, border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px', cursor: 'pointer',
-                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
-                }}>
-                  <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>BACK</span>
+                <button type="button" onClick={() => setComposing(false)} style={pillButtonStyle}>
+                  <span className="tn-pill" style={pillLilac}>BACK</span>
                 </button>
               </div>
             </form>
           ) : (
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <button onClick={async () => { try { await inviteByText(user?.displayName?.split(' ')[0]); api.get('/invites').then((r) => setInvites(r.data.data)).catch(() => {}) } catch { setComposing(true) } }} style={{
-                flex: 1, border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px', cursor: 'pointer',
-                filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
-              }}>
-                <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>INVITE BY TEXT</span>
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
+              <button onClick={async () => { try { await inviteByText(user?.displayName?.split(' ')[0]); api.get('/invites').then((r) => setInvites(r.data.data)).catch(() => {}) } catch { setComposing(true) } }} style={pillButtonStyle}>
+                <span className="tn-pill" style={pillGlassBlue}>INVITE BY TEXT</span>
               </button>
               <button onClick={async () => {
                 try {
@@ -180,12 +191,9 @@ export default function InvitePage() {
                   await navigator.clipboard?.writeText(r.data.data.link)
                   setCopied(true); setTimeout(() => setCopied(false), 2000)
                   api.get('/invites').then((res) => setInvites(res.data.data)).catch(() => {})
-                } catch { /* clipboard or network said no — button just stays */ }
-              }} style={{
-                flex: 1, border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px', cursor: 'pointer',
-                filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
-              }}>
-                <span className="tn-tape" style={{ height: '56px', padding: '0 18px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '13px', flex: 1, fontFamily: 'var(--font-body)' }}>
+                } catch { /* clipboard or network said no, button just stays */ }
+              }} style={pillButtonStyle}>
+                <span className="tn-pill" style={pillLilac}>
                   {copied ? 'COPIED' : 'COPY LINK'}
                 </span>
               </button>

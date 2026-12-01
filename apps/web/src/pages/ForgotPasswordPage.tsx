@@ -1,31 +1,44 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import QIcon from '../components/QIcon'
 
-// Forgot password — Torn Paper redesign (Nov 30 2026, screens/forgot.html).
-// Back button with the mailbox level with it, one torn sheet asking for the
-// email, a full-width SEND RESET LINK tape at the bottom. The sent state
-// swaps the sheet copy for "Check your email".
+// Forgot password — Torn Paper v2 (Dec 1 2026, screens/forgot.html).
+// Yellow glass caret with the mailbox level with it, one full-bleed torn
+// sheet (real paper photo) asking for the email, the SEND RESET LINK neon
+// yellow pill centered at the bottom (only as wide as its text). The sent
+// state swaps the sheet copy for "Check your email".
 
 const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px', boxSizing: 'border-box',
 }
+// Back button is the small yellow glass caret — no circle
 const backBtn: React.CSSProperties = {
-  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', background: '#F7F0E3',
-  border: 'none', cursor: 'pointer', color: 'var(--ink)',
+  flex: 'none', width: '44px', height: '44px', marginLeft: '-10px',
+  border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--ink)',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+}
+const backCaret: React.CSSProperties = {
+  width: '12px', height: '17.4px', display: 'block',
+  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
 }
 const fieldTag: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
 }
-const tapeBtn: React.CSSProperties = {
+// Pill button: the photo finish is a border-image 9-slice on the span; the
+// wrapper button stays semantic for the global touch-feel.
+const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
-  cursor: 'pointer', fontFamily: 'inherit', width: '100%',
+  cursor: 'pointer', fontFamily: 'inherit', justifyContent: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+}
+const pillNeonYellow: React.CSSProperties = {
+  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  borderStyle: 'solid', borderColor: 'transparent',
+  borderWidth: '0 24px 0 30px',
+  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 24px 0 30px stretch',
+  textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
 export default function ForgotPasswordPage() {
@@ -57,7 +70,7 @@ export default function ForgotPasswordPage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate('/login')} aria-label="Back" style={backBtn}>
-            <QIcon name="chevron-left" size={18} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />
@@ -74,11 +87,10 @@ export default function ForgotPasswordPage() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
           <div style={{ position: 'relative', marginTop: '38px' }}>
             <div style={{
-              position: 'relative', flex: 'none',
-              filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22)) drop-shadow(0 9px 14px rgba(74,36,36,.22))',
+              position: 'relative', flex: 'none', margin: '0 -24px',
+              filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
             }}>
-              <div aria-hidden="true" className="tn-u tn-ub" style={{ position: 'absolute', inset: '-2px' }} />
-              <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 20px 22px' }}>
+              <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 40px 22px' }}>
                 {sent ? (
                   <>
                     <h1 style={{
@@ -137,11 +149,8 @@ export default function ForgotPasswordPage() {
 
           <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {!sent && (
-              <button type="submit" disabled={loading} style={{ ...tapeBtn, cursor: loading ? 'not-allowed' : 'pointer' }}>
-                <span className="tn-tape" style={{
-                  height: '56px', padding: '0 18px', fontSize: '15px', flex: 1,
-                  backgroundColor: loading ? 'rgba(251,247,239,.95)' : 'rgba(238,252,78,.93)',
-                }}>
+              <button type="submit" disabled={loading} style={{ ...pillBtn, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}>
+                <span className="tn-pill" style={pillNeonYellow}>
                   {loading ? 'SENDING…' : 'SEND RESET LINK'}
                 </span>
               </button>
