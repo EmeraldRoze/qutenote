@@ -75,7 +75,7 @@ export default function WelcomePage() {
     }}>
       {/* The ticker tape runs off both edges of the screen */}
       <div aria-hidden="true" style={{
-        position: 'absolute', left: '-20px', right: '-20px', top: `calc(${HEADER_PAD} + 66px)`,
+        position: 'absolute', left: '-20px', right: '-20px', top: `calc(${HEADER_PAD} + 52px)`,
         filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.25))', zIndex: 4,
       }}>
         <div className="tn-tape" style={{
@@ -95,24 +95,25 @@ export default function WelcomePage() {
       </div>
 
       {/* The debossed logo, pressed into the cream paper (Emerald, Dec 2) */}
-      <div style={{ paddingTop: HEADER_PAD, display: 'flex', justifyContent: 'center', flex: 'none' }}>
-        <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '205px', height: '44px' }}>
+      <div style={{ paddingTop: `calc(${HEADER_PAD} + 6px)`, display: 'flex', justifyContent: 'center', flex: 'none' }}>
+        <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '148px', height: '32px' }}>
           <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(2px)', background: '#FFFFFF', filter: 'blur(.3px)' }} />
           <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(-1.5px)', background: 'rgba(62,54,46,.55)', filter: 'blur(.8px)' }} />
           <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, #DCD5C6 0%, #E8E2D4 55%, #F0EBDF 100%)' }} />
           <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, rgba(62,54,46,.28) 0%, rgba(62,54,46,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.55) 100%)' }} />
         </div>
       </div>
-      <div style={{ height: '96px', flex: 'none' }} />
+      <div style={{ height: '58px', flex: 'none' }} />
 
       {/* The one torn sheet, full bleed: headline, subline, postmark and the
-          animated wax-heart press */}
-      <div style={{ ...col, position: 'relative', padding: 0, height: '402px' }}>
+          animated wax-heart press. It GROWS to fill everything down to the
+          pills (Emerald, Dec 2: the fixed 420px left a dead gap) */}
+      <div style={{ ...col, position: 'relative', padding: 0, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{
-          position: 'relative', flex: 'none', margin: '0 -24px',
+          position: 'relative', flex: 1, margin: '0 -24px',
           filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
         }}>
-          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 40px 36px', height: '420px', boxSizing: 'border-box' }}>
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 40px 36px', height: '100%', boxSizing: 'border-box' }}>
             <h1 style={{
               margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '44px',
               letterSpacing: '-0.01em', lineHeight: 1.12, position: 'relative',
@@ -145,7 +146,7 @@ export default function WelcomePage() {
       </div>
 
       {/* The pair sits side by side, never stacked; only as wide as the text */}
-      <div style={{ marginTop: 'auto', display: 'flex', gap: '14px', justifyContent: 'center', flex: 'none' }}>
+      <div style={{ marginTop: '20px', display: 'flex', gap: '14px', justifyContent: 'center', flex: 'none' }}>
         <button onClick={() => navigate('/login')} style={pillBtn}>
           <span className="tn-pill" style={pillGlassLilac}>LOG IN</span>
         </button>
