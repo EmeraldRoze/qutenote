@@ -35,14 +35,14 @@ const eyebrow: React.CSSProperties = {
 // The design's soft white card (add-date.html's .c-card): rounded, hairline
 // outline, gentle shadow
 const softCard: React.CSSProperties = {
-  backgroundColor: 'var(--card)', border: '1px solid rgba(74,36,36,.12)', borderRadius: '20px',
-  boxShadow: '0 1px 2px rgba(74,36,36,.05), 0 10px 24px rgba(74,36,36,.06)',
+  backgroundColor: 'var(--card)', border: '1px solid rgba(17,17,17,.12)', borderRadius: '20px',
+  boxShadow: '0 1px 2px rgba(17,17,17,.05), 0 10px 24px rgba(17,17,17,.06)',
 }
 // SAVE DATE is the neon yellow pill (v2 — the one main action on this screen)
 const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', justifyContent: 'center',
-  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25)) drop-shadow(0 6px 8px rgba(74,36,36,.12))',
+  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25)) drop-shadow(0 6px 8px rgba(17,17,17,.12))',
 }
 const pillNeonYellow: React.CSSProperties = {
   height: '56px', padding: '0 10px', fontSize: '15px', fontWeight: 700, flexShrink: 0,
@@ -210,9 +210,9 @@ export default function AddDatePage() {
           extra style block) plus the hidden wheel scrollbar. */}
       <style>{[
         '.qn-wheel::-webkit-scrollbar{display:none}',
-        '.qn-adddate-input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(74,36,36,.18);outline:none;background:transparent;padding:6px 0 10px;font-family:var(--font-body);font-size:17px;color:var(--ink)}',
+        '.qn-adddate-input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(17,17,17,.18);outline:none;background:transparent;padding:6px 0 10px;font-family:var(--font-body);font-size:17px;color:var(--ink)}',
         '.qn-adddate-input:focus{border-bottom-color:var(--ink)}',
-        '.qn-adddate-input::placeholder{color:#8C6A60;opacity:1}',
+        '.qn-adddate-input::placeholder{color:#6E6E6E;opacity:1}',
       ].join('')}</style>
 
       <div style={{ flex: 1, width: '100%', maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 20px 34px', display: 'flex', flexDirection: 'column' }}>
@@ -224,7 +224,7 @@ export default function AddDatePage() {
             background: 'none', color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <img className="tn-obj" src="/tn/calendar.png" alt="" style={{ width: '96px', height: 'auto' }} />
@@ -271,7 +271,7 @@ export default function AddDatePage() {
         <div role="radiogroup" aria-label="What are we celebrating" style={{
           display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '4px',
           padding: '12px', backgroundColor: 'var(--card)',
-          boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+          boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
         }}>
           {TYPES.map((t) => {
             const selected = type === t.key

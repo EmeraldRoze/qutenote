@@ -173,7 +173,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
       {/* Search: the white paper pill */}
       <label style={{
         marginTop: '22px', height: '46px', borderRadius: '23px', background: 'var(--card)',
-        boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)',
+        boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)',
         display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box',
       }}>
         <QIcon name="search" size={18} />

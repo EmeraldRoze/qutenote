@@ -54,7 +54,7 @@ export default function AdminAnalyticsPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)' }}>
                 <span>{s}</span><strong>{who.length}</strong>
               </div>
-              <div style={{ height: '10px', borderRadius: '5px', background: '#EBDDD6', overflow: 'hidden' }}>
+              <div style={{ height: '10px', borderRadius: '5px', background: '#EFEFEF', overflow: 'hidden' }}>
                 <div style={{ width: `${(who.length / max) * 100}%`, height: '100%', background: '#EEFC4E' }} />
               </div>
               {who.length > 0 && <div style={small}>{who.join(', ')}</div>}
@@ -69,14 +69,14 @@ export default function AdminAnalyticsPage() {
   return (
     <div style={{ minHeight: '100vh', maxWidth: '560px', margin: '0 auto', padding: '20px 20px 60px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <button onClick={() => navigate(-1)} aria-label="Back" style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#E3D5CC', border: 'none', cursor: 'pointer', color: '#4A2424' }}>←</button>
+        <button onClick={() => navigate(-1)} aria-label="Back" style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#CFCFCF', border: 'none', cursor: 'pointer', color: '#111111' }}>←</button>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', color: 'var(--ink)' }}>Usability</h1>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px' }}>
           {[7, 30].map((d) => (
             <button key={d} onClick={() => setDays(d)} style={{
               height: '32px', padding: '0 12px', borderRadius: '16px', cursor: 'pointer',
-              border: `${days === d ? '2px' : '1.5px'} solid #B4897A`,
-              background: days === d ? '#BADAFF' : '#FBF8F3', color: '#4A2424',
+              border: `${days === d ? '2px' : '1.5px'} solid #111111`,
+              background: days === d ? '#BADAFF' : '#FFFFFF', color: '#111111',
               fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
             }}>{d}d</button>
           ))}

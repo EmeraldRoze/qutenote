@@ -17,15 +17,15 @@ import { fetchHandwritingProgress } from '../lib/handwriting/api'
 const rowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '54px',
   boxSizing: 'border-box', padding: '6px 0', background: 'transparent', border: 'none',
-  borderBottom: '1.5px dashed #B4897A', cursor: 'pointer', textAlign: 'left',
+  borderBottom: '1.5px dashed #111111', cursor: 'pointer', textAlign: 'left',
   textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-  textDecoration: 'none', color: '#4A2424',
+  textDecoration: 'none', color: '#111111',
 }
-const rowLabel: React.CSSProperties = { fontFamily: 'var(--font-body)', fontSize: '16px', color: '#4A2424' }
+const rowLabel: React.CSSProperties = { fontFamily: 'var(--font-body)', fontSize: '16px', color: '#111111' }
 const rowEnd: React.CSSProperties = { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }
-const rowValue: React.CSSProperties = { fontFamily: 'var(--font-body)', fontSize: '14px', color: '#4A2424' }
+const rowValue: React.CSSProperties = { fontFamily: 'var(--font-body)', fontSize: '14px', color: '#111111' }
 const chevron = (
-  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
 )
 
 export default function SettingsPage() {
@@ -62,13 +62,13 @@ export default function SettingsPage() {
         <div style={{ minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
-            cursor: 'pointer', color: '#4A2424', padding: 0,
+            cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
-            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
               <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Settings</span>
             </h1>
           </div>
@@ -77,7 +77,7 @@ export default function SettingsPage() {
         <div style={{ height: '30px', flex: 'none' }} />
 
         {/* The one torn sheet: every settings row */}
-        <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+        <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '20px 20px 22px' }}>
             <div style={{ height: '6px', flex: 'none' }} />
 
@@ -123,14 +123,14 @@ export default function SettingsPage() {
                   onClick={togglePrivacy}
                   style={{
                     flex: 'none', width: '52px', height: '32px', borderRadius: '16px',
-                    border: '1.5px solid #4A2424', background: user?.isPrivate ? '#EEFC4E' : '#F7F0E3',
+                    border: '1.5px solid #111111', background: user?.isPrivate ? '#EEFC4E' : '#FFFFFF',
                     position: 'relative', padding: 0, cursor: 'pointer', transition: 'background 0.15s',
                   }}
                 >
                   <span style={{
                     position: 'absolute', top: '3px', left: user?.isPrivate ? '24px' : '3px',
-                    width: '24px', height: '24px', borderRadius: '50%', background: '#FFFDF8',
-                    boxShadow: '0 1px 2px rgba(74,36,36,.3)', boxSizing: 'border-box', transition: 'left 0.15s ease',
+                    width: '24px', height: '24px', borderRadius: '50%', background: '#FFFFFF',
+                    boxShadow: '0 1px 2px rgba(17,17,17,.3)', boxSizing: 'border-box', transition: 'left 0.15s ease',
                   }} />
                 </button>
               </span>
@@ -154,12 +154,12 @@ export default function SettingsPage() {
               </span>
             </button>
             {reminderStatus === 'denied' && (
-              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#8C6A60', padding: '0 0 10px', borderBottom: '1.5px dashed #B4897A' }}>
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#6E6E6E', padding: '0 0 10px', borderBottom: '1.5px dashed #111111' }}>
                 Notifications are off in your iPhone Settings. Open Settings → QuteNote → Notifications to allow them.
               </p>
             )}
             {reminderStatus === 'failed' && (
-              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#8C6A60', padding: '0 0 10px', borderBottom: '1.5px dashed #B4897A' }}>
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#6E6E6E', padding: '0 0 10px', borderBottom: '1.5px dashed #111111' }}>
                 That didn't go through{lastReminderFailure() ? ` (${lastReminderFailure()})` : ''}. Try again in a moment.
               </p>
             )}
@@ -201,11 +201,11 @@ export default function SettingsPage() {
         <div style={{ height: '30px', flex: 'none' }} />
 
         {/* Become a QuteNote artist — white outline box with the slate block shadow */}
-        <div className="tn-flat" style={{ position: 'relative', flex: 'none', padding: '12px 14px', backgroundColor: '#FFFDF8', boxShadow: '5px 5px 0 #495F68' }}>
+        <div className="tn-flat" style={{ position: 'relative', flex: 'none', padding: '12px 14px', backgroundColor: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>
           <button className="qn-row" onClick={() => navigate('/artist/apply')} style={{
             display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '60px',
             border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left',
-            textTransform: 'none', letterSpacing: 0, fontWeight: 400, color: '#4A2424',
+            textTransform: 'none', letterSpacing: 0, fontWeight: 400, color: '#111111',
           }}>
             <img src="/tn/paint-palette.png" alt="" style={{ width: '48px', height: '48px', objectFit: 'contain', flex: 'none' }} />
             <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -223,7 +223,7 @@ export default function SettingsPage() {
             style={{
               border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
               display: 'flex', minHeight: '44px', alignSelf: 'center',
-              filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+              filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
             }}
           >
             <span className="tn-pill" style={{
@@ -237,9 +237,9 @@ export default function SettingsPage() {
 
         {/* The fine print row */}
         <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '4px 14px', marginTop: '14px', fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)' }}>
-          <Link to="/privacy" style={{ minHeight: '32px', display: 'flex', alignItems: 'center', color: '#4A2424' }}>Privacy policy</Link>
-          <Link to="/terms" style={{ minHeight: '32px', display: 'flex', alignItems: 'center', color: '#4A2424' }}>Terms</Link>
-          <Link to="/accessibility" style={{ minHeight: '32px', display: 'flex', alignItems: 'center', color: '#4A2424' }}>Accessibility</Link>
+          <Link to="/privacy" style={{ minHeight: '32px', display: 'flex', alignItems: 'center', color: '#111111' }}>Privacy policy</Link>
+          <Link to="/terms" style={{ minHeight: '32px', display: 'flex', alignItems: 'center', color: '#111111' }}>Terms</Link>
+          <Link to="/accessibility" style={{ minHeight: '32px', display: 'flex', alignItems: 'center', color: '#111111' }}>Accessibility</Link>
         </div>
       </div>
     </div>

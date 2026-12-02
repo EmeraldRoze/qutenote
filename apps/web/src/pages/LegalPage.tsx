@@ -63,14 +63,14 @@ function Shell({ kicker, title, intro, children }: { kicker: string; title: stri
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', color: INK,
             display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </Link>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={h1}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{title}</span></h1>
           </div>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
-        <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+        <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
           <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
             {kicker}
           </span>
@@ -78,7 +78,7 @@ function Shell({ kicker, title, intro, children }: { kicker: string; title: stri
         <div style={{ height: '28px', flex: 'none' }} />
         <p style={{ margin: 0, fontFamily: mono, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink-mid)' }}>Last updated {UPDATED}</p>
         <div style={{ height: '30px', flex: 'none' }} />
-        <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px', backgroundColor: '#FBF7EF', boxShadow: '5px 5px 0 #495F68' }}>
+        <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px', backgroundColor: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>
           <p style={{ ...p, margin: 0 }}>{intro}</p>
         </div>
         {children}

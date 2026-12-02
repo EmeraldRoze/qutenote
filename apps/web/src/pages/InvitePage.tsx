@@ -13,15 +13,15 @@ interface Invite { id: string; recipientName: string; status: string; completedA
 
 const inviteInputStyle: React.CSSProperties = {
   width: '100%', height: '52px', boxSizing: 'border-box', padding: '0 14px',
-  border: '1.5px dashed #B4897A', background: '#FFFDF8', outline: 'none',
-  fontFamily: 'var(--font-body)', fontSize: '15px', color: '#4A2424',
+  border: '1.5px dashed #111111', background: '#FFFFFF', outline: 'none',
+  fontFamily: 'var(--font-body)', fontSize: '15px', color: '#111111',
 }
 
 // Pill button chrome, slices copied exactly from screens/invite.html
 const pillButtonStyle: React.CSSProperties = {
   border: 0, background: 'transparent', padding: 0, display: 'flex', justifyContent: 'center',
   minHeight: '44px', cursor: 'pointer',
-  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
 const pillGlassBlue: React.CSSProperties = {
   height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0, fontFamily: 'var(--font-body)',
@@ -92,10 +92,10 @@ export default function InvitePage() {
         <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
-            cursor: 'pointer', color: '#4A2424', padding: 0,
+            cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }} />
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
@@ -103,11 +103,11 @@ export default function InvitePage() {
         <img className="tn-obj" src="/tn/present.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '81px', transform: 'translate(-50%, -50%)', width: '96px', height: 'auto' }} />
 
         <div style={{ height: '40px', flex: 'none' }} />
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#4A2424' }}>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#111111' }}>
           Every 10 friends who join = a <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>free card</span>.
         </h1>
         <div style={{ height: '20px', flex: 'none' }} />
-        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#4A2424' }}>
+        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#111111' }}>
           They each get one too. No catch.
         </p>
         <div style={{ height: '32px', flex: 'none' }} />
@@ -115,25 +115,25 @@ export default function InvitePage() {
         {/* The tally: two flat boxes side by side */}
         <div style={{ display: 'flex', gap: '14px' }}>
           <div style={{ flex: 1 }}>
-            <div className="tn-flat" style={{ position: 'relative', padding: '12px 8px', boxShadow: '5px 5px 0 #495F68' }}>
+            <div className="tn-flat" style={{ position: 'relative', padding: '12px 8px', boxShadow: '5px 5px 0 #111111' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, color: '#4A2424' }}>{joined}</span>
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#4A2424' }}>friends joined</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, color: '#111111' }}>{joined}</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#111111' }}>friends joined</span>
               </div>
             </div>
           </div>
           <div style={{ flex: 1 }}>
-            <div className="tn-flat" style={{ position: 'relative', padding: '12px 8px', boxShadow: '5px 5px 0 #495F68' }}>
+            <div className="tn-flat" style={{ position: 'relative', padding: '12px 8px', boxShadow: '5px 5px 0 #111111' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, color: '#4A2424' }}>{Math.floor(joined / 10)}</span>
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#4A2424' }}>free cards earned</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, color: '#111111' }}>{Math.floor(joined / 10)}</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#111111' }}>free cards earned</span>
               </div>
             </div>
           </div>
         </div>
 
         {sentName && !composing && (
-          <div className="tn-flat" style={{ marginTop: '14px', padding: '12px 14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: '#4A2424' }}>
+          <div className="tn-flat" style={{ marginTop: '14px', padding: '12px 14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: '#111111' }}>
             Text sent. {sentName} gets a link to drop in their address, then your card can fly.
           </div>
         )}
@@ -141,23 +141,23 @@ export default function InvitePage() {
         <div style={{ height: '38px', flex: 'none' }} />
 
         {/* What they get: the one full-bleed torn sheet */}
-        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '24px 40px 26px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '12px' }}>
-              <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
-                <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '11px' }}>WHAT THEY GET</span>
+              <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
+                <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(255,255,255,.95)', fontSize: '11px' }}>WHAT THEY GET</span>
               </span>
-              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '19px', lineHeight: 1.25, color: '#4A2424' }}>
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '19px', lineHeight: 1.25, color: '#111111' }}>
                 You've been invited to join QuteNote
               </h2>
               <span role="img" aria-label="Postmark with the QuteNote wax heart" style={{ position: 'relative', display: 'block', flex: 'none', width: '200px' }}>
-                <img src="/tn/postmark-no-heart.png" alt="" style={{ display: 'block', width: '100%', height: 'auto' }} />
-                <img src="/tn/wax-heart-press-animated.png" alt="" style={{ position: 'absolute', left: '7.5%', top: '25.5%', width: '36%', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(74,36,36,.28))' }} />
+                <img src="/tn/stamp-forever-base.png" alt="" style={{ display: 'block', width: '62%', margin: '0 auto', height: 'auto', filter: 'drop-shadow(0 2px 4px rgba(17,17,17,.22))' }} />
+                <img src="/tn/wax-heart-press-animated.png" alt="" style={{ position: 'absolute', left: '50%', top: '38%', transform: 'translateX(-50%)', width: '26%', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
               </span>
-              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#4A2424' }}>
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#111111' }}>
                 Where birthdays are celebrated, hard times are acknowledged, and little surprises find their way to your mailbox.
               </p>
-              <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#8C6A60' }}>qutenote.com/i/{user?.username ?? 'you'}</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#6E6E6E' }}>qutenote.com/i/{user?.username ?? 'you'}</span>
             </div>
           </div>
         </div>

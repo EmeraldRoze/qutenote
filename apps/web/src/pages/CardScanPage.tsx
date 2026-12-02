@@ -34,9 +34,9 @@ interface ScannedCard {
 
 const bigButton = (active: boolean, filled: boolean): React.CSSProperties => ({
   width: '100%', minHeight: '56px', borderRadius: '999px', cursor: active ? 'pointer' : 'default',
-  border: '2px solid #B4897A',
-  background: filled ? '#BADAFF' : '#FBF8F3',
-  color: active ? '#4A2424' : '#A07D7D',
+  border: '2px solid #111111',
+  background: filled ? '#BADAFF' : '#FFFFFF',
+  color: active ? '#111111' : '#A07D7D',
   opacity: active ? 1 : 0.55,
   fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '14px', letterSpacing: '0.08em',
 })
@@ -154,12 +154,12 @@ export default function CardScanPage() {
           {art ? (
             <img src={art} alt={`The front of your card from ${card.sender.displayName}`} style={{
               maxHeight: '300px', maxWidth: '92%', width: 'auto', borderRadius: '6px',
-              transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(74, 36, 36, 0.2)',
+              transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(17,17,17, 0.2)',
             }} />
           ) : (
             <div style={{
               height: '280px', width: '210px', borderRadius: '6px', background: design?.bg ?? 'var(--lavender-pale)',
-              transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(74, 36, 36, 0.2)',
+              transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(17,17,17, 0.2)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <QEmoji name="envelope" size={56} />
@@ -206,7 +206,7 @@ export default function CardScanPage() {
         )}
 
         {playing && hasVoice && (
-          <p aria-live="polite" style={{ margin: '12px 0 0', textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13px', color: '#4A2424' }}>
+          <p aria-live="polite" style={{ margin: '12px 0 0', textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13px', color: '#111111' }}>
             🎤 {firstName} is talking to you…
           </p>
         )}

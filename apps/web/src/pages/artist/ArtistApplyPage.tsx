@@ -17,9 +17,9 @@ import QIcon from '../../components/QIcon'
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px 34px', boxSizing: 'border-box',
 }
-const sheetShadow = 'drop-shadow(0 6px 12px rgba(74,36,36,.10))'
-const pillShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
-const chipShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
+const sheetShadow = 'drop-shadow(0 6px 12px rgba(17,17,17,.10))'
+const pillShadow = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))'
+const chipShadow = 'drop-shadow(0 1px 1px rgba(17,17,17,.25))'
 
 const fieldRow: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
@@ -126,7 +126,7 @@ export default function ArtistApplyPage() {
             color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
@@ -229,7 +229,7 @@ export default function ArtistApplyPage() {
             slate shadow. Ours actually takes the ID picture, so the added and
             adding states keep their words (Emerald, Oct 26: deleted once she
             reviews you, and that promise stays on the screen). */}
-        <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', boxShadow: '5px 5px 0 #495F68' }}>
+        <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', boxShadow: '5px 5px 0 #111111' }}>
           <button
             onClick={() => { slotRef.current = -1; fileRef.current?.click() }}
             style={{
@@ -241,7 +241,7 @@ export default function ArtistApplyPage() {
             {idPhoto
               ? <img src={idPhoto} alt="" style={{ width: '54px', height: '36px', objectFit: 'cover', border: '1.5px solid var(--outline)', flex: 'none' }} />
               : (
-                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
+                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
                   <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
                 </svg>
               )}
@@ -264,7 +264,7 @@ export default function ArtistApplyPage() {
             <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
             <span aria-hidden style={{
               width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid var(--ink)',
-              background: rights ? 'var(--btn)' : '#FFFDF8', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: rights ? 'var(--btn)' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               {rights && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
             </span>

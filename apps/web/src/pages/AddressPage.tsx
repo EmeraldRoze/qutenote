@@ -22,15 +22,15 @@ interface AddressData {
 
 const fieldStyle: React.CSSProperties = {
   flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
-  fontFamily: 'var(--font-body)', fontSize: '17px', color: '#4A2424', width: '100%',
+  fontFamily: 'var(--font-body)', fontSize: '17px', color: '#111111', width: '100%',
 }
 const labelStyle: React.CSSProperties = {
   fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em',
-  textTransform: 'uppercase', color: '#4A2424',
+  textTransform: 'uppercase', color: '#111111',
 }
 const rowStyle: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-  borderBottom: '1.5px dashed #B4897A',
+  borderBottom: '1.5px dashed #111111',
 }
 
 export default function AddressPage() {
@@ -101,10 +101,10 @@ export default function AddressPage() {
         <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
-            cursor: 'pointer', color: '#4A2424', padding: 0,
+            cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }} />
           <div style={{ minWidth: '44px' }} />
@@ -112,15 +112,15 @@ export default function AddressPage() {
         <img className="tn-obj" src="/tn/house-adobe.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '74px', transform: 'translate(-50%, -50%)', width: '140px', height: 'auto' }} />
 
         {loading ? (
-          <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: '#8C6A60', fontSize: '14px', padding: '60px 0' }}>Loading...</p>
+          <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: '#6E6E6E', fontSize: '14px', padding: '60px 0' }}>Loading...</p>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
 
             {/* The one torn sheet, full bleed: title + fields */}
             <div style={{ position: 'relative', marginTop: '38px' }}>
-              <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+              <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
                 <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 40px 22px' }}>
-                  <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+                  <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
                     Where you <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>at</span>?
                   </h1>
                   <div style={{ height: '8px', flex: 'none' }} />
@@ -168,11 +168,11 @@ export default function AddressPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px' }}>
                       <span style={{ display: 'inline-flex' }}>
                         <span className="tn-tape" style={{ height: '28px', padding: '0 12px', backgroundColor: 'rgba(238,252,78,.95)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
-                          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                           &nbsp;VERIFIED
                         </span>
                       </span>
-                      <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#4A2424' }}>Ready for mail</span>
+                      <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#111111' }}>Ready for mail</span>
                     </div>
                   )}
                 </div>
@@ -186,7 +186,7 @@ export default function AddressPage() {
               </div>
             )}
             {saved && verifyStatus !== 'BAD' && (
-              <div className="tn-flat" style={{ marginTop: '18px', padding: '12px 14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: '#4A2424', fontWeight: 700 }}>
+              <div className="tn-flat" style={{ marginTop: '18px', padding: '12px 14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: '#111111', fontWeight: 700 }}>
                 Address saved!
               </div>
             )}
@@ -200,15 +200,15 @@ export default function AddressPage() {
                   The post office can't deliver here yet.
                 </p>
                 {verifyReason && (
-                  <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>{verifyReason}</p>
+                  <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.5, color: '#111111' }}>{verifyReason}</p>
                 )}
-                <p style={{ margin: '6px 0 0', fontSize: '13px', lineHeight: 1.5, color: '#8C6A60' }}>
+                <p style={{ margin: '6px 0 0', fontSize: '13px', lineHeight: 1.5, color: '#6E6E6E' }}>
                   It's saved either way, but cards can't be mailed here until it checks out.
                 </p>
                 {suggestion && (
-                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1.5px dashed #B4897A' }}>
-                    <p style={{ margin: 0, fontSize: '13px', color: '#8C6A60' }}>Did you mean</p>
-                    <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#4A2424' }}>
+                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1.5px dashed #111111' }}>
+                    <p style={{ margin: 0, fontSize: '13px', color: '#6E6E6E' }}>Did you mean</p>
+                    <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#111111' }}>
                       {suggestion.line1}{suggestion.line2 ? `, ${suggestion.line2}` : ''}<br />
                       {suggestion.city}, {suggestion.state} {suggestion.zip}
                     </p>
@@ -216,7 +216,7 @@ export default function AddressPage() {
                       marginTop: '10px', border: 0, background: 'transparent', padding: 0,
                       cursor: saving ? 'default' : 'pointer', display: 'flex', minHeight: '44px',
                       opacity: saving ? 0.6 : 1,
-                      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+                      filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
                     }}>
                       <span className="tn-pill" style={{
                         height: '40px', padding: '0 10px', fontSize: '12px', flexShrink: 0,
@@ -233,7 +233,7 @@ export default function AddressPage() {
             {/* We could not reach the checker. Never pretend that means the
                 address is wrong — cards still go. */}
             {saved && verifyStatus === 'UNCHECKED' && (
-              <p style={{ margin: '10px 4px 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#8C6A60' }}>
+              <p style={{ margin: '10px 4px 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#6E6E6E' }}>
                 We couldn't double-check it with the post office just now. Your cards will still go out.
               </p>
             )}
@@ -242,10 +242,10 @@ export default function AddressPage() {
 
             {/* Privacy note: rounded white shadow box, dusty-rose lock */}
             <div style={{ padding: '0 14px' }}>
-              <div style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', borderRadius: '16px', boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)' }}>
+              <div style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFFFF', borderRadius: '16px', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)' }}>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                  <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                  <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#111111' }}>
                     Your address is private. It stays between us and the post office.
                   </p>
                 </div>
@@ -261,7 +261,7 @@ export default function AddressPage() {
                   border: 0, background: 'transparent', padding: 0, alignSelf: 'center',
                   display: 'flex', minHeight: '44px', cursor: saving ? 'default' : 'pointer',
                   opacity: saving ? 0.6 : 1,
-                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+                  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
                 }}
               >
                 <span className="tn-pill" style={{
@@ -273,7 +273,7 @@ export default function AddressPage() {
                   {saving ? 'SAVING…' : 'SAVE ADDRESS'}
                 </span>
               </button>
-              <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
+              <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#111111' }}>
                 US addresses only for now. More countries coming soon.
               </p>
             </div>

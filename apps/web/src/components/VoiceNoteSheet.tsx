@@ -61,7 +61,7 @@ function SheetPill({ children, chrome = 'neon', disabled, onClick, ...rest }:
     <button disabled={disabled} onClick={onClick} {...rest} style={{
       border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
       cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)',
-      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+      filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
       opacity: disabled ? 0.45 : 1,
     }}>
       <span className="tn-pill" style={{
@@ -170,7 +170,7 @@ export default function VoiceNoteSheet({ onDone, onClose }: {
   const paperCircle: React.CSSProperties = {
     width: '132px', height: '132px', borderRadius: '50%', border: 0,
     background: 'var(--card)',
-    boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 10px 18px rgba(74,36,36,.2)',
+    boxShadow: '0 1px 2px rgba(17,17,17,.3), 0 10px 18px rgba(17,17,17,.2)',
     outline: '2px dashed var(--outline)', outlineOffset: '-8px',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     cursor: 'pointer', margin: '0 auto',

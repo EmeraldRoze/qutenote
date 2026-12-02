@@ -75,12 +75,12 @@ function initialsOf(name: string): string {
 }
 
 // Header circles (bell, settings, QR, back): paper buttons that float
-// (the design's #F7F0E3 circles)
+// (the design's #FFFFFF circles)
 const circleBtn: React.CSSProperties = {
   flex: 'none', width: '44px', height: '44px', borderRadius: '50%', border: 'none',
-  background: '#F7F0E3', color: 'var(--ink)', cursor: 'pointer', padding: 0,
+  background: '#FFFFFF', color: 'var(--ink)', cursor: 'pointer', padding: 0,
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(74,36,36,.3), 0 6px 12px rgba(74,36,36,.18)',
+  boxShadow: '0 1px 2px rgba(17,17,17,.3), 0 6px 12px rgba(17,17,17,.18)',
 }
 // SEND A CARD is always the neon yellow pill (v2)
 const pillNeonYellow: React.CSSProperties = {
@@ -111,7 +111,7 @@ function Postmark({ displayName }: { displayName: string }) {
         <img src={waxLetterSrc(displayName)} alt={`Wax seal with the initial ${initialsOf(displayName)[0]}`} style={{
           position: 'absolute', left: `${RING_X}px`, top: `${RING_Y}px`,
           width: `${HEART_W}px`, maxWidth: 'none', transform: 'translate(-50%, -50%)',
-          filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.3))',
+          filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.3))',
         }} />
       </div>
     </div>
@@ -135,12 +135,12 @@ function PillLabel({ onClick, icon, children }: { onClick: () => void; icon: str
   return (
     <button onClick={onClick} style={{
       display: 'flex', justifyContent: 'center', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
-      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))', fontFamily: 'inherit',
+      filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', fontFamily: 'inherit',
     }}>
       <span style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', height: '48px', padding: '0 18px',
         borderRadius: '999px', backgroundColor: 'var(--card)',
-        boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 6px 14px rgba(74,36,36,.14)',
+        boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 6px 14px rgba(17,17,17,.14)',
         color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
       }}>
         <img src={icon} alt="" style={{ width: '26px', height: '26px', objectFit: 'contain', flex: 'none' }} />
@@ -154,7 +154,7 @@ function PillLabel({ onClick, icon, children }: { onClick: () => void; icon: str
 // self-bleeding sheet, soft shadow, no underlay)
 function StampSheet({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ position: 'relative', zIndex: 2, margin: '30px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+    <div style={{ position: 'relative', zIndex: 2, margin: '30px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
       <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 28px' }}>
         {children}
       </div>
@@ -162,7 +162,7 @@ function StampSheet({ children }: { children: React.ReactNode }) {
   )
 }
 
-const stampImg: React.CSSProperties = { width: '100%', height: 'auto', filter: 'drop-shadow(0 3px 4px rgba(74,36,36,.3))' }
+const stampImg: React.CSSProperties = { width: '100%', height: 'auto', filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.3))' }
 
 // A received (or sent) card, opened from the grid. Secret-language cards
 // show the cipher with a DECODE toggle, the message itself is the secret.
@@ -187,7 +187,7 @@ function CardSheet({ note, onClose }: { note: NoteThumb; onClose: () => void }) 
   const shown = isSecret && !decoded ? encodeSecret(text) : text
   const penFont = isSecret && !decoded ? { fontFamily: SECRET_FONT_FAMILY, fontSize: '20px' } : penStyle(note.fontChoice)
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(74,36,36,0.45)', display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(17,17,17,0.45)', display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
       <div style={{ width: '100%', maxHeight: '86vh', overflowY: 'auto', background: 'var(--cream)', borderRadius: '16px 16px 0 0', padding: '20px 20px calc(26px + env(safe-area-inset-bottom))' }} onClick={(e) => e.stopPropagation()}>
         <div style={{ maxWidth: '480px', margin: '0 auto' }}>
           <div className="tn-photo" style={{
@@ -211,7 +211,7 @@ function CardSheet({ note, onClose }: { note: NoteThumb; onClose: () => void }) 
             <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center' }}>
               <button onClick={() => { if (!decoded) trackFeature('decode'); setDecoded((d) => !d) }} style={{
                 display: 'flex', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit',
-                filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25)) drop-shadow(0 6px 8px rgba(74,36,36,.12))',
+                filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25)) drop-shadow(0 6px 8px rgba(17,17,17,.12))',
               }}>
                 <span className="tn-pill" style={{
                   height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
@@ -346,7 +346,7 @@ export default function ProfilePage() {
   const bottomFade = (
     <div aria-hidden style={{
       position: 'fixed', left: 0, right: 0, bottom: 0, height: '132px', zIndex: 40, pointerEvents: 'none',
-      background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #E9EDF1)',
+      background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #F5F0E3)',
     }} />
   )
 
@@ -394,7 +394,7 @@ export default function ProfilePage() {
 
           {/* Sent / Received as solid manila folder tabs over the photo grid
               (v2: cream front, darker manila behind — slate folders out) */}
-          <div style={{ marginTop: '30px', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.18)) drop-shadow(0 12px 18px rgba(74,36,36,.2))' }}>
+          <div style={{ marginTop: '30px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
             <div role="tablist" aria-label="Your cards" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
               {([['sent', 'SENT'], ['received', 'RECEIVED']] as const).map(([key, text]) => {
                 const on = tab === key
@@ -406,9 +406,9 @@ export default function ProfilePage() {
                     onClick={() => setTab(key)}
                     style={{
                       border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
-                      letterSpacing: '.16em', color: on ? 'var(--ink)' : '#6E4B44', padding: '0 16px', minWidth: '44px',
+                      letterSpacing: '.16em', color: on ? 'var(--ink)' : '#FFFFFF', padding: '0 16px', minWidth: '44px',
                       height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
-                      backgroundColor: on ? 'var(--cream)' : '#E2D2C0',
+                      backgroundColor: on ? 'var(--cream)' : '#111111',
                     }}
                   >
                     {text}
@@ -452,7 +452,7 @@ export default function ProfilePage() {
             <button onClick={() => navigate('/send')} style={{
               alignSelf: 'center', display: 'flex', border: 'none', background: 'none', padding: 0,
               cursor: 'pointer', fontFamily: 'inherit',
-              filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+              filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
             }}>
               <span className="tn-pill" style={pillNeonYellow}>SEND A CARD</span>
             </button>
@@ -485,7 +485,7 @@ export default function ProfilePage() {
           </StampSheet>
 
           {/* Your address, in a white shadow box (v2) */}
-          <div style={{ marginTop: '30px', padding: '2px 14px', backgroundColor: 'var(--card)', boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)' }}>
+          <div style={{ marginTop: '30px', padding: '2px 14px', backgroundColor: 'var(--card)', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)' }}>
             <button className="qn-row" onClick={() => navigate('/settings/address')} style={{
               width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
               padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
@@ -525,7 +525,7 @@ export default function ProfilePage() {
         {openCard && <CardSheet note={openCard} onClose={() => setOpenCard(null)} />}
 
         {pickingAvatar && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(74,36,36,0.45)', display: 'flex', alignItems: 'flex-end' }} onClick={() => setPickingAvatar(false)}>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(17,17,17,0.45)', display: 'flex', alignItems: 'flex-end' }} onClick={() => setPickingAvatar(false)}>
             <div style={{ width: '100%', background: 'var(--cream)', borderRadius: '16px 16px 0 0', padding: '24px 24px calc(24px + env(safe-area-inset-bottom))' }} onClick={(e) => e.stopPropagation()}>
               <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 300, marginBottom: '14px' }}>Pick your emoji</h2>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -537,7 +537,7 @@ export default function ProfilePage() {
                     setPickingAvatar(false)
                   }} style={{
                     width: '52px', height: '52px', borderRadius: '26px', cursor: 'pointer',
-                    background: 'var(--card)', border: '1px solid rgba(74,36,36,.12)',
+                    background: 'var(--card)', border: '1px solid rgba(17,17,17,.12)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
                     <QEmoji name={e} size={32} />
@@ -568,7 +568,7 @@ export default function ProfilePage() {
           border: 'none', background: 'none', cursor: 'pointer', padding: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+          <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
         </button>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', paddingTop: '44px' }}>
@@ -589,7 +589,7 @@ export default function ProfilePage() {
                 disabled={requested || profile.connectionStatus === 'PENDING'}
                 style={{
                   display: 'flex', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
-                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
                   opacity: requested || profile.connectionStatus === 'PENDING' ? 0.6 : 1,
                 }}
               >

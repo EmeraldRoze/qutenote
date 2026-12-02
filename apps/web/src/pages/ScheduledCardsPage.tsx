@@ -37,7 +37,7 @@ const pill: React.CSSProperties = {
 const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', justifyContent: 'center',
-  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
 const pillNeonYellow: React.CSSProperties = {
   height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
@@ -84,7 +84,7 @@ export default function ScheduledCardsPage() {
             background: 'none', color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
@@ -103,7 +103,7 @@ export default function ScheduledCardsPage() {
           <p style={{ textAlign: 'center', color: 'var(--ink-mid)', fontFamily: 'var(--font-body)', fontSize: '14px', padding: '30px 0' }}>One sec…</p>
         ) : notes.length === 0 ? (
           /* The one torn sheet on this screen — full bleed, both sides (v2) */
-          <div style={{ position: 'relative', margin: '36px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+          <div style={{ position: 'relative', margin: '36px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
             <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '12px', padding: '6px 0' }}>
                 <img className="tn-obj" src="/tn/calendar.png" alt="" style={{ width: '96px', height: 'auto' }} />

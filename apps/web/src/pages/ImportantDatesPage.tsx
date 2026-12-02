@@ -78,7 +78,7 @@ function SendHeart({ name, onSend, size = 28 }: { name: string; onSend: () => vo
       style={{ flex: 'none', border: 'none', background: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: '3px' }}
     >
       <img src="/brand/wax_heart.png" alt="" style={{ width: `${size}px`, height: 'auto' }} />
-      <svg aria-hidden width={size * 0.6} height={size * 0.75} viewBox="0 0 16 20" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round">
+      <svg aria-hidden width={size * 0.6} height={size * 0.75} viewBox="0 0 16 20" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round">
         <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
       </svg>
     </button>
@@ -358,7 +358,7 @@ export default function ImportantDatesPage() {
   // The rounded white shadow box (the design's QUICK ADD card)
   const shadowBox: React.CSSProperties = {
     backgroundColor: 'var(--card)', borderRadius: '16px',
-    boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+    boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
   }
 
   return (
@@ -374,7 +374,7 @@ export default function ImportantDatesPage() {
       <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 16px' }}>
 
         {/* Reminders — the screen's one torn sheet, full bleed both sides (v2) */}
-        <div style={{ position: 'relative', margin: '6px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+        <div style={{ position: 'relative', margin: '6px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '8px 40px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0' }}>
               <span style={{ display: 'flex', flexDirection: 'column' }}>
@@ -398,7 +398,7 @@ export default function ImportantDatesPage() {
                   <span style={{
                     position: 'absolute', top: '3px', left: remindersOn ? '25px' : '3px',
                     width: '24px', height: '24px', borderRadius: '50%', background: 'var(--card)',
-                    boxShadow: '0 1px 2px rgba(74,36,36,.3)', boxSizing: 'border-box', transition: 'left 0.15s ease',
+                    boxShadow: '0 1px 2px rgba(17,17,17,.3)', boxSizing: 'border-box', transition: 'left 0.15s ease',
                   }} />
                 </button>
               </span>
@@ -432,7 +432,7 @@ export default function ImportantDatesPage() {
             <div style={{ flex: 1 }}>
               <div className="tn-photo" style={{ position: 'relative', boxSizing: 'border-box', width: '100%', background: 'var(--card)', padding: '12px 12px 18px' }}>
                 <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-46px', width: '92px', height: '22px', backgroundColor: 'rgba(186,218,255,.95)' }} />
-                <div style={{ height: '220px', background: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ height: '220px', background: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <img className="tn-obj" src="/tn/cake-1.png" alt="" style={{ width: '165px', height: '165px', objectFit: 'contain' }} />
                 </div>
                 <p style={{ margin: '14px 2px 6px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)', lineHeight: 1.3 }}>Never miss a birthday</p>
@@ -440,7 +440,7 @@ export default function ImportantDatesPage() {
                 <div style={{ height: '12px' }} />
                 <button onClick={() => navigate('/dates/add')} style={{
                   display: 'flex', width: '100%', justifyContent: 'center', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
-                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))', fontFamily: 'inherit',
+                  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', fontFamily: 'inherit',
                 }}>
                   <span className="tn-pill" style={{
                     height: '46px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
@@ -457,16 +457,16 @@ export default function ImportantDatesPage() {
           <>
           {/* Calendar | List, folder tabs (Emerald, Oct 27) — solid manila now
               (v2): cream front folder, darker manila behind, slate folders out */}
-          <div style={{ marginTop: '28px', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.18)) drop-shadow(0 12px 18px rgba(74,36,36,.2))' }}>
+          <div style={{ marginTop: '28px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
           <div role="tablist" aria-label="Calendar or list" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
             {([['calendar', 'CALENDAR'], ['list', 'LIST']] as const).map(([key, text]) => {
               const on = view === key
               return (
                 <button key={key} role="tab" aria-selected={on} onClick={() => setView(key)} style={{
                   border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
-                  letterSpacing: '.16em', color: on ? 'var(--ink)' : '#6E4B44', padding: '0 16px', minWidth: '44px',
+                  letterSpacing: '.16em', color: on ? 'var(--ink)' : '#FFFFFF', padding: '0 16px', minWidth: '44px',
                   height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
-                  backgroundColor: on ? 'var(--cream)' : '#E2D2C0',
+                  backgroundColor: on ? 'var(--cream)' : '#111111',
                 }}>{text}</button>
               )
             })}
@@ -723,7 +723,7 @@ export default function ImportantDatesPage() {
       {/* the paper fades out under the tab bar */}
       <div aria-hidden style={{
         position: 'fixed', left: 0, right: 0, bottom: 0, height: '132px', zIndex: 40, pointerEvents: 'none',
-        background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #E9EDF1)',
+        background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #F5F0E3)',
       }} />
       <TabBar />
     </div>

@@ -225,10 +225,10 @@ export default function CollectAddressPage() {
               disabled={submitting || !line1.trim() || !city.trim() || !state.trim() || !zip.trim()}
               style={{
                 padding: '16px 24px', fontSize: '15px', fontWeight: 700,
-                borderRadius: '999px', border: '2px solid #B4897A',
+                borderRadius: '999px', border: '2px solid #111111',
                 cursor: submitting ? 'default' : 'pointer',
                 background: '#BADAFF', opacity: submitting ? 0.7 : 1,
-                color: '#4A2424', fontFamily: 'var(--font-body)',
+                color: '#111111', fontFamily: 'var(--font-body)',
                 textTransform: 'uppercase', letterSpacing: '0.08em',
                 marginTop: '4px', transition: 'opacity 0.15s',
               }}

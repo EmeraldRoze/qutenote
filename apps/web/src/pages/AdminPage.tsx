@@ -109,13 +109,13 @@ export default function AdminPage() {
         </h1>
       <button onClick={() => (window.location.href = '/admin/analytics')} style={{
         marginTop: '10px', height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
-        border: '2px solid #B4897A', background: '#FBF8F3', color: '#4A2424',
+        border: '2px solid #111111', background: '#FFFFFF', color: '#111111',
         fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
       }}>USABILITY DASHBOARD →</button>
       {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
       <button onClick={() => (window.location.href = '/admin/artists')} style={{
         marginTop: '10px', marginLeft: '8px', height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
-        border: '2px solid #B4897A', background: '#FBF8F3', color: '#4A2424',
+        border: '2px solid #111111', background: '#FFFFFF', color: '#111111',
         fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
       }}>ARTIST REVIEW →</button>
         <button
@@ -136,9 +136,9 @@ export default function AdminPage() {
               onClick={() => setFilter(s)}
               style={{
                 padding: '8px 16px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
-                border: filter === s ? '2px solid #B4897A' : '1.5px solid var(--border-default)',
+                border: filter === s ? '2px solid #111111' : '1.5px solid var(--border-default)',
                 background: filter === s ? '#BADAFF' : 'var(--white)',
-                color: filter === s ? '#4A2424' : 'var(--ink-muted)',
+                color: filter === s ? '#111111' : 'var(--ink-muted)',
                 cursor: 'pointer', fontFamily: 'var(--font-body)',
               }}
             >
@@ -180,7 +180,7 @@ export default function AdminPage() {
               <span style={{
                 padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 600,
                 background: statusColors[note.status] ?? 'var(--lavender-pale)',
-                color: '#4A2424', border: '1.5px solid #B4897A',
+                color: '#111111', border: '1.5px solid #111111',
               }}>
                 {note.status}
               </span>
@@ -215,8 +215,8 @@ export default function AdminPage() {
                 }}
                 style={{
                   padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
-                  border: '2px solid #B4897A', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                  background: '#FBF8F3', color: '#4A2424',
+                  border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
+                  background: '#FFFFFF', color: '#111111',
                 }}
               >
                 Download PDF
@@ -227,8 +227,8 @@ export default function AdminPage() {
                   disabled={updating === note.id}
                   style={{
                     padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
-                    border: '2px solid #B4897A', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                    background: '#BADAFF', color: '#4A2424',
+                    border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
+                    background: '#BADAFF', color: '#111111',
                     opacity: updating === note.id ? 0.6 : 1,
                   }}
                 >
@@ -241,8 +241,8 @@ export default function AdminPage() {
                   disabled={updating === note.id}
                   style={{
                     padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
-                    border: '2px solid #B4897A', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                    background: '#EEFC4E', color: '#4A2424',
+                    border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
+                    background: '#EEFC4E', color: '#111111',
                     opacity: updating === note.id ? 0.6 : 1,
                   }}
                 >
@@ -256,7 +256,7 @@ export default function AdminPage() {
                   style={{
                     padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
                     border: '1.5px solid var(--error)', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                    background: '#FBF8F3', color: 'var(--error)',
+                    background: '#FFFFFF', color: 'var(--error)',
                     opacity: updating === note.id ? 0.6 : 1,
                   }}
                 >
@@ -278,7 +278,7 @@ export default function AdminPage() {
               disabled={!signups.length}
               style={{
                 padding: '10px 18px', borderRadius: '20px', fontSize: '13px', fontWeight: 700,
-                border: '2px solid #B4897A', background: '#BADAFF', color: '#4A2424',
+                border: '2px solid #111111', background: '#BADAFF', color: '#111111',
                 cursor: signups.length ? 'pointer' : 'default', fontFamily: 'var(--font-body)',
                 opacity: signups.length ? 1 : 0.5,
               }}

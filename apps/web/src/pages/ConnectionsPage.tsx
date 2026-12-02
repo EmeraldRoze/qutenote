@@ -12,8 +12,8 @@ import CountBadge from '../components/CountBadge'
 // q-ts.html): "Your QTs" headline with the yellow scrap, the invite box on a
 // GLASS BLOCK (glass-block.png 9-slice) with the yellow INVITE tape, the
 // floating search pill, then everyone in a solid MANILA folder (the folder
-// tabs the design keeps for Sent/Received everywhere: #F0E5DB in front,
-// #E2D2C0 behind — slate folders are out), sorted by whose birthday is next,
+// tabs the design keeps for Sent/Received everywhere: #FFFFFF in front,
+// #111111 behind — slate folders are out), sorted by whose birthday is next,
 // with tape chips counting down.
 // On the native app it can also sync the address book to find people already
 // on QuteNote (opened with ?sync=1, or via the Sync contacts button).
@@ -22,7 +22,7 @@ const label: React.CSSProperties = { fontSize: '13px', fontWeight: 700, letterSp
 
 // the design's two tape colors
 const TAPE_YELLOW = 'rgba(238,252,78,.93)'
-const TAPE_CREAM = 'rgba(251,247,239,.95)'
+const TAPE_CREAM = 'rgba(255,255,255,.95)'
 // the 3D hearts rows lead with, cycled so the list sparkles like the mockup
 const HEARTS = ['/tn/heart-3.png', '/tn/heart-2.png', '/tn/heart-4.png', '/tn/heart-1.png']
 
@@ -211,11 +211,11 @@ export default function ConnectionsPage() {
   )
 
   // Everything under the tabs lives in the manila folder (December 1: folders
-  // are solid manila #F0E5DB in front, #E2D2C0 behind — no outline, no slate
+  // are solid manila #FFFFFF in front, #111111 behind — no outline, no slate
   // shadow block); the open tab is cut from the same manila, which is what
   // makes it read as a folder (Emerald, Oct 27).
   const sheet: React.CSSProperties = {
-    background: '#F0E5DB', border: 0,
+    background: '#FFFFFF', border: 0,
     borderRadius: '0 12px 12px 12px', padding: '14px 20px 8px', position: 'relative',
   }
   // the lists sit ON the sheet, so they bring no box of their own
@@ -230,7 +230,7 @@ export default function ConnectionsPage() {
 
   // birthday tape chip for a row (yellow when it's about to happen)
   const chip = (days: number) => (
-    <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.2))' }}>
+    <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
       <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: days <= 7 ? TAPE_YELLOW : TAPE_CREAM, fontSize: '11px' }}>{chipText(days)}</span>
     </span>
   )
@@ -252,7 +252,7 @@ export default function ConnectionsPage() {
           marginTop: '22px', padding: 0,
           borderStyle: 'solid', borderWidth: '22px',
           borderImage: 'url(/tn/glass-block.png) 44 fill / 22px stretch',
-          filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.12))',
+          filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.12))',
         }}>
           {needsSync ? (
             <>
@@ -262,7 +262,7 @@ export default function ConnectionsPage() {
               <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
                 <button
                   onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
-                  style={{ flex: 1, display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))' }}
+                  style={{ flex: 1, display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))' }}
                 >
                   <span className="tn-tape" style={{ height: '44px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '13px', flex: 1 }}>INVITE</span>
                 </button>
@@ -272,7 +272,7 @@ export default function ConnectionsPage() {
                   aria-label="Sync your contacts"
                   style={{
                     flex: 1, display: 'flex', justifyContent: 'center', border: 0, background: 'none', padding: 0,
-                    cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                    cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
                     opacity: syncState === 'syncing' ? 0.6 : 1,
                   }}
                 >
@@ -296,7 +296,7 @@ export default function ConnectionsPage() {
                 </p>
                 <button
                   onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
-                  style={{ display: 'flex', flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))' }}
+                  style={{ display: 'flex', flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))' }}
                 >
                   <span className="tn-tape" style={{ height: '44px', padding: '0 26px', backgroundColor: TAPE_YELLOW, fontSize: '13px' }}>INVITE</span>
                 </button>
@@ -307,8 +307,8 @@ export default function ConnectionsPage() {
         </div>
 
         {/* Search: the floating white pill (more breathing room, December 1) */}
-        <label style={{ marginTop: '30px', height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <label style={{ marginTop: '30px', height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
+          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -319,8 +319,8 @@ export default function ConnectionsPage() {
         </label>
 
         {/* Folder tabs, solid manila (December 1 — the exact recipe the
-            package draws on every folder): the open one is tall #F0E5DB and
-            becomes the folder body; the sleeping one is shorter #E2D2C0
+            package draws on every folder): the open one is tall #FFFFFF and
+            becomes the folder body; the sleeping one is shorter #111111
             peeking from behind. The tabs feature stays (Emerald's pick,
             Oct 27), dressed as the design's folders. */}
         <div role="tablist" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '30px', position: 'relative', zIndex: 1 }}>
@@ -335,10 +335,10 @@ export default function ConnectionsPage() {
                 style={{
                   border: 0, cursor: 'pointer',
                   fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
-                  letterSpacing: '.16em', color: on ? 'var(--ink)' : '#6E4B44',
+                  letterSpacing: '.16em', color: on ? 'var(--ink)' : '#FFFFFF',
                   padding: '0 16px', minWidth: '44px', height: on ? '44px' : '38px',
                   borderRadius: '9px 9px 0 0',
-                  backgroundColor: on ? '#F0E5DB' : '#E2D2C0',
+                  backgroundColor: on ? '#FFFFFF' : '#111111',
                   position: 'relative', overflow: 'visible',
                 }}
               >
@@ -423,7 +423,7 @@ export default function ConnectionsPage() {
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
                     </span>
-                    <button data-crumb="accept a QT request" onClick={() => acceptRequest(r.requestId)} style={{ display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+                    <button data-crumb="accept a QT request" onClick={() => acceptRequest(r.requestId)} style={{ display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
                       <span className="tn-tape" style={{ height: '34px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px' }}>Yes</span>
                     </button>
                     <button data-crumb="decline a QT request" onClick={() => declineRequest(r.requestId)} style={{ height: '34px', padding: '0 10px', borderRadius: '999px', border: '1.5px dashed var(--outline)', background: 'var(--card)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em', cursor: 'pointer', flexShrink: 0 }}>No</button>
@@ -446,7 +446,7 @@ export default function ConnectionsPage() {
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
                     </span>
-                    <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.2))' }}>
+                    <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
                       <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: TAPE_CREAM, fontSize: '11px' }}>Asked</span>
                     </span>
                   </div>
@@ -467,7 +467,7 @@ export default function ConnectionsPage() {
           </p>
         ) : (
           <>
-            <span style={{ display: 'inline-flex', marginTop: '6px', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+            <span style={{ display: 'inline-flex', marginTop: '6px', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
               <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: TAPE_CREAM, fontSize: '11px' }}>SORTED BY WHOSE BIRTHDAY IS NEXT</span>
             </span>
             <div data-crumb-private="your QT list" style={{ ...listCard, marginTop: '8px' }}>
@@ -509,7 +509,7 @@ export default function ConnectionsPage() {
                       }}
                     >
                       <img src="/brand/wax_heart.png" alt="" style={{ width: '26px', height: 'auto' }} />
-                      <svg aria-hidden width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round">
+                      <svg aria-hidden width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round">
                         <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
                       </svg>
                     </button>

@@ -82,7 +82,7 @@ export default function TabBar() {
       <div aria-hidden style={{
         position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 49,
         height: 'calc(132px + env(safe-area-inset-bottom))', pointerEvents: 'none',
-        background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #E9EDF1)',
+        background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #F5F0E3)',
       }} />
       {/* The glass block: a 9-slice of glass-block.png pushed off both sides
           and the bottom, so only its top edge catches the light (home.html's
@@ -94,7 +94,7 @@ export default function TabBar() {
         padding: '0 28px calc(40px + env(safe-area-inset-bottom))',
         borderStyle: 'solid', borderWidth: '16px',
         borderImage: 'url(/tn/glass-block.png) 44 fill / 16px stretch',
-        filter: 'drop-shadow(0 8px 16px rgba(74,36,36,.16))',
+        filter: 'drop-shadow(0 8px 16px rgba(17,17,17,.16))',
         display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'center',
       }}>
         {tab(tabs[0])}
@@ -105,7 +105,7 @@ export default function TabBar() {
           justifySelf: 'center', marginTop: '-30px', padding: 0,
           width: '90px', height: '102px', boxSizing: 'border-box',
           border: 'none',
-          filter: 'drop-shadow(0 0 1.5px rgba(74,36,36,.5)) drop-shadow(0 0 4px rgba(74,36,36,.28)) drop-shadow(0 0 10px rgba(74,36,36,.14)) drop-shadow(0 10px 12px rgba(74,36,36,.3))',
+          filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 0 4px rgba(17,17,17,.28)) drop-shadow(0 0 10px rgba(17,17,17,.14)) drop-shadow(0 10px 12px rgba(17,17,17,.3))',
           ['--qn-panel' as string]: 'var(--light-blue)',
           display: 'flex', cursor: 'pointer',
         }}>
@@ -115,8 +115,8 @@ export default function TabBar() {
             fontSize: '13px', letterSpacing: '0.2em', paddingLeft: '0.2em',
           }}>
             <svg aria-hidden width="50" height="32" viewBox="0 0 50 32">
-              <image href="/tn/send-stamp-heart.png" x="2" y="5.5" width="25.5" height="21.3" style={{ filter: 'drop-shadow(0 1px 1.2px rgba(74,36,36,.45))' }} />
-              <path d="M29 10c3-2 5-2 8 0s5 2 8 0M29 16c3-2 5-2 8 0s5 2 8 0M29 22c3-2 5-2 8 0s5 2 8 0" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round" />
+              <image href="/tn/send-stamp-heart.png" x="2" y="5.5" width="25.5" height="21.3" style={{ filter: 'drop-shadow(0 1px 1.2px rgba(17,17,17,.45))' }} />
+              <path d="M29 10c3-2 5-2 8 0s5 2 8 0M29 16c3-2 5-2 8 0s5 2 8 0M29 22c3-2 5-2 8 0s5 2 8 0" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
             SEND
           </span>

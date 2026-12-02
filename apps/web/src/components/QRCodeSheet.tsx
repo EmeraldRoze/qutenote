@@ -14,7 +14,7 @@ export default function QRCodeSheet({ username, onClose }: { username: string; o
 
   useEffect(() => {
     // oxblood modules on the polaroid's own white, like the mockup draws it
-    QRCode.toDataURL(link, { width: 480, margin: 1, color: { dark: '#4A2424', light: '#FFFDF8' } })
+    QRCode.toDataURL(link, { width: 480, margin: 1, color: { dark: '#111111', light: '#FFFFFF' } })
       .then(setDataUrl)
       .catch(() => setDataUrl(''))
   }, [link])
@@ -53,7 +53,7 @@ export default function QRCodeSheet({ username, onClose }: { username: string; o
 
         <button onClick={() => { navigator.clipboard?.writeText(link); onClose() }} style={{
           display: 'flex', justifyContent: 'center', width: '100%', marginTop: '18px', minHeight: '44px', border: 0, background: 'none', padding: 0,
-          cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+          cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
         }}>
           {/* the clear blue glass pill, slices copied exactly from the HTML */}
           <span className="tn-pill" style={{

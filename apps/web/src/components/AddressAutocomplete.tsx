@@ -66,7 +66,7 @@ export default function AddressAutocomplete({ value, onChange, onPick, style, pl
           position: 'absolute', left: 0, right: 0, top: 'calc(100% + 6px)', zIndex: 40, margin: 0,
           padding: '4px 0', listStyle: 'none', background: 'var(--card)',
           border: '1.5px solid var(--outline)', borderRadius: '14px',
-          boxShadow: '0 12px 30px rgba(74,36,36,0.16)', overflow: 'hidden',
+          boxShadow: '0 12px 30px rgba(17,17,17,0.16)', overflow: 'hidden',
         }}>
           {matches.map((m, i) => (
             <li key={`${m.line1}-${i}`}>

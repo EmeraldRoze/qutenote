@@ -13,9 +13,9 @@ import { trackFunnel } from '../../lib/analytics'
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px 34px', boxSizing: 'border-box',
 }
-const sheetShadow = 'drop-shadow(0 6px 12px rgba(74,36,36,.10))'
-const pillShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
-const chipShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
+const sheetShadow = 'drop-shadow(0 6px 12px rgba(17,17,17,.10))'
+const pillShadow = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))'
+const chipShadow = 'drop-shadow(0 1px 1px rgba(17,17,17,.25))'
 
 export default function ArtistPayoutsPage() {
   const navigate = useNavigate()
@@ -58,7 +58,7 @@ export default function ArtistPayoutsPage() {
             color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>

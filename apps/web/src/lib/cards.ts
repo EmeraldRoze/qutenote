@@ -25,9 +25,9 @@ export interface Artist {
 
 export const ARTISTS: Artist[] = [
   {
-    key: 'ellis-tolsma', name: 'Ellis Tolsma', handle: '@ellis_tolsma', featured: true, avatar: '#D5ADA3',
+    key: 'ellis-tolsma', name: 'Ellis Tolsma', handle: '@ellis_tolsma', featured: true, avatar: '#E8E8E8',
     cards: [
-      { id: 'et-1', title: 'Insects', art: '/cards/ellis_tolsma/ellis_tolsma_1_insects.jpg', bg: '#E3D5CC' },
+      { id: 'et-1', title: 'Insects', art: '/cards/ellis_tolsma/ellis_tolsma_1_insects.jpg', bg: '#CFCFCF' },
       { id: 'et-2', title: 'Furby', art: '/cards/ellis_tolsma/ellis_tolsma_2_furby.jpg', bg: 'var(--neon-pink)' },
       { id: 'et-3', title: 'Mermaid', art: '/cards/ellis_tolsma/ellis_tolsma_3_mermaid.jpg', bg: 'var(--lime)' },
     ],
@@ -36,7 +36,7 @@ export const ARTISTS: Artist[] = [
     key: 'bobbybealspresents', name: 'Bobby Beals', handle: '@bobbybealspresents', avatar: '#EEFC4E',
     cards: [
       { id: 'bb-1', title: 'Horse', art: '/cards/bobbybealspresents/bobbybealspresents_1_horse.jpg', bg: '#F4ECE6' },
-      { id: 'bb-2', title: 'Flower', art: '/cards/bobbybealspresents/bobbybealspresents_2_flower.jpg', bg: '#E9EDF1' },
+      { id: 'bb-2', title: 'Flower', art: '/cards/bobbybealspresents/bobbybealspresents_2_flower.jpg', bg: '#F5F0E3' },
       { id: 'bb-3', title: 'Roses', art: '/cards/bobbybealspresents/bobbybealspresents_3_roses.jpg', bg: '#F4ECE6' },
     ],
   },

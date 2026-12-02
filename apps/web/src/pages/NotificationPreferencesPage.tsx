@@ -34,14 +34,14 @@ function PaperSwitch({ on, onToggle, label }: { on: boolean; onToggle: () => voi
       onClick={onToggle}
       style={{
         flex: 'none', width: '52px', height: '32px', borderRadius: '16px',
-        border: '1.5px solid #4A2424', background: on ? '#EEFC4E' : '#F7F0E3',
+        border: '1.5px solid #111111', background: on ? '#EEFC4E' : '#FFFFFF',
         position: 'relative', cursor: 'pointer', padding: 0, transition: 'background 0.15s',
       }}
     >
       <span style={{
         position: 'absolute', top: '3px', left: on ? '24px' : '3px',
-        width: '24px', height: '24px', borderRadius: '50%', background: '#FFFDF8',
-        boxShadow: '0 1px 2px rgba(74,36,36,.3)', transition: 'left 0.15s ease',
+        width: '24px', height: '24px', borderRadius: '50%', background: '#FFFFFF',
+        boxShadow: '0 1px 2px rgba(17,17,17,.3)', transition: 'left 0.15s ease',
       }} />
     </button>
   )
@@ -95,13 +95,13 @@ export default function NotificationPreferencesPage() {
         <div style={{ minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={{
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
-            cursor: 'pointer', color: '#4A2424', padding: 0,
+            cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
-            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
               <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Notifications</span>
             </h1>
           </div>
@@ -118,7 +118,7 @@ export default function NotificationPreferencesPage() {
         {error && <p style={{ margin: '0 0 14px', fontSize: '13px', fontFamily: 'var(--font-body)', fontWeight: 700, color: 'var(--error)' }}>{error}</p>}
 
         {!prefs ? (
-          <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: '#8C6A60', fontSize: '14px', padding: '40px 0' }}>Loading…</p>
+          <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: '#6E6E6E', fontSize: '14px', padding: '40px 0' }}>Loading…</p>
         ) : (
           <>
             {/* Master switch in the glass block */}
@@ -126,12 +126,12 @@ export default function NotificationPreferencesPage() {
               <div style={{
                 position: 'relative', padding: '0 4px', borderStyle: 'solid', borderWidth: '18px',
                 borderImage: 'url(/tn/glass-block.png) 44 fill / 18px stretch',
-                filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.12))',
+                filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.12))',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '64px', padding: '10px 0' }}>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
-                    <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#4A2424' }}>Everything</b>
-                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: '#4A2424' }}>I wanna know about all of it</span>
+                    <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#111111' }}>Everything</b>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: '#111111' }}>I wanna know about all of it</span>
                   </span>
                   <PaperSwitch on={allOn} onToggle={toggleAll} label={`Turn everything ${allOn ? 'off' : 'on'}`} />
                 </div>
@@ -141,16 +141,16 @@ export default function NotificationPreferencesPage() {
             <div style={{ height: '34px', flex: 'none' }} />
 
             {/* The five switches on one full-bleed torn sheet */}
-            <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+            <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
               <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '12px 40px 14px' }}>
                 {ROWS.map((row, i) => (
                   <div key={row.key} style={{
                     display: 'flex', alignItems: 'center', gap: '12px', minHeight: '64px', padding: '10px 0',
-                    borderBottom: i < ROWS.length - 1 ? '1.5px dashed #B4897A' : 'none',
+                    borderBottom: i < ROWS.length - 1 ? '1.5px dashed #111111' : 'none',
                   }}>
                     <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
-                      <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#4A2424' }}>{row.label}</b>
-                      <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: '#4A2424' }}>{row.detail}</span>
+                      <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#111111' }}>{row.label}</b>
+                      <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: '#111111' }}>{row.detail}</span>
                     </span>
                     <PaperSwitch on={prefs[row.key]} onToggle={() => toggle(row.key)} label={`Turn ${row.label} ${prefs[row.key] ? 'off' : 'on'}`} />
                   </div>

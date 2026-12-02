@@ -28,7 +28,7 @@ const backBtn: React.CSSProperties = {
 }
 const backCaret: React.CSSProperties = {
   width: '12px', height: '17.4px', display: 'block',
-  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
+  filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))',
 }
 const fieldTag: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
@@ -39,14 +39,14 @@ const fieldInput: React.CSSProperties = {
 }
 const fieldRow: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-  borderBottom: '1.5px dashed #B4897A',
+  borderBottom: '1.5px dashed #111111',
 }
 // Pill button: the photo finish is a border-image 9-slice on the span; the
 // wrapper button stays semantic for the global touch-feel.
 const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
-  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
 const pillIridescentLilac: React.CSSProperties = {
   height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
@@ -113,7 +113,7 @@ export default function SignupAddressPage() {
           <div style={{ position: 'relative', marginTop: '38px' }}>
             <div style={{
               position: 'relative', flex: 'none', margin: '0 -24px',
-              filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
+              filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
             }}>
               <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '20px 40px 22px' }}>
                 <h1 style={{
@@ -198,11 +198,11 @@ export default function SignupAddressPage() {
           <div style={{ padding: '0 18px' }}>
             {/* shadow box: white, rounded, soft shadow, no outline (v2) */}
             <div style={{
-              position: 'relative', padding: '12px 14px', backgroundColor: '#FFFDF8', borderRadius: '16px',
-              boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+              position: 'relative', padding: '12px 14px', backgroundColor: '#FFFFFF', borderRadius: '16px',
+              boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
             }}>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
                   <rect x="5" y="11" width="14" height="10" rx="2" />
                   <path d="M8 11V8a4 4 0 0 1 8 0v3" />
                 </svg>

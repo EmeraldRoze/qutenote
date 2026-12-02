@@ -140,7 +140,7 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
           style={{
             flexShrink: 0, border: 0, background: 'none', padding: 0, cursor: 'pointer',
             display: 'flex', opacity: !text.trim() || saving ? 0.4 : 1,
-            filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))',
+            filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))',
           }}
         >
           <span className="tn-pill" style={{

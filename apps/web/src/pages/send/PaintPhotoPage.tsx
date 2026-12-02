@@ -199,7 +199,7 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
     background: 'var(--card)', cursor: locked ? 'default' : 'pointer',
     display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px',
     fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'var(--ink)',
-    boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 10px rgba(74,36,36,.15)',
+    boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 10px rgba(17,17,17,.15)',
     ...(selected ? { outline: '2px dashed var(--outline)', outlineOffset: '-3px' } : {}),
     textTransform: 'none', letterSpacing: 0, opacity: locked && !selected ? 0.5 : 1,
   })

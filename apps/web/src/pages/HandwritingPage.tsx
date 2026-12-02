@@ -26,14 +26,14 @@ function TnHeader({ onBack, title, center }: { onBack: () => void; title?: React
     <div style={{ minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
       <button onClick={onBack} aria-label="Back" style={{
         flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
-        cursor: 'pointer', color: '#4A2424', padding: 0,
+        cursor: 'pointer', color: '#111111', padding: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
-        <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+        <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
       </button>
       {title ? (
         <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
-          <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>{title}</h1>
+          <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>{title}</h1>
         </div>
       ) : (
         <div style={{ display: 'flex', justifyContent: 'center' }}>{center}</div>
@@ -58,7 +58,7 @@ function PillButton({ label, finish, onClick, disabled }: {
       border: 0, background: 'transparent', padding: 0,
       display: 'flex', justifyContent: 'center', minHeight: '44px',
       cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1,
-      filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+      filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
     }}>
       <span className="tn-pill" style={{
         height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
@@ -73,8 +73,8 @@ function PillButton({ label, finish, onClick, disabled }: {
 /* ── Shared ink-drawing helpers ── */
 
 function drawStrokes(ctx: CanvasRenderingContext2D, strokes: Stroke[], liveStroke?: Stroke) {
-  ctx.strokeStyle = '#4A2424'
-  ctx.fillStyle = '#4A2424'
+  ctx.strokeStyle = '#111111'
+  ctx.fillStyle = '#111111'
   ctx.lineWidth = 7
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
@@ -111,11 +111,11 @@ function WordCanvas({ strokes, onDraw }: { strokes: Stroke[]; onDraw: (s: Stroke
     if (!canvas || !ctx) return
     ctx.clearRect(0, 0, WORD_W, WORD_H)
     // baseline + a faint x-height guide
-    ctx.strokeStyle = '#B4897A'
+    ctx.strokeStyle = '#111111'
     ctx.setLineDash([5, 5])
     ctx.lineWidth = 1.5
     ctx.beginPath(); ctx.moveTo(0, WORD_BASELINE); ctx.lineTo(WORD_W, WORD_BASELINE); ctx.stroke()
-    ctx.strokeStyle = '#ACA8B8'
+    ctx.strokeStyle = '#CFCFCF'
     ctx.beginPath(); ctx.moveTo(0, WORD_BASELINE - 70); ctx.lineTo(WORD_W, WORD_BASELINE - 70); ctx.stroke()
     ctx.setLineDash([])
     drawStrokes(ctx, strokes, liveStroke)
@@ -277,7 +277,7 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
       <TnHeader
         onBack={onBack}
         center={(
-          <span style={{ display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+          <span style={{ display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
             <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
               {session.label} · {index + 1} of {session.words.length}
             </span>
@@ -286,24 +286,24 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
       />
       <div style={{ height: '6px', flex: 'none' }} />
 
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: isSingleMark || word.length <= 5 ? '64px' : '44px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#4A2424' }}>
+      <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: isSingleMark || word.length <= 5 ? '64px' : '44px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#111111' }}>
         {word}
       </h1>
       <div style={{ height: '20px', flex: 'none' }} />
-      <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#4A2424' }}>
+      <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#111111' }}>
         {isSingleMark ? charName(session.key, word) : 'Write the whole word in one go, like you normally would.'}
       </p>
       <div style={{ height: '34px', flex: 'none' }} />
 
       {/* The writing pad: the screen's one torn sheet, full bleed */}
-      <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+      <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
         <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '10px 40px 10px' }}>
           <WordCanvas strokes={strokes} onDraw={onDraw} />
         </div>
       </div>
 
       <div style={{ height: '28px', flex: 'none' }} />
-      <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, textAlign: 'center', padding: '0 10px', minHeight: '20px', color: '#4A2424' }}>
+      <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, textAlign: 'center', padding: '0 10px', minHeight: '20px', color: '#111111' }}>
         {saving
           ? 'Saving…'
           : retryNote
@@ -352,7 +352,7 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     ctx.clearRect(0, 0, S, S)
-    ctx.strokeStyle = '#B4897A'
+    ctx.strokeStyle = '#111111'
     ctx.setLineDash([5, 5])
     ctx.lineWidth = 1.5
     ctx.beginPath(); ctx.moveTo(0, HANDWRITING_BASELINE_Y); ctx.lineTo(S, HANDWRITING_BASELINE_Y); ctx.stroke()
@@ -382,11 +382,11 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
   return (
     <DragSheet onClose={onClose}>
       <div style={{ textAlign: 'center' }}>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 300, lineHeight: 1.25, margin: 0, color: '#4A2424' }}>{char}</h2>
-        <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424', margin: '0 0 12px' }}>{charName(sessionKey, char)}, redo just this one</p>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 300, lineHeight: 1.25, margin: 0, color: '#111111' }}>{char}</h2>
+        <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#111111', margin: '0 0 12px' }}>{charName(sessionKey, char)}, redo just this one</p>
         <canvas
           ref={canvasRef}
-          style={{ width: 'min(280px, 100%)', aspectRatio: '1', borderRadius: 0, background: '#FFFDF8', border: '1.5px dashed #B4897A', touchAction: 'none', display: 'block', margin: '0 auto' }}
+          style={{ width: 'min(280px, 100%)', aspectRatio: '1', borderRadius: 0, background: '#FFFFFF', border: '1.5px dashed #111111', touchAction: 'none', display: 'block', margin: '0 auto' }}
           onPointerDown={(e) => { e.preventDefault(); drawingRef.current = true; currentRef.current = [posFromEvent(e)]; canvasRef.current?.setPointerCapture(e.pointerId) }}
           onPointerMove={(e) => { if (!drawingRef.current) return; currentRef.current.push(posFromEvent(e)); redraw(currentRef.current) }}
           onPointerUp={() => { if (!drawingRef.current) return; drawingRef.current = false; if (currentRef.current.length >= 1) setStrokes([...strokes, currentRef.current]); currentRef.current = [] }}
@@ -493,16 +493,16 @@ export default function HandwritingPage() {
         </div>
 
         <div style={{ height: '26px', flex: 'none' }} />
-        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#4A2424' }}>
+        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#111111' }}>
           {allDone
             ? 'Yay, your handwriting is all learned! Go write a bunch of Qute Notes in it. Rewrite any word anytime to freshen it up.'
             : 'Write a few little words and QuteNote learns your real handwriting, flow and all, then turns it into your own font. Do it all now, or come back anytime.'}
-          {' '}<span style={{ fontSize: '12px', color: '#8C6A60' }}>· build {WEB_BUILD || 'dev'}</span>
+          {' '}<span style={{ fontSize: '12px', color: '#6E6E6E' }}>· build {WEB_BUILD || 'dev'}</span>
         </p>
         <div style={{ height: '32px', flex: 'none' }} />
 
         {/* The sessions, on the screen's one torn sheet (full bleed) */}
-        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '10px 40px 12px' }}>
             {WORD_SESSIONS.map((s, i) => {
               const sessionChars = SESSIONS.find((x) => x.key === s.key)?.chars ?? []
@@ -516,8 +516,8 @@ export default function HandwritingPage() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '64px',
                     padding: '10px 0', border: 'none', background: 'transparent', cursor: 'pointer',
-                    borderBottom: i < WORD_SESSIONS.length - 1 ? '1.5px dashed #B4897A' : 'none',
-                    textAlign: 'left', textTransform: 'none', letterSpacing: 0, fontWeight: 400, color: '#4A2424',
+                    borderBottom: i < WORD_SESSIONS.length - 1 ? '1.5px dashed #111111' : 'none',
+                    textAlign: 'left', textTransform: 'none', letterSpacing: 0, fontWeight: 400, color: '#111111',
                   }}
                 >
                   <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
@@ -541,19 +541,19 @@ export default function HandwritingPage() {
         {writtenChars.length > 0 && (
           <>
             <div style={{ height: '42px', flex: 'none' }} />
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#4A2424' }}>Your words</h2>
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#111111' }}>Your words</h2>
             <div style={{ height: '6px', flex: 'none' }} />
-            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
+            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#111111' }}>
               This is how each word came out. Tap one to rewrite it.
             </p>
             <div style={{ height: '26px', flex: 'none' }} />
             <div key={String(fontReady)} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {WORD_SESSIONS.flatMap((s) => s.words).filter((w) => w.length > 1).map((w) => (
                 <button key={w} onClick={() => setRedoWord(w)} style={{
-                  border: 0, background: '#FFFDF8', padding: '6px 14px 8px', minHeight: '44px',
+                  border: 0, background: '#FFFFFF', padding: '6px 14px 8px', minHeight: '44px',
                   fontFamily: `'${HANDWRITING_FONT_FAMILY}', 'Nothing You Could Do', cursive`, fontSize: '20px',
-                  color: '#4A2424', cursor: 'pointer', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-                  boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 5px 9px rgba(74,36,36,.12)',
+                  color: '#111111', cursor: 'pointer', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+                  boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 5px 9px rgba(17,17,17,.12)',
                 }}>
                   {w}
                 </button>
@@ -566,19 +566,19 @@ export default function HandwritingPage() {
         {writtenChars.length > 0 && (
           <>
             <div style={{ height: '42px', flex: 'none' }} />
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#4A2424' }}>Fix one letter</h2>
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1.25, color: '#111111' }}>Fix one letter</h2>
             <div style={{ height: '6px', flex: 'none' }} />
-            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
+            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#111111' }}>
               One came out funky? Tap it and redo just that one.
             </p>
             <div style={{ height: '26px', flex: 'none' }} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {writtenChars.map((c) => (
                 <button key={c} onClick={() => setFixing(c)} style={{
-                  width: '44px', height: '44px', border: 0, background: '#FFFDF8', cursor: 'pointer',
-                  fontFamily: 'var(--font-body)', fontSize: '18px', color: '#4A2424',
+                  width: '44px', height: '44px', border: 0, background: '#FFFFFF', cursor: 'pointer',
+                  fontFamily: 'var(--font-body)', fontSize: '18px', color: '#111111',
                   textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-                  boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 5px 9px rgba(74,36,36,.12)',
+                  boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 5px 9px rgba(17,17,17,.12)',
                 }}>
                   {c}
                 </button>

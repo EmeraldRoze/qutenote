@@ -14,15 +14,15 @@ import { waxLetterSrc, WAX_CENTER_X, WAX_CENTER_Y, WAX_WIDTH } from '../lib/wax'
 
 const fieldStyle: React.CSSProperties = {
   flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
-  fontFamily: 'var(--font-body)', fontSize: '17px', color: '#4A2424', width: '100%',
+  fontFamily: 'var(--font-body)', fontSize: '17px', color: '#111111', width: '100%',
 }
 const labelStyle: React.CSSProperties = {
   fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em',
-  textTransform: 'uppercase', color: '#4A2424',
+  textTransform: 'uppercase', color: '#111111',
 }
 const rowStyle: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-  borderBottom: '1.5px dashed #B4897A',
+  borderBottom: '1.5px dashed #111111',
 }
 
 function initialsOf(name: string): string {
@@ -92,13 +92,13 @@ export default function AccountSettingsPage() {
         <div style={{ minHeight: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
           <button onClick={() => navigate(-1)} aria-label="Back to Settings" style={{
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent',
-            cursor: 'pointer', color: '#4A2424', padding: 0,
+            cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
-            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#4A2424' }}>
+            <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
               <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Deets</span>
             </h1>
           </div>
@@ -108,7 +108,7 @@ export default function AccountSettingsPage() {
         <div style={{ height: '34px', flex: 'none' }} />
 
         {/* The one torn sheet, full bleed: your postmark, the fields */}
-        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+        <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
 
             {/* Your postmark: the wax heart with your own initial, sitting straight */}
@@ -131,7 +131,7 @@ export default function AccountSettingsPage() {
             <label style={rowStyle}>
               <span style={labelStyle}>Username</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
-                <span style={{ fontFamily: 'var(--font-body)', color: '#9E625F', fontWeight: 700 }}>@</span>
+                <span style={{ fontFamily: 'var(--font-body)', color: '#111111', fontWeight: 700 }}>@</span>
                 <input value={username} onChange={(e) => { setUsername(e.target.value); setSaved(false) }} maxLength={20} autoCapitalize="none" autoCorrect="off" autoComplete="username" style={fieldStyle} />
               </span>
             </label>
@@ -147,7 +147,7 @@ export default function AccountSettingsPage() {
                 <input type="date" value={birthday} onChange={(e) => { setBirthday(e.target.value); setSaved(false) }} autoComplete="bday" style={fieldStyle} />
               </span>
             </label>
-            <p style={{ margin: 0, marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#4A2424' }}>
+            <p style={{ margin: 0, marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, color: '#111111' }}>
               We'll send you a Qute Note when it rolls around.
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function AccountSettingsPage() {
             <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--error)' }}>{error}</p>
           )}
           {saved && !error && (
-            <p role="status" style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: '#4A2424' }}>
+            <p role="status" style={{ margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: '#111111' }}>
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M8 12.5l2.7 2.7L16 9.5" /></svg>
               Saved
             </p>
@@ -171,7 +171,7 @@ export default function AccountSettingsPage() {
               border: 0, background: 'transparent', padding: 0, alignSelf: 'center',
               display: 'flex', minHeight: '44px', cursor: saving ? 'default' : 'pointer',
               opacity: saving || !displayName.trim() ? 0.6 : 1,
-              filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+              filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
             }}
           >
             <span className="tn-pill" style={{
@@ -186,7 +186,7 @@ export default function AccountSettingsPage() {
           <button onClick={() => { setConfirmingDelete(true); setDeleteText(''); setDeleteError('') }} style={{
             minHeight: '44px', border: 0, background: 'transparent', cursor: 'pointer',
             display: 'flex', alignItems: 'center', fontFamily: 'var(--font-body)',
-            fontSize: '14px', fontWeight: 700, color: '#4A2424',
+            fontSize: '14px', fontWeight: 700, color: '#111111',
             textTransform: 'none', letterSpacing: 0, textDecoration: 'underline',
           }}>
             Delete account
@@ -197,11 +197,11 @@ export default function AccountSettingsPage() {
       {/* The type-DELETE sheet: a torn-top cream sheet sliding over a dimmed page */}
       {confirmingDelete && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'flex-end' }}>
-          <div aria-hidden="true" onClick={() => !deleting && setConfirmingDelete(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(74,36,36,.38)' }} />
-          <div role="dialog" aria-modal="true" aria-labelledby="del-h" style={{ position: 'relative', width: '100%', filter: 'drop-shadow(0 -6px 14px rgba(74,36,36,.25))' }}>
+          <div aria-hidden="true" onClick={() => !deleting && setConfirmingDelete(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(17,17,17,.38)' }} />
+          <div role="dialog" aria-modal="true" aria-labelledby="del-h" style={{ position: 'relative', width: '100%', filter: 'drop-shadow(0 -6px 14px rgba(17,17,17,.25))' }}>
             <div className="tn-sheet tn-top" style={{ padding: '34px 20px calc(34px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: '14px', boxSizing: 'border-box' }}>
-              <h2 id="del-h" style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', lineHeight: 1.25, textAlign: 'center', color: '#4A2424' }}>Delete your account?</h2>
-              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#4A2424' }}>
+              <h2 id="del-h" style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', lineHeight: 1.25, textAlign: 'center', color: '#111111' }}>Delete your account?</h2>
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#111111' }}>
                 This erases your account, your cards and your address for good. There's no undo. Type DELETE below if you're sure.
               </p>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -213,8 +213,8 @@ export default function AccountSettingsPage() {
                   autoCapitalize="characters"
                   autoCorrect="off"
                   style={{
-                    height: '52px', border: '1.5px dashed #B4897A', background: '#FFFDF8', outline: 'none',
-                    padding: '0 14px', fontFamily: 'var(--font-body)', fontSize: '17px', color: '#4A2424',
+                    height: '52px', border: '1.5px dashed #111111', background: '#FFFFFF', outline: 'none',
+                    padding: '0 14px', fontFamily: 'var(--font-body)', fontSize: '17px', color: '#111111',
                     textAlign: 'center', width: '100%', boxSizing: 'border-box',
                   }}
                 />
@@ -226,7 +226,7 @@ export default function AccountSettingsPage() {
                 <button onClick={() => setConfirmingDelete(false)} disabled={deleting} style={{
                   border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
                   display: 'flex', justifyContent: 'center', minHeight: '44px',
-                  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+                  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
                 }}>
                   <span className="tn-pill" style={{
                     height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
@@ -242,11 +242,11 @@ export default function AccountSettingsPage() {
                     border: 0, background: 'transparent', padding: 0,
                     cursor: deleting || !canDelete ? 'default' : 'pointer',
                     display: 'flex', justifyContent: 'center', minHeight: '44px', opacity: deleting || !canDelete ? 0.5 : 1,
-                    filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+                    filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
                   }}
                 >
                   <span className="tn-pill" style={{
-                    height: '56px', padding: '0 10px', fontSize: '13px', color: '#4A2424', flexShrink: 0,
+                    height: '56px', padding: '0 10px', fontSize: '13px', color: '#111111', flexShrink: 0,
                     fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
                     borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 25px 0 33px',
                     borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 25px 0 33px stretch',

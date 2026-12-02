@@ -4,8 +4,8 @@ import { api } from '../lib/api'
 // QuteNote marketing homepage — faithful port of the Oct 2026 website redesign
 // (QuteNote Website – Homepage · desktop.html). Artwork lives in /public/site.
 
-const UV = '#9E625F'
-const INK = '#4A2424'
+const UV = '#111111'
+const INK = '#111111'
 const INK_MID = '#5C5468'
 const INK_LIGHT = '#766E82'
 const CREAM = '#FBF8F4'

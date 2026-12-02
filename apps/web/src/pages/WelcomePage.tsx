@@ -20,7 +20,7 @@ const col: React.CSSProperties = {
 const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
-  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
 const pillBase: React.CSSProperties = {
   height: '54px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
@@ -40,12 +40,6 @@ const pillIridescentBlue: React.CSSProperties = {
 
 // Debossed logo: the logo png used as a mask over layered pressed-metal
 // gradients (copied exactly from the design's welcome.html).
-const logoMask: React.CSSProperties = {
-  position: 'absolute', inset: 0,
-  WebkitMask: 'url(/tn/logo-qutenote.png) center / contain no-repeat',
-  mask: 'url(/tn/logo-qutenote.png) center / contain no-repeat',
-}
-
 // Word-for-word from the design package's ticker tape
 const TICKER = [
   'Put it in writing, babe.',
@@ -75,11 +69,11 @@ export default function WelcomePage() {
       {/* The ticker tape runs off both edges of the screen */}
       <div aria-hidden="true" style={{
         position: 'absolute', left: '-20px', right: '-20px', top: `calc(${HEADER_PAD} + 66px)`,
-        filter: 'drop-shadow(0 3px 4px rgba(74,36,36,.25))', zIndex: 4,
+        filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.25))', zIndex: 4,
       }}>
         <div className="tn-tape" style={{
           height: '34px', justifyContent: 'flex-start', overflow: 'hidden',
-          backgroundColor: 'rgba(186,218,255,.97)', fontSize: '12px',
+          backgroundColor: '#111111', color: '#FFFFFF', fontSize: '12px',
         }}>
           {/* the list twice over, so the -50% loop is seamless */}
           <span className="tn-tick" style={{ animationDuration: '90s' }}>
@@ -93,14 +87,9 @@ export default function WelcomePage() {
         </div>
       </div>
 
-      {/* The debossed logo, pressed into the blue-gray background */}
+      {/* b/w era (Emerald, Dec 2): the logo is solid black ink */}
       <div style={{ paddingTop: HEADER_PAD, display: 'flex', justifyContent: 'center', flex: 'none' }}>
-        <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '205px', height: '44px' }}>
-          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(2px)', background: '#FFFFFF', filter: 'blur(.3px)' }} />
-          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(-1.5px)', background: 'rgba(52,64,78,.85)', filter: 'blur(.8px)' }} />
-          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, #A3AAB2 0%, #B7BDC4 55%, #CDD2D8 100%)' }} />
-          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, rgba(40,50,62,.38) 0%, rgba(40,50,62,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.45) 100%)' }} />
-        </div>
+        <img src="/tn/logo-qutenote-black.png" alt="QuteNote" style={{ width: '205px', height: '44px', objectFit: 'contain' }} />
       </div>
       <div style={{ height: '96px', flex: 'none' }} />
 
@@ -109,7 +98,7 @@ export default function WelcomePage() {
       <div style={{ ...col, position: 'relative', padding: 0, height: '402px' }}>
         <div style={{
           position: 'relative', flex: 'none', margin: '0 -24px',
-          filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
+          filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
         }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 40px 36px', height: '420px', boxSizing: 'border-box' }}>
             <h1 style={{
@@ -123,18 +112,20 @@ export default function WelcomePage() {
             <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.5, maxWidth: '260px' }}>
               Because sometimes a text isn&rsquo;t enough.
             </p>
+            {/* b/w era: a perforated FOREVER stamp — b/w sunburst behind the
+                animated yellow wax heart (Emerald, Dec 2) */}
             <img
-              src="/tn/postmark-no-heart.png" alt=""
+              src="/tn/stamp-forever-base.png" alt=""
               style={{
-                position: 'absolute', width: '188px', height: '114px', zIndex: 6, left: '160px', top: '45px',
-                filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))',
+                position: 'absolute', width: '150px', height: 'auto', zIndex: 6, left: '166px', top: '38px',
+                filter: 'drop-shadow(0 2px 4px rgba(17,17,17,.22))',
               }}
             />
             <img
-              src="/tn/wax-heart-press-animated.png" alt="QuteNote wax heart being pressed onto the postmark"
+              src="/tn/wax-heart-press-animated.png" alt="QuteNote wax heart being pressed onto the stamp"
               style={{
-                position: 'absolute', width: '68px', height: 'auto', zIndex: 7, left: '174px', top: '74px',
-                filter: 'drop-shadow(0 2px 3px rgba(74,36,36,.28))',
+                position: 'absolute', width: '76px', height: 'auto', zIndex: 7, left: '203px', top: '58px',
+                filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))',
               }}
             />
           </div>

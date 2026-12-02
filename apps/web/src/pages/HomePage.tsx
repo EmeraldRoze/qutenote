@@ -23,7 +23,7 @@ import QIcon from '../components/QIcon'
 
 // The two tape colors the polaroids alternate between (straight, never tilted)
 const TAPE_YELLOW = 'rgba(238,252,78,.93)'
-const TAPE_CREAM = 'rgba(251,247,239,.95)'
+const TAPE_CREAM = 'rgba(255,255,255,.95)'
 
 // The five pill finishes (December 1): each glossy button PNG is a 9-slice
 // with its own cap widths. Slice values copied EXACTLY from the package's
@@ -79,12 +79,12 @@ interface OfferCard {
 // Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  { key: 'first-card', art: '/tn/hands-card-1.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-card-6.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
   { key: 'invite', art: '/tn/qts-bunnies.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_CREAM, finish: 'glassLilac', capR: 17, capL: 20, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
-  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #495F68 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'iridBlue', capR: 18, capL: 23, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
-  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #F7F0E3 100%)', tape: TAPE_CREAM, finish: 'iridLilac', capR: 17, capL: 18, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
+  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'iridBlue', capR: 18, capL: 23, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
+  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_CREAM, finish: 'iridLilac', capR: 17, capL: 18, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
   { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_CREAM, finish: 'glassBlue', capR: 20, capL: 20, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
-  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #F7F0E3 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
+  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
 function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
@@ -159,7 +159,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
                   The CTA is a centered glossy pill, only as wide as its text. */}
               <button onClick={(e) => { e.stopPropagation(); c.onClick(navigate) }} style={{
                 display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
-                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
               }}>
                 <span className="tn-pill" style={pillStyle(c.finish, 40, c.capR, c.capL, 12)}>{c.cta}</span>
               </button>
@@ -199,17 +199,17 @@ function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
   return (
     // One real torn sheet (December 1): .tn-sheet is the 9-slice of the new
     // torn-paper-sheet.png and bleeds itself; no underlay behind it any more.
-    <div style={{ position: 'relative', margin: '26px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+    <div style={{ position: 'relative', margin: '26px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
       <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '24px 40px 26px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+          <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
             <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px' }}>GET SET</span>
           </span>
           <span style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{done} of {total} done</span>
         </div>
         <div aria-hidden style={{ margin: '12px 0 4px', display: 'grid', gridTemplateColumns: `repeat(${total}, 1fr)`, gap: '4px' }}>
           {tasks.map((_, i) => (
-            <span key={i} style={{ height: '5px', background: i < done ? 'var(--btn)' : 'rgba(74,36,36,.14)', outline: i < done ? '1px solid rgba(74,36,36,.2)' : 'none' }} />
+            <span key={i} style={{ height: '5px', background: i < done ? 'var(--btn)' : 'rgba(17,17,17,.14)', outline: i < done ? '1px solid rgba(17,17,17,.2)' : 'none' }} />
           ))}
         </div>
         {tasks.map((t, i) => (
@@ -224,7 +224,7 @@ function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
             <img src={t.art} alt="" style={{ width: '34px', height: '34px', objectFit: 'contain', flex: 'none' }} />
             <span style={{ fontSize: '15px', textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.55 : 1 }}>{t.label}</span>
             <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
             </span>
           </button>
         ))}
@@ -376,7 +376,7 @@ export default function HomePage() {
   }
 
   // the design's floating white pill (search) shadow
-  const pillShadow = '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.14)'
+  const pillShadow = '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)'
 
   return (
     <div style={{ minHeight: '100vh', paddingBottom: '128px' }}>
@@ -387,7 +387,7 @@ export default function HomePage() {
             button isn't in the HTML but its feature stays, dressed to match. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
           <label style={{ flex: 1, height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: pillShadow, display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
-            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -439,7 +439,7 @@ export default function HomePage() {
                   }} style={{
                     display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
                     cursor: 'pointer', opacity: inviting ? 0.6 : 1,
-                    filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                    filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
                   }}>
                     <span className="tn-pill" style={pillStyle('yellow', 44, 19, 23, 12)}>INVITE THEM BY TEXT</span>
                   </button>
@@ -482,7 +482,7 @@ export default function HomePage() {
                   {MONTHS[nudge.month - 1]} {nudge.day}
                 </div>
               </div>
-              <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.25))' }}>
+              <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
                 <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: nudge.days <= 7 ? TAPE_YELLOW : TAPE_CREAM, fontSize: '11px' }}>
                   {nudge.days === 0 ? 'Today' : `In ${nudge.days} day${nudge.days === 1 ? '' : 's'}`}
                 </span>
@@ -493,7 +493,7 @@ export default function HomePage() {
             </div>
             <button onClick={() => navigate(`/send?toName=${encodeURIComponent(nudge.connectionName.split(' ')[0])}`)} style={{
               display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
-              cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+              cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
             }}>
               {/* writing to someone starts a send, so it wears the neon
                   yellow pill like every send button (December 1) */}
@@ -533,7 +533,7 @@ export default function HomePage() {
               </p>
               <button onClick={() => navigate('/connections?sync=1')} style={{
                 alignSelf: 'center', display: 'flex', border: 0, background: 'none', padding: 0,
-                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
               }}>
                 <span className="tn-pill" style={pillStyle('glassLilac', 48, 20, 25, 13)}>SYNC CONTACTS</span>
               </button>
@@ -574,7 +574,7 @@ export default function HomePage() {
                 }}
               >
                 <img src="/brand/wax_heart.png" alt="" style={{ width: '30px', height: 'auto' }} />
-                <svg aria-hidden width="18" height="22" viewBox="0 0 16 20" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round">
+                <svg aria-hidden width="18" height="22" viewBox="0 0 16 20" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round">
                   <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
                 </svg>
               </button>
@@ -600,7 +600,7 @@ export default function HomePage() {
                 color: 'var(--ink)', fontFamily: 'var(--font-body)',
                 textTransform: 'none', letterSpacing: 0, fontWeight: item.heartedByMe ? 700 : 400,
               }}>
-                <svg width="19" height="19" viewBox="0 0 24 24" fill={item.heartedByMe ? '#4A2424' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill={item.heartedByMe ? '#111111' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
                 {item.hearts}
               </button>
             </div>

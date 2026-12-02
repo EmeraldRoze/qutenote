@@ -34,9 +34,9 @@ import { IDEAL_PX, MIN_PX } from '../../lib/printSpec'
 const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px 34px', boxSizing: 'border-box',
 }
-const sheetShadow = 'drop-shadow(0 6px 12px rgba(74,36,36,.10))'
-const pillShadow = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
-const chipShadow = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
+const sheetShadow = 'drop-shadow(0 6px 12px rgba(17,17,17,.10))'
+const pillShadow = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))'
+const chipShadow = 'drop-shadow(0 1px 1px rgba(17,17,17,.25))'
 
 // Numbers come from lib/printSpec so the card's measurements live in one file.
 const MIN_LONG = MIN_PX.w
@@ -135,7 +135,7 @@ export default function ArtistUploadPage() {
       <span style={{ alignSelf: 'flex-start', display: 'inline-flex' }}>
         <span className="tn-tape" style={{
           height: '24px', padding: '0 10px', fontSize: '10px',
-          backgroundColor: approved ? 'rgba(238,252,78,.95)' : 'rgba(251,247,239,.95)',
+          backgroundColor: approved ? 'rgba(238,252,78,.95)' : 'rgba(255,255,255,.95)',
         }}>
           {approved ? 'APPROVED' : 'IN REVIEW'}
         </span>
@@ -157,7 +157,7 @@ export default function ArtistUploadPage() {
             color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
@@ -209,7 +209,7 @@ export default function ArtistUploadPage() {
                       className="tn-photo"
                       style={{
                         position: 'relative', flex: 'none', width: '72px', boxSizing: 'border-box', padding: '4px',
-                        background: '#FFFDF8', border: 0, borderRadius: 0, cursor: 'pointer',
+                        background: '#FFFFFF', border: 0, borderRadius: 0, cursor: 'pointer',
                       }}
                     >
                       <img src={card.url} alt="" style={{ display: 'block', width: '100%', height: '86px', objectFit: 'contain' }} />
@@ -257,12 +257,12 @@ export default function ArtistUploadPage() {
         )}
 
         <div style={{ height: '38px', flex: 'none' }} />
-        <div className="tn-flat" style={{ position: 'relative', padding: '14px 16px', boxShadow: '5px 5px 0 #495F68' }}>
+        <div className="tn-flat" style={{ position: 'relative', padding: '14px 16px', boxShadow: '5px 5px 0 #111111' }}>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.45, fontFamily: 'var(--font-body)' }}>
             <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
             <span aria-hidden style={{
               width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid var(--ink)',
-              background: rights ? 'var(--btn)' : '#FFFDF8', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: rights ? 'var(--btn)' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               {rights && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
             </span>

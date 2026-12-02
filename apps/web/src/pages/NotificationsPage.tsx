@@ -75,7 +75,7 @@ export default function NotificationsPage() {
             background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink)', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontSize: '26px', fontFamily: 'var(--font-display)', fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
@@ -100,7 +100,7 @@ export default function NotificationsPage() {
         ) : (
           /* ONE real torn cream sheet, full bleed off both sides (December 1);
              .tn-sheet self-bleeds, no underlay behind it any more */
-          <div style={{ position: 'relative', margin: '0 -28px', filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))' }}>
+          <div style={{ position: 'relative', margin: '0 -28px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
             <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '6px 40px 8px' }}>
               {notes.map((n, i) => (
                 <div key={n.id} style={{

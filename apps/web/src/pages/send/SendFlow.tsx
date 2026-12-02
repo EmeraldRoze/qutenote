@@ -48,12 +48,12 @@ export interface NoteData {
    Colors and shadows come verbatim from the package's screens. */
 
 export const TAPE_YELLOW = 'rgba(238,252,78,.93)'
-export const TAPE_CREAM = 'rgba(251,247,239,.95)'
+export const TAPE_CREAM = 'rgba(255,255,255,.95)'
 export const TAPE_BLUE = 'rgba(186,218,255,.95)'
-export const LABEL_SHADOW = 'drop-shadow(0 1px 1px rgba(74,36,36,.25))'
-export const TAPE_SHADOW = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
-export const SHEET_SHADOW = 'drop-shadow(0 6px 12px rgba(74,36,36,.10))'
-export const SLATE_SHADOW = '5px 5px 0 #495F68'
+export const LABEL_SHADOW = 'drop-shadow(0 1px 1px rgba(17,17,17,.25))'
+export const TAPE_SHADOW = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))'
+export const SHEET_SHADOW = 'drop-shadow(0 6px 12px rgba(17,17,17,.10))'
+export const SLATE_SHADOW = '5px 5px 0 #111111'
 export const DASHED = '1.5px dashed var(--outline)'
 
 // A highlighted word sitting on a neon yellow scrap of paper.
@@ -110,7 +110,7 @@ export function TapeButton({ children, bg = TAPE_YELLOW, h = 56, fs = 13, pad = 
    (checked against every pill in the package — they all land on the
    package's exact pixel values). */
 
-export const PILL_SHADOW = 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))'
+export const PILL_SHADOW = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))'
 
 export type PillChrome = 'neon' | 'glassBlue' | 'glassLilac' | 'iridBlue' | 'iridLilac'
 
@@ -163,7 +163,7 @@ export function DottedPill({ selected, children, style, ...rest }:
   return (
     <button {...rest} style={{
       border: 0, background: 'transparent', padding: 0, display: 'flex', cursor: 'pointer',
-      fontFamily: 'var(--font-body)', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))', ...style,
+      fontFamily: 'var(--font-body)', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', ...style,
     }}>
       <span style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', height: '44px',
@@ -184,7 +184,7 @@ export function BackCaret({ onClick }: { onClick: () => void }) {
       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
       color: 'var(--ink)', padding: 0,
     }}>
-      <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))' }} />
+      <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
     </button>
   )
 }
@@ -197,7 +197,7 @@ export function TornChip({ children, selected, h = 38, fs = 12, pad = 16, ls = '
   return (
     <button {...rest} style={{
       border: 0, padding: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'var(--font-body)',
-      display: 'flex', flex: 'none', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))', ...style,
+      display: 'flex', flex: 'none', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', ...style,
     }}>
       <span className="tn-a" style={{
         display: 'flex', alignItems: 'center', height: `${h}px`, padding: `0 ${pad}px`,
@@ -283,15 +283,15 @@ function StampSvg({ width = 56, style }: { width?: number; height?: number; styl
         // (Emerald, Oct 24). Blow the radii up by 1/k so what lands on screen
         // matches every other stamp in the app.
         filter: [
-          `drop-shadow(0 0 ${(1.5 / k).toFixed(2)}px rgba(74,36,36,0.55))`,
-          `drop-shadow(0 0 ${(4 / k).toFixed(2)}px rgba(74,36,36,0.3))`,
-          `drop-shadow(0 0 ${(10 / k).toFixed(2)}px rgba(74,36,36,0.16))`,
+          `drop-shadow(0 0 ${(1.5 / k).toFixed(2)}px rgba(17,17,17,0.55))`,
+          `drop-shadow(0 0 ${(4 / k).toFixed(2)}px rgba(17,17,17,0.3))`,
+          `drop-shadow(0 0 ${(10 / k).toFixed(2)}px rgba(17,17,17,0.16))`,
         ].join(' '),
       }}>
         {/* the same wax heart and postmark waves the tab bar wears, centered */}
         <svg aria-hidden width="48" height="33" viewBox="0 0 44 30" style={{ margin: 'auto' }}>
           <image href="/brand/send_stamp_heart.png" x="-1" y="2.5" width="29" height="25.6" />
-          <path d="M23 9c3-2 5-2 8 0s5 2 8 0M23 15c3-2 5-2 8 0s5 2 8 0M23 21c3-2 5-2 8 0s5 2 8 0" fill="none" stroke="#4A2424" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M23 9c3-2 5-2 8 0s5 2 8 0M23 15c3-2 5-2 8 0s5 2 8 0M23 21c3-2 5-2 8 0s5 2 8 0" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       </span>
     </span>
@@ -524,8 +524,8 @@ export default function SendFlow() {
                   12-frame animated press, laid over the heartless postmark
                   exactly where the package puts it. */}
               <span role="img" aria-label="Postmark stamped with the QuteNote wax heart" style={{ position: 'relative', display: 'block', flex: 'none', width: '196px' }}>
-                <img src="/tn/postmark-no-heart.png" alt="" style={{ display: 'block', width: '100%', height: 'auto' }} />
-                <img src="/tn/wax-heart-press-animated.png" alt="" style={{ position: 'absolute', left: '7.5%', top: '25.5%', width: '36%', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(74,36,36,.28))' }} />
+                <img src="/tn/stamp-forever-base.png" alt="" style={{ display: 'block', width: '62%', margin: '0 auto', height: 'auto', filter: 'drop-shadow(0 2px 4px rgba(17,17,17,.22))' }} />
+                <img src="/tn/wax-heart-press-animated.png" alt="" style={{ position: 'absolute', left: '50%', top: '38%', transform: 'translateX(-50%)', width: '26%', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
               </span>
               <h1 style={{ ...H1, marginTop: '10px' }}>It's on its <Scrap>way</Scrap>.</h1>
             </div>
@@ -554,10 +554,10 @@ export default function SendFlow() {
               </div>
             </div>
             <div aria-hidden style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
-              <span style={{ height: '5px', background: 'var(--btn)', outline: '1px solid rgba(74,36,36,.2)' }} />
-              <span style={{ height: '5px', background: 'rgba(74,36,36,.14)' }} />
-              <span style={{ height: '5px', background: 'rgba(74,36,36,.14)' }} />
-              <span style={{ height: '5px', background: 'rgba(74,36,36,.14)' }} />
+              <span style={{ height: '5px', background: 'var(--btn)', outline: '1px solid rgba(17,17,17,.2)' }} />
+              <span style={{ height: '5px', background: 'rgba(17,17,17,.14)' }} />
+              <span style={{ height: '5px', background: 'rgba(17,17,17,.14)' }} />
+              <span style={{ height: '5px', background: 'rgba(17,17,17,.14)' }} />
             </div>
             <ol aria-label="Card status: sent, next printing" style={{
               margin: '8px 0 6px', padding: 0, listStyle: 'none',
@@ -576,7 +576,7 @@ export default function SendFlow() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', borderBottom: user && typeof user.notesAllowance === 'number' && user.notesAllowance > 0 ? DASHED : 'none', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
               <span style={{ fontSize: '13px' }}>Their address</span>
               <b style={{ marginLeft: 'auto', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E625F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
+                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
                   <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
                 </svg>
                 Kept private
@@ -810,7 +810,7 @@ function CardPicker({ note, update, onWrite }: {
         </div>
         <div aria-hidden style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '2px' }}>
           {DECK.map((_, i) => (
-            <span key={i} style={{ width: i === cardIdx ? '18px' : '5px', height: '5px', background: i === cardIdx ? 'var(--ink)' : 'rgba(74,36,36,.25)', transition: 'width 0.2s' }} />
+            <span key={i} style={{ width: i === cardIdx ? '18px' : '5px', height: '5px', background: i === cardIdx ? 'var(--ink)' : 'rgba(17,17,17,.25)', transition: 'width 0.2s' }} />
           ))}
         </div>
       </div>
@@ -984,7 +984,7 @@ function WriteStep({ note, update, onNext }: {
     flex: 'none', minWidth: '96px', minHeight: '44px', padding: '6px 16px', borderRadius: '12px',
     border: 0, cursor: 'pointer',
     background: selected ? 'rgba(238,252,78,.6)' : 'rgba(255,253,248,.55)',
-    boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 10px rgba(74,36,36,.12)',
+    boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 10px rgba(17,17,17,.12)',
     color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: '18px',
   })
 
@@ -1043,7 +1043,7 @@ function WriteStep({ note, update, onNext }: {
           <button aria-expanded={false} onClick={() => setPromptsOpen(true)} style={{
             display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '52px',
             padding: '0 16px', boxSizing: 'border-box', background: 'var(--card)', borderRadius: '14px',
-            border: 'none', boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)', cursor: 'pointer',
+            border: 'none', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)', cursor: 'pointer',
             color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '.16em',
           }}>
             <img src="/tn/cloud.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
@@ -1313,7 +1313,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
                 display: 'flex', alignItems: 'center', height: on ? '40px' : '34px', padding: '0 16px',
                 borderRadius: '9px 9px 0 0',
                 backgroundColor: on ? 'var(--light-blush)' : 'var(--manila-back)',
-                color: on ? 'var(--ink)' : '#6E4B44',
+                color: on ? 'var(--ink)' : '#FFFFFF',
                 fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.16em',
               }}>{s.toUpperCase()}</span>
             </button>
@@ -1328,7 +1328,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           <div style={{
             position: 'relative', width: '256px', boxSizing: 'border-box', padding: '10px',
             background: 'var(--light-blush)', borderRadius: '0 12px 12px 12px',
-            boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+            boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
           }}>
             {frontArt ? (
               <img src={frontArt} alt={design ? `Front of the card: ${design.title} by ${design.handle ?? design.artist}` : 'Front of the card: your photo'} style={{ display: 'block', width: '100%', height: '340px', objectFit: 'cover' }} />
@@ -1342,7 +1342,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           <div className="tn-ruled" style={{
             position: 'relative', width: '256px', boxSizing: 'border-box', minHeight: '360px',
             border: '10px solid var(--light-blush)', borderRadius: '0 12px 12px 12px',
-            boxShadow: '0 1px 2px rgba(74,36,36,.18), 0 8px 22px rgba(74,36,36,.16)',
+            boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
             padding: '14px 16px 12px', display: 'flex', flexDirection: 'column',
           }}>
             <div style={{ flex: 1, overflow: 'hidden' }}>

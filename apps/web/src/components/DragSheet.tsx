@@ -202,7 +202,7 @@ export default function DragSheet({ onClose, children }: {
       <div
         ref={scrimRef}
         onClick={dismiss}
-        style={{ position: 'absolute', inset: 0, background: 'rgba(74,36,36,0.45)', opacity: 0 }}
+        style={{ position: 'absolute', inset: 0, background: 'rgba(17,17,17,0.45)', opacity: 0 }}
       />
       <div
         ref={(el) => { sheetRef.current = el; setSheetEl(el) }}

@@ -29,7 +29,7 @@ const backBtn: React.CSSProperties = {
 }
 const backCaret: React.CSSProperties = {
   width: '12px', height: '17.4px', display: 'block',
-  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
+  filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))',
 }
 const fieldTag: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
@@ -40,15 +40,15 @@ const fieldInput: React.CSSProperties = {
 }
 const roundBtn: React.CSSProperties = {
   width: '60px', height: '60px', borderRadius: '50%', border: 'none',
-  background: '#FFFDF8', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
-  boxShadow: '0 1px 2px rgba(74,36,36,.25), 0 6px 12px rgba(74,36,36,.15)',
+  background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+  boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.15)',
 }
 // Pill buttons: the photo finish is a border-image 9-slice on the span; the
 // wrapper button stays semantic for the global touch-feel.
 const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
-  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
 const pillBase: React.CSSProperties = {
   height: '54px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
@@ -125,7 +125,7 @@ export default function LoginPage() {
           <div style={{ position: 'relative', marginTop: '18px' }}>
             <div style={{
               position: 'relative', flex: 'none', margin: '0 -24px',
-              filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
+              filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
             }}>
               <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
                 <h1 style={{
@@ -189,9 +189,9 @@ export default function LoginPage() {
                 </div>
 
                 <div style={{ margin: '16px 0 4px', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
-                  <span style={{ flex: 1, borderTop: '1.5px dashed #B4897A' }} />
+                  <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
                   or use your email
-                  <span style={{ flex: 1, borderTop: '1.5px dashed #B4897A' }} />
+                  <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
                 </div>
 
                 {error && (
@@ -205,7 +205,7 @@ export default function LoginPage() {
 
                 <label style={{
                   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-                  borderBottom: '1.5px dashed #B4897A',
+                  borderBottom: '1.5px dashed #111111',
                 }}>
                   <span style={fieldTag}>Email or username</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
@@ -219,7 +219,7 @@ export default function LoginPage() {
                 </label>
                 <label style={{
                   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-                  borderBottom: '1.5px dashed #B4897A',
+                  borderBottom: '1.5px dashed #111111',
                 }}>
                   <span style={fieldTag}>Password</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>

@@ -24,18 +24,18 @@ const backBtn: React.CSSProperties = {
 }
 const backCaret: React.CSSProperties = {
   width: '12px', height: '17.4px', display: 'block',
-  filter: 'drop-shadow(0 1px 1px rgba(74,36,36,.22))',
+  filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))',
 }
 const chipBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
-  display: 'flex', filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.25))',
+  display: 'flex', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
 }
 // Pill button: the photo finish is a border-image 9-slice on the span; the
 // wrapper button stays semantic for the global touch-feel.
 const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
-  filter: 'drop-shadow(0 2px 2px rgba(74,36,36,.28)) drop-shadow(0 6px 8px rgba(74,36,36,.14))',
+  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
 const pillIridescentBlue: React.CSSProperties = {
   height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
@@ -123,7 +123,7 @@ export default function PickHandlePage() {
         <div style={{ position: 'relative', marginTop: '38px' }}>
           <div style={{
             position: 'relative', flex: 'none', margin: '0 -24px',
-            filter: 'drop-shadow(0 6px 12px rgba(74,36,36,.10))',
+            filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
           }}>
             <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
               <h1 style={{
@@ -150,7 +150,7 @@ export default function PickHandlePage() {
               <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0' }}>
                 <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase' }}>Username</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
-                  <span style={{ color: '#9E625F', fontWeight: 700 }}>@</span>
+                  <span style={{ color: '#111111', fontWeight: 700 }}>@</span>
                   <input
                     value={handle}
                     autoComplete="username"
@@ -163,7 +163,7 @@ export default function PickHandlePage() {
                   {status === 'available' && (
                     <span style={{ flex: 'none', display: 'inline-flex' }}>
                       <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: 'rgba(238,252,78,.95)', fontSize: '11px' }}>
-                        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4A2424" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                         &nbsp;AVAILABLE
                       </span>
                     </span>
@@ -190,7 +190,7 @@ export default function PickHandlePage() {
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     {suggestions.map((s) => (
                       <button key={s} type="button" onClick={() => setHandle(s)} style={chipBtn}>
-                        <span className="tn-tape" style={{ height: '44px', padding: '0 18px', backgroundColor: 'rgba(251,247,239,.95)', fontSize: '13px' }}>
+                        <span className="tn-tape" style={{ height: '44px', padding: '0 18px', backgroundColor: 'rgba(255,255,255,.95)', fontSize: '13px' }}>
                           @{s}
                         </span>
                       </button>
