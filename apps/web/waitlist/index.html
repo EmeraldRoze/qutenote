@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300&family=Anonymous+Pro:ital,wght@0,400;0,700;1,400&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -138,7 +138,8 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header><div class="nav"><a href="#hero" class="logo" aria-label="QuteNote"><span class="deboss" role="img" aria-label="QuteNote"><span></span><span></span><span></span><span></span></span></a>
 <nav class="links" aria-label="Main"><a href="#how">How it works</a><a href="#why">Why Be Qute?</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
-<a class="btn nav-cta" href="#join">Join waitlist</a></div></header>
+<a class="btn nav-cta" href="#join">Join waitlist</a><button class="burger" aria-label="Menu" aria-expanded="false" onclick="var h=this.closest('header');h.classList.toggle('open');this.setAttribute('aria-expanded',h.classList.contains('open'))"><span></span><span></span><span></span></button></div></header>
+<script>document.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',function(){document.querySelector('header').classList.remove('open')})})</script>
 
 <main id="main">
 <section class="hero ruled" id="hero" aria-label="Send something real">
@@ -191,7 +192,7 @@
 </section>
 
 <section class="how" id="how" aria-label="How it works">
-  <div class="sec-head"><div class="in"><div class="hd"><h2 class="h2">Show up beyond the <span class="scrap">screen</span>.</h2></div><img class="head-emoji" src="assets/tn/heart-1-shadow.png" alt=""><p class="sec-sub">Remember the dates. Find the words. Send the postcard. QuteNote turns the people you think about into the people you actually reach out to.</p></div></div>
+  <div class="sec-head"><div class="in"><div class="hd"><span class="kicker">HOW IT WORKS</span><h2 class="h2">Show up beyond the <span class="scrap">screen</span>.</h2></div><img class="head-emoji" src="assets/tn/heart-1-shadow.png" alt=""><p class="sec-sub">Remember the dates. Find the words. Send the postcard. QuteNote turns the people you think about into the people you actually reach out to.</p></div></div>
   <div class="how-pin">
     <div class="how-inner">
       <div class="how-head">
@@ -266,7 +267,7 @@
 </section>
 
 <section class="artists sec lav" id="artists">
-  <div class="sec-head"><div class="in"><div class="hd"><h2 class="h2">Support Artists</h2></div><img class="head-emoji head-emoji-shadow" src="assets/tn/paint-palette.png?v=2" alt=""><p class="sec-sub">Five artists every month, three cards each. You send beautiful art, they get paid. Or upload your own photo.</p></div></div>
+  <div class="sec-head"><div class="in"><div class="hd"><h2 class="h2">Support Artists</h2></div><img class="head-emoji head-emoji-shadow" src="assets/tn/paint-palette.png?v=3" alt=""><p class="sec-sub">Five artists every month, three cards each. You send beautiful art, they get paid. Or upload your own photo.</p></div></div>
   <div class="sec-body">
   <div class="rack" id="rack">
     <figure class="pc" style="--r:-3deg"><div class="face" style="background:#111111"><img src="assets/emoji-flower.webp" alt=""></div><figcaption><b>Wildflower Morning</b><span>by @ellis_tolsma</span></figcaption></figure>

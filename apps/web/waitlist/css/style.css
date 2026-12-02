@@ -276,6 +276,7 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .links{ display:flex; gap:28px; margin-left:auto; margin-right:8px; }
 .links a{ color:var(--ink); text-decoration:none; font-size:15px; }
 .links a:hover{ color:var(--uv); }
+.burger{ display:none; }
 
 .wrap{ max-width:1200px; margin:0 auto; padding:clamp(80px,10vw,136px) clamp(20px,4vw,48px); }
 .kicker{ display:inline-flex; align-items:center; height:30px; padding:0 12px; background-color:rgba(238,252,78,.93);
@@ -387,7 +388,9 @@ details[open] p{ animation:rise .35s ease both; }
 
 footer{ background:var(--ink); color:#CFCFCF; }
 footer .in{ max-width:1200px; margin:0 auto; padding:36px clamp(20px,4vw,48px); display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; font-size:14px; }
-footer nav{ display:flex; gap:24px; } footer a{ color:#CFCFCF; text-decoration:none; } footer a:hover{ color:#fff; }
+/* wrap, or six links force the whole page wider than a phone and the
+   browser zooms EVERYTHING out (the Oct 24 phone-shrink bug's twin) */
+footer nav{ display:flex; flex-wrap:wrap; gap:10px 24px; } footer a{ color:#CFCFCF; text-decoration:none; } footer a:hover{ color:#fff; }
 footer .fl{ height:30px; width:auto; display:block; }
 .deboss-dark{ position:relative; width:140px; height:30px; display:block; }
 .deboss-dark span{ position:absolute; inset:0;
@@ -399,7 +402,18 @@ footer .fl{ height:30px; width:auto; display:block; }
 .deboss-dark span:nth-child(4){ background:linear-gradient(180deg, rgba(16,6,6,.45) 0%, rgba(16,6,6,0) 38%, rgba(255,236,226,0) 70%, rgba(255,236,226,.28) 100%); }
 
 @media (max-width: 860px){
+  /* the page must NEVER grow wider than the phone — any stray rotated card
+     zooms the whole site out. clip (not hidden: hidden makes a scroll box,
+     the Dreambound Library lesson) */
+  main{ overflow-x:clip; }
   .links{ display:none; }
+  /* the hamburger (Emerald, Dec 2: "hamburger menu is missing") — opens the
+     nav links as a white-paper drop-down under the header */
+  .burger{ display:flex; flex-direction:column; justify-content:center; gap:5px; width:44px; height:44px; border:none; background:none; cursor:pointer; padding:0 8px; flex-shrink:0; }
+  .burger span{ display:block; height:3px; background:#111111; border-radius:2px; }
+  header.open .links{ display:flex; flex-direction:column; gap:0; position:absolute; left:0; right:0; top:100%; margin:0; padding:6px 24px 16px; background:url('../assets/tn/sheet-mid.jpg?bw2') repeat; box-shadow:0 14px 24px rgba(17,17,17,.14); }
+  header.open .links a{ padding:13px 0; font-size:16px; border-bottom:1.5px dashed #111111; }
+  header.open .links a:last-child{ border-bottom:none; }
   .nav-cta{ padding:0 14px; letter-spacing:.08em; font-size:13px; }
   .hero-copy{ position:relative; z-index:3; transform:none; }
   .hero{ height:auto !important; }
@@ -440,11 +454,23 @@ footer .fl{ height:30px; width:auto; display:block; }
   .mbr{ display:inline; }
   .sec-head .in{ padding:30px 20px; }
   .sec .faq-think{ width:104px; } .sec .why-hands{ width:340px; max-width:86%; margin:10px auto 0; align-self:center; }
-  .bf.mega{ top:6%; left:8%; right:auto; width:150px; transform:rotate(-5deg); }
+  .bf.mega{ top:4%; left:4%; right:auto; width:min(440px,88vw); transform:rotate(-5deg); }
   #artists .sec-head .in, #how .sec-head .in, #why .sec-head .in{ flex-direction:column; align-items:flex-start; gap:12px; }
-  .send-stamp{ width:62px; top:14px; right:14px; padding:5px; } .send-stamp span{ padding:8px 0; font-size:10px; }
+  /* the heart sits NEXT to "Show up beyond the screen", never under it */
+  #how .sec-head .in{ flex-direction:row; flex-wrap:wrap; align-items:center; gap:12px; }
+  #how .sec-head .hd{ flex:1; min-width:0; }
+  #how .sec-head .head-emoji{ width:92px; }
+  #how .sec-head .sec-sub{ flex-basis:100%; }
+  #faq .sec-head{ border-bottom:none; }
+  #faq details:first-of-type{ border-top:none; }
+  .send-stamp{ width:186px; top:10px; right:10px; padding:5px; } .send-stamp span{ padding:8px 0; font-size:10px; }
   .cta{ overflow-x: hidden; }
   .band .bf{ width:64px; } .bf.b{ display:none; } .bf.c{ width:52px; }
+  /* the LOVE YOU speaker: 200% bigger on the phone (Emerald, Dec 2) — must
+     sit AFTER .band .bf or that 64px wins the tie. It gets its own space
+     above the headline instead of sitting on it. */
+  .band .bf.mega{ top:28px; left:50%; width:min(440px,88vw); transform:translateX(-50%) rotate(-5deg); }
+  .band .wrap{ padding-top:300px; }
   .hero{ height:150vh; }
   .long{ display:none; } .short{ display:inline; }
   .front .msg{ font-size:12.5px; line-height:22px; gap:2px; }
