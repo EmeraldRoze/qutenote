@@ -96,11 +96,12 @@ export default function WelcomePage() {
 
       {/* The debossed logo, pressed into the cream paper (Emerald, Dec 2) */}
       <div style={{ paddingTop: `calc(${HEADER_PAD} + 6px)`, display: 'flex', justifyContent: 'center', flex: 'none' }}>
-        <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '148px', height: '32px' }}>
-          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(2px)', background: '#FFFFFF', filter: 'blur(.3px)' }} />
-          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(-1.5px)', background: 'rgba(62,54,46,.55)', filter: 'blur(.8px)' }} />
-          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, #DCD5C6 0%, #E8E2D4 55%, #F0EBDF 100%)' }} />
-          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, rgba(62,54,46,.28) 0%, rgba(62,54,46,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.55) 100%)' }} />
+        {/* the B/W package's deboss recipe, digit for digit (welcome.html) */}
+        <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '164px', height: '35px' }}>
+          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(1.5px)', background: '#FFFFFF', filter: 'blur(.4px)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(-1.5px)', background: 'rgba(70,58,40,.75)', filter: 'blur(.7px)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, #D3CAB6 0%, #DED6C5 55%, #E8E1D2 100%)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, rgba(70,58,40,.32) 0%, rgba(70,58,40,0) 40%, rgba(255,255,255,0) 70%, rgba(255,255,255,.4) 100%)' }} />
         </div>
       </div>
       <div style={{ height: '58px', flex: 'none' }} />
