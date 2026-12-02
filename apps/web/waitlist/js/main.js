@@ -6,7 +6,7 @@
   var scrs = [].slice.call(document.querySelectorAll('.scr'));
   var qts = [].slice.call(document.querySelectorAll('.qt'));
   var typed = document.getElementById('typed'), done = document.getElementById('done');
-  var msg = "Happy birthday, muffin butt. Come visit before you're 32. \u2014 Em";
+  var msg = "You make the hard stuff less hard and the fun stuff way more fun. Thanks for being in my corner, you magnificent little gremlin. I'm very glad you exist. xx Emerald";
   var phone = document.querySelector('.phone');
 
   var navCta = document.querySelector('.nav-cta'), heroCopy = document.querySelector('.hero-copy');
@@ -44,6 +44,8 @@
     // 2: notification drops in
     scrs[1].style.setProperty('--np', i === 1 ? Math.min(1, local * 2.4).toFixed(3) : (i > 1 ? 1 : 0));
     scrs[1].style.setProperty('--nq', i === 1 ? Math.min(1, Math.max(0, (local - 0.38) * 2.4)).toFixed(3) : (i > 1 ? 1 : 0));
+    // 2: the feed rolls down the phone with the scroll
+    scrs[1].style.setProperty('--fp', i === 1 ? local.toFixed(3) : (i > 1 ? 1 : 0));
     // 3: typing follows the scroll
     var t = i === 2 ? Math.min(1, local / 0.8) : (i > 2 ? 1 : 0);
     typed.textContent = msg.slice(0, Math.round(t * msg.length));
