@@ -320,7 +320,7 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
   background:none; border:2px solid #111111; }
 .plan::before{ content:''; position:absolute; inset:0; background:#FFFFFF; z-index:-1; }
 .plan::after{ content:''; position:absolute; inset:0; transform:translate(10px,10px);
-  background:url('../assets/tn/opal-swatch.png') center / cover; z-index:-2; }
+  background:var(--slate); z-index:-2; }
 .plan.pro{ background:none; }
 .plan .tag{ position:absolute; top:-14px; right:24px; height:30px; display:inline-flex; align-items:center; padding:0 12px; background-color:rgba(238,252,78,.93);
   background-image:repeating-linear-gradient(90deg, rgba(255,253,248,.12) 0 2px, transparent 2px 7px);
