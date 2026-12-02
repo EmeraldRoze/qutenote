@@ -189,6 +189,23 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .scr{ position:absolute; inset:0; padding:0; opacity:0; transform:translateY(24px); transition:opacity .45s, transform .45s cubic-bezier(.2,.8,.2,1); }
 .scr.on{ opacity:1; transform:none; }
 .scr .shot{ width:100%; height:100%; object-fit:cover; object-position:top; }
+/* step 1 screen: the QTs birthday list builds itself as you scroll — rows
+   land one at a time (main.js's .qt hooks), only the top four fit, and the
+   TOMORROW chip wiggles for emphasis (Emerald, Dec 2) */
+.qts-demo{ position:absolute; inset:0; padding:20px 14px; display:flex; flex-direction:column; font-family:var(--body); }
+.qd-search{ flex:none; height:40px; border-radius:20px; background:#FFFFFF; box-shadow:0 2px 8px rgba(17,17,17,.14); display:flex; align-items:center; gap:8px; padding:0 14px; color:#6E6E6E; font-size:12px; }
+.qd-search svg{ width:14px; height:14px; flex:none; }
+.qd-tape{ margin:18px auto 8px; padding:5px 10px; background:#FFFFFF; box-shadow:0 2px 5px rgba(17,17,17,.18); font-size:8px; font-weight:700; letter-spacing:.12em; transform:rotate(-1.2deg); }
+.qt{ display:flex; align-items:center; gap:10px; padding:13px 2px; border-bottom:2px dashed #111111;
+  opacity:0; transform:translateY(16px); transition:opacity .4s ease, transform .45s cubic-bezier(.2,.9,.3,1.18); }
+.qt.in{ opacity:1; transform:none; }
+.qt img{ width:34px; }
+.qd-nm b{ display:block; font-size:13px; letter-spacing:.02em; }
+.qd-nm span{ font-size:10px; color:#6E6E6E; }
+.qd-chip{ margin-left:auto; flex:none; font-size:8px; font-weight:700; letter-spacing:.1em; padding:4px 7px; border:1.5px dashed #111111; color:#111111; }
+.qd-yel{ background:#EEFC4E; border:none; padding:5px 8px; filter:drop-shadow(0 1px 1px rgba(17,17,17,.2)); }
+.qt.in .qd-tom{ animation:qd-wiggle 1.1s ease-in-out .5s infinite; }
+@keyframes qd-wiggle{ 0%,100%{ transform:rotate(0deg) } 25%{ transform:rotate(-6deg) } 60%{ transform:rotate(5deg) } }
 
 .end{ padding:clamp(72px,10vw,128px) clamp(20px,4vw,48px); text-align:center; }
 .end h2{ margin:0 auto 14px; font-family:var(--head); font-weight:300; font-size:clamp(28px,3.6vw,46px); max-width:720px; line-height:1.1; }
