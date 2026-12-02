@@ -6,6 +6,15 @@ import type { AuthRequest } from '../middleware/auth'
 export const adminRouter = Router()
 adminRouter.use(requireAdmin)
 
+// GET /admin/weekly-summary?days=7 — the Sunday email, rendered word-for-word
+// but NOT sent. The dashboard shows it so what lands in the inbox is never
+// a surprise; the only real sender is the scheduler.
+adminRouter.get('/weekly-summary', async (req: AuthRequest, res) => {
+  const days = Math.min(90, Math.max(1, Number(req.query.days) || 7))
+  const { buildWeeklySummary } = await import('../lib/weeklySummary')
+  return res.json({ data: await buildWeeklySummary(days) })
+})
+
 // GET /admin/early-access — the launch list (pre-launch email collection)
 adminRouter.get('/early-access', async (_req: AuthRequest, res) => {
   const rows = await prisma.earlySignup.findMany({ orderBy: { createdAt: 'desc' } })

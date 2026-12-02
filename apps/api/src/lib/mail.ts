@@ -14,7 +14,10 @@ const FROM_NAME = 'QuteNote'
 export interface Mail {
   to: string
   subject: string
-  html: string
+  html?: string
+  // Plain-text body (the weekly report sends text only, the Dreambound way).
+  // At least one of html/text must be set.
+  text?: string
 }
 
 export function mailIsConfigured(): boolean {
@@ -31,8 +34,12 @@ export async function sendEmail(mail: Mail): Promise<{ sent: boolean; error?: st
   return { sent: false, error: 'no email service configured' }
 }
 
-async function sendWithSendGrid({ to, subject, html }: Mail): Promise<{ sent: boolean; error?: string }> {
+async function sendWithSendGrid({ to, subject, html, text }: Mail): Promise<{ sent: boolean; error?: string }> {
   try {
+    const content = [
+      ...(text ? [{ type: 'text/plain', value: text }] : []),
+      ...(html ? [{ type: 'text/html', value: html }] : []),
+    ]
     const r = await fetch('https://api.sendgrid.com/v3/mail/send', {
       method: 'POST',
       headers: {
@@ -43,7 +50,7 @@ async function sendWithSendGrid({ to, subject, html }: Mail): Promise<{ sent: bo
         personalizations: [{ to: [{ email: to }] }],
         from: { email: FROM, name: FROM_NAME },
         subject,
-        content: [{ type: 'text/html', value: html }],
+        content,
       }),
     })
     if (r.status === 202) return { sent: true }
@@ -58,7 +65,7 @@ async function sendWithSendGrid({ to, subject, html }: Mail): Promise<{ sent: bo
   }
 }
 
-async function sendWithResend({ to, subject, html }: Mail): Promise<{ sent: boolean; error?: string }> {
+async function sendWithResend({ to, subject, html, text }: Mail): Promise<{ sent: boolean; error?: string }> {
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -66,7 +73,7 @@ async function sendWithResend({ to, subject, html }: Mail): Promise<{ sent: bool
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ to, from: `${FROM_NAME} <${FROM}>`, subject, html }),
+      body: JSON.stringify({ to, from: `${FROM_NAME} <${FROM}>`, subject, ...(html ? { html } : {}), ...(text ? { text } : {}) }),
     })
     if (r.ok) return { sent: true }
     const body = await r.text()

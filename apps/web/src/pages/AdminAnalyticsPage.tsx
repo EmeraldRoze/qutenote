@@ -9,10 +9,15 @@ import { api } from '../lib/api'
 
 const SEND_STEPS = ['card', 'recipient', 'write', 'review', 'mailed']
 const SETUP_STEPS = ['account-created', 'address-saved', 'setup-complete']
+const ARTIST_STEPS = ['applied', 'cards-submitted', 'paypal-connected']
 const FEATURES = [
   ['drafts', 'Drafts'], ['scheduling', 'Scheduling'], ['secret-pen', 'Secret 🤫 pen'],
   ['flower-pen', 'Flowers 🌷 pen'], ['decode', 'Decode button'], ['handwriting-studio', 'Handwriting studio'],
   ['add-qt', 'Add QT'], ['extra-card', 'Extra card ($7.95)'],
+  // the five that were tracked but never displayed (Emerald's spec, Dec 2)
+  ['voice-note', 'Voice notes'], ['voice-listen', 'Playing a voice note'],
+  ['scan-card', 'Scanning a card'], ['reply-from-scan', 'Reply from a scan'],
+  ['photo-paint', 'Photo painting'],
 ] as const
 
 interface Summary {
@@ -20,6 +25,7 @@ interface Summary {
   funnels: Record<string, Record<string, string[]>>
   features: Record<string, string[]>
   walls: { id: string; kind: string; screen?: string; target?: string; detail?: string; who: string; createdAt: string }[]
+  dismissals?: { who: string; what: string; times: number }[]
 }
 
 export default function AdminAnalyticsPage() {
@@ -28,12 +34,23 @@ export default function AdminAnalyticsPage() {
   const [days, setDays] = useState(7)
   const [data, setData] = useState<Summary | null>(null)
   const [error, setError] = useState('')
+  const [weekly, setWeekly] = useState<{ subject: string; text: string } | null>(null)
+  const [showWeekly, setShowWeekly] = useState(false)
 
   useEffect(() => {
     api.get(`/usage/summary?days=${days}`)
       .then((r) => setData(r.data.data))
       .catch((e) => setError(e.response?.data?.error ?? 'Could not load analytics.'))
   }, [days])
+
+  // The Sunday email, word-for-word — the dashboard and the inbox must never
+  // disagree, so this is rendered by the same server code that sends it.
+  useEffect(() => {
+    if (!showWeekly || weekly) return
+    api.get('/admin/weekly-summary')
+      .then((r) => setWeekly(r.data.data))
+      .catch(() => setWeekly({ subject: '', text: 'Could not load the weekly report.' }))
+  }, [showWeekly, weekly])
 
   if (!user?.isAdmin) return <p style={{ padding: 40, fontFamily: 'var(--font-body)' }}>Admins only.</p>
 
@@ -85,8 +102,26 @@ export default function AdminAnalyticsPage() {
 
       {error && <p style={{ ...small, color: 'var(--error)', marginTop: '14px' }}>{error}</p>}
 
+      <div style={card}>
+        <h2 style={h2}>The Sunday email 💌</h2>
+        <p style={small}>Every Sunday morning this report lands in Emerald&rsquo;s inbox. This is the exact text, built fresh.</p>
+        <button onClick={() => setShowWeekly((s) => !s)} style={{
+          marginTop: '8px', height: '32px', padding: '0 14px', borderRadius: '16px', cursor: 'pointer',
+          border: '1.5px solid #111111', background: showWeekly ? '#BADAFF' : '#EEFC4E', color: '#111111',
+          fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
+        }}>{showWeekly ? 'Hide it' : 'Read this week’s'}</button>
+        {showWeekly && (
+          <pre style={{
+            marginTop: '12px', padding: '12px', background: '#FFFFFF', border: '1px solid var(--divider)',
+            borderRadius: '10px', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.55,
+            whiteSpace: 'pre-wrap', color: 'var(--ink)', overflowX: 'auto',
+          }}>{weekly ? weekly.text : 'Building the report…'}</pre>
+        )}
+      </div>
+
       {funnel('Sending a card', 'send', SEND_STEPS)}
       {funnel('First-time setup', 'setup', SETUP_STEPS)}
+      {funnel('Becoming an artist', 'artist', ARTIST_STEPS)}
 
       <div style={card}>
         <h2 style={h2}>Feature discovery</h2>
@@ -100,6 +135,16 @@ export default function AdminAnalyticsPage() {
             </div>
           )
         })}
+      </div>
+
+      <div style={card}>
+        <h2 style={h2}>Opened something and backed out 🚪</h2>
+        {(data?.dismissals ?? []).length === 0 && <p style={small}>Nothing in this window.</p>}
+        {(data?.dismissals ?? []).map((d, i) => (
+          <div key={i} style={{ padding: '6px 0', borderBottom: '1px solid var(--divider)', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)' }}>
+            <strong>{d.who}</strong> backed out of {d.what}{d.times > 1 ? ` · ${d.times} times` : ''}
+          </div>
+        ))}
       </div>
 
       <div style={card}>

@@ -91,7 +91,7 @@ usageRouter.get('/summary', async (req: AuthRequest, res: Response) => {
   const days = Math.min(90, Math.max(1, Number(req.query.days) || 7))
   const since = new Date(Date.now() - days * 86400_000)
 
-  const [funnelRows, featureRows, walls, users] = await Promise.all([
+  const [funnelRows, featureRows, walls, users, dismissedRows] = await Promise.all([
     prisma.usageEvent.findMany({
       where: { createdAt: { gte: since }, name: 'funnel' },
       select: { userId: true, target: true, screen: true, createdAt: true },
@@ -103,6 +103,12 @@ usageRouter.get('/summary', async (req: AuthRequest, res: Response) => {
     }),
     prisma.wallFlag.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: 'desc' }, take: 100 }),
     prisma.user.findMany({ select: { id: true, displayName: true } }),
+    prisma.usageEvent.findMany({
+      where: { createdAt: { gte: since }, name: 'dismissed' },
+      select: { userId: true, sessionId: true, screen: true, target: true },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+    }),
   ])
   const nameOf = new Map(users.map((u) => [u.id, u.displayName]))
 
@@ -125,12 +131,25 @@ usageRouter.get('/summary', async (req: AuthRequest, res: Response) => {
     if (!features[f.target].includes(who)) features[f.target].push(who)
   }
 
+  // Backed-out-of moments, grouped per person+thing with a times count —
+  // "Tessa backed out of the Apple sheet 3 times" is the finding, not 3 rows.
+  const dGroups = new Map<string, { who: string; what: string; times: number }>()
+  for (const d of dismissedRows) {
+    const who = d.userId ? (nameOf.get(d.userId) ?? 'unknown') : `not signed in (${d.sessionId.slice(-6)})`
+    const what = d.target ?? d.screen ?? '?'
+    const k = `${who}|${what}`
+    const g = dGroups.get(k) ?? { who, what, times: 0 }
+    g.times++
+    dGroups.set(k, g)
+  }
+
   return res.json({
     data: {
       days,
       funnels,
       features,
       walls: walls.map((w) => ({ ...w, who: nameOf.get(w.userId ?? '') ?? 'unknown' })),
+      dismissals: [...dGroups.values()].sort((a, b) => b.times - a.times),
     },
   })
 })

@@ -99,6 +99,21 @@ export function startScheduler(): void {
         await birthdayReminders()
         await halfBirthdayPushes()
         await dailyUsageDigest().catch((e: any) => console.error('[scheduler] digest error:', e?.message))
+        // Sunday: the weekly summary email (Emerald, Dec 2 — "a weekly email
+        // like dreambound"). Same 15:00 UTC slot Dreambound's uses. Rides the
+        // once-a-day guard above, so no separate date latch is needed.
+        if (now.getUTCDay() === 0) {
+          try {
+            const { buildWeeklySummary } = await import('./weeklySummary')
+            const { sendEmail } = await import('./mail')
+            const report = await buildWeeklySummary(7)
+            const to = process.env.WEEKLY_SUMMARY_TO || 'emma@final.co'
+            const r = await sendEmail({ to, subject: report.subject, text: report.text })
+            console.log(`[scheduler] weekly summary ${r.sent ? 'sent' : `NOT sent (${r.error})`} → ${to}`)
+          } catch (e: any) {
+            console.error('[scheduler] weekly summary error:', e?.message)
+          }
+        }
         // Free mode: the monthly card allowance used to reset when Stripe
         // billed. With nothing billed, reset everyone on the 1st instead.
         // (Idempotent — resetting an already-zero counter is harmless.)
