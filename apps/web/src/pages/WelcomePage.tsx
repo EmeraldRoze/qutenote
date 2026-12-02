@@ -38,8 +38,15 @@ const pillIridescentBlue: React.CSSProperties = {
   borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 24px 0 32px stretch',
 }
 
-// Debossed logo: the logo png used as a mask over layered pressed-metal
-// gradients (copied exactly from the design's welcome.html).
+// Debossed logo: the logo png used as a mask over four layered gradients so
+// the mark reads as pressed INTO the paper (Emerald, Dec 2 — paper colors,
+// not the old pressed-metal blues).
+const logoMask: React.CSSProperties = {
+  position: 'absolute', inset: 0,
+  WebkitMask: 'url(/tn/logo-qutenote.png) center / contain no-repeat',
+  mask: 'url(/tn/logo-qutenote.png) center / contain no-repeat',
+}
+
 // Word-for-word from the design package's ticker tape
 const TICKER = [
   'Put it in writing, babe.',
@@ -87,9 +94,14 @@ export default function WelcomePage() {
         </div>
       </div>
 
-      {/* b/w era (Emerald, Dec 2): the logo is solid black ink */}
+      {/* The debossed logo, pressed into the cream paper (Emerald, Dec 2) */}
       <div style={{ paddingTop: HEADER_PAD, display: 'flex', justifyContent: 'center', flex: 'none' }}>
-        <img src="/tn/logo-qutenote-black.png" alt="QuteNote" style={{ width: '205px', height: '44px', objectFit: 'contain' }} />
+        <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '205px', height: '44px' }}>
+          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(2px)', background: '#FFFFFF', filter: 'blur(.3px)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(-1.5px)', background: 'rgba(62,54,46,.55)', filter: 'blur(.8px)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, #DCD5C6 0%, #E8E2D4 55%, #F0EBDF 100%)' }} />
+          <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, rgba(62,54,46,.28) 0%, rgba(62,54,46,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.55) 100%)' }} />
+        </div>
       </div>
       <div style={{ height: '96px', flex: 'none' }} />
 
@@ -112,20 +124,20 @@ export default function WelcomePage() {
             <p style={{ margin: 0, fontSize: '17px', lineHeight: 1.5, maxWidth: '260px' }}>
               Because sometimes a text isn&rsquo;t enough.
             </p>
-            {/* b/w era: a perforated FOREVER stamp — b/w sunburst behind the
-                animated yellow wax heart (Emerald, Dec 2) */}
+            {/* The wax stamp: black ink postmark ring + cancellation lines,
+                with the animated wax heart pressed inside (Emerald, Dec 2) */}
             <img
-              src="/tn/stamp-forever-base.png" alt=""
+              src="/tn/postmark-black.png" alt=""
               style={{
-                position: 'absolute', width: '150px', height: 'auto', zIndex: 6, left: '166px', top: '38px',
-                filter: 'drop-shadow(0 2px 4px rgba(17,17,17,.22))',
+                position: 'absolute', width: '188px', height: '114px', zIndex: 6, left: '160px', top: '45px',
+                filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))',
               }}
             />
             <img
-              src="/tn/wax-heart-press-animated.png" alt="QuteNote wax heart being pressed onto the stamp"
+              src="/tn/wax-heart-press-animated.png" alt="QuteNote wax heart being pressed onto the postmark"
               style={{
-                position: 'absolute', width: '76px', height: 'auto', zIndex: 7, left: '203px', top: '58px',
-                filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))',
+                position: 'absolute', width: '68px', height: 'auto', zIndex: 7, left: '174px', top: '74px',
+                filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.28))',
               }}
             />
           </div>

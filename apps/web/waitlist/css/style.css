@@ -46,24 +46,25 @@ img{ max-width:100%; display:block; }
 .tn-cake .fl3{ left:59.8%; width:9%; animation-delay:-.6s; animation-duration:1.9s; }
 @media (prefers-reduced-motion: reduce){ .tn-cake .fl{ animation:none } }
 
-/* The debossed logo, four masked layers copied from welcome.html (v2):
-   white light below, pressed shadow above, silver body, inner shading. */
-.deboss{ position:relative; width:140px; height:30px; display:block; }
+/* The debossed logo, four masked layers (Emerald, Dec 2): pressed into the
+   white paper — white light below, warm pressed shadow above, paper body. */
+.deboss{ position:relative; width:150px; height:32px; display:block; }
 .deboss span{ position:absolute; inset:0;
   -webkit-mask:url('../assets/tn/logo-qutenote.png') center / contain no-repeat;
   mask:url('../assets/tn/logo-qutenote.png') center / contain no-repeat; }
 .deboss span:nth-child(1){ transform:translateY(1.6px); background:#FFFFFF; filter:blur(.3px); }
-.deboss span:nth-child(2){ transform:translateY(-1.2px); background:rgba(52,64,78,.85); filter:blur(.7px); }
-.deboss span:nth-child(3){ background:linear-gradient(180deg, #A3AAB2 0%, #B7BDC4 55%, #CDD2D8 100%); }
-.deboss span:nth-child(4){ background:linear-gradient(180deg, rgba(40,50,62,.38) 0%, rgba(40,50,62,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.45) 100%); }
+.deboss span:nth-child(2){ transform:translateY(-1.4px); background:rgba(62,54,46,.55); filter:blur(.7px); }
+.deboss span:nth-child(3){ background:linear-gradient(180deg, #E2DDD3 0%, #ECE8DF 55%, #F4F1EA 100%); }
+.deboss span:nth-child(4){ background:linear-gradient(180deg, rgba(62,54,46,.28) 0%, rgba(62,54,46,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.55) 100%); }
 
 /* nav */
-/* the header hangs like the app's nav: a glass block whose bottom edge shows */
-header{ position:sticky; top:env(safe-area-inset-top,0px); z-index:50; background:none;
-  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-  border-style:solid; border-width:16px; border-color:transparent;
-  border-image:url('../assets/tn/glass-block.png') 44 fill / 16px stretch;
-  margin:-16px -16px 0; filter:drop-shadow(0 6px 14px rgba(17,17,17,.10)); }
+/* the header is a strip of ripped white paper; its torn bottom edge hangs
+   over the page (Emerald, Dec 2 — glass block retired) */
+header{ position:sticky; top:env(safe-area-inset-top,0px); z-index:50;
+  background:url('../assets/tn/sheet-mid.jpg?bw2') repeat;
+  filter:drop-shadow(0 6px 14px rgba(17,17,17,.10)); }
+header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; height:27px;
+  background:url('../assets/tn/sheet-edge-bottom.png?bw2') repeat-x; background-size:auto 27px; pointer-events:none; }
 .nav{ max-width:1200px; height:72px; margin:0 auto; padding:0 clamp(20px,4vw,48px); display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .nav img{ height:30px; width:auto; }
 .btn{ display:inline-flex; align-items:center; justify-content:center; height:52px; padding:0 14px;
@@ -159,11 +160,11 @@ header{ position:sticky; top:env(safe-area-inset-top,0px); z-index:50; backgroun
 /* ── HOW IT WORKS: a full-bleed torn cream sheet ── */
 /* full-bleed sheet rule from her package: the sheet runs off both sides, so
    only the torn TOP and BOTTOM show (straight sides, torn ends) */
-.how{ position:relative; height:520vh; background:url('../assets/tn/sheet-mid.jpg') repeat; }
+.how{ position:relative; height:520vh; background:url('../assets/tn/sheet-mid.jpg?bw2') repeat; }
 .how::before, .sec.lav::before{ content:''; position:absolute; left:0; right:0; top:-25px; height:26px;
-  background:url('../assets/tn/sheet-edge-top.png') repeat-x; background-size:auto 26px; pointer-events:none; }
+  background:url('../assets/tn/sheet-edge-top.png?bw2') repeat-x; background-size:auto 26px; pointer-events:none; }
 .how::after, .sec.lav::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; height:27px;
-  background:url('../assets/tn/sheet-edge-bottom.png') repeat-x; background-size:auto 27px; pointer-events:none; }
+  background:url('../assets/tn/sheet-edge-bottom.png?bw2') repeat-x; background-size:auto 27px; pointer-events:none; }
 .how-pin{ position:sticky; top:calc(72px + env(safe-area-inset-top,0px)); height:calc(100vh - 72px); overflow:hidden; display:flex; align-items:center; }
 .how-inner{ width:100%; max-width:1200px; margin:0 auto; padding:0 clamp(20px,4vw,48px); display:grid; grid-template-columns:1fr auto; gap:clamp(32px,6vw,96px); align-items:center; }
 .how-head h2{ margin:0 0 12px; font-family:var(--head); font-weight:300; letter-spacing:-.02em; font-size:clamp(28px,3.6vw,46px); line-height:1.08; max-width:560px; }
@@ -204,7 +205,7 @@ header{ position:sticky; top:env(safe-area-inset-top,0px); z-index:50; backgroun
 
 /* section heads: tape kicker over flat blue-gray, dashed rule below */
 .sec{ background:var(--bg); }
-.sec.lav{ position:relative; background:url('../assets/tn/sheet-mid.jpg') repeat; }
+.sec.lav{ position:relative; background:url('../assets/tn/sheet-mid.jpg?bw2') repeat; }
 .sec-head{ border-bottom:1.5px dashed var(--rosy); }
 .sec-head .in{ max-width:1200px; margin:0 auto; padding:clamp(36px,4.5vw,60px) clamp(20px,4vw,48px); display:flex; justify-content:space-between; align-items:flex-end; gap:24px; }
 .sec-head .h2{ margin-top:10px; }
@@ -265,8 +266,15 @@ header{ position:sticky; top:env(safe-area-inset-top,0px); z-index:50; backgroun
 
 /* pricing */
 .price-grid{ margin-top:48px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:900px; }
-.plan{ position:relative; display:flex; flex-direction:column; gap:14px; padding:34px 30px; background:var(--paper); box-shadow:var(--float-shadow); }
-.plan.pro{ background:#FFFFFF; outline:1.5px solid var(--ink); box-shadow:5px 5px 0 var(--slate); }
+/* Both plan cards wear the subscriber card's look, but the outline and the
+   offset block behind are the opalescent sheen, not black (Emerald, Dec 2) */
+.plan{ position:relative; display:flex; flex-direction:column; gap:14px; padding:34px 30px;
+  background:none; border:4px solid transparent;
+  border-image:url('../assets/tn/opal-swatch.png') 30 / 4px stretch; }
+.plan::before{ content:''; position:absolute; inset:0; background:#FFFFFF; z-index:-1; }
+.plan::after{ content:''; position:absolute; inset:0; transform:translate(10px,10px);
+  background:url('../assets/tn/opal-swatch.png') center / cover; z-index:-2; }
+.plan.pro{ background:none; }
 .plan .tag{ position:absolute; top:-14px; right:24px; height:30px; display:inline-flex; align-items:center; padding:0 12px; background-color:rgba(238,252,78,.93);
   background-image:repeating-linear-gradient(90deg, rgba(255,253,248,.12) 0 2px, transparent 2px 7px);
   clip-path:polygon(0px 0%,6px 10%,0px 20%,6px 30%,0px 40%,6px 50%,0px 60%,6px 70%,0px 80%,6px 90%,0px 100%,calc(100% - 0px) 100%,calc(100% - 6px) 90%,calc(100% - 0px) 80%,calc(100% - 6px) 70%,calc(100% - 0px) 60%,calc(100% - 6px) 50%,calc(100% - 0px) 40%,calc(100% - 6px) 30%,calc(100% - 0px) 20%,calc(100% - 6px) 10%,calc(100% - 0px) 0%);
@@ -314,10 +322,10 @@ details[open] p{ animation:rise .35s ease both; }
 .cta .wrap{ display:block; max-width:none; padding:0; }
 /* one full-bleed torn sheet whose bottom runs straight into the footer */
 .cta-card{ position:relative; width:100%; max-width:none; text-align:center;
-  background:url('../assets/tn/sheet-mid.jpg') repeat;
+  background:url('../assets/tn/sheet-mid.jpg?bw2') repeat;
   padding:clamp(56px,7vw,96px) 24px clamp(64px,8vw,110px); }
 .cta-card::before{ content:''; position:absolute; left:0; right:0; top:-25px; height:26px;
-  background:url('../assets/tn/sheet-edge-top.png') repeat-x; background-size:auto 26px; pointer-events:none; }
+  background:url('../assets/tn/sheet-edge-top.png?bw2') repeat-x; background-size:auto 26px; pointer-events:none; }
 .cta-card h2{ margin:0; font-family:var(--head); font-weight:300; font-size:clamp(28px,4vw,46px); letter-spacing:-.02em; line-height:1.08; }
 .cta-card > p{ margin:12px 0 28px; font-size:18px; color:var(--ink-mid); }
 .cta-card .signup{ margin:0 auto; }
