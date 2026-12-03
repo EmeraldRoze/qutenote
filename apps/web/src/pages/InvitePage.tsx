@@ -184,7 +184,7 @@ export default function InvitePage() {
         </div>
 
         {/* Bottom actions */}
-        <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {composing ? (
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Their first name" required style={inviteInputStyle} />

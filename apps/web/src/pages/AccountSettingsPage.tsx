@@ -158,7 +158,7 @@ export default function AccountSettingsPage() {
         </div>
 
         {/* Bottom: status + save pill + delete link */}
-        <div style={{ marginTop: 'auto', paddingTop: '26px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+        <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
           {error && (
             <p style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--error)' }}>{error}</p>
           )}

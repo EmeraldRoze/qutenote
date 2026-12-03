@@ -481,7 +481,7 @@ export default function SendFlow() {
             </div>
 
             {drafts.length > 0 && (
-              <div style={{ marginTop: '18px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '0 14px' }}>
+              <div style={{ marginTop: '32px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '0 14px' }}>
                 {drafts.map((d: CardDraft, i: number) => (
                   <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', padding: '8px 0', borderBottom: i < drafts.length - 1 ? DASHED : 'none' }}>
                     <img src="/tn/pen-1.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
@@ -674,7 +674,7 @@ export default function SendFlow() {
             </div>
           </div>
 
-          <p style={{ margin: '18px 0 0', textAlign: 'center', fontSize: '14px', fontStyle: 'italic', fontFamily: 'var(--font-body)', color: 'var(--stamp-center)' }}>
+          <p style={{ margin: '32px 0 0', textAlign: 'center', fontSize: '14px', fontStyle: 'italic', fontFamily: 'var(--font-body)', color: 'var(--stamp-center)' }}>
             Go make their day.
           </p>
 
@@ -840,7 +840,7 @@ function CardPicker({ note, update, onWrite }: {
     <>
       {/* Featured swipe panel: each card sits in a white paper frame with a
           piece of yellow tape holding it to the screen. Tap it to write. */}
-      <div style={{ marginTop: '10px', position: 'relative' }}>
+      <div style={{ marginTop: '16px', position: 'relative' }}>
         <div
           ref={panelRef}
           onScroll={onPanelScroll}
@@ -893,7 +893,7 @@ function CardPicker({ note, update, onWrite }: {
       <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onFilePicked} />
       {note.cardImageUrl ? (
         <div style={{
-          marginTop: '18px', width: '100%', boxSizing: 'border-box', borderRadius: '14px', border: DASHED,
+          marginTop: '32px', width: '100%', boxSizing: 'border-box', borderRadius: '14px', border: DASHED,
           background: 'var(--card)', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px',
         }}>
           <img src={note.cardImageUrl} alt="" style={{ width: '48px', height: '64px', objectFit: 'cover', flex: 'none' }} className="tn-photo" />
@@ -906,7 +906,7 @@ function CardPicker({ note, update, onWrite }: {
           </button>
         </div>
       ) : (
-        <div style={{ marginTop: '30px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
           {/* UPLOAD PHOTO rides the space bar (Dec 2 evening): h 52, border
               0 19px, slice 76 — verbatim from cards.html */}
           <InkButton chrome="spacebar" h={52} bw={19} fs={13} pad="0 6px 4px" gap={12} disabled={uploading} onClick={() => fileRef.current?.click()}>
@@ -920,7 +920,7 @@ function CardPicker({ note, update, onWrite }: {
       )}
 
       {/* Artist sheet: the screen's one torn sheet, run off both sides */}
-      <div style={{ height: '30px' }} />
+      <div style={{ height: '32px' }} />
       <TornSheet tear="a" fullBleed pad="24px 40px 26px">
         <Tape bg={TAPE_BLUE} h={26} fs={12}>OCTOBER ARTISTS</Tape>
         <div style={{ height: '10px' }} />
@@ -1159,7 +1159,7 @@ function WriteStep({ note, update, onNext }: {
           SAME white card, with tabs across the top (Occasion, Feeling,
           Relationship, Random) and the prompts listed below (Dec 2
           evening — styling verbatim from need-words.html). */}
-      <div style={{ marginTop: '30px' }}>
+      <div style={{ marginTop: '32px' }}>
         {!promptsOpen ? (
           <button aria-expanded={false} onClick={() => setPromptsOpen(true)} style={{
             display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '52px',
@@ -1222,7 +1222,7 @@ function WriteStep({ note, update, onNext }: {
       </div>
 
       {/* Pick your pen */}
-      <div style={{ marginTop: '30px' }}>
+      <div style={{ marginTop: '32px' }}>
         <Tape bg={TAPE_BLUE} h={26} fs={11}>PICK YOUR PEN</Tape>
       </div>
       {!hasHandwriting && (
@@ -1258,7 +1258,7 @@ function WriteStep({ note, update, onNext }: {
       {/* Voice note on the card — they scan the QR on the printed card to hear it */}
       {note.voiceDataUrl && (
         <div style={{
-          marginTop: '16px', display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box',
+          marginTop: '32px', display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box',
           background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '12px 14px',
         }}>
           <img src="/tn/mic.png" alt="" style={{ width: '24px', height: '30px', objectFit: 'contain', flex: 'none' }} />
@@ -1275,7 +1275,7 @@ function WriteStep({ note, update, onNext }: {
       {/* The two ways forward, side by side and only as wide as their
           words: the white button to say it out loud, the black button
           (the main action) to see the card. */}
-      <div style={{ marginTop: '24px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
+      <div style={{ marginTop: '32px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
         <InkButton chrome="white" h={56} fs={13}
           onClick={() => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) }}>
           <img src="/tn/mic.png" alt="" style={{ width: '20px', height: '26px', objectFit: 'contain', flex: 'none' }} />
@@ -1429,7 +1429,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
     <>
       {/* FRONT / BACK folder tabs (Dec 2 evening): the open one is white
           and taller; the closed one is solid ink with white letters. */}
-      <div role="tablist" aria-label="Card side" style={{ margin: '26px auto 0', width: '256px', display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end', gap: '4px' }}>
+      <div role="tablist" aria-label="Card side" style={{ margin: '32px auto 0', width: '256px', display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end', gap: '4px' }}>
         {(['front', 'back'] as const).map((s) => {
           const on = side === s
           return (
@@ -1507,7 +1507,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
 
       {/* The mailing details live in the outline box now (Dec 1): white,
           a thin oxblood outline, and the slate block shadow. */}
-      <div style={{ height: '26px' }} />
+      <div style={{ height: '32px' }} />
       <div className="tn-flat" style={{ position: 'relative', padding: '6px 18px 14px', boxShadow: SLATE_SHADOW }}>
         <div style={{ ...detailRow, borderBottom: DASHED }}>
           <span style={{ fontSize: '13px' }}>To</span>
@@ -1600,7 +1600,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
       {/* MAIL IT on the black button (with SAVE DRAFT beside it on the
           white one — side by side, never stacked, only as wide as their
           words). h 58, border 0 29px, fs 14 — verbatim from preview.html */}
-      <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}>
+      <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}>
         {!editingNoteId && (
           <InkButton chrome="white" h={58} fs={13} onClick={onSaveDraft}>SAVE DRAFT</InkButton>
         )}

@@ -308,12 +308,6 @@ interface FeedItem {
 }
 interface ImportantDate { id: string; connectionName: string; label: string; month: number; day: number }
 
-const OCCASION_ART: Record<string, string> = {
-  BIRTHDAY: 'cake', ANNIVERSARY: 'hearteyes', CONGRATULATIONS: 'popper',
-  HOLIDAY: 'star', CONSOLATION: 'rainbow', JUST_BECAUSE: 'envelope',
-  INVITATION: 'plane', CUSTOM: 'envelope',
-}
-
 // Said out loud, for the feed (Emerald, Oct 27: she wants to know WHEN a
 // status was posted, not decode "3h").
 function whenPosted(d: string) {
@@ -434,15 +428,19 @@ export default function HomePage() {
   // top, then another after every two QT items until they run out.
   type FeedRow = { t: 'bday'; n: (typeof nudges)[number]; k: number } | { t: 'item'; i: FeedItem }
   const feedRows = useMemo<FeedRow[]>(() => {
-    // mixed RANDOMLY through the feed (Emerald, Dec 3) — but seeded by each
-    // date's id so the order holds still between refreshes
+    // The feed is dated (newest first, older as you scroll — the API's
+    // order). Birthdays WITHIN A WEEK pin to the very top, nearest first,
+    // and sit there all week; farther-off ones scatter through the feed on
+    // a stable hash so the order holds still between refreshes (Dec 3).
     const hash = (str: string) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) }
+    const pinned = nudges.filter((n) => n.days <= 7)
+    const scattered = nudges.filter((n) => n.days > 7)
     const rows: FeedRow[] = feed.map((i) => ({ t: 'item' as const, i }))
-    nudges.forEach((n, k) => {
+    scattered.forEach((n, k) => {
       const pos = rows.length ? hash(String(n.id ?? k)) % (rows.length + 1) : 0
-      rows.splice(pos, 0, { t: 'bday', n, k })
+      rows.splice(pos, 0, { t: 'bday', n, k: nudges.indexOf(n) })
     })
-    return rows
+    return [...pinned.map((n) => ({ t: 'bday' as const, n, k: nudges.indexOf(n) })), ...rows]
   }, [feed, nudges])
 
   async function toggleHeart(item: FeedItem) {
@@ -598,7 +596,12 @@ export default function HomePage() {
             every status leads with its 3D emoji on the far left (Dec 3). */}
         {feedRows.map((row) => (
           row.t === 'bday' ? (
-            <div key={`bday-${row.n.id ?? `${row.n.connectionName}-${row.n.month}-${row.n.day}`}`} style={{ padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '18px' }}>
+            <div
+              key={`bday-${row.n.id ?? `${row.n.connectionName}-${row.n.month}-${row.n.day}`}`}
+              role="button" tabIndex={0}
+              onClick={() => navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`)}
+              onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`) }}
+              style={{ cursor: 'pointer', padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 {/* a VARIETY of the four cakes rotates through the feed; the
                     first flavor keeps her animated candles (Emerald, Dec 3) */}
@@ -620,32 +623,22 @@ export default function HomePage() {
                     </span>
                   </span>
                 </div>
-                {/* sending is the wax heart with the squiggles, same as every
-                    feed row (Emerald, Dec 3 — the Write-to pill is gone) */}
-                <button
-                  aria-label={`Send ${row.n.connectionName.split(' ')[0]} a card`}
-                  onClick={() => navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`)}
-                  style={{
-                    flexShrink: 0, border: 'none', background: 'none', cursor: 'pointer', padding: 0,
-                    display: 'flex', alignItems: 'center', gap: '3px', alignSelf: 'center',
-                  }}
-                >
-                  <img src="/brand/wax_heart.png" alt="" style={{ width: '34px', height: 'auto' }} />
-                  <svg aria-hidden width="18" height="22" viewBox="0 0 16 20" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round">
-                    <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
-                  </svg>
-                </button>
+
               </div>
             </div>
           ) : ((item) => (
           item.kind === 'status' ? (
             /* One calm card per status: the person's 3D emoji BIG on the far
                left, who/when and the status beside it, the wax heart right. */
-            <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
-              display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
-              padding: '16px 18px', marginBottom: '18px',
-            }}>
+            <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`}
+              role="button" tabIndex={0}
+              onClick={() => navigate(`/send?toName=${encodeURIComponent(item.user?.displayName.split(' ')[0] ?? '')}`)}
+              onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/send?toName=${encodeURIComponent(item.user?.displayName.split(' ')[0] ?? '')}`) }}
+              style={{
+                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '14px',
+                background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
+                padding: '16px 18px', marginBottom: '18px',
+              }}>
               <QEmoji name={item.emoji || 'thought-bubble'} size={44} style={{ height: 'auto', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -658,19 +651,7 @@ export default function HomePage() {
                   {item.text}
                 </div>
               </div>
-              <button
-                aria-label={`Send ${item.user?.displayName.split(' ')[0] ?? 'them'} a little somethin'`}
-                onClick={() => navigate(`/send?toName=${encodeURIComponent(item.user?.displayName.split(' ')[0] ?? '')}`)}
-                style={{
-                  flexShrink: 0, border: 'none', background: 'none', cursor: 'pointer', padding: 0,
-                  display: 'flex', alignItems: 'center', gap: '3px',
-                }}
-              >
-                <img src="/brand/wax_heart.png" alt="" style={{ width: '30px', height: 'auto' }} />
-                <svg aria-hidden width="18" height="22" viewBox="0 0 16 20" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round">
-                  <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
-                </svg>
-              </button>
+
             </div>
           ) : (
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
@@ -678,7 +659,7 @@ export default function HomePage() {
               background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
               padding: '16px 18px', marginBottom: '18px',
             }}>
-              <QEmoji name={OCCASION_ART[item.occasionType ?? 'CUSTOM'] ?? 'envelope'} size={44} style={{ height: 'auto', flex: 'none' }} />
+              <img src="/tn/postcard-pearl.png" alt="" style={{ width: '58px', height: 'auto', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span>{whenPosted(item.createdAt)}</span>

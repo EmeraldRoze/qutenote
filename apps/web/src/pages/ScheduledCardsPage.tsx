@@ -120,7 +120,7 @@ export default function ScheduledCardsPage() {
           </div>
         ) : (
           notes.map((n) => (
-            <div key={n.id} style={{ ...paperCard, padding: '14px 16px', marginTop: '14px' }}>
+            <div key={n.id} style={{ ...paperCard, padding: '14px 16px', marginTop: '32px' }}>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' }}>
                 <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>
                   To {n.recipient.displayName}
@@ -154,7 +154,7 @@ export default function ScheduledCardsPage() {
         )}
 
         {/* SEND A CARD on the star button, pinned to the bottom (Dec 2) */}
-        <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <button onClick={() => navigate('/send')} style={pillBtn}>
             <span className="tn-pill" style={starButton}>SEND A CARD</span>
           </button>

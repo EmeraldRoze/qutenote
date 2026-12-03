@@ -253,7 +253,7 @@ export default function AddressPage() {
             </div>
 
             {/* Save */}
-            <div style={{ marginTop: 'auto', paddingTop: '26px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+            <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
               <button
                 type="submit"
                 disabled={saving}

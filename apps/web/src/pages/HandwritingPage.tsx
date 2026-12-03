@@ -320,7 +320,7 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
       {error && <p style={{ margin: '12px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', fontWeight: 700, textAlign: 'center', color: 'var(--error)' }}>{error}</p>}
 
       {/* Two pills, side by side, centered at the bottom */}
-      <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
         <PillButton label="CLEAR & REWRITE" finish="neonYellow" onClick={() => { disarm(); setStrokes([]) }} disabled={!strokes.length || saving} />
         {/* Save, not a pause: she decides when the word is finished
             (Emerald, Nov 3) */}

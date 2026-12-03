@@ -74,7 +74,7 @@ export default function SettingsPage() {
           </div>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
-        <div style={{ height: '30px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
 
         {/* The one torn sheet: every settings row */}
         <div style={{ position: 'relative', flex: 'none', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
@@ -198,7 +198,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div style={{ height: '30px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
 
         {/* Become a QuteNote artist — white outline box with the slate block shadow */}
         <div className="tn-flat" style={{ position: 'relative', flex: 'none', padding: '12px 14px', backgroundColor: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>

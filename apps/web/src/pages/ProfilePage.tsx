@@ -173,7 +173,7 @@ function PillLabel({ onClick, icon, iconStyle, children }: { onClick: () => void
 // self-bleeding sheet, soft shadow, no underlay)
 function StampSheet({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ position: 'relative', zIndex: 2, margin: '30px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
+    <div style={{ position: 'relative', zIndex: 2, margin: '32px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
       <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 28px' }}>
         {children}
       </div>
@@ -413,7 +413,7 @@ export default function ProfilePage() {
 
           {/* Sent / Received as solid manila folder tabs over the photo grid
               (v2: cream front, darker manila behind — slate folders out) */}
-          <div style={{ marginTop: '30px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
+          <div style={{ marginTop: '32px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
             <div role="tablist" aria-label="Your cards" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
               {([['sent', 'SENT'], ['received', 'RECEIVED']] as const).map(([key, text]) => {
                 const on = tab === key
@@ -449,7 +449,7 @@ export default function ProfilePage() {
                       ...cardFace(n),
                     }}>
                       {!n.cardImageUrl && !CARD_LOOKUP[n.cardDesignId ?? '']?.art && (
-                        <QEmoji name={OCCASION_ART[n.occasionType] ?? 'envelope'} size={52} />
+                        <img src="/tn/postcard-pearl.png" alt="" style={{ width: '64px', height: 'auto' }} />
                       )}
                     </button>
                   ))}
@@ -504,7 +504,7 @@ export default function ProfilePage() {
           </StampSheet>
 
           {/* Your address, in a white shadow box (v2) */}
-          <div style={{ marginTop: '30px', padding: '2px 14px', backgroundColor: 'var(--card)', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)' }}>
+          <div style={{ marginTop: '32px', padding: '2px 14px', backgroundColor: 'var(--card)', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)' }}>
             <button className="qn-row" onClick={() => navigate('/settings/address')} style={{
               width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
               padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
@@ -530,7 +530,7 @@ export default function ProfilePage() {
           <button
             onClick={() => { logout(); navigate('/') }}
             style={{
-              display: 'block', margin: '22px auto 0', padding: '0 14px', minHeight: '48px', border: 'none', background: 'none',
+              display: 'block', margin: '32px auto 0', padding: '0 14px', minHeight: '48px', border: 'none', background: 'none',
               cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700,
               color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: '3px',
               textTransform: 'none', letterSpacing: 0,
@@ -644,7 +644,7 @@ export default function ProfilePage() {
 
           {/* Stats, in the flat box with the hard ink shadow */}
           <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', width: '100%', marginTop: '20px',
+            display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', width: '100%', marginTop: '32px',
             background: '#FFFFFF', border: '1.5px solid #111111', boxSizing: 'border-box',
             boxShadow: '5px 5px 0 #111111', padding: '16px 0', textAlign: 'center',
           }}>

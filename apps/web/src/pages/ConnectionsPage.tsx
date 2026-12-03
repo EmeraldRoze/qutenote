@@ -253,7 +253,7 @@ export default function ConnectionsPage() {
             with the white glow, digits straight from the package. Until
             contacts are synced once (native only), SYNC CONTACTS sits beside
             INVITE — side by side, never stacked. */}
-        <div style={{ position: 'relative', margin: '22px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
+        <div style={{ position: 'relative', margin: '32px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 28px' }}>
           {needsSync ? (
             <>
@@ -324,7 +324,7 @@ export default function ConnectionsPage() {
         </div>
 
         {/* Search: the floating white pill (more breathing room, December 1) */}
-        <label style={{ marginTop: '30px', height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
+        <label style={{ marginTop: '32px', height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
           <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input
             value={query}
@@ -340,7 +340,7 @@ export default function ConnectionsPage() {
             becomes the folder body; the sleeping one is shorter #111111
             peeking from behind. The tabs feature stays (Emerald's pick,
             Oct 27), dressed as the design's folders. */}
-        <div role="tablist" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '30px', position: 'relative', zIndex: 1 }}>
+        <div role="tablist" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '32px', position: 'relative', zIndex: 1 }}>
           {([['qts', 'YOUR QTS'], ['requests', 'REQUESTS']] as const).map(([key, text]) => {
             const on = tab === key
             return (
@@ -538,7 +538,7 @@ export default function ConnectionsPage() {
         </div>
 
         {/* Privacy */}
-        <div style={{ marginTop: '22px', padding: '14px 16px', background: 'var(--white)', boxShadow: 'var(--float-shadow)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <div style={{ marginTop: '32px', padding: '14px 16px', background: 'var(--white)', boxShadow: 'var(--float-shadow)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           <div>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700 }}>Who sees your sends</div>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>

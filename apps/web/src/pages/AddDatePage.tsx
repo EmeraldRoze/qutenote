@@ -268,7 +268,7 @@ export default function AddDatePage() {
         )}
 
         {/* Type — 4-wide picture radios, all in one white shadow box (v2) */}
-        <div style={{ height: '14px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
         <p style={eyebrow}>What are we celebrating?</p>
         <div style={{ height: '14px', flex: 'none' }} />
         <div role="radiogroup" aria-label="What are we celebrating" style={{
@@ -317,7 +317,7 @@ export default function AddDatePage() {
         )}
 
         {/* When — month + day scroll wheels in the soft white card */}
-        <div style={{ height: '14px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
         <p style={eyebrow}>When?</p>
         <div style={{ height: '6px', flex: 'none' }} />
         <div style={{ ...softCard, padding: '8px 16px' }}>
@@ -332,7 +332,7 @@ export default function AddDatePage() {
         </div>
 
         {/* Every year */}
-        <div style={{ height: '12px', flex: 'none' }} />
+        <div style={{ height: '32px', flex: 'none' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minHeight: '64px', padding: '8px 0' }}>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Every year</b>
@@ -364,7 +364,7 @@ export default function AddDatePage() {
         )}
 
         {/* SAVE DATE on the black 9-slice button, centered at the bottom */}
-        <div style={{ marginTop: 'auto', paddingTop: '24px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', justifyContent: 'center' }}>
           <button onClick={handleSave} disabled={saving} style={{
             ...pillBtn, alignSelf: 'center',
             cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,

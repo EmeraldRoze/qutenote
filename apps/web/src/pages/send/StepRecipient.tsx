@@ -159,7 +159,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
 
       {/* Your card (the design drops this recap; it stays so CHANGE always
           has a home, dressed as a quiet dashed box) */}
-      <div style={{ marginTop: '16px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '8px 12px 8px 8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ marginTop: '32px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '8px 12px 8px 8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
         {cardThumb ? (
           <img src={cardThumb} alt="" className="tn-photo" style={{ width: '40px', height: '56px', objectFit: 'cover', flex: 'none' }} />
         ) : (
@@ -178,7 +178,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
 
       {/* Search: the white paper pill */}
       <label style={{
-        marginTop: '22px', height: '46px', borderRadius: '23px', background: 'var(--card)',
+        marginTop: '32px', height: '46px', borderRadius: '23px', background: 'var(--card)',
         boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)',
         display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box',
       }}>
@@ -286,7 +286,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
       )}
 
       {/* CONTINUE: the black button (the main action), centered, text-width */}
-      <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'center' }}>
+      <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
         <InkButton
           chrome="black" h={56} fs={15}
           disabled={!selected}
