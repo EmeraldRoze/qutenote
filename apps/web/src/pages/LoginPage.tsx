@@ -156,7 +156,7 @@ export default function LoginPage() {
                 </h1>
                 <div style={{ height: '10px', flex: 'none' }} />
                 <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5 }}>
-                  Your people are waiting on your mail.
+                  Let's get sendy.
                 </p>
                 <div style={{ height: '16px', flex: 'none' }} />
 
