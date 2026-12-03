@@ -601,26 +601,26 @@ export default function HomePage() {
               role="button" tabIndex={0}
               onClick={() => navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`)}
               onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`) }}
-              style={{ cursor: 'pointer', padding: '13px 14px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, marginBottom: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {/* 40% smaller (Emerald, Dec 3); the four cakes still rotate
-                    and flavor one keeps her animated candles */}
+              style={{ cursor: 'pointer', padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                {/* back at full size (Emerald, Dec 3: "go back to how you had
+                    it"); the four cakes rotate, flavor one keeps her candles */}
                 {!/birth/i.test(row.n.label)
-                  ? <img src="/tn/calendar.png" alt="" style={{ width: '52px', height: '52px', objectFit: 'contain', flex: 'none' }} />
+                  ? <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />
                   : row.k % 4 === 0
-                    ? <TwinklingCake size={62} />
-                    : <img src={`/tn/cake-${(row.k % 4) + 1}.png`} alt="" style={{ width: '58px', height: '58px', objectFit: 'contain', flex: 'none' }} />}
+                    ? <TwinklingCake size={104} />
+                    : <img src={`/tn/cake-${(row.k % 4) + 1}.png`} alt="" style={{ width: '96px', height: '96px', objectFit: 'contain', flex: 'none' }} />}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '15px', lineHeight: 1.2, color: 'var(--ink)' }}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '21px', lineHeight: 1.15, color: 'var(--ink)' }}>
                     {row.n.connectionName}'s {row.n.label.toLowerCase()}
                   </div>
-                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', marginTop: '4px', color: 'var(--ink-mid)' }}>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginTop: '6px', color: 'var(--ink-mid)' }}>
                     {MONTHS[row.n.month - 1]} {row.n.day}
                   </div>
                 </div>
-                {/* the when-chip lives on the far right now (Emerald, Dec 3) */}
+                {/* the when-chip stays on the far right (her earlier note) */}
                 <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
-                  <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em', textTransform: 'uppercase' }}>
+                  <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '.08em', textTransform: 'uppercase' }}>
                     {row.n.days === 0 ? 'Today' : `In ${row.n.days} day${row.n.days === 1 ? '' : 's'}`}
                   </span>
                 </span>
