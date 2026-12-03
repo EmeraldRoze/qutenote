@@ -29,13 +29,15 @@ const pillBase: React.CSSProperties = {
 }
 const pillGlassLilac: React.CSSProperties = {
   ...pillBase,
-  borderWidth: '0 23px 0 28px',
-  borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 23px 0 28px stretch',
+  borderWidth: '0 27px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 27px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
 }
 const pillIridescentBlue: React.CSSProperties = {
   ...pillBase,
-  borderWidth: '0 24px 0 32px',
-  borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 24px 0 32px stretch',
+  borderWidth: '0 27px',
+  borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 27px stretch',
+  color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
 }
 
 // Debossed logo: the logo png used as a mask over four layered gradients so
@@ -106,15 +108,15 @@ export default function WelcomePage() {
       </div>
       <div style={{ height: '58px', flex: 'none' }} />
 
-      {/* The one torn sheet, full bleed: headline, subline, postmark and the
-          animated wax-heart press. It GROWS to fill everything down to the
-          pills (Emerald, Dec 2: the fixed 420px left a dead gap) */}
-      <div style={{ ...col, position: 'relative', padding: 0, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      {/* The one torn sheet, full bleed — the package's fixed 402px with
+          open cardstock beneath it, pills pinned at the bottom (her mock,
+          Dec 3) */}
+      <div style={{ ...col, position: 'relative', padding: 0, flex: 'none' }}>
         <div style={{
-          position: 'relative', flex: 1, margin: '0 -24px',
+          position: 'relative', margin: '0 -24px',
           filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
         }}>
-          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 40px 36px', height: '100%', boxSizing: 'border-box' }}>
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '128px 40px 36px', height: '402px', boxSizing: 'border-box' }}>
             <h1 style={{
               margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '44px',
               letterSpacing: '-0.01em', lineHeight: 1.12, position: 'relative',
@@ -147,7 +149,7 @@ export default function WelcomePage() {
       </div>
 
       {/* The pair sits side by side, never stacked; only as wide as the text */}
-      <div style={{ marginTop: '20px', display: 'flex', gap: '14px', justifyContent: 'center', flex: 'none' }}>
+      <div style={{ marginTop: 'auto', display: 'flex', gap: '14px', justifyContent: 'center', flex: 'none' }}>
         <button onClick={() => navigate('/login')} style={pillBtn}>
           <span className="tn-pill" style={pillGlassLilac}>LOG IN</span>
         </button>

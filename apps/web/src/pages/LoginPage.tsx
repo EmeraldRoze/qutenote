@@ -63,13 +63,15 @@ const pillBase: React.CSSProperties = {
 }
 const pillGlassLilac: React.CSSProperties = {
   ...pillBase,
-  borderWidth: '0 23px 0 28px',
-  borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 23px 0 28px stretch',
+  borderWidth: '0 27px',
+  borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 27px stretch',
+  color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
 }
 const pillIridescentBlue: React.CSSProperties = {
   ...pillBase,
-  borderWidth: '0 24px 0 32px',
-  borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 24px 0 32px stretch',
+  borderWidth: '0 27px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 27px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
 }
 
 export default function LoginPage() {

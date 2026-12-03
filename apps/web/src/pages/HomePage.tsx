@@ -402,13 +402,13 @@ export default function HomePage() {
   ]
   const setupDone = setupTasks.filter((t) => t.done).length >= setupTasks.length
 
-  const nudge = useMemo(() => {
-    const upcoming = dates
-      .map((d) => ({ ...d, days: daysUntil(d.month, d.day) }))
-      .filter((d) => d.days <= 45)
-      .sort((a, b) => a.days - b.days)[0]
-    return upcoming ?? null
-  }, [dates])
+  // Up to FIVE upcoming dates now, each its own big cake card (Emerald,
+  // Dec 3: "give those friends 5 bdays … bigger with the animated candles")
+  const nudges = useMemo(() => dates
+    .map((d) => ({ ...d, days: daysUntil(d.month, d.day) }))
+    .filter((d) => d.days <= 60)
+    .sort((a, b) => a.days - b.days)
+    .slice(0, 5), [dates])
 
   async function toggleHeart(item: FeedItem) {
     const targetType = item.kind === 'status' ? 'STATUS' : 'NOTE'
@@ -514,30 +514,27 @@ export default function HomePage() {
         <OfferCarousel hasSentCard={!!user?.notesUsed} hasHandwriting={hasHandwriting} />
         <SetupChecklist tasks={setupTasks} />
 
-        {/* Date nudge — square floating paper like the Hi card (Emerald, Dec 1) */}
-        {nudge && (
-          <div style={{ marginTop: '26px', padding: '16px 18px', background: 'var(--white)', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {/* the countdown pill sits on the right now (Emerald, Nov 2) */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-              <img src={/birth/i.test(nudge.label) ? '/tn/cake-3.png' : '/tn/calendar.png'} alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
+        {/* Birthday cards — one BIG card per upcoming date (up to five), the
+            pansy cake burning its animated candles (Emerald, Dec 3) */}
+        {nudges.map((nudge) => (
+          <div key={nudge.id ?? `${nudge.connectionName}-${nudge.month}-${nudge.day}`} style={{ marginTop: '22px', padding: '22px 20px', background: 'var(--white)', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              {/birth/i.test(nudge.label)
+                ? <TwinklingCake size={104} />
+                : <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '21px', lineHeight: 1.15, color: 'var(--ink)' }}>
                   {nudge.connectionName}'s {nudge.label.toLowerCase()}
                 </div>
-                {/* the actual date, so you know WHEN, not just how far off
-                    (Emerald, Nov 2) */}
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', marginTop: '2px', color: 'var(--ink-mid)' }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginTop: '6px', color: 'var(--ink-mid)' }}>
                   {MONTHS[nudge.month - 1]} {nudge.day}
                 </div>
-              </div>
-              <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-                <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: TAPE_BLUE, fontSize: '11px' }}>
-                  {nudge.days === 0 ? 'Today' : `In ${nudge.days} day${nudge.days === 1 ? '' : 's'}`}
+                <span style={{ display: 'inline-flex', marginTop: '10px', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
+                  <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '.08em', textTransform: 'uppercase' }}>
+                    {nudge.days === 0 ? 'Today' : `In ${nudge.days} day${nudge.days === 1 ? '' : 's'}`}
+                  </span>
                 </span>
-              </span>
-            </div>
-            <div style={{ fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-              Schedule it now.
+              </div>
             </div>
             <button onClick={() => navigate(`/send?toName=${encodeURIComponent(nudge.connectionName.split(' ')[0])}`)} style={{
               display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
@@ -545,13 +542,13 @@ export default function HomePage() {
             }}>
               {/* writing to someone starts a send, so it wears the neon
                   yellow pill like every send button (December 1) */}
-              <span className="tn-pill" style={{ ...pillStyle('yellow', 40, 17, 21, 12), gap: '8px' }}>
+              <span className="tn-pill" style={{ ...pillStyle('yellow', 44, 17, 21, 13), gap: '8px' }}>
                 Write to {nudge.connectionName.split(' ')[0]}
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
               </span>
             </button>
           </div>
-        )}
+        ))}
 
         {/* Address nudge: safety net once the checklist above is no longer showing it */}
         {setupDone && hasAddress === false && (
