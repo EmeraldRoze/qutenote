@@ -105,10 +105,10 @@ export default function SignUpPage() {
   }
 
   return (
-    <div style={{ height: '100svh', overflow: 'hidden', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-      <div style={{ ...col, position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
+    <div style={{ height: 'calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))', boxSizing: 'border-box', overflow: 'hidden', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+      <div style={{ ...col, position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
         <header style={{
-          height: `calc(${HEADER_PAD} + 56px)`, boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
+          height: `calc(${HEADER_PAD} + 76px)`, boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
           position: 'relative',
         }}>
@@ -131,7 +131,12 @@ export default function SignUpPage() {
           />
         </header>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+          {/* the middle flexes (and quietly scrolls if a tiny screen ever
+              needs it) so the buttons below are ALWAYS pinned on screen —
+              Welcome's skeleton, now the rule for all three (Dec 3) */}
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', margin: '0 -24px', padding: '0 24px 8px' }}>
+
           <div style={{ position: 'relative', marginTop: '38px' }}>
             <div style={{
               position: 'relative', flex: 'none', margin: '0 -24px',
@@ -260,7 +265,9 @@ export default function SignUpPage() {
           </div>
 
           {/* two buttons side by side, never stacked */}
-          <div style={{ marginTop: 'auto', paddingTop: '10px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
+          </div>
+
+          <div style={{ flex: 'none', marginTop: '16px', marginBottom: '28px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
             <button type="button" onClick={() => navigate('/login')} style={pillBtn}>
               <span className="tn-pill" style={pillBlack}>LOG IN</span>
             </button>

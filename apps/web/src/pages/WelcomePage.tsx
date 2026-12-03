@@ -77,7 +77,7 @@ export default function WelcomePage() {
     }}>
       {/* The ticker tape runs off both edges of the screen */}
       <div aria-hidden="true" style={{
-        position: 'absolute', left: '-20px', right: '-20px', top: `calc(${HEADER_PAD} + 52px)`,
+        position: 'absolute', left: '-20px', right: '-20px', top: `calc(${HEADER_PAD} + 72px)`,
         filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.25))', zIndex: 4,
       }}>
         <div className="tn-tape" style={{
@@ -97,7 +97,7 @@ export default function WelcomePage() {
       </div>
 
       {/* The debossed logo, pressed into the cream paper (Emerald, Dec 2) */}
-      <div style={{ paddingTop: `calc(${HEADER_PAD} + 6px)`, display: 'flex', justifyContent: 'center', flex: 'none' }}>
+      <div style={{ paddingTop: `calc(${HEADER_PAD} + 26px)`, display: 'flex', justifyContent: 'center', flex: 'none' }}>
         {/* the B/W package's deboss recipe, digit for digit (welcome.html) */}
         <div role="img" aria-label="QuteNote" style={{ position: 'relative', width: '164px', height: '35px' }}>
           <span aria-hidden="true" style={{ ...logoMask, transform: 'translateY(1.5px)', background: '#FFFFFF', filter: 'blur(.4px)' }} />

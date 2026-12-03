@@ -98,13 +98,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-      <div style={{ ...col, position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
+    <div style={{ height: 'calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))', boxSizing: 'border-box', overflow: 'hidden', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+      <div style={{ ...col, position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
         {/* the logo sits EXACTLY where Welcome's does — same 164px, same
             top (HEADER_PAD + 6) — so the mark never jumps between screens
             (Emerald, Dec 3). The caret centers on the logo's midline. */}
-        <header style={{ height: `calc(${HEADER_PAD} + 56px)`, boxSizing: 'border-box', paddingTop: `calc(${HEADER_PAD} + 6px)`, flex: 'none', position: 'relative' }}>
-          <button onClick={() => navigate('/welcome')} aria-label="Back" style={{ ...backBtn, position: 'absolute', left: '-10px', top: `calc(${HEADER_PAD} + 1.5px)` }}>
+        <header style={{ height: `calc(${HEADER_PAD} + 76px)`, boxSizing: 'border-box', paddingTop: `calc(${HEADER_PAD} + 26px)`, flex: 'none', position: 'relative' }}>
+          <button onClick={() => navigate('/welcome')} aria-label="Back" style={{ ...backBtn, position: 'absolute', left: '-10px', top: `calc(${HEADER_PAD} + 21.5px)` }}>
             <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -123,12 +123,17 @@ export default function LoginPage() {
           src="/tn/heart-1-shadow.png" alt="" aria-hidden="true"
           style={{
             position: 'absolute', zIndex: 5, right: '18px',
-            top: `calc(${HEADER_PAD} + 23.5px)`,
+            top: `calc(${HEADER_PAD} + 43.5px)`,
             transform: 'translateY(-50%)', width: '74px', height: 'auto',
           }}
         />
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+          {/* the middle flexes (and quietly scrolls if a tiny screen ever
+              needs it) so the buttons below are ALWAYS pinned on screen —
+              Welcome's skeleton, now the rule for all three (Dec 3) */}
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', margin: '0 -24px', padding: '0 24px 8px' }}>
+
           <div style={{ position: 'relative', marginTop: '18px' }}>
             <div style={{
               position: 'relative', flex: 'none', margin: '0 -24px',
@@ -256,7 +261,9 @@ export default function LoginPage() {
 
           {/* two buttons side by side, never stacked — the SIGN UP pill is how
               a logged-out tester finds their way to a new account */}
-          <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
+          </div>
+
+          <div style={{ flex: 'none', marginTop: '16px', marginBottom: '28px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
             <button type="button" onClick={() => navigate('/signup')} style={pillBtn}>
               <span className="tn-pill" style={pillGlassLilac}>SIGN UP</span>
             </button>
