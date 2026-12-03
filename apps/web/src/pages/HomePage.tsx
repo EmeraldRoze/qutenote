@@ -433,15 +433,57 @@ export default function HomePage() {
     // and sit there all week; farther-off ones scatter through the feed on
     // a stable hash so the order holds still between refreshes (Dec 3).
     const hash = (str: string) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) }
-    const pinned = nudges.filter((n) => n.days <= 7)
     const scattered = nudges.filter((n) => n.days > 7)
     const rows: FeedRow[] = feed.map((i) => ({ t: 'item' as const, i }))
     scattered.forEach((n, k) => {
       const pos = rows.length ? hash(String(n.id ?? k)) % (rows.length + 1) : 0
       rows.splice(pos, 0, { t: 'bday', n, k: nudges.indexOf(n) })
     })
-    return [...pinned.map((n) => ({ t: 'bday' as const, n, k: nudges.indexOf(n) })), ...rows]
+    return rows
   }, [feed, nudges])
+
+  // Week-of birthdays live in their own UPCOMING BDAYS section above the
+  // feed, arriving 7 days out and holding the spot until the day (Dec 3)
+  const upcoming = useMemo(() => nudges.filter((n) => n.days <= 7), [nudges])
+
+  // One birthday card, used by both the Upcoming Bdays section and the
+  // scattered feed appearances (Dec 3)
+  function renderBdayCard(n: (typeof nudges)[number], k: number) {
+    return (
+            <div
+              key={`bday-${n.id ?? `${n.connectionName}-${n.month}-${n.day}`}`}
+              role="button" tabIndex={0}
+              onClick={() => navigate(`/send?toName=${encodeURIComponent(n.connectionName.split(' ')[0])}`)}
+              onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/send?toName=${encodeURIComponent(n.connectionName.split(' ')[0])}`) }}
+              style={{ cursor: 'pointer', padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                {/* back at full size (Emerald, Dec 3: "go back to how you had
+                    it"); the four cakes rotate, flavor one keeps her candles */}
+                {!/birth/i.test(n.label)
+                  ? <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />
+                  : k % 4 === 0
+                    ? <TwinklingCake size={104} />
+                    : <img src={`/tn/cake-${(k % 4) + 1}.png`} alt="" style={{ width: '96px', height: '96px', objectFit: 'contain', flex: 'none' }} />}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '21px', lineHeight: 1.15, color: 'var(--ink)' }}>
+                    {n.connectionName}'s {n.label.toLowerCase()}
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginTop: '6px', color: 'var(--ink-mid)' }}>
+                    {MONTHS[n.month - 1]} {n.day}
+                  </div>
+                </div>
+                {/* the when-chip stays on the far right (her earlier note) */}
+                <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
+                  <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '.08em', textTransform: 'uppercase' }}>
+                    {n.days === 0 ? 'Today' : `In ${n.days} day${n.days === 1 ? '' : 's'}`}
+                  </span>
+                </span>
+              </div>
+            </div>
+    )
+  }
+
+
 
   async function toggleHeart(item: FeedItem) {
     const targetType = item.kind === 'status' ? 'STATUS' : 'NOTE'
@@ -561,6 +603,14 @@ export default function HomePage() {
           </button>
         )}
 
+        {/* Upcoming Bdays — anyone within a week, big cake cards (Dec 3) */}
+        {upcoming.length > 0 && (
+          <>
+            <h2 style={{ margin: '34px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>Upcoming Bdays</h2>
+            {upcoming.map((n) => renderBdayCard(n, nudges.indexOf(n)))}
+          </>
+        )}
+
         {/* From your QTs */}
         {/* more breathing room between sections (December 1) */}
         <h2 style={{ margin: '34px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>From your QTs</h2>
@@ -596,36 +646,7 @@ export default function HomePage() {
             every status leads with its 3D emoji on the far left (Dec 3). */}
         {feedRows.map((row) => (
           row.t === 'bday' ? (
-            <div
-              key={`bday-${row.n.id ?? `${row.n.connectionName}-${row.n.month}-${row.n.day}`}`}
-              role="button" tabIndex={0}
-              onClick={() => navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`)}
-              onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`) }}
-              style={{ cursor: 'pointer', padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, marginBottom: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                {/* back at full size (Emerald, Dec 3: "go back to how you had
-                    it"); the four cakes rotate, flavor one keeps her candles */}
-                {!/birth/i.test(row.n.label)
-                  ? <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />
-                  : row.k % 4 === 0
-                    ? <TwinklingCake size={104} />
-                    : <img src={`/tn/cake-${(row.k % 4) + 1}.png`} alt="" style={{ width: '96px', height: '96px', objectFit: 'contain', flex: 'none' }} />}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '21px', lineHeight: 1.15, color: 'var(--ink)' }}>
-                    {row.n.connectionName}'s {row.n.label.toLowerCase()}
-                  </div>
-                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginTop: '6px', color: 'var(--ink-mid)' }}>
-                    {MONTHS[row.n.month - 1]} {row.n.day}
-                  </div>
-                </div>
-                {/* the when-chip stays on the far right (her earlier note) */}
-                <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
-                  <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '.08em', textTransform: 'uppercase' }}>
-                    {row.n.days === 0 ? 'Today' : `In ${row.n.days} day${row.n.days === 1 ? '' : 's'}`}
-                  </span>
-                </span>
-              </div>
-            </div>
+            renderBdayCard(row.n, row.k)
           ) : ((item) => (
           item.kind === 'status' ? (
             /* One calm card per status: the person's 3D emoji BIG on the far
