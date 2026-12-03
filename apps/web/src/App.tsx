@@ -38,6 +38,7 @@ import ScheduledCardsPage from './pages/ScheduledCardsPage'
 import CardScanPage from './pages/CardScanPage'
 import ArtistApplyPage from './pages/artist/ArtistApplyPage'
 import ArtistApplicationSentPage from './pages/artist/ArtistApplicationSentPage'
+import SwipeBack from './components/SwipeBack'
 import ArtistUploadPage from './pages/artist/ArtistUploadPage'
 import ArtistPayoutsPage from './pages/artist/ArtistPayoutsPage'
 import AdminArtistsPage from './pages/admin/AdminArtistsPage'
@@ -132,6 +133,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ScrollToTop />
+      <SwipeBack />
         {/* the opening beat, once per launch (Emerald, Nov 2) */}
         <SplashScreen />
         <AppRoutes />

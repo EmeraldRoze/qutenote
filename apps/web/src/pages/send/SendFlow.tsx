@@ -466,6 +466,14 @@ export default function SendFlow() {
       {step === 'card' && (
         <>
           <div style={content}>
+            {/* Arrived from somewhere (a status tap, a birthday card)? The
+                caret takes you back there (Emerald, Dec 3). On a cold open
+                of the Send tab there's no history, so no caret. */}
+            {((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 && (
+              <div style={{ paddingTop: '14px', marginBottom: '-18px' }}>
+                <BackCaret onClick={() => navigate(-1)} />
+              </div>
+            )}
             <div style={{ padding: '32px 0 0' }}>
               {/* Her older ruling keeps this title; the package says "Send a
                   card" but copy precedent wins (flagged in the handoff). */}

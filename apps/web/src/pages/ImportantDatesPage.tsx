@@ -447,7 +447,7 @@ export default function ImportantDatesPage() {
           <>
           {/* Calendar | List, folder tabs (Emerald, Oct 27) — solid manila now
               (v2): cream front folder, darker manila behind, slate folders out */}
-          <div style={{ marginTop: '28px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
+          <div style={{ marginTop: '32px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
           <div role="tablist" aria-label="Calendar or list" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
             {([['calendar', 'CALENDAR'], ['list', 'LIST']] as const).map(([key, text]) => {
               const on = view === key
@@ -589,7 +589,7 @@ export default function ImportantDatesPage() {
             Google's "Birthdays" calendar is a view of the contacts, and the
             People API is how the server reads it. */}
         {(showContactsRow || showGoogleRow) && (
-          <div style={{ ...shadowBox, marginTop: '28px', padding: '6px 20px' }}>
+          <div style={{ ...shadowBox, marginTop: '32px', padding: '6px 20px' }}>
             {showContactsRow && (
               <button className="qn-row" onClick={handlePullContacts} disabled={contactsState === 'loading'} style={{
                 width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
@@ -636,7 +636,7 @@ export default function ImportantDatesPage() {
         )}
         {googleState === 'error' && <p style={hint}>{googleError}</p>}
         {contactsState === 'ready' && (
-          <div style={{ marginTop: '20px' }}>
+          <div style={{ marginTop: '32px' }}>
             {/* Collapsible header — the little caret, per Emerald (Oct 18) */}
             <button
               onClick={() => setContactsOpen((o) => !o)}

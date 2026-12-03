@@ -168,7 +168,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
 
   return (
     // bleeds to the screen edges so the next polaroid peeks in from the right
-    <div style={{ margin: '8px -20px 0', padding: '0 20px', boxSizing: 'border-box' }}>
+    <div style={{ margin: '24px -20px 0', padding: '0 20px', boxSizing: 'border-box' }}>
       <div
         ref={trackRef}
         onScroll={onTrackScroll}
@@ -202,7 +202,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
                   <img className="tn-obj" src={c.art} alt="" style={{ width: `${c.artW}px`, height: `${c.artH}px`, objectFit: 'contain' }} />
                 )}
               </div>
-              <p style={{ margin: '12px 2px 10px', flex: 1, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)', ...(c.gem ? { textAlign: 'center' as const, alignSelf: 'stretch' as const } : null) }}>
+              <p style={{ margin: '12px 2px 10px', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)' }}>
                 {c.title}
               </p>
               {/* stopPropagation: the card is itself a tap target, so without
@@ -598,7 +598,7 @@ export default function HomePage() {
             every status leads with its 3D emoji on the far left (Dec 3). */}
         {feedRows.map((row) => (
           row.t === 'bday' ? (
-            <div key={`bday-${row.n.id ?? `${row.n.connectionName}-${row.n.month}-${row.n.day}`}`} style={{ padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
+            <div key={`bday-${row.n.id ?? `${row.n.connectionName}-${row.n.month}-${row.n.day}`}`} style={{ padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 {/* a VARIETY of the four cakes rotates through the feed; the
                     first flavor keeps her animated candles (Emerald, Dec 3) */}
@@ -644,7 +644,7 @@ export default function HomePage() {
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
               background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
-              padding: '16px 18px', marginBottom: '12px',
+              padding: '16px 18px', marginBottom: '18px',
             }}>
               <QEmoji name={item.emoji || 'thought-bubble'} size={44} style={{ height: 'auto', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -676,7 +676,7 @@ export default function HomePage() {
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
               background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
-              padding: '16px 18px', marginBottom: '12px',
+              padding: '16px 18px', marginBottom: '18px',
             }}>
               <QEmoji name={OCCASION_ART[item.occasionType ?? 'CUSTOM'] ?? 'envelope'} size={44} style={{ height: 'auto', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
