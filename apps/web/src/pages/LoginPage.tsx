@@ -100,17 +100,16 @@ export default function LoginPage() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
       <div style={{ ...col, position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
-        <header style={{
-          height: '108px', boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
-          display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
-        }}>
-          <button onClick={() => navigate('/welcome')} aria-label="Back" style={backBtn}>
+        {/* the logo sits EXACTLY where Welcome's does — same 164px, same
+            top (HEADER_PAD + 6) — so the mark never jumps between screens
+            (Emerald, Dec 3). The caret centers on the logo's midline. */}
+        <header style={{ height: `calc(${HEADER_PAD} + 56px)`, boxSizing: 'border-box', paddingTop: `calc(${HEADER_PAD} + 6px)`, flex: 'none', position: 'relative' }}>
+          <button onClick={() => navigate('/welcome')} aria-label="Back" style={{ ...backBtn, position: 'absolute', left: '-10px', top: `calc(${HEADER_PAD} + 1.5px)` }}>
             <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <DebossLogo width={118} />
+            <DebossLogo width={164} />
           </div>
-          <div />
         </header>
         {/* the heart: on the blue background in the upper right corner, its
             middle on the SAME horizontal line as the logo's middle (Emerald,
@@ -124,7 +123,7 @@ export default function LoginPage() {
           src="/tn/heart-1-shadow.png" alt="" aria-hidden="true"
           style={{
             position: 'absolute', zIndex: 5, right: '18px',
-            top: `calc((${HEADER_PAD}) / 2 + 54px)`,
+            top: `calc(${HEADER_PAD} + 23.5px)`,
             transform: 'translateY(-50%)', width: '74px', height: 'auto',
           }}
         />

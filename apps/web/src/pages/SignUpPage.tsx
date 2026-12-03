@@ -38,7 +38,7 @@ const fieldInput: React.CSSProperties = {
   padding: '2px 0', fontFamily: 'inherit', fontSize: '17px', color: 'var(--ink)',
 }
 const fieldRow: React.CSSProperties = {
-  display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
+  display: 'flex', flexDirection: 'column', gap: '3px', padding: '8px 0',
   borderBottom: '1.5px dashed #111111',
 }
 // Apple/Google are cream wax seals now (B/W era, screens/sign-up.html). The
@@ -108,7 +108,7 @@ export default function SignUpPage() {
     <div style={{ height: '100svh', overflow: 'hidden', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
       <div style={{ ...col, position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', paddingBottom: '34px' }}>
         <header style={{
-          height: '108px', boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
+          height: `calc(${HEADER_PAD} + 56px)`, boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
           position: 'relative',
         }}>
@@ -137,14 +137,14 @@ export default function SignUpPage() {
               position: 'relative', flex: 'none', margin: '0 -24px',
               filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
             }}>
-              <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '20px 40px 22px' }}>
+              <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '14px 40px 16px' }}>
                 <h1 style={{
                   margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
                   fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em',
                 }}>
                   Make mail <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>qute</span> again.
                 </h1>
-                <div style={{ height: '18px', flex: 'none' }} />
+                <div style={{ height: '10px', flex: 'none' }} />
 
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '18px' }}>
                   {isNativeApp && (
@@ -192,7 +192,7 @@ export default function SignUpPage() {
                   </a>
                 </div>
 
-                <div style={{ margin: '14px 0', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
+                <div style={{ margin: '10px 0', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
                   <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
                   or use your email
                   <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
@@ -260,7 +260,7 @@ export default function SignUpPage() {
           </div>
 
           {/* two buttons side by side, never stacked */}
-          <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
+          <div style={{ marginTop: 'auto', paddingTop: '14px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
             <button type="button" onClick={() => navigate('/login')} style={pillBtn}>
               <span className="tn-pill" style={pillBlack}>LOG IN</span>
             </button>
