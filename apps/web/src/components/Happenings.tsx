@@ -7,7 +7,9 @@ import { feelSuccess } from '../lib/touchFeel'
 // The Happenings status row + composer, shared by Home and Profile.
 
 const label: React.CSSProperties = { fontSize: '12px', fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: 'var(--ink-mid)' }
-export const STATUS_EMOJI = ['thought-bubble', 'sun', 'heart', 'coffee', 'moon', 'cloud', 'rainbow', 'music', 'flower', 'smile', 'joy', 'star', 'plane']
+// Her new 3D status set (Dec 3) leads; the older picks that still earn
+// their spot follow.
+export const STATUS_EMOJI = ['thought-bubble', 'crying', 'rofl', 'joy', 'gem-heart', 'pray', 'kiss-heart', 'smiling-hearts', 'thumbs-up', 'hearteyes', 'grin', 'popper', 'pink-hearts', 'pleading', 'fire', 'sparkles', 'skull', 'sun', 'heart', 'coffee', 'moon', 'cloud', 'rainbow', 'music', 'flower', 'smile', 'star', 'plane']
 
 export interface MyStatus { id: string; emoji: string | null; text: string; createdAt: string }
 
