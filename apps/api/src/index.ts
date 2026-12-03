@@ -76,6 +76,14 @@ app.use((req, res, next) => (
 ))
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
+// Apple's credential-association file (password autofill, Dec 3): the
+// static site cannot serve dot-directories, so the API answers for
+// /.well-known. DO strips the matched prefix, so both spellings are handled.
+const AASA = { webcredentials: { apps: ['97276PB95S.club.cutenote.app', '97276PB95S.club.cutenote.app.dev'] } }
+app.get(['/.well-known/apple-app-site-association', '/apple-app-site-association'], (_req, res) => {
+  res.type('application/json').json(AASA)
+})
+
 app.use('/account', accountRouter)
 app.use('/artists', artistsRouter)
 app.use('/auth', authRouter)
