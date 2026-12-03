@@ -121,17 +121,18 @@ export default function LoginPage() {
             logo's position. Its shadow is BAKED INTO the png — a CSS
             drop-shadow rasterized as an opaque white box on her iPhone
             (WKWebView filter glitch). 36px shadow pad: 74px wide = 64px heart. */}
-        {/* the waving hand says welcome back (Emerald, Dec 3 — the quartz
-            heart is retired here). No CSS filter on it: WKWebView would
-            rasterize a filtered floating img as an opaque white box. */}
-        <img
-          src="/tn/hand-wave-animated.png" alt="" aria-hidden="true"
-          style={{
-            position: 'absolute', zIndex: 5, right: '14px',
-            top: `calc(${HEADER_PAD} + 43.5px)`,
-            transform: 'translateY(-50%)', width: '82px', height: 'auto',
-          }}
-        />
+        {/* HER golden glass hand waves hello (Emerald, Dec 3): the chrome
+            wave-lines hold still while the hand itself rocks at the wrist.
+            Two registered layers from the same art; no CSS filters on
+            floating imgs (WKWebView white-box). */}
+        <span aria-hidden="true" style={{
+          position: 'absolute', zIndex: 5, right: '10px',
+          top: `calc(${HEADER_PAD} + 43.5px)`,
+          transform: 'translateY(-50%)', width: '94px', height: '94px', display: 'block',
+        }}>
+          <img src="/tn/hand-gold-lines.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+          <img className="qn-wave" src="/tn/hand-gold.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+        </span>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
           {/* the middle flexes (and quietly scrolls if a tiny screen ever
