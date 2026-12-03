@@ -29,6 +29,21 @@ export default function DragSheet({ onClose, children }: {
   onClose: () => void
   children: ReactNode
 }) {
+  // The iOS keyboard shrinks the VISUAL viewport but not the layout one, so
+  // a bottom-anchored fixed sheet ends up behind the keys (or shoved out of
+  // sight when focus scrolls the page — Emerald, Dec 3: "it moves up and I
+  // can't see it"). Pin the container to the visual viewport instead: when
+  // the keyboard opens, the sheet rides up and sits right on top of it.
+  const [vp, setVp] = useState<{ top: number; height: number } | null>(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => setVp({ top: vv.offsetTop, height: vv.height })
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update) }
+  }, [])
   // Callback ref, not a plain useRef: if this sheet is ever rendered through
   // a Portal it mounts after hydration, a plain ref is still null when the
   // effect runs, and the enter animation silently never starts (found on
@@ -198,7 +213,10 @@ export default function DragSheet({ onClose, children }: {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'flex-end' }}>
+    <div style={{
+      position: 'fixed', left: 0, right: 0, zIndex: 100, display: 'flex', alignItems: 'flex-end',
+      top: vp ? `${vp.top}px` : 0, height: vp ? `${vp.height}px` : '100%',
+    }}>
       <div
         ref={scrimRef}
         onClick={dismiss}
