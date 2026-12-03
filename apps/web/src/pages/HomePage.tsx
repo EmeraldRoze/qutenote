@@ -681,6 +681,32 @@ export default function HomePage() {
           )
           ))(row.i)
         ))}
+
+        {/* The end of the feed: a sign-off right on the cardstock, no box
+            (Emerald, Dec 3). The wax heart sends a card to yourself. */}
+        {feedRows.length > 0 && (
+          <div style={{ padding: '26px 0 10px', textAlign: 'center' }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', color: 'var(--ink)' }}>
+              The End
+            </div>
+            <button
+              onClick={() => navigate(`/send?toName=${encodeURIComponent(user?.displayName?.split(' ')[0] ?? '')}`)}
+              style={{
+                marginTop: '10px', border: 'none', background: 'none', cursor: 'pointer', padding: 0,
+                display: 'inline-flex', alignItems: 'center', gap: '8px',
+                fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)',
+              }}
+            >
+              Send Yourself Some Love
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                <img src="/brand/wax_heart.png" alt="" style={{ width: '30px', height: 'auto' }} />
+                <svg aria-hidden width="18" height="22" viewBox="0 0 16 20" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round">
+                  <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       {showQR && user?.username && <QRCodeSheet username={user.username} onClose={() => setShowQR(false)} />}
