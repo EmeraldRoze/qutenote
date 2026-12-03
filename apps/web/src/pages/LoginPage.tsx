@@ -130,8 +130,8 @@ export default function LoginPage() {
           top: `calc(${HEADER_PAD} + 43.5px)`,
           transform: 'translateY(-50%)', width: '94px', height: '94px', display: 'block',
         }}>
-          <img src="/tn/hand-gold-lines.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
-          <img className="qn-wave" src="/tn/hand-gold.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+          {/* lines wave WITH the hand (Emerald, Dec 3) — one piece, rocking */}
+          <img className="qn-wave" src="/tn/hand-gold-full.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
         </span>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
