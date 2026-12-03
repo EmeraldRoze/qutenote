@@ -234,7 +234,9 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .sd-top::after{ content:''; position:absolute; left:0; right:0; bottom:-14px; height:15px; background:url('../assets/tn/sheet-edge-bottom.png?bw2') repeat-x; background-size:auto 15px; pointer-events:none; }
 .sd-mark{ position:relative; display:block; width:150px; margin:0 auto; }
 .sd-mark .pmk{ width:150px; display:block; }
-.sd-mark .wax{ position:absolute; left:11px; top:9px; width:54px; }
+/* measured: ring centre (162,188)/610 of the art, wax heart centroid at
+   49.5%/50.7% of its canvas — these offsets put heart dead centre in ring */
+.sd-mark .wax{ position:absolute; left:13px; top:21px; width:54px; }
 .sd-head{ margin:10px 0 2px; font-family:var(--head); font-weight:300; font-size:24px; }
 .sd-mailbox{ width:76%; margin:auto; display:block; }
 
