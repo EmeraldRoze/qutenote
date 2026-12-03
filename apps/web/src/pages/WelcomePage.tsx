@@ -106,7 +106,9 @@ export default function WelcomePage() {
           <span aria-hidden="true" style={{ ...logoMask, background: 'linear-gradient(180deg, rgba(70,58,40,.32) 0%, rgba(70,58,40,0) 40%, rgba(255,255,255,0) 70%, rgba(255,255,255,.4) 100%)' }} />
         </div>
       </div>
-      <div style={{ height: '58px', flex: 'none' }} />
+      {/* the sheet sits lower so its torn top clears the ticker banner
+          (Emerald, Dec 3: "it is crowding that banner") */}
+      <div style={{ height: '86px', flex: 'none' }} />
 
       {/* The one torn sheet, full bleed — the package's fixed 402px with
           open cardstock beneath it, pills pinned at the bottom (her mock,
