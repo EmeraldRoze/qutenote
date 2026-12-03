@@ -410,6 +410,20 @@ export default function HomePage() {
     .sort((a, b) => a.days - b.days)
     .slice(0, 5), [dates])
 
+  // Birthdays live INSIDE the feed now (Emerald, Dec 3): the nearest one up
+  // top, then another after every two QT items until they run out.
+  type FeedRow = { t: 'bday'; n: (typeof nudges)[number] } | { t: 'item'; i: FeedItem }
+  const feedRows = useMemo<FeedRow[]>(() => {
+    const rows: FeedRow[] = []
+    let bi = 0
+    feed.forEach((item, idx) => {
+      if (idx % 2 === 0 && bi < nudges.length) rows.push({ t: 'bday', n: nudges[bi++] })
+      rows.push({ t: 'item', i: item })
+    })
+    while (bi < nudges.length) rows.push({ t: 'bday', n: nudges[bi++] })
+    return rows
+  }, [feed, nudges])
+
   async function toggleHeart(item: FeedItem) {
     const targetType = item.kind === 'status' ? 'STATUS' : 'NOTE'
     setFeed((f) => f.map((i) => i === item
@@ -514,41 +528,7 @@ export default function HomePage() {
         <OfferCarousel hasSentCard={!!user?.notesUsed} hasHandwriting={hasHandwriting} />
         <SetupChecklist tasks={setupTasks} />
 
-        {/* Birthday cards — one BIG card per upcoming date (up to five), the
-            pansy cake burning its animated candles (Emerald, Dec 3) */}
-        {nudges.map((nudge) => (
-          <div key={nudge.id ?? `${nudge.connectionName}-${nudge.month}-${nudge.day}`} style={{ marginTop: '22px', padding: '22px 20px', background: 'var(--white)', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              {/birth/i.test(nudge.label)
-                ? <TwinklingCake size={104} />
-                : <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '21px', lineHeight: 1.15, color: 'var(--ink)' }}>
-                  {nudge.connectionName}'s {nudge.label.toLowerCase()}
-                </div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginTop: '6px', color: 'var(--ink-mid)' }}>
-                  {MONTHS[nudge.month - 1]} {nudge.day}
-                </div>
-                <span style={{ display: 'inline-flex', marginTop: '10px', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
-                  <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '.08em', textTransform: 'uppercase' }}>
-                    {nudge.days === 0 ? 'Today' : `In ${nudge.days} day${nudge.days === 1 ? '' : 's'}`}
-                  </span>
-                </span>
-              </div>
-            </div>
-            <button onClick={() => navigate(`/send?toName=${encodeURIComponent(nudge.connectionName.split(' ')[0])}`)} style={{
-              display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
-              cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
-            }}>
-              {/* writing to someone starts a send, so it wears the neon
-                  yellow pill like every send button (December 1) */}
-              <span className="tn-pill" style={{ ...pillStyle('yellow', 44, 17, 21, 13), gap: '8px' }}>
-                Write to {nudge.connectionName.split(' ')[0]}
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-              </span>
-            </button>
-          </div>
-        ))}
+        {/* Birthday cards render inside the From-your-QTs feed now (Dec 3) */}
 
         {/* Address nudge: safety net once the checklist above is no longer showing it */}
         {setupDone && hasAddress === false && (
@@ -566,14 +546,14 @@ export default function HomePage() {
         {/* more breathing room between sections (December 1) */}
         <h2 style={{ margin: '34px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>From your QTs</h2>
 
-        {feed.length === 0 && (
+        {feedRows.length === 0 && (
           /* The quiet box (Dec 2 evening): plain white paper floating on the
              soft shadow, the animated mailbox playing in a 70px slot — the
              letter flies in from the FAR LEFT edge of the screen, so the big
              230x140 frame hangs out of its slot (overflow stays visible, and
              no CSS drop-shadow on this floating img: iOS paints a white box)
              — and SYNC CONTACTS on the black button (home.html). */
-          <div style={{ position: 'relative', padding: '20px 20px 22px', background: 'var(--card)', boxShadow: 'var(--float-shadow)' }}>
+          <div style={{ position: 'relative', padding: '20px 20px 22px', background: 'var(--card)', borderRadius: '14px', boxShadow: 'var(--float-shadow)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
               <span style={{ position: 'relative', display: 'block', width: '70px', height: '70px', flex: 'none' }}>
                 <img src="/tn/mailbox-letter-home-animated.png" alt="" style={{ position: 'absolute', right: 0, bottom: 0, width: '230px', height: '140px', maxWidth: 'none', pointerEvents: 'none', zIndex: 2 }} />
@@ -592,20 +572,52 @@ export default function HomePage() {
         )}
 
         {/* Every card here names a person, so the whole feed is marked and
-            taps inside report what was tapped, not who (Emerald, Nov 18). */}
-        {feed.map((item) => (
+            taps inside report what was tapped, not who (Emerald, Nov 18).
+            Birthdays are mixed in; boxes wear slightly rounded corners and
+            every status leads with its 3D emoji on the far left (Dec 3). */}
+        {feedRows.map((row) => (
+          row.t === 'bday' ? (
+            <div key={`bday-${row.n.id ?? `${row.n.connectionName}-${row.n.month}-${row.n.day}`}`} style={{ padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                {/birth/i.test(row.n.label)
+                  ? <TwinklingCake size={104} />
+                  : <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '21px', lineHeight: 1.15, color: 'var(--ink)' }}>
+                    {row.n.connectionName}'s {row.n.label.toLowerCase()}
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginTop: '6px', color: 'var(--ink-mid)' }}>
+                    {MONTHS[row.n.month - 1]} {row.n.day}
+                  </div>
+                  <span style={{ display: 'inline-flex', marginTop: '10px', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
+                    <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', letterSpacing: '.08em', textTransform: 'uppercase' }}>
+                      {row.n.days === 0 ? 'Today' : `In ${row.n.days} day${row.n.days === 1 ? '' : 's'}`}
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <button onClick={() => navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`)} style={{
+                display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
+                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
+              }}>
+                <span className="tn-pill" style={{ ...pillStyle('yellow', 44, 17, 21, 13), gap: '8px' }}>
+                  Write to {row.n.connectionName.split(' ')[0]}
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+                </span>
+              </button>
+            </div>
+          ) : ((item) => (
           item.kind === 'status' ? (
-            /* One calm card per status (Emerald's pick, Oct 27): who and when
-               in a quiet line, the status itself as the headline, and the wax
-               heart on the right — no circle around it. */
+            /* One calm card per status: the person's 3D emoji BIG on the far
+               left, who/when and the status beside it, the wax heart right. */
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', boxShadow: FLOAT_SHADOW,
+              background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
               padding: '16px 18px', marginBottom: '12px',
             }}>
+              <QEmoji name={item.emoji || 'thought-bubble'} size={44} style={{ height: 'auto', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <QEmoji name={item.emoji || 'thought-bubble'} size={20} style={{ height: 'auto' }} />
                   <span>{item.user?.displayName} · {whenPosted(item.createdAt)}</span>
                   {+new Date(item.createdAt) > lastSeen && (
                     <span style={{ width: '9px', height: '9px', borderRadius: '5px', background: 'var(--highlight)', border: '1.5px solid var(--outline)' }} />
@@ -632,12 +644,12 @@ export default function HomePage() {
           ) : (
             <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
               display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', boxShadow: FLOAT_SHADOW,
+              background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
               padding: '16px 18px', marginBottom: '12px',
             }}>
+              <QEmoji name={OCCASION_ART[item.occasionType ?? 'CUSTOM'] ?? 'envelope'} size={44} style={{ height: 'auto', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <QEmoji name={OCCASION_ART[item.occasionType ?? 'CUSTOM'] ?? 'envelope'} size={20} style={{ height: 'auto' }} />
                   <span>{whenPosted(item.createdAt)}</span>
                 </div>
                 <div style={{ fontFamily: 'var(--font-body)', fontSize: '17px', lineHeight: '22px', color: 'var(--ink)', margin: '6px 0 0' }}>
@@ -655,6 +667,7 @@ export default function HomePage() {
               </button>
             </div>
           )
+          ))(row.i)
         ))}
       </div>
 
