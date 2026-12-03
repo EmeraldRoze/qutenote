@@ -196,9 +196,9 @@ export default function LoginPage() {
                 </div>
 
                 <div style={{ margin: '16px 0 4px', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
-                  <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
+                  <span style={{ flex: 1, borderTop: '1.5px solid #111111' }} />
                   or use your email
-                  <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
+                  <span style={{ flex: 1, borderTop: '1.5px solid #111111' }} />
                 </div>
 
                 {error && (

@@ -193,9 +193,9 @@ export default function SignUpPage() {
                 </div>
 
                 <div style={{ margin: '10px 0', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
-                  <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
+                  <span style={{ flex: 1, borderTop: '1.5px solid #111111' }} />
                   or use your email
-                  <span style={{ flex: 1, borderTop: '1.5px dashed #111111' }} />
+                  <span style={{ flex: 1, borderTop: '1.5px solid #111111' }} />
                 </div>
 
                 {error && (
@@ -238,7 +238,7 @@ export default function SignUpPage() {
                     />
                   </span>
                 </label>
-                <label style={{ ...fieldRow, borderBottom: 'none' }}>
+                <label style={fieldRow}>
                   <span style={fieldTag}>Password</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
                     <input
