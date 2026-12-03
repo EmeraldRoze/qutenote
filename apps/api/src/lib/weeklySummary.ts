@@ -58,7 +58,7 @@ export async function buildWeeklySummary(days = 7): Promise<{ subject: string; t
   const [usersAll, notes, connections, statuses, invites, scans, events, walls] = await Promise.all([
     prisma.user.findMany({
       select: {
-        id: true, displayName: true, createdAt: true, isAdmin: true,
+        id: true, displayName: true, email: true, createdAt: true, isAdmin: true,
         googleId: true, appleId: true, subscriptionStatus: true,
       },
     }),
@@ -68,7 +68,7 @@ export async function buildWeeklySummary(days = 7): Promise<{ subject: string; t
         status: true, voiceUploadId: true, cardDesignType: true,
       },
     }),
-    prisma.connection.findMany({ where: { status: 'ACCEPTED' }, select: { createdAt: true } }),
+    prisma.connection.findMany({ where: { status: 'ACCEPTED' }, select: { createdAt: true, followerId: true, followingId: true } }),
     prisma.status.findMany({ select: { userId: true, createdAt: true } }),
     prisma.invite.findMany({ select: { createdAt: true, completedAt: true } }),
     prisma.receivedCard.findMany({ select: { createdAt: true } }),
@@ -79,12 +79,17 @@ export async function buildWeeklySummary(days = 7): Promise<{ subject: string; t
     prisma.wallFlag.findMany({ where: { createdAt: { gte: since } } }),
   ])
 
-  // The admin line, drawn once and applied everywhere below.
-  const adminIds = new Set(usersAll.filter((u) => u.isAdmin).map((u) => u.id))
-  const people = usersAll.filter((u) => !u.isAdmin)
+  // The admin line, drawn once and applied everywhere below. The demo cast
+  // (qt.demo+ emails — fake friends for showing the app off) is excluded the
+  // same way: their accounts, cards, statuses and friendships are props, and
+  // counting props would make every number in this report a lie.
+  const isProp = (u: { isAdmin: boolean; email: string }) => u.isAdmin || u.email.startsWith('qt.demo+')
+  const adminIds = new Set(usersAll.filter(isProp).map((u) => u.id))
+  const people = usersAll.filter((u) => !isProp(u))
   const nameOf = new Map(people.map((u) => [u.id, u.displayName]))
   const realNotes = notes.filter((n) => !adminIds.has(n.senderId))
   const realStatuses = statuses.filter((s) => !adminIds.has(s.userId))
+  const realConnections = connections.filter((c) => !adminIds.has(c.followerId) && !adminIds.has(c.followingId))
   // Signed-out events keep their null userId — that is how the
   // never-made-an-account drop-off is measured.
   const realEvents = events.filter((e) => !e.userId || !adminIds.has(e.userId))
@@ -163,8 +168,8 @@ export async function buildWeeklySummary(days = 7): Promise<{ subject: string; t
 
   // ── FRIENDS & LIFE ────────────────────────────────────────────────────────
   section('FRIENDS & LIFE')
-  const friendsThis = connections.filter((c) => inThis(c.createdAt)).length
-  const friendsLast = connections.filter((c) => inLast(c.createdAt)).length
+  const friendsThis = realConnections.filter((c) => inThis(c.createdAt)).length
+  const friendsLast = realConnections.filter((c) => inLast(c.createdAt)).length
   say(`  Friendships made: ${change(friendsThis, friendsLast)}`)
   const statThis = realStatuses.filter((s) => inThis(s.createdAt)).length
   const statLast = realStatuses.filter((s) => inLast(s.createdAt)).length
