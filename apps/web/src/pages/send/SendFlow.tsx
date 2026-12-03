@@ -21,11 +21,14 @@ import { encodeSecret } from '../../lib/secret'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
 
 // The four-step send flow, repainted to the BLACK AND WHITE era (her
-// QuteNote-BlackAndWhite package, December 2): warm cardstock screens,
-// ink #111111 everywhere, white torn sheets, baby blue tape, neon yellow
-// only as the pop. The artists grid is full bleed like an Instagram
-// profile (no like counts), and the sent screen wears the FOREVER stamp
-// (black-and-white sunburst + the animated wax heart).
+// QuteNote-BlackAndWhite package, December 2 — evening update): warm
+// cardstock screens, ink #111111 everywhere, white torn sheets, baby blue
+// tape, neon yellow only as the pop. The artists grid is full bleed like
+// an Instagram profile (no like counts). Tonight's round: the black and
+// white image buttons (main action black, second choice white, UPLOAD
+// PHOTO on the space bar), the sent screen's black postmark with the
+// animated wax heart (it replaces the FOREVER stamp), and I NEED WORDS
+// reorganized under four tabs (Occasion, Feeling, Relationship, Random).
 // The flow itself is untouched: pick a card → who's it for → write your
 // note → preview and mail. When the recipient is already known (?toName=
 // deep link), step 2 is skipped and the flow counts as 3 steps.
@@ -158,6 +161,56 @@ export function PillButton({ chrome = 'neon', h = 56, fs = 13, pad = '0 10px', g
   )
 }
 
+/* ── The black and white image buttons (Dec 2, evening) ──────────────
+   The main action is the black button, the second choice is the white
+   one; when two sit side by side one is black and one is white. UPLOAD
+   PHOTO (and a few quiet actions) ride the space bar. Each is a PNG
+   stretched through a horizontal 9-slice so it stays text-width. The
+   slice values are verbatim from the package's screens: button-black
+   slices at 160, button-white at 130, button-space-bar at 76; on screen
+   the black/white border is always half the button height (28px at 56,
+   26px at 52, 29px at 58) and the space bar wears 19px at 52. */
+
+export type InkChrome = 'black' | 'white' | 'spacebar'
+
+const INK_ART: Record<InkChrome, { img: string; slice: number; color: string; textShadow: string }> = {
+  black: { img: '/tn/button-black.png', slice: 160, color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)' },
+  white: { img: '/tn/button-white.png', slice: 130, color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)' },
+  spacebar: { img: '/tn/button-space-bar.png', slice: 76, color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)' },
+}
+
+export function inkSkin(chrome: InkChrome, h: number, bw?: number): React.CSSProperties {
+  const { img, slice, color, textShadow } = INK_ART[chrome]
+  const B = bw ?? Math.round(h / 2)
+  return {
+    height: `${h}px`, flexShrink: 0, color, textShadow,
+    borderStyle: 'solid', borderColor: 'transparent', borderWidth: `0 ${B}px`,
+    borderImage: `url(${img}) 0 ${slice} fill / 0 ${B}px stretch`,
+  }
+}
+
+// A black/white image button. Only ever as wide as its text.
+export function InkButton({ chrome = 'black', h = 56, bw, fs = 13, pad = '0 6px', gap, disabled, children, style, pillStyle, ...rest }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    chrome?: InkChrome; h?: number; bw?: number; fs?: number; pad?: string; gap?: number; pillStyle?: React.CSSProperties
+  }) {
+  return (
+    <button disabled={disabled} {...rest} style={{
+      border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
+      cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)',
+      filter: PILL_SHADOW, opacity: disabled ? 0.45 : 1, ...style,
+    }}>
+      <span className="tn-pill" style={{
+        ...inkSkin(chrome, h, bw), padding: pad, fontSize: `${fs}px`,
+        fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
+        ...(gap ? { gap: `${gap}px` } : {}), ...pillStyle,
+      }}>
+        {children}
+      </span>
+    </button>
+  )
+}
+
 // The dotted outline pill (white, dashed rose): Send now / Schedule it.
 export function DottedPill({ selected, children, style, ...rest }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean }) {
@@ -185,7 +238,7 @@ export function BackCaret({ onClick }: { onClick: () => void }) {
       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
       color: 'var(--ink)', padding: 0,
     }}>
-      <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+      <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
     </button>
   )
 }
@@ -472,11 +525,14 @@ export default function SendFlow() {
       {step === 'write' && (
         <div style={content}>
           <FlowHeader onBack={() => backFrom('write')} label={stepLabel} />
+          {/* TO: is plain bold ink now (Dec 2 evening) — no tape, no heart */}
           <div style={{ marginTop: '16px' }}>
-            <Tape bg={TAPE_BLUE} h={30} fs={12}>
-              <img src="/tn/heart-1.png" alt="" style={{ width: '20px', height: '20px', objectFit: 'contain', flex: 'none' }} />
-              &nbsp;TO: {(note.recipientName ?? '').split(' ')[0]}
-            </Tape>
+            <span style={{
+              display: 'inline-flex', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em',
+              textTransform: 'uppercase', fontFamily: 'var(--font-body)', color: 'var(--ink)',
+            }}>
+              TO: {(note.recipientName ?? '').split(' ')[0]}
+            </span>
           </div>
           <div style={{ height: '26px' }} />
           <div style={{ position: 'relative', paddingRight: '78px' }}>
@@ -522,28 +578,20 @@ export default function SendFlow() {
           <div style={{ height: '32px' }} />
           <TornSheet tear="a" fullBleed pad="22px 40px 24px">
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-              {/* The FOREVER stamp (B/W package, Dec 2): a die-cut white
-                  stamp holding the black-and-white sunburst, with her
-                  animated wax heart pressing itself in the middle. The
-                  shadow rides the wrapping span, never the floating img. */}
-              <span className="qn-stamp qn-stamp-tight" role="img" aria-label="Forever stamp with the QuteNote wax heart" style={{
-                width: '130px', height: '154px', boxSizing: 'border-box', padding: 0, border: 'none',
-                ['--qn-panel' as string]: '#FFFFFF', display: 'flex', flex: 'none', alignSelf: 'center',
-                filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))',
+              {/* The black postmark with the animated wax heart pressing
+                  itself on (Dec 2 evening — it replaces the FOREVER stamp).
+                  Geometry is digit-for-digit from sent.html; the shadows
+                  ride wrapping spans, never the floating imgs. */}
+              <div role="img" aria-label="Postmark with the QuteNote wax heart being pressed on" style={{
+                position: 'relative', flex: 'none', alignSelf: 'center', width: '235px', height: '143px',
               }}>
-                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '16px 16px 10px', gap: '6px' }}>
-                  <span style={{
-                    flex: 1, position: 'relative', overflow: 'hidden',
-                    background: 'repeating-conic-gradient(from 0deg at 50% 50%, #111111 0deg 7deg, #FFFFFF 7deg 15deg)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <span style={{ display: 'flex', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.35))' }}>
-                      <img src="/tn/wax-heart-press-animated.png" alt="" style={{ width: '67px', height: 'auto', display: 'block' }} />
-                    </span>
-                  </span>
-                  <span style={{ textAlign: 'center', fontWeight: 700, fontSize: '13px', letterSpacing: '.12em', color: 'var(--ink)', fontFamily: 'var(--font-body)' }}>FOREVER</span>
+                <span style={{ position: 'absolute', left: 0, top: 0, display: 'flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
+                  <img src="/tn/postmark-black-no-heart.png" alt="" style={{ width: '235px', height: '143px', display: 'block' }} />
                 </span>
-              </span>
+                <span style={{ position: 'absolute', left: '17px', top: '36px', display: 'flex', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.28))' }}>
+                  <img src="/tn/wax-heart-press-animated.png" alt="" style={{ width: '85px', height: 'auto', display: 'block' }} />
+                </span>
+              </div>
               <h1 style={{ ...H1, marginTop: '10px' }}>It's on its <Scrap>way</Scrap>.</h1>
             </div>
           </TornSheet>
@@ -622,11 +670,12 @@ export default function SendFlow() {
             Go make their day.
           </p>
 
+          {/* Two side by side: one white, one black (SEND ANOTHER leads) */}
           <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center', gap: '14px' }}>
-            <PillButton chrome="neon" h={52} fs={13} onClick={() => navigate('/home')}>BACK HOME</PillButton>
-            <PillButton chrome="glassBlue" h={52} fs={13} onClick={() => { setNote({ occasionType: 'JUST_BECAUSE', fontChoice: DEFAULT_PEN, toneUsed: 'HEARTFELT' }); setSentNoteId(null); setSkipRecipient(false); setStep('card') }}>
+            <InkButton chrome="white" h={52} fs={13} onClick={() => navigate('/home')}>BACK HOME</InkButton>
+            <InkButton chrome="black" h={52} fs={13} onClick={() => { setNote({ occasionType: 'JUST_BECAUSE', fontChoice: DEFAULT_PEN, toneUsed: 'HEARTFELT' }); setSentNoteId(null); setSkipRecipient(false); setStep('card') }}>
               SEND ANOTHER
-            </PillButton>
+            </InkButton>
           </div>
         </div>
       )}
@@ -850,10 +899,12 @@ function CardPicker({ note, update, onWrite }: {
         </div>
       ) : (
         <div style={{ marginTop: '30px', display: 'flex', justifyContent: 'center' }}>
-          <PillButton chrome="glassLilac" h={52} fs={13} pad="0 12px 0 16px" gap={12} disabled={uploading} onClick={() => fileRef.current?.click()}>
+          {/* UPLOAD PHOTO rides the space bar (Dec 2 evening): h 52, border
+              0 19px, slice 76 — verbatim from cards.html */}
+          <InkButton chrome="spacebar" h={52} bw={19} fs={13} pad="0 6px 4px" gap={12} disabled={uploading} onClick={() => fileRef.current?.click()}>
             <img src="/tn/camera.png" alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', flex: 'none' }} />
             <span>{uploading ? 'UPLOADING…' : 'UPLOAD PHOTO'}</span>
-          </PillButton>
+          </InkButton>
         </div>
       )}
       {uploadError && (
@@ -935,6 +986,45 @@ const PEN_PREVIEW_SIZE: Record<string, number> = {
   [HANDWRITING_PEN.value]: 17, FRAUNCES: 19, SORA: 16, DM_MONO: 15, ROCK_SALT: 13, SECRET: 24,
 }
 
+/* ── The four prompt tabs (Dec 2 evening) ───────────────────────────
+   I NEED WORDS lost its occasion chips and gained tabs: Occasion,
+   Feeling, Relationship, Random. Every prompt from the old occasion
+   lists lands in exactly one tab — nothing is deleted, only regrouped.
+   The playful just-because lines become Random; any just-because line
+   this set doesn't recognize falls safely into Relationship. Tapping a
+   prompt still records the occasion it came from, so the card's
+   occasionType keeps flowing to the server now that the chips are gone. */
+
+export const PROMPT_TABS = ['Occasion', 'Feeling', 'Relationship', 'Random'] as const
+export type PromptTab = (typeof PROMPT_TABS)[number]
+
+const RANDOM_PICKS = new Set([
+  'Remember when we thought it was a good idea to…',
+  'The first time I knew we\'d be friends was when…',
+  'You have the best taste in…',
+  'Scientists should study you for your ability to…',
+  'If you ever forget, here\'s what makes you special…',
+  'One thing about you that never goes unnoticed…',
+  'You\'re really good at noticing…',
+  'I\'d be lying if I said I didn\'t…',
+])
+
+type TabPrompt = { text: string; occasion: string }
+
+const TAB_PROMPTS: Record<PromptTab, TabPrompt[]> = (() => {
+  const from = (keys: string[]) => keys.flatMap((k) => (PROMPTS[k] ?? []).map((text) => ({ text, occasion: k })))
+  const justBecause = PROMPTS['JUST_BECAUSE'] ?? []
+  return {
+    Occasion: from(['BIRTHDAY', 'CONGRATULATIONS', 'HOLIDAY', 'INVITATION']),
+    Feeling: from(['CONSOLATION', 'CUSTOM']),
+    Relationship: [
+      ...from(['ANNIVERSARY']),
+      ...justBecause.filter((p) => !RANDOM_PICKS.has(p)).map((text) => ({ text, occasion: 'JUST_BECAUSE' })),
+    ],
+    Random: justBecause.filter((p) => RANDOM_PICKS.has(p)).map((text) => ({ text, occasion: 'JUST_BECAUSE' })),
+  }
+})()
+
 function WriteStep({ note, update, onNext }: {
   note: Partial<NoteData>
   update: (d: Partial<NoteData>) => void
@@ -942,10 +1032,9 @@ function WriteStep({ note, update, onNext }: {
 }) {
   const [recording, setRecording] = useState(false)
   const [promptsOpen, setPromptsOpen] = useState(false)
+  const [promptTab, setPromptTab] = useState<PromptTab>('Occasion')
   const [hasHandwriting, setHasHandwriting] = useState(false)
   const editorRef = useRef<HTMLDivElement>(null)
-  const occasion = note.occasionType ?? 'JUST_BECAUSE'
-  const allPrompts = PROMPTS[occasion] ?? PROMPTS['JUST_BECAUSE'] ?? []
   useHandwritingFontFace() // loads + registers the font (if any) so the note can use it
 
   useEffect(() => { fetchHandwritingProgress().then((r) => setHasHandwriting(r.hasFont)).catch(() => {}) }, [])
@@ -976,10 +1065,13 @@ function WriteStep({ note, update, onNext }: {
     update({ noteText: text })
   }
 
-  function insertPrompt(p: string) {
+  function insertPrompt(p: string, occ: string) {
     const clean = p.replace(/[…:.]+\s*$/, '')
     const next = ((note.noteText ?? '') + (note.noteText ? '\n' : '') + clean + ' ').trimStart().slice(0, NOTE_LIMIT)
-    update({ noteText: next })
+    // The chips are gone, so the tapped prompt carries the occasion now
+    // (only values the server already knows from the old picker).
+    const knownOccasion = OCCASIONS.some((o) => o.value === occ)
+    update(knownOccasion ? { noteText: next, occasionType: occ } : { noteText: next })
     const el = editorRef.current
     if (el) {
       el.innerText = next
@@ -1055,8 +1147,10 @@ function WriteStep({ note, update, onNext }: {
         </p>
       )}
 
-      {/* I NEED WORDS: closed it's a quiet white box; open it becomes the
-          white card with the slate shadow, occasion chips and prompts. */}
+      {/* I NEED WORDS: closed it's a quiet white box; open it stays the
+          SAME white card, with tabs across the top (Occasion, Feeling,
+          Relationship, Random) and the prompts listed below (Dec 2
+          evening — styling verbatim from need-words.html). */}
       <div style={{ marginTop: '30px' }}>
         {!promptsOpen ? (
           <button aria-expanded={false} onClick={() => setPromptsOpen(true)} style={{
@@ -1070,42 +1164,48 @@ function WriteStep({ note, update, onNext }: {
             <svg aria-hidden style={{ marginLeft: 'auto' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
           </button>
         ) : (
-          <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px 10px', boxShadow: SLATE_SHADOW }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Tape bg={TAPE_BLUE} h={34} fs={12}>
-                <img src="/tn/emoji-cloud.png" alt="" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
-                &nbsp;I NEED WORDS
-              </Tape>
-              <button aria-label="Close" aria-expanded onClick={() => setPromptsOpen(false)} style={{
-                width: '44px', height: '44px', border: 0, background: 'transparent', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)',
-              }}>
-                <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 15l6-6 6 6" /></svg>
-              </button>
-            </div>
+          <div style={{
+            position: 'relative', padding: '0 16px 8px', background: 'var(--card)', borderRadius: '14px',
+            boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
+          }}>
+            <button aria-expanded onClick={() => setPromptsOpen(false)} style={{
+              display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '52px',
+              padding: 0, border: 'none', background: 'transparent', cursor: 'pointer',
+              color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '.16em',
+            }}>
+              <img src="/tn/emoji-cloud.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
+              I NEED WORDS
+              <svg aria-hidden style={{ marginLeft: 'auto' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 15l6-6 6 6" /></svg>
+            </button>
             <div style={{ height: '12px' }} />
-            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>What's the occasion?</p>
-            <div style={{ height: '10px' }} />
-            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -18px', padding: '4px 18px 6px' }}>
-              {OCCASIONS.map((o) => (
-                <TornChip key={o.value} selected={occasion === o.value} aria-pressed={occasion === o.value} onClick={() => update({ occasionType: o.value })}>
-                  {o.label}
-                </TornChip>
-              ))}
+            <div role="tablist" aria-label="Prompt type" style={{ display: 'flex', justifyContent: 'space-between', gap: '2px', margin: '0 -4px' }}>
+              {PROMPT_TABS.map((t) => {
+                const on = promptTab === t
+                return (
+                  <button key={t} role="tab" aria-selected={on} onClick={() => setPromptTab(t)} style={{
+                    border: 0, background: on ? 'var(--btn)' : 'transparent',
+                    boxShadow: on ? '0 1px 2px rgba(17,17,17,.2)' : 'none',
+                    borderRadius: '999px', height: '34px', padding: '0 10px', cursor: 'pointer',
+                    fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.08em',
+                    textTransform: 'uppercase', color: 'var(--ink)', whiteSpace: 'nowrap',
+                  }}>
+                    {t}
+                  </button>
+                )
+              })}
             </div>
-            <div style={{ height: '14px' }} />
-            {/* All the prompts in one quiet scroll (the package's box),
-                instead of three at a time behind a pager. */}
-            <div style={{ borderTop: DASHED, maxHeight: '230px', overflowY: 'auto' }}>
-              {allPrompts.map((p, i) => (
-                <button key={p} onClick={() => insertPrompt(p)} style={{
-                  display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent',
-                  padding: '12px 0', minHeight: '44px',
-                  borderBottom: i < allPrompts.length - 1 ? DASHED : 'none',
-                  fontFamily: "'Nothing You Could Do', cursive", fontSize: '18px', color: 'var(--ink)', cursor: 'pointer',
-                  textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: 1.4,
+            <div style={{ height: '8px' }} />
+            {/* The prompts, in one quiet scroll so the pens stay in reach */}
+            <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+              {TAB_PROMPTS[promptTab].map(({ text, occasion }) => (
+                <button key={text} onClick={() => insertPrompt(text, occasion)} style={{
+                  display: 'flex', alignItems: 'center', gap: '12px', width: '100%', textAlign: 'left',
+                  border: 0, background: 'transparent', padding: 0, minHeight: '50px', borderTop: DASHED,
+                  fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
+                  cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
                 }}>
-                  {p}
+                  <span style={{ flex: 1 }}>{text}</span>
+                  <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d="M9 5l7 7-7 7" /></svg>
                 </button>
               ))}
             </div>
@@ -1165,19 +1265,19 @@ function WriteStep({ note, update, onNext }: {
       )}
 
       {/* The two ways forward, side by side and only as wide as their
-          words: the neon yellow pill to say it out loud, the blue glass
-          pill to see the card. */}
+          words: the white button to say it out loud, the black button
+          (the main action) to see the card. */}
       <div style={{ marginTop: '24px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
-        <PillButton chrome="neon" h={56} fs={13}
+        <InkButton chrome="white" h={56} fs={13}
           onClick={() => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) }}>
           <img src="/tn/mic.png" alt="" style={{ width: '20px', height: '26px', objectFit: 'contain', flex: 'none' }} />
           &nbsp;VOICE NOTE
-        </PillButton>
-        <PillButton chrome="glassBlue" h={56} fs={13}
+        </InkButton>
+        <InkButton chrome="black" h={56} fs={13}
           disabled={(note.noteText ?? '').trim().length < 3}
           onClick={onNext}>
           PREVIEW CARD
-        </PillButton>
+        </InkButton>
       </div>
 
       {recording && (
@@ -1319,8 +1419,8 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
 
   return (
     <>
-      {/* FRONT / BACK are manila folder tabs now (Dec 1): the open one
-          grows taller and matches the folder the card sits in. */}
+      {/* FRONT / BACK folder tabs (Dec 2 evening): the open one is white
+          and taller; the closed one is solid ink with white letters. */}
       <div role="tablist" aria-label="Card side" style={{ margin: '26px auto 0', width: '256px', display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end', gap: '4px' }}>
         {(['front', 'back'] as const).map((s) => {
           const on = side === s
@@ -1331,7 +1431,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
               <span style={{
                 display: 'flex', alignItems: 'center', height: on ? '40px' : '34px', padding: '0 16px',
                 borderRadius: '9px 9px 0 0',
-                backgroundColor: on ? 'var(--light-blush)' : 'var(--manila-back)',
+                backgroundColor: on ? '#FFFFFF' : '#111111',
                 color: on ? 'var(--ink)' : '#FFFFFF',
                 fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.16em',
               }}>{s.toUpperCase()}</span>
@@ -1346,7 +1446,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
         {side === 'front' ? (
           <div style={{
             position: 'relative', width: '256px', boxSizing: 'border-box', padding: '10px',
-            background: 'var(--light-blush)', borderRadius: '0 12px 12px 12px',
+            background: '#FFFFFF', borderRadius: '0 12px 12px 12px',
             boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
           }}>
             {frontArt ? (
@@ -1360,7 +1460,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
         ) : (
           <div className="tn-ruled" style={{
             position: 'relative', width: '256px', boxSizing: 'border-box', minHeight: '360px',
-            border: '10px solid var(--light-blush)', borderRadius: '0 12px 12px 12px',
+            border: '10px solid #FFFFFF', borderRadius: '0 12px 12px 12px',
             boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
             padding: '14px 16px 12px', display: 'flex', flexDirection: 'column',
           }}>
@@ -1489,15 +1589,16 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
         </div>
       )}
 
-      {/* MAIL IT, the iridescent blue pill (with SAVE DRAFT beside it,
-          side by side, never stacked, only as wide as their words) */}
+      {/* MAIL IT on the black button (with SAVE DRAFT beside it on the
+          white one — side by side, never stacked, only as wide as their
+          words). h 58, border 0 29px, fs 14 — verbatim from preview.html */}
       <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}>
         {!editingNoteId && (
-          <PillButton chrome="glassLilac" h={58} fs={13} onClick={onSaveDraft}>SAVE DRAFT</PillButton>
+          <InkButton chrome="white" h={58} fs={13} onClick={onSaveDraft}>SAVE DRAFT</InkButton>
         )}
-        <PillButton chrome="iridBlue" h={58} fs={16} disabled={sending || outOfCards} onClick={handleSend}>
+        <InkButton chrome="black" h={58} fs={14} disabled={sending || outOfCards} onClick={handleSend}>
           {sending ? 'SENDING…' : editingNoteId ? 'SAVE CHANGES' : 'MAIL IT'}
-        </PillButton>
+        </InkButton>
       </div>
     </>
   )

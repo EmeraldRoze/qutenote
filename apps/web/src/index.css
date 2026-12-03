@@ -226,12 +226,22 @@ body {
   }
 }
 
-/* Inactive tab icons: tinted warm brown, never gray */
+/* Inactive tab icons: FROSTED SILVER (Dec 2 evening package, home.html's
+   exact filter). The label next to them goes #7A7488. */
 .tab-inactive {
-  /* b/w era: plain grayscale, no sepia (Emerald, Dec 2) */
-  filter: grayscale(1);
-  opacity: 0.45;
+  filter: grayscale(1) brightness(1.3) contrast(.8);
+  opacity: .6;
 }
+
+/* The nav bar's acrylic tray (Dec 2 evening, home.html digit-for-digit):
+   nav-tray-acrylic.png as a 9-slice on the ::before so the rounded ends and
+   clear rim never distort, pulsing pink-to-blue over 14 seconds at ~60%
+   saturation. The hue filter sits on the tray (a backed element), never on a
+   floating <img>. Stops under prefers-reduced-motion. */
+@keyframes qnOpal{0%{filter:hue-rotate(-55deg) saturate(.585) brightness(1)}50%{filter:hue-rotate(5deg) saturate(.70) brightness(1.04)}100%{filter:hue-rotate(65deg) saturate(.61) brightness(1)}}
+.qn-opal{isolation:isolate;background:transparent;filter:drop-shadow(0 -2px 6px rgba(17,17,17,.12))}
+.qn-opal::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:17px 63px;border-image:url(/tn/nav-tray-acrylic.png) 40 145 fill / 17px 63px stretch;animation:qnOpal 14s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){.qn-opal::before{animation:none}}
 
 /* Emerald, Oct 25: the perforated stamp on every button in the app was too
    much — the app's buttons are back to their pills. The ONLY buttons wearing

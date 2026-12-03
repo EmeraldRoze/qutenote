@@ -27,8 +27,8 @@ const TAPE_BLUE = 'rgba(186,218,255,.95)'
 // The five pill finishes (December 1): each glossy button PNG is a 9-slice
 // with its own cap widths. Slice values copied EXACTLY from the package's
 // inline styles; border widths are per-height, also straight from the HTML.
-// B/W era: the first free card's "Send a card" wears the LILAC GLASS pill
-// (home.html supersedes the old always-neon rule for that one button).
+// Dec 2 evening: Home's carousel moved off these finishes (gem + white +
+// black below), but SendFlow still imports them, so they stay exported.
 export const PILL_ART = {
   yellow: { img: '/tn/button-neon-yellow.png', slice: '0 70 0 88' },
   glassLilac: { img: '/tn/button-glass-lilac.png', slice: '0 69 0 84' },
@@ -56,6 +56,38 @@ export function pillStyle(finish: PillFinish, height: number, right: number, lef
 // background instead of sitting in a gray band. Canonical value in :root.
 const FLOAT_SHADOW = 'var(--float-shadow)'
 
+// ── Dec 2 EVENING package buttons (home.html, values digit-for-digit) ──
+// The first free card's Send a card is the pastel lavender gem: black text
+// with a white glow so it reads on the stone.
+const GEM_LAVENDER: React.CSSProperties = {
+  flexShrink: 0, textTransform: 'uppercase',
+  color: '#111111', textShadow: '0 0 4px rgba(255,255,255,.95), 0 0 8px rgba(255,255,255,.8)',
+  height: '52px', padding: '0 10px', fontSize: '13px', letterSpacing: '.12em', whiteSpace: 'nowrap',
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 17px',
+  borderImage: 'url(/tn/button-gem-lavender.png) 0 46 fill / 0 17px stretch',
+  fontFamily: 'var(--font-body)',
+}
+// Every other carousel CTA is the white 9-slice (the second-choice button)
+function whitePill(fontSize: number): React.CSSProperties {
+  return {
+    fontSize: `${fontSize}px`, flexShrink: 0, textTransform: 'uppercase', letterSpacing: '.12em',
+    height: '40px', padding: '0 6px',
+    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 20px',
+    borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 20px stretch',
+    color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
+    fontFamily: 'var(--font-body)',
+  }
+}
+// SYNC CONTACTS in the quiet box is the black button (the main action)
+const BLACK_PILL: React.CSSProperties = {
+  whiteSpace: 'nowrap', fontSize: '13px', flexShrink: 0, textTransform: 'uppercase', letterSpacing: '.12em',
+  height: '48px', padding: '0 6px',
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 24px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
+  fontFamily: 'var(--font-body)',
+}
+
 interface OfferCard {
   art?: string
   artW?: number
@@ -64,27 +96,28 @@ interface OfferCard {
   cake?: boolean
   grad: string
   tape: string
-  /* which glossy pill the CTA wears, with its exact cap widths at 40px tall */
-  finish: PillFinish
-  capR: number
-  capL: number
+  /* the first free card's CTA is the lavender gem; everything else is white */
+  gem?: boolean
+  /* the package gives INVITE 14px; the rest sit at 12px */
+  ctaSize?: number
   title: string
   cta: string
   onClick: (navigate: ReturnType<typeof useNavigate>) => void
 }
-// Copy, gradients, finishes and cap widths come straight from home.html. The
+// Copy, gradients and buttons come straight from home.html (Dec 2 evening:
+// the animated hands + mailbox, the lavender gem, white 9-slice CTAs). The
 // handwriting and dates cards aren't in the design package but their features
 // live on (Emerald's standing rule: nothing retires silently), dressed as the
-// same polaroids in the two finishes the package doesn't use on Home.
+// same polaroids with the same white button.
 // Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  { key: 'first-card', art: '/tn/hands-card-1.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, finish: 'glassLilac', capR: 17, capL: 20, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
-  { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, finish: 'glassLilac', capR: 17, capL: 20, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
-  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, finish: 'iridBlue', capR: 18, capL: 23, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
-  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, finish: 'iridLilac', capR: 17, capL: 18, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_BLUE, finish: 'glassBlue', capR: 20, capL: 20, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
-  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, finish: 'yellow', capR: 17, capL: 21, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-heart-animated.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, gem: true, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, ctaSize: 14, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
+  { key: 'alerts', art: '/tn/mailbox-letter-animated.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
+  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
+  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_BLUE, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
 function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
@@ -151,17 +184,18 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
                   <img className="tn-obj" src={c.art} alt="" style={{ width: `${c.artW}px`, height: `${c.artH}px`, objectFit: 'contain' }} />
                 )}
               </div>
-              <p style={{ margin: '12px 2px 10px', flex: 1, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)' }}>
+              <p style={{ margin: '12px 2px 10px', flex: 1, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)', ...(c.gem ? { textAlign: 'center' as const, alignSelf: 'stretch' as const } : null) }}>
                 {c.title}
               </p>
               {/* stopPropagation: the card is itself a tap target, so without
                   it the button's tap would fire the card's too (Emerald, Oct 25).
-                  The CTA is a centered glossy pill, only as wide as its text. */}
+                  The CTA is centered and only as wide as its text: the lavender
+                  gem on the first free card, the white button on the rest. */}
               <button onClick={(e) => { e.stopPropagation(); c.onClick(navigate) }} style={{
                 display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
                 cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
               }}>
-                <span className="tn-pill" style={pillStyle(c.finish, 40, c.capR, c.capL, 12)}>{c.cta}</span>
+                <span className="tn-pill" style={c.gem ? GEM_LAVENDER : whitePill(c.ctaSize ?? 12)}>{c.cta}</span>
               </button>
               {i > 0 && (
                 <button aria-label="Previous card" onClick={(e) => { e.stopPropagation(); scrollToCard(i - 1) }} style={{
@@ -187,11 +221,22 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
   )
 }
 
-interface SetupTask { key: string; art: string; label: string; done: boolean; onClick: (navigate: ReturnType<typeof useNavigate>) => void }
+interface SetupTask { key: string; art: string; panel: string; label: string; aria: string; done: boolean; onClick: (navigate: ReturnType<typeof useNavigate>) => void }
 
-// "Get set" (B/W era, home.html): a plain header with the count, the neon
-// yellow progress bar, then a 2x2 grid of white tiles — one per task still
-// to do (done ones leave the grid but keep counting). Retires when all done.
+// The Get set tiles' art panels (Dec 2 evening, home.html digit-for-digit):
+// each perforated stamp frames its object on its own printed paper — the
+// sparkle field, the diagonal stripes, the sunburst, and the zebra. The zebra
+// sits shifted right (calc(50% + 16px)) so the WHOLE pen nib lands on white.
+const PANEL_SPARKLES = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 122%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22120%22 height=%22122%22 fill=%22%23FAF8F1%22/%3E%3Cg fill=%22%23111111%22%3E%3Cpath d=%22M16 3 Q17.17 14.83 29 16 Q17.17 17.17 16 29 Q14.83 17.17 3 16 Q14.83 14.83 16 3Z%22/%3E%3Cpath d=%22M60 3 Q60.54 8.46 66 9 Q60.54 9.54 60 15 Q59.46 9.54 54 9 Q59.46 8.46 60 3Z%22/%3E%3Cpath d=%22M100 8 Q100.9 17.1 110 18 Q100.9 18.9 100 28 Q99.1 18.9 90 18 Q99.1 17.1 100 8Z%22/%3E%3Cpath d=%22M108 51 Q108.63 57.37 115 58 Q108.63 58.63 108 65 Q107.37 58.63 101 58 Q107.37 57.37 108 51Z%22/%3E%3Cpath d=%22M10 56 Q10.54 61.46 16 62 Q10.54 62.54 10 68 Q9.46 62.54 4 62 Q9.46 61.46 10 56Z%22/%3E%3Cpath d=%22M18 94 Q18.9 103.1 28 104 Q18.9 104.9 18 114 Q17.1 104.9 8 104 Q17.1 103.1 18 94Z%22/%3E%3Cpath d=%22M62 108 Q62.45 112.55 67 113 Q62.45 113.45 62 118 Q61.55 113.45 57 113 Q61.55 112.55 62 108Z%22/%3E%3Cpath d=%22M104 90 Q105.26 102.74 118 104 Q105.26 105.26 104 118 Q102.74 105.26 90 104 Q102.74 102.74 104 90Z%22/%3E%3Cpath d=%22M38 32 Q38.36 35.64 42 36 Q38.36 36.36 38 40 Q37.64 36.36 34 36 Q37.64 35.64 38 32Z%22/%3E%3Cpath d=%22M84 78 Q84.36 81.64 88 82 Q84.36 82.36 84 86 Q83.64 82.36 80 82 Q83.64 81.64 84 78Z%22/%3E%3Cpath d=%22M88 36.5 Q88.315 39.685 91.5 40 Q88.315 40.315 88 43.5 Q87.685 40.315 84.5 40 Q87.685 39.685 88 36.5Z%22/%3E%3Cpath d=%22M34 82.5 Q34.315 85.685 37.5 86 Q34.315 86.315 34 89.5 Q33.685 86.315 30.5 86 Q33.685 85.685 34 82.5Z%22/%3E%3C/g%3E%3C/svg%3E') center / 100% 100% no-repeat`
+const PANEL_STRIPES = 'repeating-linear-gradient(45deg, #111111 0 9px, #FAF8F1 9px 18px)'
+const PANEL_SUNBURST = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 122%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%220.5%22 cy=%220.48%22 r=%220.5%22%3E%3Cstop offset=%220%22 stop-color=%22%23FAF8F1%22 stop-opacity=%221%22/%3E%3Cstop offset=%220.35%22 stop-color=%22%23FAF8F1%22 stop-opacity=%220.95%22/%3E%3Cstop offset=%220.75%22 stop-color=%22%23FAF8F1%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22120%22 height=%22122%22 fill=%22%23FAF8F1%22/%3E%3Cg fill=%22%23111111%22%3E%3Cpath d=%22M60 58 L180.0 58.0 L177.5 82.6Z%22/%3E%3Cpath d=%22M60 58 L170.9 103.9 L159.1 125.6Z%22/%3E%3Cpath d=%22M60 58 L144.9 142.9 L125.7 158.4Z%22/%3E%3Cpath d=%22M60 58 L105.9 168.9 L82.3 175.9Z%22/%3E%3Cpath d=%22M60 58 L60.0 178.0 L35.4 175.5Z%22/%3E%3Cpath d=%22M60 58 L14.1 168.9 L-7.6 157.1Z%22/%3E%3Cpath d=%22M60 58 L-24.9 142.9 L-40.4 123.7Z%22/%3E%3Cpath d=%22M60 58 L-50.9 103.9 L-57.9 80.3Z%22/%3E%3Cpath d=%22M60 58 L-60.0 58.0 L-57.5 33.4Z%22/%3E%3Cpath d=%22M60 58 L-50.9 12.1 L-39.1 -9.6Z%22/%3E%3Cpath d=%22M60 58 L-24.9 -26.9 L-5.7 -42.4Z%22/%3E%3Cpath d=%22M60 58 L14.1 -52.9 L37.7 -59.9Z%22/%3E%3Cpath d=%22M60 58 L60.0 -62.0 L84.6 -59.5Z%22/%3E%3Cpath d=%22M60 58 L105.9 -52.9 L127.6 -41.1Z%22/%3E%3Cpath d=%22M60 58 L144.9 -26.9 L160.4 -7.7Z%22/%3E%3Cpath d=%22M60 58 L170.9 12.1 L177.9 35.7Z%22/%3E%3C/g%3E%3Crect width=%22120%22 height=%22122%22 fill=%22url%28%23g%29%22/%3E%3C/svg%3E') center / 100% 100% no-repeat`
+const PANEL_ZEBRA = 'url(/tn/zebra-print.png) calc(50% + 16px) 50% / 135% auto no-repeat'
+const PANEL_PLAIN = '#FAF8F1'
+
+// "Get set" (Dec 2 evening, home.html): a plain header with the count, the
+// neon yellow progress bar, then a 2x2 grid of perforated STAMP tiles — one
+// per task still to do (done ones leave the grid but keep counting).
+// Retires when all done.
 function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
   const navigate = useNavigate()
   const done = tasks.filter((t) => t.done).length
@@ -207,18 +252,21 @@ function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
       <div aria-hidden style={{ marginTop: '10px', height: '8px', borderRadius: '4px', background: 'rgba(17,17,17,.12)' }}>
         <div style={{ width: `${Math.round((done / total) * 100)}%`, height: '8px', borderRadius: '4px', background: '#EEFC4E', boxShadow: 'inset 0 0 0 1px rgba(17,17,17,.15)' }} />
       </div>
-      <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px' }}>
+      <div style={{ marginTop: '18px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '18px 12px', justifyItems: 'center' }}>
         {todo.map((t) => (
-          <button key={t.key} onClick={() => t.onClick(navigate)} style={{
-            minHeight: '168px', boxSizing: 'border-box', borderRadius: '22px', background: '#FFFFFF',
-            padding: '18px 14px', border: 0, cursor: 'pointer',
-            display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '14px',
-            textAlign: 'center', color: 'var(--ink)', fontFamily: 'var(--font-body)',
-            textTransform: 'none', letterSpacing: 0,
-            boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
-          }}>
-            <img src={t.art} alt="" style={{ height: '72px', width: 'auto' }} />
-            <span style={{ fontSize: '16px', fontWeight: 700, lineHeight: 1.3 }}>{t.label}</span>
+          <button key={t.key} className="qn-stamp qn-stamp-tight" aria-label={t.aria} onClick={() => t.onClick(navigate)} style={{
+            width: '150px', height: '182px', boxSizing: 'border-box', padding: 0, border: 'none',
+            '--qn-panel': '#FAF8F1',
+            display: 'flex', color: '#111111', cursor: 'pointer', background: 'transparent',
+            fontFamily: 'var(--font-body)',
+            filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))',
+          } as React.CSSProperties}>
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '16px 16px 12px', gap: 0 }}>
+              <span style={{ flex: 1, position: 'relative', overflow: 'hidden', background: t.panel, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src={t.art} alt="" style={{ width: '92%', height: '92%', objectFit: 'contain', display: 'block', filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.35))' }} />
+              </span>
+              <span style={{ height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em', lineHeight: 1, color: '#111111', whiteSpace: 'nowrap', textTransform: 'uppercase' }}>{t.label}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -341,14 +389,16 @@ export default function HomePage() {
     input?.focus({ preventScroll: true })
   }
 
-  // Five tasks; the address one counts as done at sign-up.
-  // Each one leads with its 3D object from the design package.
+  // Five tasks; the address one counts as done at sign-up. Four of the stamp
+  // tiles come straight from the package (art + printed panel + label); the
+  // address tile is app-only (nothing retires silently) and wears the plain
+  // stamp paper so it doesn't invent a new print.
   const setupTasks: SetupTask[] = [
-    { key: 'address', art: '/tn/house-airstream.png', label: 'Add your address', done: hasAddress !== false, onClick: (nav) => nav('/address') },
-    { key: 'friends', art: '/tn/emoji-bunny-friends.png', label: 'Find your people', done: !!friendCount && friendCount > 0, onClick: (nav) => nav('/connections') },
-    { key: 'birthday', art: '/tn/cake-3.png', label: 'Add your birthday. Get Qute Notes.', done: !!user?.birthday, onClick: (nav) => nav('/signup/birthday') },
-    { key: 'status', art: '/tn/emoji-cloud.png', label: 'Set your status', done: !!myStatus, onClick: () => focusStatusBox() },
-    { key: 'handwriting', art: '/tn/pen-1.png', label: 'Teach us your handwriting', done: hasHandwriting, onClick: (nav) => nav('/handwriting') },
+    { key: 'address', art: '/tn/house-airstream.png', panel: PANEL_PLAIN, label: 'ADDRESS', aria: 'Add your address', done: hasAddress !== false, onClick: (nav) => nav('/address') },
+    { key: 'friends', art: '/tn/emoji-bunny-friends.png', panel: PANEL_SPARKLES, label: 'FIND QTS', aria: 'Find QTs', done: !!friendCount && friendCount > 0, onClick: (nav) => nav('/connections') },
+    { key: 'birthday', art: '/tn/cake-3.png', panel: PANEL_STRIPES, label: 'ADD B-DAY', aria: 'Add B-Day', done: !!user?.birthday, onClick: (nav) => nav('/signup/birthday') },
+    { key: 'status', art: '/tn/emoji-cloud-2.png', panel: PANEL_SUNBURST, label: 'STATUS', aria: 'Status', done: !!myStatus, onClick: () => focusStatusBox() },
+    { key: 'handwriting', art: '/tn/pen-handwriting.png', panel: PANEL_ZEBRA, label: 'HANDWRITING', aria: 'Handwriting', done: hasHandwriting, onClick: (nav) => nav('/handwriting') },
   ]
   const setupDone = setupTasks.filter((t) => t.done).length >= setupTasks.length
 
@@ -520,12 +570,17 @@ export default function HomePage() {
         <h2 style={{ margin: '34px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>From your QTs</h2>
 
         {feed.length === 0 && (
-          /* The quiet box (December 1): plain white paper floating on the soft
-             shadow — the oxblood frame and slate block are gone — with the
-             SYNC CONTACTS pill in clear lilac glass (home.html). */
+          /* The quiet box (Dec 2 evening): plain white paper floating on the
+             soft shadow, the animated mailbox playing in a 70px slot — the
+             letter flies in from the FAR LEFT edge of the screen, so the big
+             230x140 frame hangs out of its slot (overflow stays visible, and
+             no CSS drop-shadow on this floating img: iOS paints a white box)
+             — and SYNC CONTACTS on the black button (home.html). */
           <div style={{ position: 'relative', padding: '20px 20px 22px', background: 'var(--card)', boxShadow: 'var(--float-shadow)' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
-              <img src="/tn/mailbox-2.png" alt="" style={{ width: '70px', height: '70px', objectFit: 'contain', flex: 'none' }} />
+              <span style={{ position: 'relative', display: 'block', width: '70px', height: '70px', flex: 'none' }}>
+                <img src="/tn/mailbox-letter-home-animated.png" alt="" style={{ position: 'absolute', right: 0, bottom: 0, width: '230px', height: '140px', maxWidth: 'none', pointerEvents: 'none', zIndex: 2 }} />
+              </span>
               <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, maxWidth: '280px', color: 'var(--ink)' }}>
                 It’s quiet in here. Add friends to see birthdays, news and sends.
               </p>
@@ -533,7 +588,7 @@ export default function HomePage() {
                 alignSelf: 'center', display: 'flex', border: 0, background: 'none', padding: 0,
                 cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
               }}>
-                <span className="tn-pill" style={pillStyle('glassLilac', 48, 20, 25, 13)}>SYNC CONTACTS</span>
+                <span className="tn-pill" style={BLACK_PILL}>SYNC CONTACTS</span>
               </button>
             </div>
           </div>

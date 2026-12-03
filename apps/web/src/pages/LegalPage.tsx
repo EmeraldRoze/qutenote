@@ -48,7 +48,7 @@ function Mail() {
   return <a href={`mailto:${CONTACT}`} style={{ color: INK, fontWeight: 700 }}>{CONTACT}</a>
 }
 
-function Shell({ kicker, title, intro, children }: { kicker: string; title: string; intro: React.ReactNode; children: React.ReactNode }) {
+function Shell({ kicker, title, longTitle, intro, children }: { kicker: string; title: string; longTitle?: boolean; intro: React.ReactNode; children: React.ReactNode }) {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
@@ -63,20 +63,26 @@ function Shell({ kicker, title, intro, children }: { kicker: string; title: stri
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', color: INK,
             display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </Link>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
-            <h1 style={h1}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{title}</span></h1>
+            {/* "Terms of service" is long, so it drops to 22px and refuses to
+                wrap, exactly as terms.html draws it */}
+            <h1 style={longTitle ? { ...h1, whiteSpace: 'nowrap', fontSize: '22px' } : h1}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{title}</span></h1>
           </div>
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
-        <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-          <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+        {/* December 2 evening: the tape chip and the date line up UNDER the
+            highlighter headline (56px in, past the caret column), and the
+            tape is baby blue now, not yellow */}
+        <span style={{ alignSelf: 'flex-start', marginLeft: '56px', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
+          <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>
             {kicker}
           </span>
         </span>
-        <div style={{ height: '28px', flex: 'none' }} />
-        <p style={{ margin: 0, fontFamily: mono, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink-mid)' }}>Last updated {UPDATED}</p>
+        <div style={{ height: '22px', flex: 'none' }} />
+        <div style={{ height: '6px', flex: 'none' }} />
+        <p style={{ margin: '0 0 0 56px', fontFamily: mono, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink-mid)' }}>Last updated {UPDATED}</p>
         <div style={{ height: '30px', flex: 'none' }} />
         <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px', backgroundColor: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>
           <p style={{ ...p, margin: 0 }}>{intro}</p>
@@ -171,6 +177,7 @@ export function TermsPage() {
     <Shell
       kicker="The deal between us"
       title="Terms of service"
+      longTitle
       intro={<>QuteNote is run by {OPERATOR}. Using the app means you agree to what follows. It is short on purpose.</>}
     >
       <h2 style={h2}>Your account</h2>

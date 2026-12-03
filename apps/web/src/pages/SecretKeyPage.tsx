@@ -60,19 +60,18 @@ export default function SecretKeyPage() {
             cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
               The secret <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>language</span>
             </h1>
           </div>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
-        </div>
-
-        {/* The shush face leaning in under the title */}
-        <div style={{ position: 'relative', paddingRight: '78px', width: '235px' }}>
-          <img className="tn-obj" src="/tn/shush-face.png" alt="" style={{ position: 'absolute', width: '70px', height: 'auto', zIndex: 3, right: 0, top: '-8px' }} />
+          {/* December 2 evening (secret-language.html): the shush face sits
+              IN the header row, right beside the title */}
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', alignItems: 'center', minWidth: '44px' }}>
+            <img className="tn-obj" src="/tn/shush-face.png" alt="" style={{ display: 'block', width: '56px', height: 'auto' }} />
+          </div>
         </div>
 
         <div style={{ height: '26px', flex: 'none' }} />

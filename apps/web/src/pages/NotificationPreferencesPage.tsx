@@ -98,19 +98,17 @@ export default function NotificationPreferencesPage() {
             cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
               <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Notifications</span>
             </h1>
           </div>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
-        </div>
-
-        {/* The bell hangs off the right edge just under the header */}
-        <div style={{ position: 'relative', paddingRight: '60px' }}>
-          <img className="tn-obj" src="/tn/bell.png" alt="" style={{ position: 'absolute', width: '52px', height: 'auto', zIndex: 3, right: '4px', top: '-12px' }} />
+          {/* evening package: the bell sits IN the header row, 46px */}
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', alignItems: 'center', minWidth: '44px' }}>
+            <img className="tn-obj" src="/tn/bell.png" alt="" style={{ display: 'block', width: '46px', height: 'auto' }} />
+          </div>
         </div>
 
         <div style={{ height: '34px', flex: 'none' }} />
@@ -121,13 +119,10 @@ export default function NotificationPreferencesPage() {
           <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: '#6E6E6E', fontSize: '14px', padding: '40px 0' }}>Loading…</p>
         ) : (
           <>
-            {/* Master switch in the glass block */}
+            {/* Master switch sits bare on the cardstock — the glass box is
+                gone (evening package, notifications.html) */}
             <div style={{ position: 'relative', flex: 'none' }}>
-              <div style={{
-                position: 'relative', padding: '0 4px', borderStyle: 'solid', borderWidth: '18px',
-                borderImage: 'url(/tn/glass-block.png) 44 fill / 18px stretch',
-                filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.12))',
-              }}>
+              <div style={{ position: 'relative', padding: '0 8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '64px', padding: '10px 0' }}>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
                     <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#111111' }}>Everything</b>

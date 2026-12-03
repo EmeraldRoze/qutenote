@@ -7,11 +7,12 @@ import { useAuth } from '../context/AuthContext'
 import { isNativeApp } from '../lib/native'
 import { appleSignIn, openGoogleSignIn } from '../lib/nativeAuth'
 
-// Create account — Torn Paper v2 (Dec 1 2026, screens/sign-up.html).
-// Golden mailbox level with the yellow glass caret, one full-bleed torn
-// sheet (real paper photo) holding the headline, the Apple/Google cream wax
-// seals (B/W era, Dec 2026) and the dashed email form. LOG IN and CREATE ACCOUNT sit side by side as
-// glass/iridescent pills at the bottom.
+// Create account — Black and White, Dec 2 evening (bwpkg2 sign-up.html).
+// The animated mailbox rides the header: the letter flies in from the far
+// left edge of the screen (mailbox-letter-signup-animated), one full-bleed
+// torn sheet holds the headline, the Apple/Google cream wax seals and the
+// dashed email form. LOG IN (black) and CREATE ACCOUNT (white) sit side by
+// side as 9-slice buttons at the bottom.
 // Birthday is NOT collected here; it has its own step at /signup/birthday.
 
 const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
@@ -26,7 +27,7 @@ const backBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center',
 }
 const backCaret: React.CSSProperties = {
-  width: '12px', height: '17.4px', display: 'block',
+  width: '16px', height: '23px', display: 'block',
   filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))',
 }
 const fieldTag: React.CSSProperties = {
@@ -57,19 +58,23 @@ const pillBtn: React.CSSProperties = {
   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
 const pillBase: React.CSSProperties = {
-  height: '54px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  height: '54px', padding: '0 6px', fontSize: '15px', flexShrink: 0,
   borderStyle: 'solid', borderColor: 'transparent',
   textTransform: 'uppercase', letterSpacing: '.12em',
 }
-const pillGlassLilac: React.CSSProperties = {
+// LOG IN wears black, CREATE ACCOUNT wears white — one of each when two
+// buttons sit side by side (Dec 2 button system, sign-up.html digits)
+const pillBlack: React.CSSProperties = {
   ...pillBase,
-  borderWidth: '0 23px 0 28px',
-  borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 23px 0 28px stretch',
+  borderWidth: '0 27px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 27px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
 }
-const pillIridescentBlue: React.CSSProperties = {
+const pillWhite: React.CSSProperties = {
   ...pillBase,
-  borderWidth: '0 24px 0 32px',
-  borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 24px 0 32px stretch',
+  borderWidth: '0 27px',
+  borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 27px stretch',
+  color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
 }
 
 export default function SignUpPage() {
@@ -105,21 +110,26 @@ export default function SignUpPage() {
         <header style={{
           height: '108px', boxSizing: 'border-box', paddingTop: HEADER_PAD, flex: 'none',
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
+          position: 'relative',
         }}>
           <button onClick={() => navigate('/welcome')} aria-label="Back" style={backBtn}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />
+          {/* the animated mailbox: the letter flies in from the far left edge
+              of the screen (sign-up.html: left 0, top 35px of the header's
+              54px pad = pad minus 19px; no filter on the animated img —
+              WKWebView rasterizes a filtered floating img as an opaque
+              white box) */}
+          <img
+            src="/tn/mailbox-letter-signup-animated.png" alt="" aria-hidden="true"
+            style={{
+              position: 'absolute', zIndex: 5, left: 0, top: `max(calc(${HEADER_PAD} - 19px), 0px)`,
+              width: '330px', height: '120px', pointerEvents: 'none',
+            }}
+          />
         </header>
-        {/* the mailbox: centered, level with the back button */}
-        <img
-          className="tn-obj" src="/tn/mailbox-1.png" alt="" aria-hidden="true"
-          style={{
-            position: 'absolute', zIndex: 5, left: '50%', top: `calc(${HEADER_PAD} + 27px)`,
-            transform: 'translate(-50%, -50%)', width: '100px', height: 'auto',
-          }}
-        />
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
           <div style={{ position: 'relative', marginTop: '38px' }}>
@@ -252,10 +262,10 @@ export default function SignUpPage() {
           {/* two buttons side by side, never stacked */}
           <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
             <button type="button" onClick={() => navigate('/login')} style={pillBtn}>
-              <span className="tn-pill" style={pillGlassLilac}>LOG IN</span>
+              <span className="tn-pill" style={pillBlack}>LOG IN</span>
             </button>
             <button type="submit" disabled={loading} style={{ ...pillBtn, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}>
-              <span className="tn-pill" style={pillIridescentBlue}>
+              <span className="tn-pill" style={pillWhite}>
                 {loading ? 'CREATING…' : 'CREATE ACCOUNT'}
               </span>
             </button>

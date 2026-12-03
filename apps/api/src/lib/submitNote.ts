@@ -71,6 +71,9 @@ export async function submitNoteToLob(noteId: string): Promise<void> {
     'bb-1': '/cards/bobbybealspresents/bobbybealspresents_1_horse.jpg',
     'bb-2': '/cards/bobbybealspresents/bobbybealspresents_2_flower.jpg',
     'bb-3': '/cards/bobbybealspresents/bobbybealspresents_3_roses.jpg',
+    'ah-1': '/cards/anthonyhurd/anthonyhurd_1.jpg',
+    'ah-2': '/cards/anthonyhurd/anthonyhurd_2.jpg',
+    'ah-3': '/cards/anthonyhurd/anthonyhurd_3.jpg',
   }
   // Solid-color placeholders for cards without real art yet, plus legacy ids
   // from before this catalog (torn-paper emoji centered on a tint)

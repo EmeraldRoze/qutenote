@@ -41,11 +41,11 @@ export const ARTISTS: Artist[] = [
     ],
   },
   {
-    key: 'artist-2', name: 'Artist 2', avatar: 'var(--neon-pink)',
+    key: 'anthonyhurd', name: 'Anthony Hurd', handle: '@anthonyhurd', avatar: '#E8734A',
     cards: [
-      { id: 'a2-1', title: 'Coming soon', bg: 'var(--lavender-pale)', placeholder: true },
-      { id: 'a2-2', title: 'Coming soon', bg: 'var(--lavender-light)', placeholder: true },
-      { id: 'a2-3', title: 'Coming soon', bg: 'var(--ultraviolet)', placeholder: true },
+      { id: 'ah-1', title: 'Dancer', art: '/cards/anthonyhurd/anthonyhurd_1.jpg', bg: '#E8734A' },
+      { id: 'ah-2', title: 'Sundown', art: '/cards/anthonyhurd/anthonyhurd_2.jpg', bg: '#D98A3D' },
+      { id: 'ah-3', title: 'Sweethearts', art: '/cards/anthonyhurd/anthonyhurd_3.jpg', bg: '#E26A8D' },
     ],
   },
   {

@@ -4,13 +4,13 @@ import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import { setSetupNext } from '../../lib/postAuthRoute'
 
-// Pick your handle — Torn Paper v2 (Dec 1 2026, screens/handle.html).
+// Pick your handle — Black and White, Dec 2 evening (bwpkg2 handle.html).
 // Shown only after Apple or Google just created a NEW account (they don't
 // give us a username). Pre-fills the auto-generated handle, checks
 // availability live (a baby blue tape chip says AVAILABLE, or TAKEN), and
-// offers free alternatives as white pills with a dashed black outline
-// (B/W era, screens/handle.html). CONTINUE is the iridescent blue pill at
-// the bottom.
+// offers free alternatives as white pills with a dashed black outline.
+// The animated hands hold the wax-sealed envelope over the header, and
+// CONTINUE is the black 9-slice button at the bottom.
 
 const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 
@@ -24,7 +24,7 @@ const backBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center',
 }
 const backCaret: React.CSSProperties = {
-  width: '12px', height: '17.4px', display: 'block',
+  width: '16px', height: '23px', display: 'block',
   filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))',
 }
 const chipBtn: React.CSSProperties = {
@@ -38,11 +38,12 @@ const pillBtn: React.CSSProperties = {
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
-const pillIridescentBlue: React.CSSProperties = {
-  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+const pillBlack: React.CSSProperties = {
+  height: '56px', padding: '0 6px', fontSize: '15px', flexShrink: 0,
   borderStyle: 'solid', borderColor: 'transparent',
-  borderWidth: '0 25px 0 33px',
-  borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 25px 0 33px stretch',
+  borderWidth: '0 28px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
   textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
@@ -107,17 +108,21 @@ export default function PickHandlePage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={backBtn}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />
         </header>
-        {/* the hands holding a card: centered, level with the back button */}
+        {/* the animated hands holding the wax-sealed envelope: centered,
+            level with the back button (Dec 2 handle.html) */}
+        {/* no filter on the animated img itself — WKWebView rasterizes a
+            filtered floating img as an opaque white box */}
         <img
-          className="tn-obj" src="/tn/hands-card-4.png" alt="" aria-hidden="true"
+          src="/tn/hands-heart-animated.png" alt="" aria-hidden="true"
           style={{
             position: 'absolute', zIndex: 5, left: '50%', top: `calc(${HEADER_PAD} + 18px)`,
-            transform: 'translate(-50%, -50%)', width: '168px', height: '91px',
+            transform: 'translate(-50%, -50%)', width: '168px', height: '104px', objectFit: 'contain',
+            pointerEvents: 'none',
           }}
         />
 
@@ -218,7 +223,7 @@ export default function PickHandlePage() {
               opacity: saving ? 0.7 : status === 'taken' || invalid ? 0.5 : 1,
             }}
           >
-            <span className="tn-pill" style={pillIridescentBlue}>
+            <span className="tn-pill" style={pillBlack}>
               {saving ? 'SAVING…' : 'CONTINUE'}
             </span>
           </button>

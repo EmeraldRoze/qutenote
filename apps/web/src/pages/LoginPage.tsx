@@ -30,7 +30,7 @@ const backBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center',
 }
 const backCaret: React.CSSProperties = {
-  width: '12px', height: '17.4px', display: 'block',
+  width: '16px', height: '23px', display: 'block',
   filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))',
 }
 const fieldTag: React.CSSProperties = {
@@ -103,7 +103,7 @@ export default function LoginPage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate('/welcome')} aria-label="Back" style={backBtn}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <DebossLogo width={118} />

@@ -5,7 +5,8 @@ import { api } from '../lib/api'
 // The bell on your profile: what actually happened, Torn Paper December 1
 // (alerts.html): the back button is the small yellow glass caret (no circle),
 // sitting in line with "What happened" and its yellow scrap; the 3D bell
-// floats at the right, and every note sits on ONE full-bleed torn cream
+// sits in the header row at the right end (December 2 evening, alerts.html),
+// and every note sits on ONE full-bleed torn cream
 // sheet with dashed rosy lines between them. The switches for what you want
 // to hear about live in Settings (Emerald, Oct 29).
 
@@ -75,17 +76,18 @@ export default function NotificationsPage() {
             background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink)', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontSize: '26px', fontFamily: 'var(--font-display)', fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
               What <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>happened</span>
             </h1>
           </div>
-        </div>
-
-        <div style={{ position: 'relative', paddingRight: '58px' }}>
-          <img className="tn-obj" src="/tn/bell.png" alt="" style={{ position: 'absolute', width: '50px', height: 'auto', right: '4px', top: '-12px', zIndex: 3 }} />
+          {/* December 2 evening (alerts.html): the 3D bell sits IN the header
+              row, at the right end, not floating below it */}
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', alignItems: 'center', minWidth: '44px' }}>
+            <img className="tn-obj" src="/tn/bell.png" alt="" style={{ display: 'block', width: '46px', height: 'auto' }} />
+          </div>
         </div>
 
         {/* more breathing room before the sheet (December 1) */}

@@ -20,9 +20,10 @@ import CountBadge from '../components/CountBadge'
 // the screen with its torn edge under the username, the black postmark runs
 // off the right edge, the display name sits on a neon yellow scrap, status is
 // OFF the profile (it lives on Home now), and Add friends / Handwriting are
-// two white pills. Below: folder tabs with the photo grid, cards-left beside
-// the neon SEND A CARD pill, the stamp collection on a second torn sheet (the
-// one screen allowed two), and Your address in a white shadow box.
+// white rounded rectangles that fill the row (Dec 2 evening). Below: folder
+// tabs with the photo grid, cards-left beside the SEND A CARD star button,
+// the stamp collection on a second torn sheet (the one screen allowed two),
+// and Your address in a white shadow box.
 
 // One collectible stamp earned per postcard sent, cycling the four designs
 // in the package's order. Everything sits perfectly straight now.
@@ -83,13 +84,16 @@ const circleBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   boxShadow: '0 1px 2px rgba(17,17,17,.3), 0 6px 12px rgba(17,17,17,.18)',
 }
-// SEND A CARD is always the neon yellow pill (v2)
-const pillNeonYellow: React.CSSProperties = {
-  height: '54px', padding: '0 10px', fontSize: '14px', flexShrink: 0,
-  borderStyle: 'solid', borderColor: 'transparent',
-  borderWidth: '0 23px 0 29px',
-  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 23px 0 29px stretch',
-  textTransform: 'uppercase', letterSpacing: '.12em',
+// SEND A CARD on Profile is the STAR button now (Dec 2 evening package:
+// "Star button (button-star): Send a card on Profile and Scheduled") — a
+// fixed-size star shape, not a 9-slice, with the label wrapping inside it.
+const starSendACard: React.CSSProperties = {
+  flexShrink: 0, textTransform: 'uppercase',
+  height: '96px', width: '141px', padding: '0 22px', boxSizing: 'border-box',
+  justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.15,
+  border: 0, background: 'url(/tn/button-star.png) center / 100% 100% no-repeat',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
+  fontSize: '12px', letterSpacing: '.1em', fontFamily: 'var(--font-body)',
 }
 
 // The big postmark with her wax-letter initial pressed in. The Dec 2 B/W
@@ -143,17 +147,18 @@ function TornHeaderSheet() {
   )
 }
 
-// The white rounded pill button (ADD FRIENDS / HANDWRITING) — v2 swaps the
-// torn labels for pills, only as wide as their text
+// ADD FRIENDS / HANDWRITING (Dec 2 evening, profile.html): white ROUNDED
+// RECTANGLES that FILL THE ROW, the one sanctioned exception to the
+// buttons-only-as-wide-as-their-text law (the package README says so)
 function PillLabel({ onClick, icon, iconStyle, children }: { onClick: () => void; icon: string; iconStyle: React.CSSProperties; children: React.ReactNode }) {
   return (
     <button onClick={onClick} style={{
-      display: 'flex', justifyContent: 'center', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
+      display: 'flex', justifyContent: 'center', width: '100%', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
       filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', fontFamily: 'inherit',
     }}>
       <span style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center', height: '48px', padding: '0 18px',
-        borderRadius: '999px', backgroundColor: '#FFFFFF',
+        flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '46px', padding: '0 12px',
+        borderRadius: '10px', backgroundColor: '#FFFFFF',
         boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 6px 14px rgba(17,17,17,.14)',
         color: '#111111', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
       }}>
@@ -398,9 +403,10 @@ export default function ProfilePage() {
             <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>@{profile.username}</p>
           </div>
 
-          {/* Status is OFF the profile now — it lives on Home (Dec 2 B/W
-              package). Two white pills, side by side, never stacked. */}
-          <div style={{ marginTop: '28px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          {/* Status is OFF the profile now, it lives on Home (Dec 2 B/W
+              package). Two white rounded rectangles filling the row, side by
+              side, never stacked (evening spacer 42px, gap 10px). */}
+          <div style={{ marginTop: '42px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             <PillLabel onClick={() => navigate('/invite')} icon="/tn/emoji-bunny-friends.png" iconStyle={{ width: '24px', height: '34px', margin: '-6px 0' }}>ADD FRIENDS</PillLabel>
             <PillLabel onClick={() => navigate('/handwriting')} icon="/tn/pen-1.png" iconStyle={{ width: '22px', height: '22px' }}>HANDWRITING</PillLabel>
           </div>
@@ -453,7 +459,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Left this month, free mode: no prices. The count sits beside the
-              neon yellow SEND A CARD pill, side by side (v2). */}
+              SEND A CARD star button, side by side (Dec 2 evening). */}
           <div style={{ marginTop: '30px', padding: '20px 0 22px', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '22px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
               <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '44px', lineHeight: 1, color: 'var(--ink)' }}>{cardsLeft}</span>
@@ -467,7 +473,7 @@ export default function ProfilePage() {
               cursor: 'pointer', fontFamily: 'inherit',
               filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
             }}>
-              <span className="tn-pill" style={pillNeonYellow}>SEND A CARD</span>
+              <span className="tn-pill" style={starSendACard}>SEND A CARD</span>
             </button>
           </div>
 
@@ -583,7 +589,7 @@ export default function ProfilePage() {
           border: 'none', background: 'none', cursor: 'pointer', padding: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+          <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
         </button>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', paddingTop: '44px' }}>

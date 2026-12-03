@@ -12,11 +12,12 @@ import QIcon from '../components/QIcon'
 import { App as CapApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 
-// Dates tab — Torn Paper v2, Dec 1 (QuteNote-TornPaper/screens/dates.html):
+// Dates tab — Black and White, Dec 2 evening (bwpkg2 screens/dates.html):
 // scrap-highlight title, Reminders on the screen's one full-bleed torn sheet,
-// the taped photo card for the empty state with the iridescent lilac
-// + ADD A DATE pill, manila folder tabs for Calendar | List, and the QUICK
-// ADD rounded shadow box with dashed chips and the pull-from-contacts rows.
+// the taped photo card for the empty state with the black 9-slice
+// + ADD A DATE pill, manila folder tabs for Calendar | List, and the white
+// rounded card with Pull birthdays from contacts + Sync Google Calendar.
+// Quick add chips are gone (Dec 2 package).
 
 interface ImportantDate {
   id: string
@@ -338,24 +339,12 @@ export default function ImportantDatesPage() {
     [contactBdays, savedNames],
   )
 
-  // Chip copy from the design (Pet gotcha day is the Pet-iversary route);
-  // every type keeps its one-tap path into the add form.
-  const quickAdd: { chip: string; to: string }[] = [
-    { chip: '+ Birthday', to: '/dates/add?type=Birthday' },
-    { chip: '+ Anniversary', to: '/dates/add?type=Anniversary' },
-    { chip: '+ Pet gotcha day', to: '/dates/add?type=' + encodeURIComponent('Pet-iversary') },
-    { chip: '+ Hard day', to: '/dates/add?type=' + encodeURIComponent('Hard day') },
-    { chip: '+ Tiny triumphs', to: '/dates/add?type=' + encodeURIComponent('Tiny Triumphs') },
-    { chip: '+ Sweet traditions', to: '/dates/add?type=' + encodeURIComponent('Sweet Traditions') },
-    { chip: '+ Seasonal feels', to: '/dates/add?type=' + encodeURIComponent('Seasonal Feels') },
-  ]
-
   const hint: React.CSSProperties = {
     marginTop: '8px', fontSize: '12px', color: 'var(--ink-mid)', textAlign: 'center',
     fontFamily: 'var(--font-body)',
   }
 
-  // The rounded white shadow box (the design's QUICK ADD card)
+  // The rounded white shadow box (the design's pull-in card)
   const shadowBox: React.CSSProperties = {
     backgroundColor: 'var(--card)', borderRadius: '16px',
     boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
@@ -427,7 +416,7 @@ export default function ImportantDatesPage() {
           </p>
         ) : sorted.length === 0 ? (
           /* The taped photo card: dusk gradient, cake, and the + ADD A DATE
-             iridescent lilac pill (v2 — pills replace tape) */
+             black 9-slice pill (Dec 2 package) */
           <div style={{ display: 'flex', padding: '36px 0 4px' }}>
             <div style={{ flex: 1 }}>
               <div className="tn-photo" style={{ position: 'relative', boxSizing: 'border-box', width: '100%', background: 'var(--card)', padding: '12px 12px 18px' }}>
@@ -443,10 +432,11 @@ export default function ImportantDatesPage() {
                   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', fontFamily: 'inherit',
                 }}>
                   <span className="tn-pill" style={{
-                    height: '46px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+                    height: '46px', padding: '0 6px', fontSize: '13px', flexShrink: 0,
                     borderStyle: 'solid', borderColor: 'transparent',
-                    borderWidth: '0 19px 0 21px',
-                    borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 19px 0 21px stretch',
+                    borderWidth: '0 23px',
+                    borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 23px stretch',
+                    color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
                     textTransform: 'uppercase', letterSpacing: '.12em',
                   }}>+ ADD A DATE</span>
                 </button>
@@ -593,67 +583,53 @@ export default function ImportantDatesPage() {
           </>
         )}
 
-        {/* QUICK ADD rounded shadow box: dashed chips, then the pull-in rows
-            below the rule. The chips are the by-hand route (Emerald, Nov 2). */}
-        <div style={{ ...shadowBox, marginTop: '28px', padding: '20px 20px 22px' }}>
-          <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>QUICK ADD</p>
-          <div style={{ height: '10px' }} />
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-            {quickAdd.map((q) => (
-              <button key={q.chip} onClick={() => navigate(q.to)} style={{
-                border: '1.5px dashed var(--outline)', borderRadius: '22px', background: 'var(--card)',
-                minHeight: '44px', padding: '0 16px', cursor: 'pointer',
-                fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
-                textTransform: 'none', letterSpacing: 0, whiteSpace: 'nowrap',
-              }}>{q.chip}</button>
-            ))}
+        {/* The white rounded card (Dec 2 package): Pull birthdays from
+            contacts + Sync Google Calendar. Quick add chips are gone. The
+            Google row keeps the existing google-contacts birthdays flow —
+            Google's "Birthdays" calendar is a view of the contacts, and the
+            People API is how the server reads it. */}
+        {(showContactsRow || showGoogleRow) && (
+          <div style={{ ...shadowBox, marginTop: '28px', padding: '6px 20px' }}>
+            {showContactsRow && (
+              <button className="qn-row" onClick={handlePullContacts} disabled={contactsState === 'loading'} style={{
+                width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
+                padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
+                textTransform: 'none', letterSpacing: 0, opacity: contactsState === 'loading' ? 0.6 : 1,
+              }}>
+                <img src="/tn/emoji-bunny-friends.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
+                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                  <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                    {contactsState === 'loading' ? 'Reading your contacts…' : 'Pull birthdays from contacts'}
+                  </b>
+                  <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Fill this page in one tap</span>
+                </span>
+                <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+                </span>
+              </button>
+            )}
+            {showGoogleRow && (
+              <button className="qn-row" onClick={startGoogle} disabled={googleState === 'opening' || googleState === 'loading'} style={{
+                width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
+                padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
+                textTransform: 'none', letterSpacing: 0,
+                borderTop: showContactsRow ? '1.5px dashed var(--ink)' : 'none',
+                opacity: googleState === 'opening' || googleState === 'loading' ? 0.6 : 1,
+              }}>
+                <img src="/tn/calendar.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
+                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                  <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                    {googleState === 'loading' ? 'Reading your Google…' : 'Sync Google Calendar'}
+                  </b>
+                  <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Bring in dates you track</span>
+                </span>
+                <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+                </span>
+              </button>
+            )}
           </div>
-          {(showContactsRow || showGoogleRow) && (
-            <>
-              <div style={{ height: '10px' }} />
-              <div style={{ borderTop: '1px solid var(--outline)', marginTop: '6px' }}>
-                {showContactsRow && (
-                  <button className="qn-row" onClick={handlePullContacts} disabled={contactsState === 'loading'} style={{
-                    width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
-                    padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
-                    textTransform: 'none', letterSpacing: 0, opacity: contactsState === 'loading' ? 0.6 : 1,
-                  }}>
-                    <img src="/tn/emoji-bunny-friends.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
-                    <span style={{ display: 'flex', flexDirection: 'column' }}>
-                      <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                        {contactsState === 'loading' ? 'Reading your contacts…' : 'Pull birthdays from contacts'}
-                      </b>
-                      <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Fill this page in one tap</span>
-                    </span>
-                    <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
-                    </span>
-                  </button>
-                )}
-                {showGoogleRow && (
-                  <button className="qn-row" onClick={startGoogle} disabled={googleState === 'opening' || googleState === 'loading'} style={{
-                    width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
-                    padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
-                    textTransform: 'none', letterSpacing: 0,
-                    borderTop: showContactsRow ? '1.5px dashed var(--outline)' : 'none',
-                    opacity: googleState === 'opening' || googleState === 'loading' ? 0.6 : 1,
-                  }}>
-                    <img src="/tn/calendar.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
-                    <span style={{ display: 'flex', flexDirection: 'column' }}>
-                      <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                        {googleState === 'loading' ? 'Reading your Google…' : 'Pull birthdays from Google'}
-                      </b>
-                      <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>From your Google contacts</span>
-                    </span>
-                    <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
-                    </span>
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </div>
+        )}
 
         {contactsState === 'denied' && (
           <p style={hint}>QuteNote can't see your contacts{contactsError ? ` (${contactsError})` : ''}. Open Settings → QuteNote → Contacts and allow access, then try again.</p>

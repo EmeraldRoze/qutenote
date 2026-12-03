@@ -4,10 +4,11 @@ import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { inviteByText } from '../lib/inviteText'
 
-// "Invite friends" — Torn Paper v2 (Dec 1 package, screens/invite.html). The
-// present hangs over the header, the tally sits in two flat slate-shadowed
-// boxes, the invite preview rides the one full-bleed torn sheet with the
-// animated wax press on the postmark, and the actions are glass pills.
+// "Invite friends" — Black and White, Dec 2 evening (bwpkg2 invite.html). The
+// animated rose-gold present hangs over the header, the tally sits in two
+// flat ink-shadowed boxes, the invite preview rides the one full-bleed torn
+// sheet (FOREVER stamp stays here — only the Sent screen loses it tonight),
+// and the actions wear the black/white 9-slice button system.
 
 interface Invite { id: string; recipientName: string; status: string; completedAt: string | null }
 
@@ -23,16 +24,18 @@ const pillButtonStyle: React.CSSProperties = {
   minHeight: '44px', cursor: 'pointer',
   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
-const pillGlassBlue: React.CSSProperties = {
-  height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0, fontFamily: 'var(--font-body)',
-  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px 0 28px',
-  borderImage: 'url(/tn/button-glass-blue.png) 0 82 0 83 fill / 0 28px 0 28px stretch',
+const pillBlack: React.CSSProperties = {
+  height: '56px', padding: '0 6px', fontSize: '13px', flexShrink: 0, fontFamily: 'var(--font-body)',
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
   textTransform: 'uppercase', letterSpacing: '.12em',
 }
-const pillLilac: React.CSSProperties = {
-  height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0, fontFamily: 'var(--font-body)',
-  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px 0 25px',
-  borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 24px 0 25px stretch',
+const pillWhite: React.CSSProperties = {
+  height: '56px', padding: '0 6px', fontSize: '13px', flexShrink: 0, fontFamily: 'var(--font-body)',
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+  borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 28px stretch',
+  color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
   textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
@@ -95,12 +98,14 @@ export default function InvitePage() {
             cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }} />
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
         </div>
-        <img className="tn-obj" src="/tn/present.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '81px', transform: 'translate(-50%, -50%)', width: '96px', height: 'auto' }} />
+        {/* no filter on the animated img itself — WKWebView rasterizes a
+            filtered floating img as an opaque white box */}
+        <img src="/tn/present-animated.png" alt="" style={{ position: 'absolute', zIndex: 5, left: '50%', top: '81px', transform: 'translate(-50%, -50%)', width: '96px', height: 'auto', pointerEvents: 'none' }} />
 
         <div style={{ height: '40px', flex: 'none' }} />
         <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', textAlign: 'center', color: '#111111' }}>
@@ -187,19 +192,19 @@ export default function InvitePage() {
               {error && <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--error)' }}>{error}</p>}
               <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
                 <button type="submit" disabled={loading} style={{ ...pillButtonStyle, cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.7 : 1 }}>
-                  <span className="tn-pill" style={pillGlassBlue}>
+                  <span className="tn-pill" style={pillBlack}>
                     {loading ? 'SENDING…' : 'SEND THE TEXT'}
                   </span>
                 </button>
                 <button type="button" onClick={() => setComposing(false)} style={pillButtonStyle}>
-                  <span className="tn-pill" style={pillLilac}>BACK</span>
+                  <span className="tn-pill" style={pillWhite}>BACK</span>
                 </button>
               </div>
             </form>
           ) : (
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
               <button onClick={async () => { try { await inviteByText(user?.displayName?.split(' ')[0]); api.get('/invites').then((r) => setInvites(r.data.data)).catch(() => {}) } catch { setComposing(true) } }} style={pillButtonStyle}>
-                <span className="tn-pill" style={pillGlassBlue}>INVITE BY TEXT</span>
+                <span className="tn-pill" style={pillBlack}>INVITE BY TEXT</span>
               </button>
               <button onClick={async () => {
                 try {
@@ -209,7 +214,7 @@ export default function InvitePage() {
                   api.get('/invites').then((res) => setInvites(res.data.data)).catch(() => {})
                 } catch { /* clipboard or network said no, button just stays */ }
               }} style={pillButtonStyle}>
-                <span className="tn-pill" style={pillLilac}>
+                <span className="tn-pill" style={pillWhite}>
                   {copied ? 'COPIED' : 'COPY LINK'}
                 </span>
               </button>

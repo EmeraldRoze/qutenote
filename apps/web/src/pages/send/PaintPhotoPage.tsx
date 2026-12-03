@@ -215,27 +215,19 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
       paddingTop: 'env(safe-area-inset-top)',
       paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)',
     }}>
-      {/* The yellow glass caret on the left (no circle), the screen's tape
-          label dead center */}
-      <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px', padding: '8px 16px 0' }}>
+      {/* December 2 evening (paint-photo.html): the title sits IN THE SAME
+          ROW as the back caret — no tape label up top, no separate title
+          block any more. */}
+      <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px', padding: '8px 16px 0' }}>
         <BackCaret onClick={onBack} />
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <Tape bg={TAPE_BLUE} h={26} fs={11}>YOUR PHOTO</Tape>
+        <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
+          <h1 style={{ margin: 0, textAlign: 'left', fontSize: '26px', fontFamily: 'var(--font-display)', fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+            Your&nbsp;<Scrap>photo</Scrap>.
+          </h1>
         </div>
-        <span />
+        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', minWidth: '44px' }} />
       </div>
       <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={swapPhoto} />
-
-      {/* Title block, with the camera peeking in from the right */}
-      <div style={{ flex: 'none', position: 'relative', padding: '10px 16px 0', paddingRight: '104px' }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
-          Paint your <Scrap>photo</Scrap>.
-        </h1>
-        <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-          Pick a look. We'll print it on the front.
-        </p>
-        <img className="tn-obj" src="/tn/camera.png" alt="" style={{ position: 'absolute', width: '81px', height: 'auto', zIndex: 3, right: '16px', top: '-10px' }} />
-      </div>
 
       {/* The picture hangs in a white paper frame under a strip of tape and
           takes whatever room is left over, no more. */}

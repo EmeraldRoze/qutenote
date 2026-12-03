@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 
-// Add a date — Torn Paper v2, Dec 1 (QuteNote-TornPaper/screens/add-date.html).
-// No tab bar here. Yellow caret back (no circle), underlined inputs, the
-// 4-wide picture radios in one white shadow box, wheel in a soft white card
-// with a neon highlight band, SAVE DATE on the neon yellow pill.
+// Add a date — Black and White, Dec 2 evening (bwpkg2 screens/add-date.html).
+// No tab bar here. Caret back (no circle), underlined inputs, the 4-wide
+// picture radios in one white shadow box (animated hands on Tiny triumphs,
+// the rose-gold animated present on Sweet traditions), wheel in a soft white
+// card with a neon highlight band, SAVE DATE on the black 9-slice button.
 
 const ROW = 38 // wheel row height, 5 rows visible (the design's 38px rows)
 
@@ -14,13 +15,14 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 // Labels and art straight from the design package (/tn assets)
-const TYPES: { key: string; chip: string; art: string; askOccasion?: boolean }[] = [
+const TYPES: { key: string; chip: string; art: string; big?: boolean; askOccasion?: boolean }[] = [
   { key: 'Birthday', chip: 'B-Day', art: '/tn/cake-2.png' },
-  { key: 'Anniversary', chip: 'Anniversary', art: '/tn/emoji-party-face.png' },
+  // the animated party face runs bigger with a negative margin (add-date.html)
+  { key: 'Anniversary', chip: 'Anniversary', art: '/tn/emoji-party-face-animated.png', big: true },
   { key: 'Hard day', chip: 'Hard day', art: '/tn/crying-face.png' },
   { key: 'Pet-iversary', chip: 'Pet-iversary', art: '/tn/heart-2.png' },
-  { key: 'Tiny Triumphs', chip: 'Tiny triumphs', art: '/tn/hands-card-1.png', askOccasion: true },
-  { key: 'Sweet Traditions', chip: 'Sweet traditions', art: '/tn/present.png', askOccasion: true },
+  { key: 'Tiny Triumphs', chip: 'Tiny triumphs', art: '/tn/hands-heart-animated.png', askOccasion: true },
+  { key: 'Sweet Traditions', chip: 'Sweet traditions', art: '/tn/present-animated.png', askOccasion: true },
   { key: 'Seasonal Feels', chip: 'Seasonal feels', art: '/tn/calendar.png', askOccasion: true },
   { key: 'Other', chip: 'Other', art: '/tn/emoji-cloud.png', askOccasion: true },
 ]
@@ -38,17 +40,18 @@ const softCard: React.CSSProperties = {
   backgroundColor: 'var(--card)', border: '1px solid rgba(17,17,17,.12)', borderRadius: '20px',
   boxShadow: '0 1px 2px rgba(17,17,17,.05), 0 10px 24px rgba(17,17,17,.06)',
 }
-// SAVE DATE is the neon yellow pill (v2 — the one main action on this screen)
+// SAVE DATE is the black 9-slice button (Dec 2 — the one main action here)
 const pillBtn: React.CSSProperties = {
   border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
   cursor: 'pointer', fontFamily: 'inherit', justifyContent: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25)) drop-shadow(0 6px 8px rgba(17,17,17,.12))',
 }
-const pillNeonYellow: React.CSSProperties = {
-  height: '56px', padding: '0 10px', fontSize: '15px', fontWeight: 700, flexShrink: 0,
+const pillBlack: React.CSSProperties = {
+  height: '56px', padding: '0 6px', fontSize: '15px', fontWeight: 700, flexShrink: 0,
   borderStyle: 'solid', borderColor: 'transparent',
-  borderWidth: '0 24px 0 30px',
-  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 24px 0 30px stretch',
+  borderWidth: '0 28px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
   letterSpacing: '.22em',
 }
 
@@ -224,7 +227,7 @@ export default function AddDatePage() {
             background: 'none', color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-yellow.png" alt="" style={{ width: '12px', height: '17.4px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <img className="tn-obj" src="/tn/calendar.png" alt="" style={{ width: '96px', height: 'auto' }} />
@@ -289,7 +292,9 @@ export default function AddDatePage() {
                   cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
                 }}
               >
-                <img src={t.art} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+                <img src={t.art} alt="" style={t.big
+                  ? { width: '52px', height: '52px', margin: '-6px', objectFit: 'contain', flex: 'none' }
+                  : { width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
                 {t.chip}
               </button>
             )
@@ -358,13 +363,13 @@ export default function AddDatePage() {
           </p>
         )}
 
-        {/* SAVE DATE on the neon yellow pill, centered at the bottom (v2) */}
+        {/* SAVE DATE on the black 9-slice button, centered at the bottom */}
         <div style={{ marginTop: 'auto', paddingTop: '24px', display: 'flex', justifyContent: 'center' }}>
           <button onClick={handleSave} disabled={saving} style={{
             ...pillBtn, alignSelf: 'center',
             cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,
           }}>
-            <span className="tn-pill" style={pillNeonYellow}>
+            <span className="tn-pill" style={pillBlack}>
               {saving ? 'SAVING…' : 'SAVE DATE'}
             </span>
           </button>

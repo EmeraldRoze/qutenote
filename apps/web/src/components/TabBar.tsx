@@ -4,12 +4,16 @@ import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import CountBadge from './CountBadge'
 
-// The five-tab bar, Torn Paper December 1 (QuteNote-TornPaper, home.html):
-// the nav now sits on a GLASS BLOCK (glass-block.png as a 9-slice) that runs
-// off both sides and the bottom of the screen, so only its top edge shows.
-// Behind it, the fade down to the blue-gray paper. The 3D objects — adobe
-// house, bunnies, calendar, pink sunglasses — with the SEND stamp (glossy
-// yellow heart on baby blue) dead center. Straight, never tilted.
+// The five-tab bar, Black and White December 2 EVENING (QuteNote-BlackAndWhite,
+// home.html): the nav is the ACRYLIC TRAY (nav-tray-acrylic.png as a 9-slice on
+// .qn-opal::before, edge to edge across the bottom). Its colors pulse slowly —
+// a 14s pink-to-blue hue shift at ~60% saturation (the qnOpal keyframes in
+// index.css), stopped under prefers-reduced-motion. The SEND stamp is the cream
+// CSS stamp with the wax heart and wavy lines, 104px wide; the heart is STATIC
+// here (README: "the wax heart is always the animated press, except in the nav
+// bar"). Home and Profile sit toward the ends. Current tab: full-color icon,
+// black label. Other tabs: frosted silver icon, gray #7A7488 label.
+// Straight, never tilted.
 
 export default function TabBar() {
   const navigate = useNavigate()
@@ -58,8 +62,8 @@ export default function TabBar() {
       <button key={t.label} onClick={() => go(t.path)} aria-current={active ? 'page' : undefined} style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         gap: '2px', height: '66px',
-        // active tab full oxblood, inactive faded to soft ink (per the HTML)
-        color: active ? 'var(--ink)' : 'var(--ink-mid)',
+        // current tab: black label; the rest: the gray the package names
+        color: active ? 'var(--ink)' : '#7A7488',
         background: 'none', border: 'none', cursor: 'pointer',
         fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-body)',
         textTransform: 'none', letterSpacing: 0, padding: 0,
@@ -77,36 +81,37 @@ export default function TabBar() {
 
   return (
     <>
-      {/* The fade behind the glass: content melts into the blue-gray paper
-          before it slides under the bar (home.html draws both layers). */}
+      {/* The fade behind the tray: content melts into the cardstock before it
+          slides under the bar (home.html draws both layers). */}
       <div aria-hidden style={{
         position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 49,
         height: 'calc(132px + env(safe-area-inset-bottom))', pointerEvents: 'none',
-        background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #F5F0E3)',
+        background: 'linear-gradient(rgba(245,240,227,0), rgba(245,240,227,.94) 42%, #F5F0E3)',
       }} />
-      {/* The glass block: a 9-slice of glass-block.png pushed off both sides
-          and the bottom, so only its top edge catches the light (home.html's
-          exact recipe: left/right overhang 8px past the screen, bottom -22). */}
-      <nav aria-label="Tabs" style={{
-        position: 'fixed', left: '-8px', right: '-8px', bottom: '-22px', zIndex: 50,
-        height: 'calc(136px + env(safe-area-inset-bottom))',
+      {/* The acrylic tray: .qn-opal paints nav-tray-acrylic.png as a 9-slice on
+          its ::before (border-width 17px 63px, slice 40 145 — home.html's exact
+          numbers) and slowly pulses pink-to-blue. The hue filter lives on the
+          TRAY's ::before, never on a floating <img>. */}
+      <nav aria-label="Tabs" className="qn-opal" style={{
+        position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50,
+        height: 'calc(118px + env(safe-area-inset-bottom))',
         boxSizing: 'border-box',
-        padding: '0 28px calc(40px + env(safe-area-inset-bottom))',
-        borderStyle: 'solid', borderWidth: '16px',
-        borderImage: 'url(/tn/glass-block.png) 44 fill / 16px stretch',
-        filter: 'drop-shadow(0 8px 16px rgba(17,17,17,.16))',
-        display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', alignItems: 'center',
+        padding: '0 14px calc(4px + env(safe-area-inset-bottom))',
+        border: 0,
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, .9fr) minmax(0, 1fr) 116px minmax(0, 1fr) minmax(0, .9fr)',
+        alignItems: 'center',
       }}>
         {tab(tabs[0])}
         {tab(tabs[1])}
-        {/* The SEND stamp: perforated cardstock with the baby blue panel, the
-            glossy yellow heart and the three mail squiggles — straight, no tilt. */}
+        {/* The SEND stamp: the cream CSS stamp with the STATIC wax heart and the
+            three mail squiggles, 104px wide — straight, no tilt. */}
         <button onClick={() => go('/send')} aria-label="Send a card" className="qn-stamp qn-stamp-tight" style={{
           justifySelf: 'center', marginTop: '-30px', padding: 0,
-          width: '90px', height: '102px', boxSizing: 'border-box',
+          width: '104px', height: '104px', boxSizing: 'border-box',
           border: 'none',
           filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 0 4px rgba(17,17,17,.28)) drop-shadow(0 0 10px rgba(17,17,17,.14)) drop-shadow(0 10px 12px rgba(17,17,17,.3))',
-          ['--qn-panel' as string]: 'var(--light-blue)',
+          ['--qn-panel' as string]: '#FAF8F1',
           display: 'flex', cursor: 'pointer',
         }}>
           <span style={{

@@ -3,7 +3,7 @@ import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
 import type { NoteData } from './SendFlow'
-import { Tape, PillButton, TornSheet, TAPE_BLUE, SLATE_SHADOW, DASHED } from './SendFlow'
+import { Tape, InkButton, TornSheet, TAPE_BLUE, SLATE_SHADOW, DASHED } from './SendFlow'
 import QIcon from '../../components/QIcon'
 
 // Send step 2 ("Who's it for?"), restyled to the Torn Paper package:
@@ -132,8 +132,14 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           <b style={{ fontSize: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.displayName}</b>
           <span style={{ fontSize: '13px' }}>{subtitle}</span>
         </span>
+        {/* The countdown sits on a neon yellow scrap now (Dec 2 evening) */}
         {pill && !isSelected && (
-          <Tape bg={TAPE_BLUE} h={26} fs={11} pad={12} style={{ flex: 'none' }}>{pill}</Tape>
+          <span style={{ display: 'inline-flex', flex: 'none' }}>
+            <span className="tn-scrap" style={{
+              backgroundColor: 'var(--btn)', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em',
+              textTransform: 'uppercase', lineHeight: 1.6, color: 'var(--ink)',
+            }}>{pill}</span>
+          </span>
         )}
         {isSelected && (
           <span aria-label="Selected" style={{
@@ -262,7 +268,8 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
             color: 'var(--ink)', fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
             fontWeight: 400, textAlign: 'left', opacity: inviteState === 'working' ? 0.7 : 1,
           }}>
-            <img src="/tn/mailbox-1.png" alt="" style={{ width: '46px', height: '46px', objectFit: 'contain', flex: 'none' }} />
+            {/* the letter flies in and out of the mailbox's own space (Dec 2) */}
+            <img src="/tn/mailbox-letter-animated.png" alt="" style={{ width: '46px', height: '46px', objectFit: 'contain', flex: 'none' }} />
             <span style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: '15px', lineHeight: 1.5, fontWeight: 700 }}>Someone not on QuteNote yet?</span>
               <span style={{ fontSize: '13px', lineHeight: 1.5 }}>
@@ -278,15 +285,15 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         </p>
       )}
 
-      {/* CONTINUE: the iridescent lilac pill, centered, text-width */}
+      {/* CONTINUE: the black button (the main action), centered, text-width */}
       <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'center' }}>
-        <PillButton
-          chrome="iridLilac" h={56} fs={15}
+        <InkButton
+          chrome="black" h={56} fs={15}
           disabled={!selected}
           onClick={() => selected && onNext({ recipientId: selected.id, recipientName: selected.displayName })}
         >
           CONTINUE
-        </PillButton>
+        </InkButton>
       </div>
     </div>
   )
