@@ -384,9 +384,11 @@ export default function HomePage() {
   const firstName = user?.displayName?.split(' ')[0] ?? ''
 
   function focusStatusBox() {
+    // the status row opens its editor drawer on tap now (Dec 3) — scroll to
+    // it and tap it for her
     statusBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    const input = statusBoxRef.current?.querySelector('input') as HTMLInputElement | null
-    input?.focus({ preventScroll: true })
+    const rowBtn = statusBoxRef.current?.querySelector('[role="button"]') as HTMLElement | null
+    rowBtn?.click()
   }
 
   // Five tasks; the address one counts as done at sign-up. Four of the stamp
