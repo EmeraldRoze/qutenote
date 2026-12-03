@@ -119,12 +119,15 @@ export default function LoginPage() {
             logo's position. Its shadow is BAKED INTO the png — a CSS
             drop-shadow rasterized as an opaque white box on her iPhone
             (WKWebView filter glitch). 36px shadow pad: 74px wide = 64px heart. */}
+        {/* the waving hand says welcome back (Emerald, Dec 3 — the quartz
+            heart is retired here). No CSS filter on it: WKWebView would
+            rasterize a filtered floating img as an opaque white box. */}
         <img
-          src="/tn/heart-1-shadow.png" alt="" aria-hidden="true"
+          src="/tn/hand-wave-animated.png" alt="" aria-hidden="true"
           style={{
-            position: 'absolute', zIndex: 5, right: '18px',
+            position: 'absolute', zIndex: 5, right: '14px',
             top: `calc(${HEADER_PAD} + 43.5px)`,
-            transform: 'translateY(-50%)', width: '74px', height: 'auto',
+            transform: 'translateY(-50%)', width: '82px', height: 'auto',
           }}
         />
 
