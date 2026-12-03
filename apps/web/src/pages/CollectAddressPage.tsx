@@ -231,6 +231,7 @@ export default function CollectAddressPage() {
                 color: '#111111', fontFamily: 'var(--font-body)',
                 textTransform: 'uppercase', letterSpacing: '0.08em',
                 marginTop: '4px', transition: 'opacity 0.15s',
+                alignSelf: 'center', // house rule: buttons never run full width
               }}
             >
               {submitting ? 'Saving...' : 'Share my address'}

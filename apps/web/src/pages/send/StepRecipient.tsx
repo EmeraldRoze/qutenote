@@ -3,7 +3,7 @@ import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
 import type { NoteData } from './SendFlow'
-import { Tape, PillButton, TornSheet, TAPE_CREAM, TAPE_YELLOW, SLATE_SHADOW, DASHED } from './SendFlow'
+import { Tape, PillButton, TornSheet, TAPE_BLUE, SLATE_SHADOW, DASHED } from './SendFlow'
 import QIcon from '../../components/QIcon'
 
 // Send step 2 ("Who's it for?"), restyled to the Torn Paper package:
@@ -133,7 +133,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           <span style={{ fontSize: '13px' }}>{subtitle}</span>
         </span>
         {pill && !isSelected && (
-          <Tape bg={TAPE_YELLOW} h={26} fs={11} pad={12} style={{ flex: 'none' }}>{pill}</Tape>
+          <Tape bg={TAPE_BLUE} h={26} fs={11} pad={12} style={{ flex: 'none' }}>{pill}</Tape>
         )}
         {isSelected && (
           <span aria-label="Selected" style={{
@@ -209,7 +209,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
               color: 'var(--ink)', fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
               fontWeight: 400, textAlign: 'left', opacity: inviteState === 'working' ? 0.7 : 1,
             }}>
-              <img src="/tn/qts-bunnies.png" alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+              <img src="/tn/emoji-bunny-friends.png" alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
               <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
                 <b style={{ fontSize: '15px' }}>Someone not on QuteNote yet?</b>
                 <span style={{ fontSize: '13px', lineHeight: 1.4 }}>
@@ -228,7 +228,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
               <div className="tn-flat" style={{ position: 'relative', padding: '20px 20px 22px', boxShadow: SLATE_SHADOW, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                 {shown.upcoming.length > 0 && (
                   <>
-                    <Tape bg={TAPE_CREAM} h={26} fs={11}>BIRTHDAYS COMING UP</Tape>
+                    <Tape bg={TAPE_BLUE} h={26} fs={11}>BIRTHDAYS COMING UP</Tape>
                     <div style={{ height: '6px' }} />
                     <div role="radiogroup" aria-label="Recipient" style={{ alignSelf: 'stretch' }}>
                       {shown.upcoming.map(({ c, d, days }, i) => row(c, d ? `${MONTHS[d.month - 1]} ${d.day}` : `@${c.username}`, countdownLabel(days), i === shown.upcoming.length - 1, i))}
@@ -238,7 +238,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
                 )}
                 {shown.rest.length > 0 && (
                   <>
-                    <Tape bg={TAPE_CREAM} h={26} fs={11}>YOUR QTS</Tape>
+                    <Tape bg={TAPE_BLUE} h={26} fs={11}>YOUR QTS</Tape>
                     <div style={{ height: '6px' }} />
                     <div role="radiogroup" aria-label="Recipient" style={{ alignSelf: 'stretch' }}>
                       {shown.rest.map(({ c }, i) => row(c, `@${c.username}`, undefined, i === shown.rest.length - 1, shown.upcoming.length + i))}

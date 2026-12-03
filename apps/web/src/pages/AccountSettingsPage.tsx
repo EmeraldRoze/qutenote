@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
-import { waxLetterSrc, WAX_CENTER_X, WAX_CENTER_Y, WAX_WIDTH } from '../lib/wax'
+import { waxLetterSrc } from '../lib/wax'
 
 // Account ("Deets"), Torn Paper v2 (Dec 1 package, screens/account.html +
 // delete-account.html). The title scrap sits in the header beside the yellow
@@ -111,13 +111,17 @@ export default function AccountSettingsPage() {
         <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
 
-            {/* Your postmark: the wax heart with your own initial, sitting straight */}
+            {/* Your postmark: the BLACK plate (Dec 2 B/W package,
+                postmark-black-a.png at 230px) rebuilt from the heartless
+                black plate so everyone keeps their own wax initial. Ring
+                geometry from the profile's measurements: at a 400px render
+                the ring center sits at (109, 127) and the heart is 137 wide. */}
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <div style={{ position: 'relative', width: '230px' }} role="img" aria-label={`Your postmark, a wax heart seal with your initials, ${initialsOf(displayName || user?.username || '?')}`}>
-                <img src="/brand/postmark_stamp_heartless.png" alt="" style={{ width: '230px', height: 'auto', display: 'block' }} />
+                <img src="/tn/postmark-black-no-heart.png" alt="" style={{ width: '230px', height: 'auto', display: 'block' }} />
                 <img src={waxLetterSrc(displayName || user?.username || '?')} alt="" style={{
-                  position: 'absolute', left: `${230 * WAX_CENTER_X}px`, top: `${230 * WAX_CENTER_Y}px`,
-                  width: `${Math.round(230 * WAX_WIDTH)}px`, transform: 'translate(-50%, -50%)',
+                  position: 'absolute', left: `${230 * (109 / 400)}px`, top: `${230 * (127 / 400)}px`,
+                  width: `${Math.round(230 * (137 / 400))}px`, transform: 'translate(-50%, -50%)',
                 }} />
               </div>
             </div>

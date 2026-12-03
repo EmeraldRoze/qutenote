@@ -278,7 +278,7 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
         onBack={onBack}
         center={(
           <span style={{ display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-            <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
+            <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
               {session.label} · {index + 1} of {session.words.length}
             </span>
           </span>

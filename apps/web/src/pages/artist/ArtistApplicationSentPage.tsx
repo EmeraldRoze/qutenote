@@ -39,7 +39,7 @@ export default function ArtistApplicationSentPage() {
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
-              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>
                 STEP 1 OF 3
               </span>
             </span>
@@ -60,7 +60,7 @@ export default function ArtistApplicationSentPage() {
                   <span className="tn-a" style={{
                     display: 'flex', alignItems: 'center', height: '36px', padding: '0 22px',
                     backgroundColor: '#EEFC4E',
-                    backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,253,248,.14) 0 2px, transparent 2px 6px), url(/tn/paper-texture.png)',
+                    backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 2px, transparent 2px 6px), url(/tn/paper-texture-gray.png)',
                     backgroundBlendMode: 'normal, multiply',
                     color: 'var(--ink)', fontSize: '12px', fontWeight: 700, letterSpacing: '.2em',
                   }}>

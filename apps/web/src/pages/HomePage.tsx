@@ -15,20 +15,20 @@ import QRCodeSheet from '../components/QRCodeSheet'
 import { PENDING_SCAN_KEY } from './CardScanPage'
 import QIcon from '../components/QIcon'
 
-// Home tab, restyled to the Torn Paper DECEMBER 1 design (QuteNote-TornPaper,
-// home.html): search pill up top, the Hi card with the status row stitched in,
-// polaroid offer cards held by tape with PILL buttons in the five finishes
-// (buttons are only as wide as their text now, never full width), the GET SET
-// torn sheet, and the quiet box as a floating shadow box.
+// Home tab, restyled to the BLACK AND WHITE era design (QuteNote-BlackAndWhite,
+// home.html): search pill up top, the Hi sheet (white torn paper) with the
+// status row stitched in, polaroid offer cards held by baby blue tape with
+// PILL buttons (text-width, never full width), the GET SET 2x2 tile grid with
+// the neon progress bar, and the quiet box as a floating shadow box.
 
-// The two tape colors the polaroids alternate between (straight, never tilted)
-const TAPE_YELLOW = 'rgba(238,252,78,.93)'
-const TAPE_CREAM = 'rgba(255,255,255,.95)'
+// Every tape chip on Home is baby blue now (the B/W era law)
+const TAPE_BLUE = 'rgba(186,218,255,.95)'
 
 // The five pill finishes (December 1): each glossy button PNG is a 9-slice
 // with its own cap widths. Slice values copied EXACTLY from the package's
 // inline styles; border widths are per-height, also straight from the HTML.
-// "Send a card" is ALWAYS the neon yellow pill.
+// B/W era: the first free card's "Send a card" wears the LILAC GLASS pill
+// (home.html supersedes the old always-neon rule for that one button).
 export const PILL_ART = {
   yellow: { img: '/tn/button-neon-yellow.png', slice: '0 70 0 88' },
   glassLilac: { img: '/tn/button-glass-lilac.png', slice: '0 69 0 84' },
@@ -79,12 +79,12 @@ interface OfferCard {
 // Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  { key: 'first-card', art: '/tn/hands-card-6.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
-  { key: 'invite', art: '/tn/qts-bunnies.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_CREAM, finish: 'glassLilac', capR: 17, capL: 20, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
-  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_YELLOW, finish: 'iridBlue', capR: 18, capL: 23, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
-  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_CREAM, finish: 'iridLilac', capR: 17, capL: 18, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_CREAM, finish: 'glassBlue', capR: 20, capL: 20, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
-  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_YELLOW, finish: 'yellow', capR: 17, capL: 21, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-card-1.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, finish: 'glassLilac', capR: 17, capL: 20, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, finish: 'glassLilac', capR: 17, capL: 20, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
+  { key: 'alerts', art: '/tn/mailbox-1.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, finish: 'iridBlue', capR: 18, capL: 23, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
+  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, finish: 'iridLilac', capR: 17, capL: 18, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
+  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_BLUE, finish: 'glassBlue', capR: 20, capL: 20, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, finish: 'yellow', capR: 17, capL: 21, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
 function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
@@ -189,43 +189,36 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
 
 interface SetupTask { key: string; art: string; label: string; done: boolean; onClick: (navigate: ReturnType<typeof useNavigate>) => void }
 
-// "Get set": the full-bleed torn cream sheet. Done rows stay and get struck
-// through (home.html); the sheet retires only when all five are done.
+// "Get set" (B/W era, home.html): a plain header with the count, the neon
+// yellow progress bar, then a 2x2 grid of white tiles — one per task still
+// to do (done ones leave the grid but keep counting). Retires when all done.
 function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
   const navigate = useNavigate()
   const done = tasks.filter((t) => t.done).length
   const total = tasks.length
   if (done >= total) return null
+  const todo = tasks.filter((t) => !t.done)
   return (
-    // One real torn sheet (December 1): .tn-sheet is the 9-slice of the new
-    // torn-paper-sheet.png and bleeds itself; no underlay behind it any more.
-    <div style={{ position: 'relative', margin: '26px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
-      <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '24px 40px 26px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-            <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px' }}>GET SET</span>
-          </span>
-          <span style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{done} of {total} done</span>
-        </div>
-        <div aria-hidden style={{ margin: '12px 0 4px', display: 'grid', gridTemplateColumns: `repeat(${total}, 1fr)`, gap: '4px' }}>
-          {tasks.map((_, i) => (
-            <span key={i} style={{ height: '5px', background: i < done ? 'var(--btn)' : 'rgba(17,17,17,.14)', outline: i < done ? '1px solid rgba(17,17,17,.2)' : 'none' }} />
-          ))}
-        </div>
-        {tasks.map((t, i) => (
-          <button key={t.key} className="qn-row" onClick={() => t.onClick(navigate)} style={{
-            display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '54px',
-            padding: '6px 0', border: 0,
-            borderBottom: i === tasks.length - 1 ? 'none' : '1.5px dashed var(--outline)',
-            background: 'none', cursor: 'pointer', textAlign: 'left',
-            color: 'var(--ink)', fontFamily: 'var(--font-body)',
-            textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+    <div style={{ marginTop: '26px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>Get set</h2>
+        <span style={{ fontSize: '14px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{done} of {total} done</span>
+      </div>
+      <div aria-hidden style={{ marginTop: '10px', height: '8px', borderRadius: '4px', background: 'rgba(17,17,17,.12)' }}>
+        <div style={{ width: `${Math.round((done / total) * 100)}%`, height: '8px', borderRadius: '4px', background: '#EEFC4E', boxShadow: 'inset 0 0 0 1px rgba(17,17,17,.15)' }} />
+      </div>
+      <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px' }}>
+        {todo.map((t) => (
+          <button key={t.key} onClick={() => t.onClick(navigate)} style={{
+            minHeight: '168px', boxSizing: 'border-box', borderRadius: '22px', background: '#FFFFFF',
+            padding: '18px 14px', border: 0, cursor: 'pointer',
+            display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '14px',
+            textAlign: 'center', color: 'var(--ink)', fontFamily: 'var(--font-body)',
+            textTransform: 'none', letterSpacing: 0,
+            boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
           }}>
-            <img src={t.art} alt="" style={{ width: '34px', height: '34px', objectFit: 'contain', flex: 'none' }} />
-            <span style={{ fontSize: '15px', textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.55 : 1 }}>{t.label}</span>
-            <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
-            </span>
+            <img src={t.art} alt="" style={{ height: '72px', width: 'auto' }} />
+            <span style={{ fontSize: '16px', fontWeight: 700, lineHeight: 1.3 }}>{t.label}</span>
           </button>
         ))}
       </div>
@@ -352,9 +345,9 @@ export default function HomePage() {
   // Each one leads with its 3D object from the design package.
   const setupTasks: SetupTask[] = [
     { key: 'address', art: '/tn/house-airstream.png', label: 'Add your address', done: hasAddress !== false, onClick: (nav) => nav('/address') },
-    { key: 'friends', art: '/tn/qts-bunnies-small.png', label: 'Find your people', done: !!friendCount && friendCount > 0, onClick: (nav) => nav('/connections') },
+    { key: 'friends', art: '/tn/emoji-bunny-friends.png', label: 'Find your people', done: !!friendCount && friendCount > 0, onClick: (nav) => nav('/connections') },
     { key: 'birthday', art: '/tn/cake-3.png', label: 'Add your birthday. Get Qute Notes.', done: !!user?.birthday, onClick: (nav) => nav('/signup/birthday') },
-    { key: 'status', art: '/tn/cloud.png', label: 'Set your status', done: !!myStatus, onClick: () => focusStatusBox() },
+    { key: 'status', art: '/tn/emoji-cloud.png', label: 'Set your status', done: !!myStatus, onClick: () => focusStatusBox() },
     { key: 'handwriting', art: '/tn/pen-1.png', label: 'Teach us your handwriting', done: hasHandwriting, onClick: (nav) => nav('/handwriting') },
   ]
   const setupDone = setupTasks.filter((t) => t.done).length >= setupTasks.length
@@ -449,15 +442,20 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* The Hi card: square floating paper (Emerald, Dec 1 — outline gone,
-            corners square, soft gradual shadow), the name on a neon yellow
-            scrap, and the status row stitched in under a dashed line. */}
-        <div style={{ marginTop: '10px', padding: '20px 20px 22px', background: 'var(--white)', boxShadow: FLOAT_SHADOW }}>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
-            Hi, <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>{firstName}</span>.
-          </h1>
-          <div ref={statusBoxRef} style={{ marginTop: '18px' }}>
-            <StatusBox onPosted={(s) => setMyStatus(s)} />
+        {/* The Hi sheet (B/W era, home.html): the white torn paper sheet,
+            full bleed, the name on a neon yellow scrap, and the status row
+            stitched in under a dashed line. zIndex: the filter makes this a
+            stacking context, so without it the status emoji picker would
+            hide under the polaroids below (the search dropdown at 40 in the
+            root context still floats above everything). */}
+        <div style={{ position: 'relative', zIndex: 30, margin: '22px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 26px' }}>
+            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+              Hi, <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{firstName}</span>.
+            </h1>
+            <div ref={statusBoxRef} style={{ marginTop: '12px' }}>
+              <StatusBox onPosted={(s) => setMyStatus(s)} />
+            </div>
           </div>
         </div>
 
@@ -483,7 +481,7 @@ export default function HomePage() {
                 </div>
               </div>
               <span style={{ display: 'inline-flex', flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-                <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: nudge.days <= 7 ? TAPE_YELLOW : TAPE_CREAM, fontSize: '11px' }}>
+                <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: TAPE_BLUE, fontSize: '11px' }}>
                   {nudge.days === 0 ? 'Today' : `In ${nudge.days} day${nudge.days === 1 ? '' : 's'}`}
                 </span>
               </span>

@@ -16,13 +16,13 @@ const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 // Labels and art straight from the design package (/tn assets)
 const TYPES: { key: string; chip: string; art: string; askOccasion?: boolean }[] = [
   { key: 'Birthday', chip: 'B-Day', art: '/tn/cake-2.png' },
-  { key: 'Anniversary', chip: 'Anniversary', art: '/tn/party-face.png' },
+  { key: 'Anniversary', chip: 'Anniversary', art: '/tn/emoji-party-face.png' },
   { key: 'Hard day', chip: 'Hard day', art: '/tn/crying-face.png' },
   { key: 'Pet-iversary', chip: 'Pet-iversary', art: '/tn/heart-2.png' },
   { key: 'Tiny Triumphs', chip: 'Tiny triumphs', art: '/tn/hands-card-1.png', askOccasion: true },
   { key: 'Sweet Traditions', chip: 'Sweet traditions', art: '/tn/present.png', askOccasion: true },
   { key: 'Seasonal Feels', chip: 'Seasonal feels', art: '/tn/calendar.png', askOccasion: true },
-  { key: 'Other', chip: 'Other', art: '/tn/cloud.png', askOccasion: true },
+  { key: 'Other', chip: 'Other', art: '/tn/emoji-cloud.png', askOccasion: true },
 ]
 
 interface SearchResult { id: string; username: string; displayName: string }

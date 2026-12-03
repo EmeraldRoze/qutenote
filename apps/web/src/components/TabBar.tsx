@@ -31,7 +31,7 @@ export default function TabBar() {
 
   const tabs: { label: string; path: string; icon: string }[] = [
     { label: 'Home', path: '/home', icon: '/tn/house-adobe.png' },
-    { label: 'QTs', path: '/connections', icon: '/tn/qts-bunnies.png' },
+    { label: 'QTs', path: '/connections', icon: '/tn/emoji-bunny-friends.png' },
     { label: 'Dates', path: '/dates', icon: '/tn/calendar.png' },
     { label: 'Profile', path: `/profile/${user?.username ?? ''}`, icon: '/tn/sunglasses-1.png' },
   ]

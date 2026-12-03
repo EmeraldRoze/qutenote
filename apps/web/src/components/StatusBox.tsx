@@ -12,11 +12,11 @@ import { STATUS_EMOJI } from './Happenings'
 
 interface Status { id?: string; emoji: string | null; text: string }
 
-// The thought bubble wears the design's 3D cloud; every other pick keeps its
-// own art from the brand kit.
+// The thought bubble wears the design's new soft cloud (B/W era, home.html);
+// every other pick keeps its own art from the brand kit.
 function StatusArt({ name, size }: { name: string; size: number }) {
   if (name === 'thought-bubble') {
-    return <img src="/tn/cloud.png" alt="" aria-hidden width={size} height={size} style={{ objectFit: 'contain', flexShrink: 0 }} />
+    return <img src="/tn/emoji-cloud.png" alt="" aria-hidden width={size} height={size} style={{ objectFit: 'contain', flexShrink: 0 }} />
   }
   return <QEmoji name={name} size={size} style={{ flexShrink: 0 }} />
 }

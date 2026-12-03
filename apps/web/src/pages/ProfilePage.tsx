@@ -5,7 +5,6 @@ import { api } from '../lib/api'
 import { waxLetterSrc } from '../lib/wax'
 import QEmoji from '../components/QEmoji'
 import TabBar from '../components/TabBar'
-import StatusBox from '../components/StatusBox'
 import { STATUS_EMOJI } from '../components/Happenings'
 import { CARD_LOOKUP } from '../lib/cards'
 import QRCodeSheet from '../components/QRCodeSheet'
@@ -16,12 +15,14 @@ import { trackFeature } from '../lib/analytics'
 import QIcon from '../components/QIcon'
 import CountBadge from '../components/CountBadge'
 
-// Profile tab — Torn Paper v2, Dec 1 (QuteNote-TornPaper/screens/profile.html
-// + profile-public.html): big straight postmark running off the right edge,
-// scrap-highlighted name, white rounded pill buttons, manila folder tabs with
-// the photo grid, cards-left beside the neon SEND A CARD pill, the stamp
-// collection on the screen's one full-bleed torn sheet, and Your address in
-// a white shadow box.
+// Profile tab — Black & White, Dec 2 (QuteNote-BlackAndWhite/screens/
+// profile.html + profile-public.html): the torn paper now runs off the TOP of
+// the screen with its torn edge under the username, the black postmark runs
+// off the right edge, the display name sits on a neon yellow scrap, status is
+// OFF the profile (it lives on Home now), and Add friends / Handwriting are
+// two white pills. Below: folder tabs with the photo grid, cards-left beside
+// the neon SEND A CARD pill, the stamp collection on a second torn sheet (the
+// one screen allowed two), and Your address in a white shadow box.
 
 // One collectible stamp earned per postcard sent, cycling the four designs
 // in the package's order. Everything sits perfectly straight now.
@@ -91,11 +92,12 @@ const pillNeonYellow: React.CSSProperties = {
   textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
-// The big postmark with her wax-letter initial pressed in. The v2 package's
-// treatment (stamp-wax-heart-A.png, 214px strip, heart on the ring's center):
-// straight, tall, waves running off the right edge. We keep the wax alphabet
-// (lib/wax.ts) so everyone gets their own initial — the package's art has
-// Emerald's A baked in, so we rebuild it from /tn/postmark-no-heart.png.
+// The big postmark with her wax-letter initial pressed in. The Dec 2 B/W
+// package's treatment (postmark-black-a.png, 214px strip, heart on the ring's
+// center): straight, tall, waves running off the right edge, ink black. We
+// keep the wax alphabet (lib/wax.ts) so everyone gets their own initial — the
+// package's art has Emerald's A baked in, so we rebuild it from
+// /tn/postmark-black-no-heart.png (same 610x367 canvas as the old plate).
 // Geometry measured off the assets: at a 400px render the ring's center sits
 // 109px in and 127px down, and the design's heart is 0.668 of the ring wide.
 function Postmark({ displayName }: { displayName: string }) {
@@ -107,7 +109,7 @@ function Postmark({ displayName }: { displayName: string }) {
   return (
     <div role="img" aria-label="Your postmark, a wax heart seal" style={{ position: 'relative', alignSelf: 'stretch', height: '214px', margin: '-4px 0 8px' }}>
       <div style={{ position: 'absolute', left: `calc(50% - ${RING_X}px)`, top: `${TOP}px`, width: `${W}px`, maxWidth: 'none' }}>
-        <img src="/tn/postmark-no-heart.png" alt="" style={{ width: `${W}px`, maxWidth: 'none', height: 'auto', display: 'block' }} />
+        <img src="/tn/postmark-black-no-heart.png" alt="" style={{ width: `${W}px`, maxWidth: 'none', height: 'auto', display: 'block' }} />
         <img src={waxLetterSrc(displayName)} alt={`Wax seal with the initial ${initialsOf(displayName)[0]}`} style={{
           position: 'absolute', left: `${RING_X}px`, top: `${RING_Y}px`,
           width: `${HEART_W}px`, maxWidth: 'none', transform: 'translate(-50%, -50%)',
@@ -118,20 +120,32 @@ function Postmark({ displayName }: { displayName: string }) {
   )
 }
 
-// "Emerald R." with the last word on a neon scrap
+// The display name, whole thing highlighted on a neon yellow scrap (B/W
+// package: <span class="tn-scrap" style="background-color: #EEFC4E">Emerald</span>)
 function ScrapName({ name }: { name: string }) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  const last = parts.length > 1 ? parts.pop() : null
   return (
-    <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)', textAlign: 'center' }}>
-      {parts.join(' ')}{last ? <> <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>{last}</span></> : null}
+    <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111', textAlign: 'center' }}>
+      <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{name.trim()}</span>
     </h1>
+  )
+}
+
+// The torn paper that runs off the TOP of the screen, its torn edge landing
+// under the username (profile.html: left/right -24, scaleY(-1) sheet). The
+// package starts it at -40 in a 390x844 frame; the app overshoots the top
+// further so the sheet also covers the status-bar safe area, and keeps the
+// bottom torn edge at the same spot (~14px under the handle).
+function TornHeaderSheet() {
+  return (
+    <div aria-hidden style={{ position: 'absolute', zIndex: -1, left: '-24px', right: '-24px', top: '-140px', height: '486px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
+      <div className="tn-sheet tn-c" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, transform: 'scaleY(-1)' }} />
+    </div>
   )
 }
 
 // The white rounded pill button (ADD FRIENDS / HANDWRITING) — v2 swaps the
 // torn labels for pills, only as wide as their text
-function PillLabel({ onClick, icon, children }: { onClick: () => void; icon: string; children: React.ReactNode }) {
+function PillLabel({ onClick, icon, iconStyle, children }: { onClick: () => void; icon: string; iconStyle: React.CSSProperties; children: React.ReactNode }) {
   return (
     <button onClick={onClick} style={{
       display: 'flex', justifyContent: 'center', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
@@ -139,11 +153,11 @@ function PillLabel({ onClick, icon, children }: { onClick: () => void; icon: str
     }}>
       <span style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', height: '48px', padding: '0 18px',
-        borderRadius: '999px', backgroundColor: 'var(--card)',
+        borderRadius: '999px', backgroundColor: '#FFFFFF',
         boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 6px 14px rgba(17,17,17,.14)',
-        color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
+        color: '#111111', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
       }}>
-        <img src={icon} alt="" style={{ width: '26px', height: '26px', objectFit: 'contain', flex: 'none' }} />
+        <img src={icon} alt="" style={{ objectFit: 'contain', flex: 'none', ...iconStyle }} />
         {' '}{children}
       </span>
     </button>
@@ -342,11 +356,11 @@ export default function ProfilePage() {
     }
   }
 
-  // the paper fading out under the tab bar
+  // the paper fading out under the tab bar (B/W: cardstock #F5F0E3)
   const bottomFade = (
     <div aria-hidden style={{
       position: 'fixed', left: 0, right: 0, bottom: 0, height: '132px', zIndex: 40, pointerEvents: 'none',
-      background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #F5F0E3)',
+      background: 'linear-gradient(rgba(245,240,227,0), rgba(245,240,227,.94) 42%, #F5F0E3)',
     }} />
   )
 
@@ -354,7 +368,10 @@ export default function ProfilePage() {
     return (
       <div style={{ minHeight: '100vh', paddingBottom: '150px', overflowX: 'clip' }}>
 
-        <div style={{ maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 16px 0' }}>
+        <div style={{ maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 16px 0', position: 'relative', isolation: 'isolate' }}>
+
+          {/* the torn paper running off the top, its edge under the username */}
+          <TornHeaderSheet />
 
           {/* ── header circles, then the big postmark running off the right ── */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
@@ -366,7 +383,7 @@ export default function ProfilePage() {
                 Settings (Emerald, Oct 29) */}
             <span style={{ position: 'relative', display: 'flex' }}>
               <button onClick={() => navigate('/notifications')} aria-label="Notifications" style={circleBtn}>
-                <QIcon name="bell" size={24} />
+                <img src="/tn/bell.png" alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', display: 'block' }} />
               </button>
               <CountBadge count={unread} label="unread notifications" style={{ top: '-4px', right: '-5px' }} />
             </span>
@@ -381,15 +398,11 @@ export default function ProfilePage() {
             <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>@{profile.username}</p>
           </div>
 
-          {/* the YOUR STATUS row — no rule above it in v2, just air */}
-          <div style={{ marginTop: '16px' }}>
-            <StatusBox onPosted={() => refreshUser?.()} />
-          </div>
-
-          {/* two white pills, side by side, never stacked */}
+          {/* Status is OFF the profile now — it lives on Home (Dec 2 B/W
+              package). Two white pills, side by side, never stacked. */}
           <div style={{ marginTop: '28px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <PillLabel onClick={() => navigate('/invite')} icon="/tn/qts-bunnies-small.png">ADD FRIENDS</PillLabel>
-            <PillLabel onClick={() => navigate('/handwriting')} icon="/tn/pen-1.png">HANDWRITING</PillLabel>
+            <PillLabel onClick={() => navigate('/invite')} icon="/tn/emoji-bunny-friends.png" iconStyle={{ width: '24px', height: '34px', margin: '-6px 0' }}>ADD FRIENDS</PillLabel>
+            <PillLabel onClick={() => navigate('/handwriting')} icon="/tn/pen-1.png" iconStyle={{ width: '22px', height: '22px' }}>HANDWRITING</PillLabel>
           </div>
 
           {/* Sent / Received as solid manila folder tabs over the photo grid
@@ -406,9 +419,9 @@ export default function ProfilePage() {
                     onClick={() => setTab(key)}
                     style={{
                       border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
-                      letterSpacing: '.16em', color: on ? 'var(--ink)' : '#FFFFFF', padding: '0 16px', minWidth: '44px',
+                      letterSpacing: '.16em', color: on ? '#111111' : '#FFFFFF', padding: '0 16px', minWidth: '44px',
                       height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
-                      backgroundColor: on ? 'var(--cream)' : '#111111',
+                      backgroundColor: on ? '#FFFFFF' : '#111111',
                     }}
                   >
                     {text}
@@ -416,7 +429,7 @@ export default function ProfilePage() {
                 )
               })}
             </div>
-            <div style={{ backgroundColor: 'var(--cream)', borderRadius: '0 12px 12px 12px', overflow: 'hidden' }}>
+            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '0 12px 12px 12px', overflow: 'hidden' }}>
               {notes.length === 0 ? (
                 <p style={{ margin: 0, padding: '14px 16px', fontFamily: 'var(--font-body)', fontSize: '13px', textAlign: 'center', color: 'var(--ink)' }}>
                   {tab === 'sent' ? 'None sent yet.' : 'None received yet.'}
@@ -560,7 +573,9 @@ export default function ProfilePage() {
 
   return (
     <div style={{ minHeight: '100vh', paddingBottom: '150px', overflowX: 'clip' }}>
-      <div style={{ maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 16px 0', position: 'relative' }}>
+      <div style={{ maxWidth: '480px', margin: '0 auto', boxSizing: 'border-box', padding: '14px 16px 0', position: 'relative', isolation: 'isolate' }}>
+        {/* the torn paper running off the top, same as your own profile */}
+        <TornHeaderSheet />
         {/* Someone else's profile was a dead end — you could tap a QT and then
             had no way back except the tab bar (Emerald, Nov 18). */}
         <button onClick={() => navigate(-1)} aria-label="Back" style={{
@@ -621,11 +636,11 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {/* Stats, in the flat box with the hard slate shadow */}
+          {/* Stats, in the flat box with the hard ink shadow */}
           <div style={{
             display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', width: '100%', marginTop: '20px',
-            background: 'var(--card)', border: '1.5px solid var(--ink)', boxSizing: 'border-box',
-            boxShadow: '5px 5px 0 var(--tn-slate)', padding: '16px 0', textAlign: 'center',
+            background: '#FFFFFF', border: '1.5px solid #111111', boxSizing: 'border-box',
+            boxShadow: '5px 5px 0 #111111', padding: '16px 0', textAlign: 'center',
           }}>
             <div><div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', color: 'var(--ink)' }}>{profile._count.notesSent}</div><div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>cards sent</div></div>
             <div><div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', color: 'var(--ink)' }}>{profile._count.notesReceived}</div><div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink-mid)' }}>cards received</div></div>

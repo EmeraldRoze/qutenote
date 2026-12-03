@@ -618,7 +618,7 @@ export default function ImportantDatesPage() {
                     padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
                     textTransform: 'none', letterSpacing: 0, opacity: contactsState === 'loading' ? 0.6 : 1,
                   }}>
-                    <img src="/tn/qts-bunnies-small.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
+                    <img src="/tn/emoji-bunny-friends.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />
                     <span style={{ display: 'flex', flexDirection: 'column' }}>
                       <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
                         {contactsState === 'loading' ? 'Reading your contacts…' : 'Pull birthdays from contacts'}
@@ -723,7 +723,7 @@ export default function ImportantDatesPage() {
       {/* the paper fades out under the tab bar */}
       <div aria-hidden style={{
         position: 'fixed', left: 0, right: 0, bottom: 0, height: '132px', zIndex: 40, pointerEvents: 'none',
-        background: 'linear-gradient(rgba(233,237,241,0), rgba(233,237,241,.94) 42%, #F5F0E3)',
+        background: 'linear-gradient(rgba(245,240,227,0), rgba(245,240,227,.94) 42%, #F5F0E3)',
       }} />
       <TabBar />
     </div>

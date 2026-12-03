@@ -20,11 +20,12 @@ import { trackFunnel, trackFeature, trackError } from '../../lib/analytics'
 import { encodeSecret } from '../../lib/secret'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
 
-// The four-step send flow, restyled to the TORN PAPER design — December 1
-// revision of her QuteNote-TornPaper package: light blue-gray screens, the
-// real torn sheet (9-slice border-image), chrome PILL buttons instead of
-// tape buttons, the yellow glass back caret, manila folder tabs on the
-// preview, and the animated wax-heart press on the sent screen.
+// The four-step send flow, repainted to the BLACK AND WHITE era (her
+// QuteNote-BlackAndWhite package, December 2): warm cardstock screens,
+// ink #111111 everywhere, white torn sheets, baby blue tape, neon yellow
+// only as the pop. The artists grid is full bleed like an Instagram
+// profile (no like counts), and the sent screen wears the FOREVER stamp
+// (black-and-white sunburst + the animated wax heart).
 // The flow itself is untouched: pick a card → who's it for → write your
 // note → preview and mail. When the recipient is already known (?toName=
 // deep link), step 2 is skipped and the flow counts as 3 steps.
@@ -62,7 +63,7 @@ export function Scrap({ children }: { children: React.ReactNode }) {
 }
 
 // A strip of washi tape used as a label (not a button).
-export function Tape({ children, bg = TAPE_CREAM, h = 26, fs = 11, pad = 14, style }: {
+export function Tape({ children, bg = TAPE_BLUE, h = 26, fs = 11, pad = 14, style }: {
   children: React.ReactNode
   bg?: string
   h?: number
@@ -80,7 +81,7 @@ export function Tape({ children, bg = TAPE_CREAM, h = 26, fs = 11, pad = 14, sty
 }
 
 // A strip of washi tape that IS a button (semantic <button> underneath).
-export function TapeButton({ children, bg = TAPE_YELLOW, h = 56, fs = 13, pad = 18, grow, disabled, style, tapeStyle, ...rest }:
+export function TapeButton({ children, bg = TAPE_BLUE, h = 56, fs = 13, pad = 18, grow, disabled, style, tapeStyle, ...rest }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & {
     bg?: string; h?: number; fs?: number; pad?: number; grow?: boolean; tapeStyle?: React.CSSProperties
   }) {
@@ -201,8 +202,8 @@ export function TornChip({ children, selected, h = 38, fs = 12, pad = 16, ls = '
     }}>
       <span className="tn-a" style={{
         display: 'flex', alignItems: 'center', height: `${h}px`, padding: `0 ${pad}px`,
-        backgroundColor: selected ? 'var(--btn)' : 'var(--light-blush)',
-        backgroundImage: `repeating-linear-gradient(90deg, rgba(255,253,248,.14) 0 2px, transparent 2px 6px), url(${selected ? '/tn/paper-texture.png' : '/tn/paper-texture-soft.jpg'})`,
+        backgroundColor: selected ? 'var(--btn)' : 'var(--card)',
+        backgroundImage: `repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 2px, transparent 2px 6px), url(${selected ? '/tn/paper-texture-gray.png' : '/tn/paper-texture-white.jpg'})`,
         backgroundBlendMode: 'normal, multiply',
         color: 'var(--ink)', fontSize: `${fs}px`, fontWeight: 700, letterSpacing: ls,
         textTransform: 'uppercase', whiteSpace: 'nowrap',
@@ -243,13 +244,14 @@ const KNOWN_PENS = [HANDWRITING_PEN.value, ...PENS.map((p) => p.value)]
 /* ── Small shared pieces ────────────────────────────────────────── */
 
 // The flow header: the yellow glass caret on the left (no circle), a
-// yellow tape step label dead center (the package's STEP X OF Y strip).
+// baby blue tape step label dead center (the B/W package's STEP X OF Y
+// strip — all tape is baby blue now).
 function FlowHeader({ onBack, label }: { onBack: () => void; label: string }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px', padding: '18px 0 0' }}>
       <BackCaret onClick={onBack} />
       <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <Tape bg={TAPE_YELLOW} h={26} fs={11}>{label}</Tape>
+        <Tape bg={TAPE_BLUE} h={26} fs={11}>{label}</Tape>
       </div>
       <span />
     </div>
@@ -455,7 +457,7 @@ export default function SendFlow() {
           <FlowHeader onBack={() => backFrom('recipient')} label={stepLabel} />
           <div style={{ marginTop: '20px', position: 'relative', paddingRight: '70px' }}>
             <h1 style={H1}>Who's it <Scrap>for</Scrap>?</h1>
-            <img className="tn-obj" src="/tn/qts-bunnies-small.png" alt="" style={{ position: 'absolute', width: '64px', height: 'auto', zIndex: 3, right: 0, top: '-14px' }} />
+            <img className="tn-obj" src="/tn/emoji-bunny-friends.png" alt="" style={{ position: 'absolute', width: '64px', height: 'auto', zIndex: 3, right: 0, top: '-14px' }} />
           </div>
           <StepRecipient
             note={note}
@@ -471,7 +473,7 @@ export default function SendFlow() {
         <div style={content}>
           <FlowHeader onBack={() => backFrom('write')} label={stepLabel} />
           <div style={{ marginTop: '16px' }}>
-            <Tape bg={TAPE_CREAM} h={30} fs={12}>
+            <Tape bg={TAPE_BLUE} h={30} fs={12}>
               <img src="/tn/heart-1.png" alt="" style={{ width: '20px', height: '20px', objectFit: 'contain', flex: 'none' }} />
               &nbsp;TO: {(note.recipientName ?? '').split(' ')[0]}
             </Tape>
@@ -520,12 +522,27 @@ export default function SendFlow() {
           <div style={{ height: '32px' }} />
           <TornSheet tear="a" fullBleed pad="22px 40px 24px">
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-              {/* The wax heart pressing itself onto the postmark — her
-                  12-frame animated press, laid over the heartless postmark
-                  exactly where the package puts it. */}
-              <span role="img" aria-label="Postmark stamped with the QuteNote wax heart" style={{ position: 'relative', display: 'block', flex: 'none', width: '196px' }}>
-                <img src="/tn/stamp-forever-base.png" alt="" style={{ display: 'block', width: '62%', margin: '0 auto', height: 'auto', filter: 'drop-shadow(0 2px 4px rgba(17,17,17,.22))' }} />
-                <img src="/tn/wax-heart-press-animated.png" alt="" style={{ position: 'absolute', left: '50%', top: '38%', transform: 'translateX(-50%)', width: '26%', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
+              {/* The FOREVER stamp (B/W package, Dec 2): a die-cut white
+                  stamp holding the black-and-white sunburst, with her
+                  animated wax heart pressing itself in the middle. The
+                  shadow rides the wrapping span, never the floating img. */}
+              <span className="qn-stamp qn-stamp-tight" role="img" aria-label="Forever stamp with the QuteNote wax heart" style={{
+                width: '130px', height: '154px', boxSizing: 'border-box', padding: 0, border: 'none',
+                ['--qn-panel' as string]: '#FFFFFF', display: 'flex', flex: 'none', alignSelf: 'center',
+                filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))',
+              }}>
+                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '16px 16px 10px', gap: '6px' }}>
+                  <span style={{
+                    flex: 1, position: 'relative', overflow: 'hidden',
+                    background: 'repeating-conic-gradient(from 0deg at 50% 50%, #111111 0deg 7deg, #FFFFFF 7deg 15deg)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <span style={{ display: 'flex', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.35))' }}>
+                      <img src="/tn/wax-heart-press-animated.png" alt="" style={{ width: '67px', height: 'auto', display: 'block' }} />
+                    </span>
+                  </span>
+                  <span style={{ textAlign: 'center', fontWeight: 700, fontSize: '13px', letterSpacing: '.12em', color: 'var(--ink)', fontFamily: 'var(--font-body)' }}>FOREVER</span>
+                </span>
               </span>
               <h1 style={{ ...H1, marginTop: '10px' }}>It's on its <Scrap>way</Scrap>.</h1>
             </div>
@@ -596,7 +613,7 @@ export default function SendFlow() {
                 <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, flex: 1, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
                   Changed your mind about a word? You have <b>2 hours</b> to edit.
                 </p>
-                <TapeButton bg={TAPE_CREAM} h={40} fs={12} pad={26} onClick={() => setStep('write')} style={{ alignSelf: 'center' }}>EDIT</TapeButton>
+                <TapeButton bg={TAPE_BLUE} h={40} fs={12} pad={26} onClick={() => setStep('write')} style={{ alignSelf: 'center' }}>EDIT</TapeButton>
               </div>
             </div>
           </div>
@@ -792,7 +809,7 @@ function CardPicker({ note, update, onWrite }: {
                     textTransform: 'none', letterSpacing: 0,
                   }}
                 >
-                  <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-9px', left: '50%', width: '104px', height: '20px', marginLeft: '-52px', backgroundColor: 'rgba(238,252,78,.9)', zIndex: 2 }} />
+                  <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-9px', left: '50%', width: '104px', height: '20px', marginLeft: '-52px', backgroundColor: TAPE_BLUE, zIndex: 2 }} />
                   {c.art ? (
                     <img src={c.art} alt="" style={{ display: 'block', width: '100%', height: '340px', objectFit: 'cover' }} />
                   ) : (
@@ -846,7 +863,7 @@ function CardPicker({ note, update, onWrite }: {
       {/* Artist sheet: the screen's one torn sheet, run off both sides */}
       <div style={{ height: '30px' }} />
       <TornSheet tear="a" fullBleed pad="24px 40px 26px">
-        <Tape bg={TAPE_YELLOW} h={26} fs={12}>OCTOBER ARTISTS</Tape>
+        <Tape bg={TAPE_BLUE} h={26} fs={12}>OCTOBER ARTISTS</Tape>
         <div style={{ height: '10px' }} />
         <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
           5 artists, 3 cards each. New ones every month :)
@@ -864,11 +881,13 @@ function CardPicker({ note, update, onWrite }: {
                   {active ? <Scrap>{a.handle ?? a.name}</Scrap> : (a.handle ?? a.name)}
                 </button>
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
+              {/* Full bleed like an Instagram profile grid (B/W package):
+                  bare 4:5 tiles, 2px seams, no frames, no like counts —
+                  likes show only when you open a card. */}
+              <div style={{ margin: '0 -16px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '2px' }}>
                 {a.cards.map((c) => (
                   <button
                     key={c.id}
-                    className="tn-photo"
                     aria-label={`${c.title} card by ${a.handle ?? a.name}, write on it`}
                     onClick={() => {
                       // Tap a card, go write on it (Emerald, Oct 18)
@@ -876,14 +895,14 @@ function CardPicker({ note, update, onWrite }: {
                       onWrite()
                     }}
                     style={{
-                      position: 'relative', boxSizing: 'border-box', padding: '6px', border: 0,
-                      background: 'var(--card)', cursor: 'pointer', display: 'block', width: '100%',
+                      position: 'relative', boxSizing: 'border-box', padding: 0, border: 0,
+                      background: 'transparent', cursor: 'pointer', display: 'block', width: '100%',
                     }}
                   >
                     {c.art ? (
-                      <img src={c.art} alt="" style={{ display: 'block', width: '100%', height: '120px', objectFit: 'cover' }} />
+                      <img src={c.art} alt="" style={{ display: 'block', width: '100%', aspectRatio: '4 / 5', objectFit: 'cover' }} />
                     ) : (
-                      <span style={{ display: 'block', width: '100%', height: '120px', background: c.bg ?? 'var(--selected-fill)' }} />
+                      <span style={{ display: 'block', width: '100%', aspectRatio: '4 / 5', background: c.bg ?? 'var(--selected-fill)' }} />
                     )}
                   </button>
                 ))}
@@ -983,7 +1002,7 @@ function WriteStep({ note, update, onNext }: {
   const penPill = (selected: boolean): React.CSSProperties => ({
     flex: 'none', minWidth: '96px', minHeight: '44px', padding: '6px 16px', borderRadius: '12px',
     border: 0, cursor: 'pointer',
-    background: selected ? 'rgba(238,252,78,.6)' : 'rgba(255,253,248,.55)',
+    background: selected ? 'rgba(238,252,78,.6)' : 'rgba(255,255,255,.55)',
     boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 10px rgba(17,17,17,.12)',
     color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: '18px',
   })
@@ -1046,15 +1065,15 @@ function WriteStep({ note, update, onNext }: {
             border: 'none', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)', cursor: 'pointer',
             color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '.16em',
           }}>
-            <img src="/tn/cloud.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
+            <img src="/tn/emoji-cloud.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
             I NEED WORDS
             <svg aria-hidden style={{ marginLeft: 'auto' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
           </button>
         ) : (
           <div className="tn-flat" style={{ position: 'relative', padding: '16px 18px 10px', boxShadow: SLATE_SHADOW }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Tape bg={TAPE_YELLOW} h={34} fs={12}>
-                <img src="/tn/cloud.png" alt="" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+              <Tape bg={TAPE_BLUE} h={34} fs={12}>
+                <img src="/tn/emoji-cloud.png" alt="" style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
                 &nbsp;I NEED WORDS
               </Tape>
               <button aria-label="Close" aria-expanded onClick={() => setPromptsOpen(false)} style={{
@@ -1096,7 +1115,7 @@ function WriteStep({ note, update, onNext }: {
 
       {/* Pick your pen */}
       <div style={{ marginTop: '30px' }}>
-        <Tape bg={TAPE_CREAM} h={26} fs={11}>PICK YOUR PEN</Tape>
+        <Tape bg={TAPE_BLUE} h={26} fs={11}>PICK YOUR PEN</Tape>
       </div>
       {!hasHandwriting && (
         <a href="/handwriting" style={{ display: 'block', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--stamp-center)', margin: '8px 0 0', textDecoration: 'underline' }}>Teach QuteNote your own handwriting →</a>

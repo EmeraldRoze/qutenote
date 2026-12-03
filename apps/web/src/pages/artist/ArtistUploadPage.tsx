@@ -133,9 +133,10 @@ export default function ArtistUploadPage() {
     const approved = status === 'APPROVED'
     return (
       <span style={{ alignSelf: 'flex-start', display: 'inline-flex' }}>
+        {/* B&W era (artist-upload.html): both status chips are baby blue */}
         <span className="tn-tape" style={{
           height: '24px', padding: '0 10px', fontSize: '10px',
-          backgroundColor: approved ? 'rgba(238,252,78,.95)' : 'rgba(255,255,255,.95)',
+          backgroundColor: 'rgba(186,218,255,.95)',
         }}>
           {approved ? 'APPROVED' : 'IN REVIEW'}
         </span>
@@ -161,7 +162,7 @@ export default function ArtistUploadPage() {
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
-              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>
                 STEP 2 OF 3
               </span>
             </span>
@@ -190,7 +191,7 @@ export default function ArtistUploadPage() {
                       aria-label={`Add card ${slot + 1}`}
                       style={{
                         width: '100%', minHeight: '96px', marginTop: '12px', border: '2px dashed var(--outline)',
-                        borderRadius: 0, background: 'rgba(255,253,248,.6)', display: 'flex', alignItems: 'center',
+                        borderRadius: 0, background: 'rgba(255,255,255,.6)', display: 'flex', alignItems: 'center',
                         justifyContent: 'center', gap: '8px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700,
                         color: 'var(--ink)', cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
                       }}
@@ -237,7 +238,7 @@ export default function ArtistUploadPage() {
               })}
             </div>
           </div>
-          <img className="tn-obj" src="/tn/party-face.png" alt="" style={{ position: 'absolute', width: '72px', height: 'auto', zIndex: 3, right: '-4px', top: '-40px' }} />
+          <img className="tn-obj" src="/tn/emoji-party-face.png" alt="" style={{ position: 'absolute', width: '72px', height: 'auto', zIndex: 3, right: '-4px', top: '-40px' }} />
         </div>
 
         <div style={{ height: '42px', flex: 'none' }} />
@@ -251,7 +252,7 @@ export default function ArtistUploadPage() {
           </div>
         )}
         {notice && (
-          <div style={{ background: 'rgba(255,253,248,.7)', border: '1.5px dashed var(--outline)', color: 'var(--ink)', padding: '12px 16px', marginTop: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
+          <div style={{ background: 'rgba(255,255,255,.7)', border: '1.5px dashed var(--outline)', color: 'var(--ink)', padding: '12px 16px', marginTop: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)' }}>
             {notice}
           </div>
         )}

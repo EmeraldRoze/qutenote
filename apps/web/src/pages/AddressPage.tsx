@@ -167,7 +167,7 @@ export default function AddressPage() {
                   {isVerified && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px' }}>
                       <span style={{ display: 'inline-flex' }}>
-                        <span className="tn-tape" style={{ height: '28px', padding: '0 12px', backgroundColor: 'rgba(238,252,78,.95)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
+                        <span className="tn-tape" style={{ height: '28px', padding: '0 12px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px', fontFamily: 'var(--font-body)' }}>
                           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                           &nbsp;VERIFIED
                         </span>
@@ -240,7 +240,7 @@ export default function AddressPage() {
 
             <div style={{ height: '34px', flex: 'none' }} />
 
-            {/* Privacy note: rounded white shadow box, dusty-rose lock */}
+            {/* Privacy note: rounded white shadow box, ink lock */}
             <div style={{ padding: '0 14px' }}>
               <div style={{ position: 'relative', padding: '12px 14px', backgroundColor: '#FFFFFF', borderRadius: '16px', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)' }}>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>

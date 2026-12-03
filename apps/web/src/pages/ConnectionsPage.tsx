@@ -8,21 +8,19 @@ import { inviteByText } from '../lib/inviteText'
 import { contactsAvailable, readContacts, matchContactsToMembers, type MatchedMember } from '../lib/contacts'
 import CountBadge from '../components/CountBadge'
 
-// QTs tab, restyled to the Torn Paper DECEMBER 1 design (QuteNote-TornPaper,
+// QTs tab, restyled to the BLACK AND WHITE era (QuteNote-BlackAndWhite,
 // q-ts.html): "Your QTs" headline with the yellow scrap, the invite box on a
-// GLASS BLOCK (glass-block.png 9-slice) with the yellow INVITE tape, the
-// floating search pill, then everyone in a solid MANILA folder (the folder
-// tabs the design keeps for Sent/Received everywhere: #FFFFFF in front,
-// #111111 behind — slate folders are out), sorted by whose birthday is next,
-// with tape chips counting down.
+// GLASS BLOCK (glass-block.png 9-slice) with the baby-blue INVITE tape, the
+// floating search pill, then everyone in the flat white card (1.5px ink
+// outline, hard 5px ink shadow), sorted by whose birthday is next, with
+// baby-blue tape chips counting down. Dashed #111111 lines between rows.
 // On the native app it can also sync the address book to find people already
 // on QuteNote (opened with ?sync=1, or via the Sync contacts button).
 
 const label: React.CSSProperties = { fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-mid)', fontFamily: 'var(--font-body)' }
 
-// the design's two tape colors
-const TAPE_YELLOW = 'rgba(238,252,78,.93)'
-const TAPE_CREAM = 'rgba(255,255,255,.95)'
+// Black-and-white era (q-ts.html): every tape chip is baby blue now
+const TAPE_BLUE = 'rgba(186,218,255,.95)'
 // the 3D hearts rows lead with, cycled so the list sparkles like the mockup
 const HEARTS = ['/tn/heart-3.png', '/tn/heart-2.png', '/tn/heart-4.png', '/tn/heart-1.png']
 
@@ -215,8 +213,10 @@ export default function ConnectionsPage() {
   // shadow block); the open tab is cut from the same manila, which is what
   // makes it read as a folder (Emerald, Oct 27).
   const sheet: React.CSSProperties = {
-    background: '#FFFFFF', border: 0,
-    borderRadius: '0 12px 12px 12px', padding: '14px 20px 8px', position: 'relative',
+    // Black-and-white era (q-ts.html): the list lives in the flat white card —
+    // 1.5px ink outline with the hard 5px ink shadow — the tabs stay on top.
+    background: '#FFFFFF', border: '1.5px solid #111111',
+    boxShadow: '5px 5px 0 #111111', padding: '20px 20px 22px', position: 'relative',
   }
   // the lists sit ON the sheet, so they bring no box of their own
   // Native only, and only until they've synced once.
@@ -231,7 +231,7 @@ export default function ConnectionsPage() {
   // birthday tape chip for a row (yellow when it's about to happen)
   const chip = (days: number) => (
     <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
-      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: days <= 7 ? TAPE_YELLOW : TAPE_CREAM, fontSize: '11px' }}>{chipText(days)}</span>
+      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: TAPE_BLUE, fontSize: '11px' }}>{chipText(days)}</span>
     </span>
   )
 
@@ -264,7 +264,7 @@ export default function ConnectionsPage() {
                   onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
                   style={{ flex: 1, display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))' }}
                 >
-                  <span className="tn-tape" style={{ height: '44px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '13px', flex: 1 }}>INVITE</span>
+                  <span className="tn-tape" style={{ height: '44px', padding: '0 14px', backgroundColor: TAPE_BLUE, fontSize: '13px', flex: 1 }}>INVITE</span>
                 </button>
                 <button
                   onClick={syncContacts}
@@ -298,7 +298,7 @@ export default function ConnectionsPage() {
                   onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
                   style={{ display: 'flex', flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))' }}
                 >
-                  <span className="tn-tape" style={{ height: '44px', padding: '0 26px', backgroundColor: TAPE_YELLOW, fontSize: '13px' }}>INVITE</span>
+                  <span className="tn-tape" style={{ height: '44px', padding: '0 26px', backgroundColor: TAPE_BLUE, fontSize: '13px' }}>INVITE</span>
                 </button>
               </div>
               <div style={{ height: '10px' }} />
@@ -424,7 +424,7 @@ export default function ConnectionsPage() {
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
                     </span>
                     <button data-crumb="accept a QT request" onClick={() => acceptRequest(r.requestId)} style={{ display: 'flex', border: 0, background: 'none', padding: 0, cursor: 'pointer', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-                      <span className="tn-tape" style={{ height: '34px', padding: '0 14px', backgroundColor: TAPE_YELLOW, fontSize: '12px' }}>Yes</span>
+                      <span className="tn-tape" style={{ height: '34px', padding: '0 14px', backgroundColor: TAPE_BLUE, fontSize: '12px' }}>Yes</span>
                     </button>
                     <button data-crumb="decline a QT request" onClick={() => declineRequest(r.requestId)} style={{ height: '34px', padding: '0 10px', borderRadius: '999px', border: '1.5px dashed var(--outline)', background: 'var(--card)', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '0.12em', cursor: 'pointer', flexShrink: 0 }}>No</button>
                   </div>
@@ -447,7 +447,7 @@ export default function ConnectionsPage() {
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
                     </span>
                     <span style={{ display: 'inline-flex', flexShrink: 0, filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.2))' }}>
-                      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: TAPE_CREAM, fontSize: '11px' }}>Asked</span>
+                      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: TAPE_BLUE, fontSize: '11px' }}>Asked</span>
                     </span>
                   </div>
                 ))}
@@ -468,7 +468,7 @@ export default function ConnectionsPage() {
         ) : (
           <>
             <span style={{ display: 'inline-flex', marginTop: '6px', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: TAPE_CREAM, fontSize: '11px' }}>SORTED BY WHOSE BIRTHDAY IS NEXT</span>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: TAPE_BLUE, fontSize: '11px' }}>SORTED BY WHOSE BIRTHDAY IS NEXT</span>
             </span>
             <div data-crumb-private="your QT list" style={{ ...listCard, marginTop: '8px' }}>
               {shownConnections.map((c, i) => {

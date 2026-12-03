@@ -7,9 +7,10 @@ import { setSetupNext } from '../../lib/postAuthRoute'
 // Pick your handle — Torn Paper v2 (Dec 1 2026, screens/handle.html).
 // Shown only after Apple or Google just created a NEW account (they don't
 // give us a username). Pre-fills the auto-generated handle, checks
-// availability live (tape chip says AVAILABLE or TAKEN), and offers free
-// alternatives as tappable tape chips (the chips stay tape in the design).
-// CONTINUE is the iridescent blue pill at the bottom.
+// availability live (a baby blue tape chip says AVAILABLE, or TAKEN), and
+// offers free alternatives as white pills with a dashed black outline
+// (B/W era, screens/handle.html). CONTINUE is the iridescent blue pill at
+// the bottom.
 
 const HEADER_PAD = 'max(calc(54px - env(safe-area-inset-top)), 0px)'
 
@@ -162,7 +163,7 @@ export default function PickHandlePage() {
                   />
                   {status === 'available' && (
                     <span style={{ flex: 'none', display: 'inline-flex' }}>
-                      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: 'rgba(238,252,78,.95)', fontSize: '11px' }}>
+                      <span className="tn-tape" style={{ height: '26px', padding: '0 12px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>
                         <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                         &nbsp;AVAILABLE
                       </span>
@@ -190,7 +191,12 @@ export default function PickHandlePage() {
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     {suggestions.map((s) => (
                       <button key={s} type="button" onClick={() => setHandle(s)} style={chipBtn}>
-                        <span className="tn-tape" style={{ height: '44px', padding: '0 18px', backgroundColor: 'rgba(255,255,255,.95)', fontSize: '13px' }}>
+                        <span style={{
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          height: '44px', padding: '0 18px', border: '1.5px dashed #111111', borderRadius: '999px',
+                          backgroundColor: '#FFFFFF', color: '#111111', fontSize: '13px', fontWeight: 700,
+                          letterSpacing: '.1em', textTransform: 'uppercase', whiteSpace: 'nowrap',
+                        }}>
                           @{s}
                         </span>
                       </button>

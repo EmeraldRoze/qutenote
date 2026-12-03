@@ -9,8 +9,8 @@ import { appleSignIn, openGoogleSignIn } from '../lib/nativeAuth'
 
 // Create account — Torn Paper v2 (Dec 1 2026, screens/sign-up.html).
 // Golden mailbox level with the yellow glass caret, one full-bleed torn
-// sheet (real paper photo) holding the headline, Apple/Google circles and
-// the dashed email form. LOG IN and CREATE ACCOUNT sit side by side as
+// sheet (real paper photo) holding the headline, the Apple/Google cream wax
+// seals (B/W era, Dec 2026) and the dashed email form. LOG IN and CREATE ACCOUNT sit side by side as
 // glass/iridescent pills at the bottom.
 // Birthday is NOT collected here; it has its own step at /signup/birthday.
 
@@ -40,11 +40,15 @@ const fieldRow: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
   borderBottom: '1.5px dashed #111111',
 }
-const roundBtn: React.CSSProperties = {
-  width: '60px', height: '60px', borderRadius: '50%', border: 'none',
-  background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
-  boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.15)',
+// Apple/Google are cream wax seals now (B/W era, screens/sign-up.html). The
+// drop-shadow lives on the WRAPPER, never on the <img> itself (WKWebView
+// rasterizes a filtered floating img as an opaque white box).
+const sealBtn: React.CSSProperties = {
+  width: '72px', height: '72px', border: 0, padding: 0, background: 'transparent', cursor: 'pointer',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))',
 }
+const sealImg: React.CSSProperties = { width: '72px', height: 'auto', display: 'block' }
 // Pill buttons: the photo finish is a border-image 9-slice on the span; the
 // wrapper button stays semantic for the global touch-feel.
 const pillBtn: React.CSSProperties = {
@@ -157,9 +161,9 @@ export default function SignUpPage() {
                           setError(err?.response?.data?.error ?? `Apple sign-in didn't go through (${message || 'unknown error'}). Try again.`)
                         }
                       }}
-                      style={{ ...roundBtn, color: 'var(--ink)', paddingBottom: '3px' }}
+                      style={sealBtn}
                     >
-                      <svg width="22" height="26" viewBox="0 0 170 200" fill="currentColor"><path d="M150.4 69.2c-1.1.8-20.3 11.6-20.3 35.6 0 27.8 24.4 37.6 25.1 37.8-.1.6-3.9 13.4-12.9 26.5-8 11.5-16.4 23-29.1 23s-16-7.4-30.7-7.4c-14.3 0-19.4 7.6-31 7.6s-19.7-10.7-29-23.8C11.8 153.1 3 129.3 3 106.7c0-36.2 23.5-55.4 46.7-55.4 12.3 0 22.6 8.1 30.3 8.1 7.4 0 18.9-8.6 32.9-8.6 5.3 0 24.5.5 37.5 18.4zM106.3 35.5c5.8-6.9 9.9-16.5 9.9-26.1 0-1.3-.1-2.7-.4-3.8-9.4.4-20.7 6.3-27.4 14.1-5.3 6-10.3 15.6-10.3 25.3 0 1.5.2 2.9.3 3.4.6.1 1.6.2 2.6.2 8.5 0 19.1-5.7 25.3-13.1z" /></svg>
+                      <img src="/tn/seal-apple.png" alt="" style={sealImg} />
                     </button>
                   )}
                   <a
@@ -172,9 +176,9 @@ export default function SignUpPage() {
                         setError(`Google sign-in didn't open (${err?.message ?? 'unknown error'}). Try again.`)
                       })
                     } : undefined}
-                    style={roundBtn}
+                    style={sealBtn}
                   >
-                    <svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z" /><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z" /><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z" /><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z" /></svg>
+                    <img src="/tn/seal-google.png" alt="" style={sealImg} />
                   </a>
                 </div>
 

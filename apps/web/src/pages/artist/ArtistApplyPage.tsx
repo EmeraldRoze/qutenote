@@ -130,7 +130,7 @@ export default function ArtistApplyPage() {
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
-              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>
                 STEP 1 OF 3
               </span>
             </span>
@@ -191,7 +191,7 @@ export default function ArtistApplyPage() {
                     aria-label={`Add sample artwork ${slot + 1}`}
                     style={{
                       aspectRatio: '1 / 1', border: '2px dashed var(--outline)', borderRadius: 0,
-                      background: 'rgba(255,253,248,.6)', padding: 0, overflow: 'hidden',
+                      background: 'rgba(255,255,255,.6)', padding: 0, overflow: 'hidden',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px',
                       fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, color: 'var(--ink)', cursor: 'pointer',
                     }}
@@ -259,7 +259,7 @@ export default function ArtistApplyPage() {
 
         <div style={{ height: '30px', flex: 'none' }} />
 
-        <div style={{ padding: '10px 14px', background: 'rgba(255,253,248,.7)' }}>
+        <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,.7)' }}>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.45, fontFamily: 'var(--font-body)' }}>
             <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
             <span aria-hidden style={{

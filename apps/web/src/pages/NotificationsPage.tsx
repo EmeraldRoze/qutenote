@@ -26,7 +26,7 @@ const NOTE_ART: Record<string, string> = {
   STREAK_NUDGE: '/tn/bell.png',
   BADGE_EARNED: '/tn/bell.png',
   PASS_IT_FORWARD_RECEIVED: '/tn/present.png',
-  NEW_FOLLOWER: '/tn/qts-bunnies-small.png',
+  NEW_FOLLOWER: '/tn/emoji-bunny-friends.png',
   ARTIST_APPLICATION: '/tn/paint-palette.png',
   ARTIST_APPROVED: '/tn/paint-palette.png',
   ARTIST_CARD_APPROVED: '/tn/paint-palette.png',

@@ -93,7 +93,7 @@ export default function SecretKeyPage() {
         <div style={{ position: 'relative', flex: 'none', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '20px 40px 22px' }}>
             <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(238,252,78,.93)', fontSize: '11px' }}>THE VOWEL RULES</span>
+              <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>THE VOWEL RULES</span>
             </span>
             <div style={{ height: '8px', flex: 'none' }} />
             <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #111111', color: '#111111' }}>a, e, i and u tuck <b>under</b> the letter before them</p>

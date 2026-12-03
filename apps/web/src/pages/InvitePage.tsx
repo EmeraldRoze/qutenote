@@ -145,14 +145,30 @@ export default function InvitePage() {
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '24px 40px 26px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '12px' }}>
               <span style={{ alignSelf: 'flex-start', display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
-                <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(255,255,255,.95)', fontSize: '11px' }}>WHAT THEY GET</span>
+                <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>WHAT THEY GET</span>
               </span>
               <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '19px', lineHeight: 1.25, color: '#111111' }}>
                 You've been invited to join QuteNote
               </h2>
-              <span role="img" aria-label="Postmark with the QuteNote wax heart" style={{ position: 'relative', display: 'block', flex: 'none', width: '200px' }}>
-                <img src="/tn/stamp-forever-base.png" alt="" style={{ display: 'block', width: '62%', margin: '0 auto', height: 'auto', filter: 'drop-shadow(0 2px 4px rgba(17,17,17,.22))' }} />
-                <img src="/tn/wax-heart-press-animated.png" alt="" style={{ position: 'absolute', left: '50%', top: '38%', transform: 'translateX(-50%)', width: '26%', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
+              {/* The FOREVER stamp (invite.html, digit-for-digit): perforated
+                  qn-stamp frame, ink-and-white sunburst, the animated wax
+                  heart pressed in the middle, FOREVER on the ledge below. */}
+              <span className="qn-stamp qn-stamp-tight" role="img" aria-label="Forever stamp with the QuteNote wax heart" style={{
+                width: '130px', height: '154px', boxSizing: 'border-box', padding: 0, border: 'none',
+                ['--qn-panel' as any]: '#FFFFFF', display: 'flex',
+                filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))',
+                flex: 'none', alignSelf: 'center',
+              }}>
+                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '16px 16px 10px', gap: '6px' }}>
+                  <span style={{
+                    flex: 1, position: 'relative', overflow: 'hidden',
+                    background: 'repeating-conic-gradient(from 0deg at 50% 50%, #111111 0deg 7deg, #FFFFFF 7deg 15deg)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <img src="/tn/wax-heart-press-animated.png" alt="" style={{ width: '67px', height: 'auto', display: 'block', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.35))' }} />
+                  </span>
+                  <span style={{ textAlign: 'center', fontWeight: 700, fontSize: '13px', letterSpacing: '.12em', color: '#111111' }}>FOREVER</span>
+                </span>
               </span>
               <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#111111' }}>
                 Where birthdays are celebrated, hard times are acknowledged, and little surprises find their way to your mailbox.

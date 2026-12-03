@@ -29,7 +29,7 @@ export default function QRCodeSheet({ username, onClose }: { username: string; o
           <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-body)', fontSize: '15px', lineHeight: 1.5, color: 'var(--ink)' }}>
             Have them scan this with their camera.
           </p>
-          <img className="tn-obj" src="/tn/qts-bunnies.png" alt="" style={{ position: 'absolute', width: '52px', height: 'auto', right: '4px', top: '-14px', zIndex: 3 }} />
+          <img className="tn-obj" src="/tn/emoji-bunny-friends.png" alt="" style={{ position: 'absolute', width: '52px', height: 'auto', right: '4px', top: '-14px', zIndex: 3 }} />
         </div>
 
         {/* more breathing room (December 1): the exact spacers from the HTML */}

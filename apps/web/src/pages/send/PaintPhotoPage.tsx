@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api'
 import { uploadPhoto } from '../../lib/uploadPhoto'
 import { trackFeature, trackError, trackScreen } from '../../lib/analytics'
-import { Scrap, Tape, PillButton, BackCaret, TAPE_CREAM, TAPE_YELLOW } from './SendFlow'
+import { Scrap, Tape, PillButton, BackCaret, TAPE_BLUE } from './SendFlow'
 
 // Making your photo into a painting, on its own screen (Emerald, Nov 19:
 // "it is weird that it all happens on this page... it needs to happen on its
@@ -220,7 +220,7 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
       <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px', padding: '8px 16px 0' }}>
         <BackCaret onClick={onBack} />
         <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <Tape bg={TAPE_YELLOW} h={26} fs={11}>YOUR PHOTO</Tape>
+          <Tape bg={TAPE_BLUE} h={26} fs={11}>YOUR PHOTO</Tape>
         </div>
         <span />
       </div>
@@ -244,7 +244,7 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
           position: 'relative', background: 'var(--card)', padding: '12px 12px 16px', boxSizing: 'border-box',
           maxWidth: '100%', display: 'flex',
         }}>
-          <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-46px', width: '92px', height: '22px', backgroundColor: TAPE_CREAM, zIndex: 2 }} />
+          <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-46px', width: '92px', height: '22px', backgroundColor: TAPE_BLUE, zIndex: 2 }} />
           {/* The picture is capped against the viewport (the frame has no
               height of its own to measure against), so the looks and the
               tape buttons always stay on screen. */}
@@ -293,7 +293,7 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
         )}
 
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
-          <Tape bg={TAPE_CREAM} h={26} fs={11}>PICK A LOOK</Tape>
+          <Tape bg={TAPE_BLUE} h={26} fs={11}>PICK A LOOK</Tape>
         </div>
 
         <div role="group" aria-label="Painting styles" style={{ display: 'flex', gap: '9px', overflowX: 'auto', padding: '3px 3px 6px' }}>
