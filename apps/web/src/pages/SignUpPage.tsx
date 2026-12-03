@@ -38,7 +38,7 @@ const fieldInput: React.CSSProperties = {
   padding: '2px 0', fontFamily: 'inherit', fontSize: '17px', color: 'var(--ink)',
 }
 const fieldRow: React.CSSProperties = {
-  display: 'flex', flexDirection: 'column', gap: '3px', padding: '8px 0',
+  display: 'flex', flexDirection: 'column', gap: '4px', padding: '18px 0 6px',
   borderBottom: '1.5px dashed #111111',
 }
 // Apple/Google are cream wax seals now (B/W era, screens/sign-up.html). The
@@ -137,7 +137,7 @@ export default function SignUpPage() {
               position: 'relative', flex: 'none', margin: '0 -24px',
               filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
             }}>
-              <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '14px 40px 16px' }}>
+              <div className="tn-sheet tn-b" style={{ position: 'relative', padding: '14px 40px 12px' }}>
                 <h1 style={{
                   margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300,
                   fontSize: '28px', lineHeight: 1.2, letterSpacing: '-0.01em',
@@ -192,7 +192,7 @@ export default function SignUpPage() {
                   </a>
                 </div>
 
-                <div style={{ margin: '10px 0', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
+                <div style={{ margin: '6px 0', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
                   <span style={{ flex: 1, borderTop: '1.5px solid #111111' }} />
                   or use your email
                   <span style={{ flex: 1, borderTop: '1.5px solid #111111' }} />
@@ -260,7 +260,7 @@ export default function SignUpPage() {
           </div>
 
           {/* two buttons side by side, never stacked */}
-          <div style={{ marginTop: 'auto', paddingTop: '14px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
+          <div style={{ marginTop: 'auto', paddingTop: '10px', display: 'flex', gap: '14px', justifyContent: 'center' }}>
             <button type="button" onClick={() => navigate('/login')} style={pillBtn}>
               <span className="tn-pill" style={pillBlack}>LOG IN</span>
             </button>
