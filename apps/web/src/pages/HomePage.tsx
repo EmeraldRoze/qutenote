@@ -168,7 +168,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
 
   return (
     // bleeds to the screen edges so the next polaroid peeks in from the right
-    <div style={{ margin: '24px -20px 0', padding: '0 20px', boxSizing: 'border-box' }}>
+    <div style={{ margin: '24px -20px -26px', padding: '0 20px', boxSizing: 'border-box' }}>
       <div
         ref={trackRef}
         onScroll={onTrackScroll}
@@ -186,7 +186,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
           /* Each card is a white polaroid held by a straight piece of tape;
              the whole card is still the tap target (Emerald, Nov 2), and the
              glossy pill CTA at the bottom is a real button besides. */
-          <div key={c.key} style={{ flex: '0 0 calc(100% - 32px)', boxSizing: 'border-box', scrollSnapAlign: 'start', padding: '14px 0 18px' }}>
+          <div key={c.key} style={{ flex: '0 0 calc(100% - 32px)', boxSizing: 'border-box', scrollSnapAlign: 'start', padding: '14px 0 46px' }}>
             <div className="tn-photo"
               onClick={() => c.onClick(navigate)}
               style={{
