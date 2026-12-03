@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { postSocialAuthRoute, setSetupNext, clearSetupNext } from '../lib/postAuthRoute'
 import { useAuth } from '../context/AuthContext'
+import { useSteadyKeyboard } from '../lib/useSteadyKeyboard'
 import { isNativeApp } from '../lib/native'
 import { appleSignIn, openGoogleSignIn } from '../lib/nativeAuth'
 
@@ -80,6 +81,7 @@ const pillWhite: React.CSSProperties = {
 export default function SignUpPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const keyboard = useSteadyKeyboard()
   const [form, setForm] = useState({ email: '', password: '', displayName: '', username: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
@@ -135,7 +137,7 @@ export default function SignUpPage() {
           {/* the middle flexes (and quietly scrolls if a tiny screen ever
               needs it) so the buttons below are ALWAYS pinned on screen —
               Welcome's skeleton, now the rule for all three (Dec 3) */}
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', margin: '0 -24px', padding: '0 24px 8px' }}>
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', margin: '0 -24px', padding: `0 24px ${8 + keyboard}px` }}>
 
           <div style={{ position: 'relative', marginTop: '38px' }}>
             <div style={{
