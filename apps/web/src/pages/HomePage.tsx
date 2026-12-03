@@ -67,6 +67,24 @@ const GEM_LAVENDER: React.CSSProperties = {
   borderImage: 'url(/tn/button-gem-lavender.png) 0 46 fill / 0 17px stretch',
   fontFamily: 'var(--font-body)',
 }
+// The clear octagon gem (recipe from q-ts.html, same as the QTs INVITE)
+const GEM_OCTAGON: React.CSSProperties = {
+  flexShrink: 0, textTransform: 'uppercase', display: 'flex', alignItems: 'center',
+  height: '50px', padding: '0 12px', boxSizing: 'border-box',
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 16px',
+  borderImage: 'url(/tn/button-gem-clear-octagon.png) 42 fill / 16px stretch',
+  color: '#111111', fontSize: '13px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
+  fontFamily: 'var(--font-body)',
+  textShadow: '0 0 2px #FFFFFF, 0 0 4px #FFFFFF, 0 0 8px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.75)',
+}
+// Every top-card CTA is a gemstone now, a VARIETY of them (Emerald, Dec 3):
+// the lavender gem hue-shifted makes the other stones — black text and the
+// white glow don't rotate, so only the crystal changes colour.
+function gemStyle(gem: OfferCard['gem']): React.CSSProperties {
+  if (gem === 'octagon') return GEM_OCTAGON
+  if (typeof gem === 'number') return { ...GEM_LAVENDER, filter: `hue-rotate(${gem}deg) saturate(1.05)` }
+  return GEM_LAVENDER
+}
 // Every other carousel CTA is the white 9-slice (the second-choice button)
 function whitePill(fontSize: number): React.CSSProperties {
   return {
@@ -96,8 +114,8 @@ interface OfferCard {
   cake?: boolean
   grad: string
   tape: string
-  /* the first free card's CTA is the lavender gem; everything else is white */
-  gem?: boolean
+  /* every top card wears a gemstone: 'lavender', 'octagon', or a hue shift */
+  gem?: 'lavender' | 'octagon' | number
   /* the package gives INVITE 14px; the rest sit at 12px */
   ctaSize?: number
   title: string
@@ -112,12 +130,12 @@ interface OfferCard {
 // Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  { key: 'first-card', art: '/tn/hands-heart-animated.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, gem: true, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
-  { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, ctaSize: 14, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
-  { key: 'alerts', art: '/tn/mailbox-letter-animated.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
-  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_BLUE, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
-  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-heart-animated.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, gem: 'lavender', title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, gem: 'octagon', ctaSize: 14, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
+  { key: 'alerts', art: '/tn/mailbox-letter-animated.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, gem: 95, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
+  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, gem: 165, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
+  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_BLUE, gem: 55, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, gem: 230, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
 function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
@@ -195,7 +213,7 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
                 display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
                 cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
               }}>
-                <span className="tn-pill" style={c.gem ? GEM_LAVENDER : whitePill(c.ctaSize ?? 12)}>{c.cta}</span>
+                <span className="tn-pill" style={gemStyle(c.gem)}>{c.cta}</span>
               </button>
               {i > 0 && (
                 <button aria-label="Previous card" onClick={(e) => { e.stopPropagation(); scrollToCard(i - 1) }} style={{
@@ -408,21 +426,22 @@ export default function HomePage() {
   // Dec 3: "give those friends 5 bdays … bigger with the animated candles")
   const nudges = useMemo(() => dates
     .map((d) => ({ ...d, days: daysUntil(d.month, d.day) }))
-    .filter((d) => d.days <= 60)
+    .filter((d) => d.days <= 90)
     .sort((a, b) => a.days - b.days)
-    .slice(0, 5), [dates])
+    .slice(0, 10), [dates])
 
   // Birthdays live INSIDE the feed now (Emerald, Dec 3): the nearest one up
   // top, then another after every two QT items until they run out.
-  type FeedRow = { t: 'bday'; n: (typeof nudges)[number] } | { t: 'item'; i: FeedItem }
+  type FeedRow = { t: 'bday'; n: (typeof nudges)[number]; k: number } | { t: 'item'; i: FeedItem }
   const feedRows = useMemo<FeedRow[]>(() => {
-    const rows: FeedRow[] = []
-    let bi = 0
-    feed.forEach((item, idx) => {
-      if (idx % 2 === 0 && bi < nudges.length) rows.push({ t: 'bday', n: nudges[bi++] })
-      rows.push({ t: 'item', i: item })
+    // mixed RANDOMLY through the feed (Emerald, Dec 3) — but seeded by each
+    // date's id so the order holds still between refreshes
+    const hash = (str: string) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) }
+    const rows: FeedRow[] = feed.map((i) => ({ t: 'item' as const, i }))
+    nudges.forEach((n, k) => {
+      const pos = rows.length ? hash(String(n.id ?? k)) % (rows.length + 1) : 0
+      rows.splice(pos, 0, { t: 'bday', n, k })
     })
-    while (bi < nudges.length) rows.push({ t: 'bday', n: nudges[bi++] })
     return rows
   }, [feed, nudges])
 
@@ -581,9 +600,13 @@ export default function HomePage() {
           row.t === 'bday' ? (
             <div key={`bday-${row.n.id ?? `${row.n.connectionName}-${row.n.month}-${row.n.day}`}`} style={{ padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                {/birth/i.test(row.n.label)
-                  ? <TwinklingCake size={104} />
-                  : <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />}
+                {/* a VARIETY of the four cakes rotates through the feed; the
+                    first flavor keeps her animated candles (Emerald, Dec 3) */}
+                {!/birth/i.test(row.n.label)
+                  ? <img src="/tn/calendar.png" alt="" style={{ width: '88px', height: '88px', objectFit: 'contain', flex: 'none' }} />
+                  : row.k % 4 === 0
+                    ? <TwinklingCake size={104} />
+                    : <img src={`/tn/cake-${(row.k % 4) + 1}.png`} alt="" style={{ width: '96px', height: '96px', objectFit: 'contain', flex: 'none' }} />}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '21px', lineHeight: 1.15, color: 'var(--ink)' }}>
                     {row.n.connectionName}'s {row.n.label.toLowerCase()}
@@ -597,16 +620,22 @@ export default function HomePage() {
                     </span>
                   </span>
                 </div>
+                {/* sending is the wax heart with the squiggles, same as every
+                    feed row (Emerald, Dec 3 — the Write-to pill is gone) */}
+                <button
+                  aria-label={`Send ${row.n.connectionName.split(' ')[0]} a card`}
+                  onClick={() => navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`)}
+                  style={{
+                    flexShrink: 0, border: 'none', background: 'none', cursor: 'pointer', padding: 0,
+                    display: 'flex', alignItems: 'center', gap: '3px', alignSelf: 'center',
+                  }}
+                >
+                  <img src="/brand/wax_heart.png" alt="" style={{ width: '34px', height: 'auto' }} />
+                  <svg aria-hidden width="18" height="22" viewBox="0 0 16 20" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round">
+                    <path d="M1 4c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 10c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0M1 16c2.4-1.6 4-1.6 6.4 0s4 1.6 6.4 0" />
+                  </svg>
+                </button>
               </div>
-              <button onClick={() => navigate(`/send?toName=${encodeURIComponent(row.n.connectionName.split(' ')[0])}`)} style={{
-                display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
-                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
-              }}>
-                <span className="tn-pill" style={{ ...pillStyle('yellow', 44, 17, 21, 13), gap: '8px' }}>
-                  Write to {row.n.connectionName.split(' ')[0]}
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-                </span>
-              </button>
             </div>
           ) : ((item) => (
           item.kind === 'status' ? (
