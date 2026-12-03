@@ -30,6 +30,14 @@ interface ImportantDate {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+// Birthdays on the calendar rotate the NEW package cakes — the old emoji
+// cake is never used anywhere (Emerald's law, Dec 3). A name hash keeps each
+// person's cake stable.
+export function birthdayCake(name: string): string {
+  let h = 0
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) | 0
+  return `/tn/cake-${(Math.abs(h) % 4) + 1}.png`
+}
 const LABEL_ART: Record<string, string> = {
   'Birthday': 'cake',
   'Anniversary': 'party',
@@ -520,7 +528,9 @@ export default function ImportantDatesPage() {
                   <div style={{ marginTop: '12px', borderTop: '1.5px dashed var(--outline)', paddingTop: '10px' }}>
                     {(byDay[pickedDay] ?? []).map((d) => (
                       <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 0' }}>
-                        <QEmoji name={artForLabel(d.label)} size={30} style={{ flex: 'none', height: 'auto' }} />
+                        {d.label === 'Birthday'
+                          ? <img src={birthdayCake(d.connectionName)} alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', flex: 'none' }} />
+                          : <QEmoji name={artForLabel(d.label)} size={30} style={{ flex: 'none', height: 'auto' }} />}
                         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                           <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>{d.connectionName}</span>
                           <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)' }}>{d.label} · {MONTHS[d.month - 1]} {d.day}</span>
@@ -556,7 +566,9 @@ export default function ImportantDatesPage() {
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: 700, lineHeight: '19px', color: 'var(--ink)' }}>{d.day}</span>
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', letterSpacing: '0.06em', color: 'var(--ink)', opacity: 0.75 }}>{weekdayOf(d.month, d.day)}</span>
                       </span>
-                      <QEmoji name={artForLabel(d.label)} size={30} style={{ flex: 'none', height: 'auto' }} />
+                      {d.label === 'Birthday'
+                          ? <img src={birthdayCake(d.connectionName)} alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', flex: 'none' }} />
+                          : <QEmoji name={artForLabel(d.label)} size={30} style={{ flex: 'none', height: 'auto' }} />}
                       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                         <span style={{
                           fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)',
