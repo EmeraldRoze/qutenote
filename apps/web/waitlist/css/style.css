@@ -142,7 +142,7 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .floaty{ position:absolute; will-change:transform; }
 .floaty img{ width:100%; }
 .f-cake{ left:0; top:2%; width:23%; transform:translateY(calc(var(--p,0) * -150px)) rotate(calc(-10deg + var(--p,0) * -14deg)); }
-.f-pop{ right:2%; top:-4%; width:32%; z-index:2; transform:translate(calc(var(--p,0) * 40px), calc(var(--p,0) * -230px)) rotate(calc(8deg + var(--p,0) * 22deg)); }
+.f-pop{ left:-4%; bottom:-6%; top:auto; width:32%; z-index:2; transform:translate(calc(var(--p,0) * -40px), calc(var(--p,0) * 230px)) rotate(calc(-8deg + var(--p,0) * -22deg)); }
 .f-cam{ right:0; bottom:6%; width:22%; transform:translateY(calc(var(--p,0) * -90px)) rotate(calc(-6deg + var(--p,0) * 8deg)); }
 .f-heart{ left:6%; bottom:0; width:21%; transform:translate(calc(var(--p,0) * -30px), calc(var(--p,0) * -300px)) rotate(calc(6deg + var(--p,0) * -18deg)); }
 .pill{ position:absolute; right:12%; top:20%; height:34px; display:inline-flex; align-items:center; padding:0 14px; background-color:rgba(238,252,78,.93);
@@ -442,7 +442,7 @@ footer .fl{ height:30px; width:auto; display:block; }
   .card.back{ transform:translateX(calc(var(--p,0) * 3%)) rotate(calc(2deg + var(--p,0) * 9deg)); }
   .card.front{ transform:translateX(calc(var(--p,0) * -2%)) rotate(calc(-1deg + var(--p,0) * -7deg)); }
   .f-cake{ left:1%; top:calc(50% - 52cqw); width:25%; }
-  .f-pop{ right:3%; top:calc(50% - 50cqw); width:35%; z-index:2; }
+  .f-pop{ left:0; right:auto; top:calc(50% + 32cqw); width:35%; z-index:2; }
   .f-cam{ right:0; top:calc(50% + 20cqw); width:25%; }
   .f-heart{ left:1% !important; top:calc(50% + 24cqw) !important; bottom:auto !important; width:22.5% !important; }
   .pill{ display:none; }
@@ -455,7 +455,7 @@ footer .fl{ height:30px; width:auto; display:block; }
   .how-pin{ align-items:flex-start; padding-top:16px; }
   .phone{ transform-origin:top center; transform:scale(var(--pz,1)) rotate(calc(-3deg + var(--hp,0) * 6deg)); margin-bottom:calc((var(--pz,1) - 1) * 470px); }
   .f-cake{ transform:translate(calc(var(--p,0) * -14px), calc(var(--p,0) * -26px)) rotate(calc(-10deg + var(--p,0) * -16deg)); }
-  .f-pop{ transform:translate(calc(var(--p,0) * 10px), calc(var(--p,0) * -14px)) rotate(calc(8deg + var(--p,0) * 16deg)); }
+  .f-pop{ transform:translate(calc(var(--p,0) * -10px), calc(var(--p,0) * 14px)) rotate(calc(-8deg + var(--p,0) * -16deg)); }
   .f-cam{ transform:translate(calc(var(--p,0) * 12px), calc(var(--p,0) * 22px)) rotate(calc(-6deg + var(--p,0) * 12deg)); }
   .f-heart{ transform:translate(calc(var(--p,0) * -12px), calc(var(--p,0) * 26px)) rotate(calc(6deg + var(--p,0) * -16deg)); }
   .why-grid, .price-grid, .faq-wrap{ grid-template-columns:1fr; }
