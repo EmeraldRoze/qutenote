@@ -304,6 +304,13 @@ button:active, [role="button"]:active {
   transform: scale(0.955);
   transition: transform 70ms ease-out;
 }
+/* The JS press (lib/touchFeel installPressFeel) — iOS withholds :active from
+   plenty of our controls, so the class is what actually fires on her phone.
+   Down is instant; the release springs back with a touch of overshoot. */
+.qn-pressed {
+  transform: scale(var(--qn-press, 0.955)) !important;
+  transition: transform 60ms ease-out !important;
+}
 /* A pressed stamp sits closer to the paper, so its shadow pulls in tight. */
 .qn-stamp:active{ filter:drop-shadow(0 0 1px rgba(17,17,17,.45)) drop-shadow(0 0 2.5px rgba(17,17,17,.18)); }
 /* Don't squash whole-row list taps (settings rows, person rows): rows slide,
@@ -312,6 +319,7 @@ button.qn-row:active, [role="button"].qn-row:active { transform: none; }
 @media (prefers-reduced-motion: reduce){
   button, [role="button"] { transition: none; }
   button:active, [role="button"]:active { transform: none; opacity: 0.7; }
+  .qn-pressed { transform: none !important; opacity: 0.7; }
 }
 
 #root {
@@ -354,3 +362,16 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 @keyframes qnWave{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 .qn-wave{animation:qnWave 1.3s ease-in-out infinite alternate;transform-origin:52% 86%}
 @media (prefers-reduced-motion: reduce){.qn-wave{animation:none}}
+
+/* Two settings we hadn't answered for yet, and the acrylic nav tray made
+   them matter (Dec 3). Reduce Transparency: the frosted tray goes solid
+   cardstock so labels stay legible. Increase Contrast: ink borders appear
+   where we'd been relying on soft shadows alone. */
+@media (prefers-reduced-transparency: reduce) {
+  .qn-opal::before { background: #F5F0E3 !important; border-image: none !important; filter: none !important; animation: none !important; }
+  .qn-opal { border-top: 1.5px solid #111111; }
+}
+@media (prefers-contrast: more) {
+  .tn-photo, .qn-stamp { box-shadow: none; outline: 1.5px solid #111111; }
+  .tab-inactive { filter: none; opacity: 1; }
+}

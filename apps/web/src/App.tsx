@@ -39,6 +39,7 @@ import CardScanPage from './pages/CardScanPage'
 import ArtistApplyPage from './pages/artist/ArtistApplyPage'
 import ArtistApplicationSentPage from './pages/artist/ArtistApplicationSentPage'
 import SwipeBack from './components/SwipeBack'
+import { installPressFeel } from './lib/touchFeel'
 import ArtistUploadPage from './pages/artist/ArtistUploadPage'
 import ArtistPayoutsPage from './pages/artist/ArtistPayoutsPage'
 import AdminArtistsPage from './pages/admin/AdminArtistsPage'
@@ -52,6 +53,8 @@ function ScrollToTop() {
   // breadcrumbs: every screen change is a crumb (lib/analytics)
   useEffect(() => { trackScreen(pathname) }, [pathname])
   useEffect(() => { installTapTracking() }, [])
+  // every tappable thing presses in under a finger (Dec 3)
+  useEffect(() => { installPressFeel() }, [])
   return null
 }
 
