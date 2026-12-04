@@ -310,8 +310,8 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .artists .wrap{ padding-bottom:clamp(40px,5vw,64px); }
 .rack{ display:flex; gap:28px; padding:20px 0 clamp(80px,9vw,120px); width:max-content; will-change:transform;
   transform:translateX(calc(8vw - var(--rp,0) * (var(--rackw, 1400px) - 84vw))); }
-.pc{ width:280px; flex-shrink:0; margin:0; background:var(--paper); padding:10px 10px 0; box-shadow:var(--float-shadow); transform:rotate(var(--r,0deg)); }
-.pc .face{ position:relative; aspect-ratio:3/2; display:grid; place-items:center; overflow:hidden; }
+.pc{ width:250px; flex-shrink:0; margin:0; background:var(--paper); padding:10px 10px 0; box-shadow:var(--float-shadow); transform:rotate(var(--r,0deg)); }
+.pc .face{ position:relative; aspect-ratio:4/5; display:grid; place-items:center; overflow:hidden; }
 .pc .face img{ width:44%; }
 /* full-bleed artwork must not stretch the face taller than its 3:2 frame
    (a grid child at height:100% wins over aspect-ratio and grows the card) */
@@ -460,7 +460,7 @@ footer .fl{ height:30px; width:auto; display:block; }
   .f-heart{ transform:translate(calc(var(--p,0) * -12px), calc(var(--p,0) * 26px)) rotate(calc(6deg + var(--p,0) * -16deg)); }
   .why-grid, .price-grid, .faq-wrap{ grid-template-columns:1fr; }
   .feat{ padding:24px 20px; } .feat img{ width:56px; } .feat .tn-cake{ width:56px; } .feat img.feat-stamp{ width:46px; margin:0 5px; }
-  .pc{ width:220px; }
+  .pc{ width:210px; }
   .mbr{ display:inline; }
   .sec-head .in{ padding:30px 20px; }
   .sec .faq-think{ width:104px; } .sec .why-hands{ width:340px; max-width:86%; margin:10px auto 0; align-self:center; }
