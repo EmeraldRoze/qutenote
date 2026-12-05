@@ -1,4 +1,5 @@
-// Give every print already in the database its fingerprint, so the harvester
+// Give every print already in the database its fingerprint AND its crop box,
+// so the harvester
 // can tell "the same photograph, under a second archive id" from "a different
 // frame of the same subject". New prints get one at harvest; this is for the
 // ones that arrived before the column existed.
@@ -15,21 +16,26 @@ const SAME_PICTURE = 8
 async function main() {
   const prisma = new PrismaClient()
   const todo = await prisma.archivalPrint.findMany({
-    where: { fingerprint: null },
+    where: { OR: [{ fingerprint: null }, { cropBox: null }] },
     select: { id: true, previewUrl: true, title: true, placeId: true, place: { select: { city: true } } },
   })
   console.log(`${todo.length} prints have no fingerprint yet`)
 
   let done = 0
   let failed = 0
+  let cropped = 0
   for (const p of todo) {
     const look = await inspectPreview(p.previewUrl)
     if (!look) { failed++; continue }
-    await prisma.archivalPrint.update({ where: { id: p.id }, data: { fingerprint: look.fingerprint } })
+    await prisma.archivalPrint.update({
+      where: { id: p.id },
+      data: { fingerprint: look.fingerprint, cropBox: look.cropBox },
+    })
+    if (look.cropBox) cropped++
     done++
     if (done % 25 === 0) console.log(`  …${done}`)
   }
-  console.log(`fingerprinted ${done}, could not read ${failed}`)
+  console.log(`fingerprinted ${done}, black edge cut off ${cropped}, could not read ${failed}`)
 
   // Now say what is actually duplicated, town by town. Nothing is changed
   // here: which of two copies to keep is her call, not the script's.
