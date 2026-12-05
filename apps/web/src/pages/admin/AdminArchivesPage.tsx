@@ -1,0 +1,319 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../../lib/api'
+import QIcon from '../../components/QIcon'
+import { hapticTap, hapticSuccess, hapticWarn } from '../../lib/touchFeel'
+
+// "From the Archives" review deck (Emerald, Dec 4 2026).
+//
+// She picked a swipe deck on her phone over a grid on a laptop, because she is
+// the bottleneck and this is the part she has to do on the couch. So: one
+// print at a time, big, drag right to keep and left to bin. The buttons do the
+// same thing for anyone who would rather tap.
+//
+// Approving is a real rights check on the server, not a flag flip, so a card
+// can come back REJECTED even though she swiped right. That is deliberate and
+// it says so on screen when it happens.
+
+const col: React.CSSProperties = {
+  width: '100%', maxWidth: '640px', margin: '0 auto', padding: '0 20px', boxSizing: 'border-box',
+}
+
+const chip = (on: boolean): React.CSSProperties => ({
+  height: '34px', padding: '0 14px', borderRadius: '17px', border: '1.5px solid var(--outline)',
+  background: on ? 'var(--ink)' : 'transparent', color: on ? 'var(--paper)' : 'var(--ink)',
+  fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
+  cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none',
+})
+
+type Print = {
+  id: string
+  title: string
+  year: number | null
+  dateText: string | null
+  collection: string | null
+  creditLine: string
+  previewUrl: string
+  sourceUrl: string
+  place?: { slug: string; city: string; state: string | null }
+}
+
+type Place = {
+  id: string; slug: string; city: string; state: string | null; status: string
+  requestCount: number
+  counts: { inReview: number; approved: number; ready: number; rejected: number; needed: number }
+}
+
+const SWIPE_DISTANCE = 90 // how far a drag has to travel to count as a decision
+
+export default function AdminArchivesPage() {
+  const navigate = useNavigate()
+  const [places, setPlaces] = useState<Place[]>([])
+  const [active, setActive] = useState<string | null>(null)
+  const [deck, setDeck] = useState<Print[]>([])
+  const [remaining, setRemaining] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [note, setNote] = useState('')
+  const [tally, setTally] = useState({ kept: 0, binned: 0 })
+
+  // drag state for the top card
+  const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
+  const start = useRef({ x: 0, y: 0 })
+
+  const loadPlaces = useCallback(async () => {
+    try {
+      const r = await api.get('/admin/archives/places')
+      setPlaces(r.data.data ?? [])
+    } catch (err: any) {
+      setError(err?.response?.status === 403 ? 'This account is not an admin.' : "Couldn't load the places.")
+    }
+  }, [])
+
+  const loadDeck = useCallback(async (slug: string | null) => {
+    setLoading(true)
+    try {
+      const r = await api.get(`/admin/archives/deck${slug ? `?place=${encodeURIComponent(slug)}` : ''}`)
+      setDeck(r.data.data?.prints ?? [])
+      setRemaining(r.data.data?.remaining ?? 0)
+      setError('')
+    } catch {
+      setError("Couldn't load the deck.")
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { loadPlaces() }, [loadPlaces])
+  useEffect(() => { loadDeck(active) }, [active, loadDeck])
+
+  const top = deck[0]
+
+  async function decide(approve: boolean) {
+    if (!top) return
+    approve ? hapticSuccess() : hapticTap()
+    const id = top.id
+    // Move on straight away. Waiting on the server between cards is what makes
+    // a review deck feel like work.
+    setDeck((d) => d.slice(1))
+    setRemaining((n) => Math.max(0, n - 1))
+    setTally((t) => (approve ? { ...t, kept: t.kept + 1 } : { ...t, binned: t.binned + 1 }))
+    setDrag({ x: 0, y: 0, active: false })
+
+    try {
+      const r = await api.post(`/admin/archives/prints/${id}/review`, {
+        decision: approve ? 'APPROVED' : 'REJECTED',
+      })
+      const out = r.data?.data
+      if (approve && out?.status === 'REJECTED') {
+        hapticWarn()
+        setNote(out.reason ?? 'The archive would not confirm this one is free to use, so it was left out.')
+        setTally((t) => ({ kept: Math.max(0, t.kept - 1), binned: t.binned + 1 }))
+      } else if (out?.status === 'IN_REVIEW') {
+        setNote(out.reason ?? 'The archive did not answer. That one will come back around.')
+      }
+      loadPlaces()
+    } catch {
+      setNote('That swipe did not save. It will show up again next time you open the deck.')
+    }
+  }
+
+  // ── dragging the top card ──────────────────────────────────────────────────
+  function onDown(e: React.PointerEvent) {
+    if (!top) return
+    start.current = { x: e.clientX, y: e.clientY }
+    setDrag({ x: 0, y: 0, active: true })
+  }
+  function onMove(e: React.PointerEvent) {
+    if (!drag.active) return
+    setDrag({ x: e.clientX - start.current.x, y: e.clientY - start.current.y, active: true })
+  }
+  function onUp() {
+    if (!drag.active) return
+    if (drag.x > SWIPE_DISTANCE) decide(true)
+    else if (drag.x < -SWIPE_DISTANCE) decide(false)
+    else setDrag({ x: 0, y: 0, active: false })
+  }
+
+  const lean = Math.max(-1, Math.min(1, drag.x / 160))
+  const verdict = drag.x > 40 ? 'KEEP' : drag.x < -40 ? 'NOPE' : null
+
+  async function harvest(place: Place) {
+    hapticTap()
+    setNote(`Digging for ${place.city}. The Library of Congress is slow, give it a minute.`)
+    try {
+      const r = await api.post(`/admin/archives/places/${place.id}/harvest`)
+      const { found, added } = r.data?.data ?? {}
+      setNote(`${place.city}: found ${found}, ${added} new to look at.`)
+      loadPlaces()
+      if (active === place.slug) loadDeck(place.slug)
+    } catch {
+      setNote(`Could not reach the archive for ${place.city}. Worth trying again.`)
+    }
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '40px' }}>
+      <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
+        <button onClick={() => navigate(-1)} style={{ background: 'none', padding: '6px 0', cursor: 'pointer' }}>
+          <QIcon name="chevron-left" size={22} />
+        </button>
+
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: '6px 0 2px' }}>
+          From the Archives
+        </h1>
+        <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', opacity: 0.7, margin: '0 0 18px' }}>
+          Swipe right to keep it, left to bin it. {remaining} waiting.
+          {tally.kept + tally.binned > 0 && ` Kept ${tally.kept}, binned ${tally.binned} today.`}
+        </p>
+
+        {error && <p style={{ color: 'var(--danger, #b00)', fontSize: '13px' }}>{error}</p>}
+
+        {/* towns */}
+        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '10px', marginBottom: '18px' }}>
+          <button style={chip(active === null)} onClick={() => { hapticTap(); setActive(null) }}>EVERYWHERE</button>
+          {places.map((p) => (
+            <button key={p.id} style={chip(active === p.slug)} onClick={() => { hapticTap(); setActive(p.slug) }}>
+              {p.city.toUpperCase()} · {p.counts.inReview}
+            </button>
+          ))}
+        </div>
+
+        {note && (
+          <p style={{
+            fontFamily: 'var(--font-body)', fontSize: '12.5px', lineHeight: 1.5,
+            background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '14px',
+            padding: '10px 12px', marginBottom: '16px',
+          }}>{note}</p>
+        )}
+      </div>
+
+      {/* the deck */}
+      <div style={{ ...col, position: 'relative', height: '58vh', minHeight: '380px', marginBottom: '22px' }}>
+        {loading && <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', opacity: 0.6 }}>Loading…</p>}
+
+        {!loading && !top && (
+          <div style={{
+            border: '1.5px dashed var(--outline)', borderRadius: '18px', padding: '28px',
+            textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13.5px', lineHeight: 1.6,
+          }}>
+            <b>Deck empty.</b><br />
+            Nothing left to judge here. Dig up more below.
+          </div>
+        )}
+
+        {/* the next card peeking out underneath */}
+        {deck[1] && (
+          <div style={{
+            position: 'absolute', inset: '0 20px', background: 'var(--card)',
+            border: '1.5px solid var(--outline)', borderRadius: '20px',
+            transform: 'scale(0.955) translateY(12px)', opacity: 0.6,
+          }} />
+        )}
+
+        {top && (
+          <div
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            style={{
+              position: 'absolute', inset: '0 20px', background: 'var(--card)',
+              border: '1.5px solid var(--outline)', borderRadius: '20px',
+              boxShadow: 'var(--shadow-card)', overflow: 'hidden', touchAction: 'pan-y',
+              display: 'flex', flexDirection: 'column', userSelect: 'none', cursor: 'grab',
+              transform: `translate(${drag.x}px, ${drag.y * 0.25}px) rotate(${lean * 7}deg)`,
+              transition: drag.active ? 'none' : 'transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1)',
+            }}
+          >
+            {verdict && (
+              <div style={{
+                position: 'absolute', top: '18px', left: verdict === 'KEEP' ? '18px' : 'auto',
+                right: verdict === 'NOPE' ? '18px' : 'auto', zIndex: 3,
+                border: `3px solid ${verdict === 'KEEP' ? '#1d7a3d' : '#a3242b'}`,
+                color: verdict === 'KEEP' ? '#1d7a3d' : '#a3242b',
+                borderRadius: '10px', padding: '4px 10px', fontFamily: 'var(--font-body)',
+                fontWeight: 800, letterSpacing: '0.1em', fontSize: '16px',
+                transform: `rotate(${verdict === 'KEEP' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
+              }}>{verdict}</div>
+            )}
+
+            <div style={{
+              flex: 1, minHeight: 0, background: '#fff', display: 'flex',
+              alignItems: 'center', justifyContent: 'center', padding: '14px',
+            }}>
+              <img
+                src={top.previewUrl}
+                alt={top.title}
+                draggable={false}
+                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none' }}
+              />
+            </div>
+
+            <div style={{ flex: 'none', padding: '12px 16px 16px', borderTop: '1.5px solid var(--outline)' }}>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, lineHeight: 1.35 }}>
+                {top.title}
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', opacity: 0.7, marginTop: '4px' }}>
+                {[top.year ?? top.dateText, top.place?.city, top.collection].filter(Boolean).join(' · ')}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* buttons, for anyone who would rather tap than swipe */}
+      {top && (
+        <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center', marginBottom: '26px' }}>
+          <button
+            onClick={() => decide(false)}
+            style={{
+              height: '52px', flex: 1, maxWidth: '170px', borderRadius: '26px', cursor: 'pointer',
+              border: '2px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
+              fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 800, letterSpacing: '0.1em',
+            }}
+          >NOPE</button>
+          <button
+            onClick={() => decide(true)}
+            style={{
+              height: '52px', flex: 1, maxWidth: '170px', borderRadius: '26px', cursor: 'pointer',
+              border: '2px solid var(--ink)', background: 'var(--ink)', color: 'var(--paper)',
+              fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 800, letterSpacing: '0.1em',
+            }}
+          >KEEP</button>
+        </div>
+      )}
+
+      {/* towns and their progress */}
+      <div style={col}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '17px', margin: '0 0 10px' }}>Towns</h2>
+        {places.map((p) => (
+          <div key={p.id} style={{
+            background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '16px',
+            padding: '12px 14px', marginBottom: '10px',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
+          }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '13.5px', fontWeight: 700 }}>
+                {p.city}{p.state ? `, ${p.state}` : ''}
+                {p.status === 'LIVE' && <span style={{ marginLeft: '8px', fontSize: '11px', opacity: 0.7 }}>LIVE</span>}
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '11.5px', opacity: 0.68, marginTop: '3px' }}>
+                {p.counts.ready} ready of {p.counts.needed} needed · {p.counts.inReview} to judge · {p.counts.rejected} binned
+                {p.requestCount > 0 && ` · ${p.requestCount} asked for it`}
+              </div>
+            </div>
+            <button
+              onClick={() => harvest(p)}
+              style={{
+                flex: 'none', height: '36px', padding: '0 14px', borderRadius: '18px', cursor: 'pointer',
+                border: '1.5px solid var(--ink)', background: 'transparent', color: 'var(--ink)',
+                fontFamily: 'var(--font-body)', fontSize: '11.5px', fontWeight: 700, letterSpacing: '0.07em',
+              }}
+            >DIG</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

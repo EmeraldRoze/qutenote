@@ -33,6 +33,7 @@ const publicPrint = {
 
 // GET /archives/places — the pins on her map. Live places only.
 archivesRouter.get('/places', async (_req, res: Response) => {
+  try {
   const places = await prisma.archivalPlace.findMany({
     where: { status: 'LIVE' },
     select: {
@@ -47,11 +48,21 @@ archivesRouter.get('/places', async (_req, res: Response) => {
       lat: p.lat, lon: p.lon, printCount: p._count.prints,
     })),
   })
+  } catch {
+    // Before the tables exist this would otherwise hang until the gateway
+    // gives up and shows a 503. An empty map is the honest answer.
+    return res.json({ data: [] })
+  }
 })
 
 // GET /archives/places/:slug — one town's prints, ready to put on a card.
 archivesRouter.get('/places/:slug', async (req, res: Response) => {
-  const place = await prisma.archivalPlace.findUnique({ where: { slug: String(req.params.slug) } })
+  let place = null
+  try {
+    place = await prisma.archivalPlace.findUnique({ where: { slug: String(req.params.slug) } })
+  } catch {
+    return res.status(503).json({ error: 'The archive is not switched on yet.' })
+  }
   if (!place) return res.status(404).json({ error: 'No such place.' })
 
   const prints = await prisma.archivalPrint.findMany({

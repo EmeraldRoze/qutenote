@@ -44,6 +44,7 @@ import ArtistUploadPage from './pages/artist/ArtistUploadPage'
 import ArtistPayoutsPage from './pages/artist/ArtistPayoutsPage'
 import AdminArtistsPage from './pages/admin/AdminArtistsPage'
 import AdminArtistDetailPage from './pages/admin/AdminArtistDetailPage'
+import AdminArchivesPage from './pages/admin/AdminArchivesPage'
 
 // A new screen should always open at the top — without this, React Router
 // keeps whatever scroll position the previous screen was left at.
@@ -104,6 +105,7 @@ function AppRoutes() {
       <Route path="/artist/cards" element={<ProtectedRoute><ArtistUploadPage /></ProtectedRoute>} />
       <Route path="/artist/payouts" element={<ProtectedRoute><ArtistPayoutsPage /></ProtectedRoute>} />
       <Route path="/admin/artists" element={<ProtectedRoute><AdminArtistsPage /></ProtectedRoute>} />
+      <Route path="/admin/archives" element={<ProtectedRoute><AdminArchivesPage /></ProtectedRoute>} />
       <Route path="/admin/artists/:id" element={<ProtectedRoute><AdminArtistDetailPage /></ProtectedRoute>} />
       <Route path="/extra-card/success" element={<ExtraCardSuccessPage />} />
       <Route path="/signup/handle" element={<ProtectedRoute><PickHandlePage /></ProtectedRoute>} />

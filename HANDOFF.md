@@ -1,6 +1,28 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## FROM THE ARCHIVES — BUILD STARTED Dec 4/5, backend + swipe deck DONE, NOT YET ON THE DATABASE
+BUILT AND TYPE-CLEAN (committed, deployed as code, but the tables do not exist yet):
+- prisma/schema.prisma: ArchivalPlace / ArchivalPrint / ArchivalRequest + a small AppSetting key-value store (archival.cutoffYear = 1960, archival.earliestYear = 1840, archival.minApprovedForLive = 3). She said 1960 is "for now", so it is a setting, not a constant.
+- lib/archives/loc.ts — the Library of Congress adapter. Location facet only, never free text. Retries empty bodies (loc.gov's normal failure), strips raw control characters before JSON.parse, 5s between pages. verifyLocItem() reads the ITEM record for rights and walks the file list for the true master.
+- lib/archives/harvest.ts — harvestPlace / reviewPrint / refreshPlaceStatus. KEY SPLIT: approving is fast (small JSON rights check only); the 140MB master is fetched later by a script, so a swipe never waits and the container never OOMs. A place goes LIVE on files that EXIST, never on approvals alone.
+- routes/archives.ts — public (/archives/places, /archives/places/:slug, POST /archives/request) + admin (/admin/archives/deck, prints/:id/review, places, places/:id/harvest, settings, requests). Mounted in index.ts BEFORE the generic /admin router so it is not swallowed.
+- pages/admin/AdminArchivesPage.tsx at /admin/archives — her swipe deck. Drag right keeps, left bins, buttons for tapping, town chips with counts, a DIG button per town, optimistic advance so the deck never waits on the server. If the server's rights check overrules a keep, it says so on the card.
+- scripts/archives/build-prints.mjs — downloads masters, removes the film border, resizes to the 3750x2550 press spec, stores an Upload, and flips towns LIVE. Rejects anything under the 1875x1275 floor.
+
+VERIFIED, not assumed: film-border crop tested on 14 real Santa Fe scans — removed 12-22%, every black rebate and etched negative number ("OWI-19231-C") gone, pictures intact, and a stereo card correctly kept its grey mount (not a film border). Sheet on her Desktop: "Archival border crop check.jpg".
+
+LANDMINE EARNED: hitting /api/archives/places before the tables exist did NOT error, it HUNG until the gateway returned 503 no_healthy_upstream. The API process itself stayed healthy throughout (health 200, /artists 401). Public archive endpoints now catch and answer empty rather than hang.
+
+NEEDS HER FIREFLY (nothing below has happened):
+1. Apply the schema to the live database (`prisma db push`). Purely additive: 4 new tables, 2 new enums, 2 foreign keys on the NEW tables, nothing existing dropped or altered. SQL saved at scratchpad/archives-migration.sql.
+2. Seed her six towns and run the first harvest so her deck has something in it.
+3. Deploy, so the deck works on her phone.
+
+STILL TO BUILD: the map section in Send-a-card (artists AND archives together), From-the-Archives in the send flow (mounted with a margin, credit on the back), location + search, and the "want us to dig?" button wired to the request endpoint.
+
+UNANSWERED, PARKED: whether stereo cards and the very wide panoramas belong in the mix; whether to get the free DPLA and NYPL keys for wider coverage.
+
 ## FROM THE ARCHIVES — SOURCE STUDY Dec 4 (answers her "are there other sources / how did you pick those 19")
 HONEST ANSWER ON THE FIRST SHEET: it was NOT curated. Default relevance order, first 25 free-text hits, kept whatever had a preview. That is why a 2003 Home Depot, Pizza Hut and McDonald's were in it.
 
