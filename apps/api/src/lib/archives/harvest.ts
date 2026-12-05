@@ -1,15 +1,25 @@
 import { prisma } from '../prisma'
-import { harvestLoc, verifyLocItem } from './loc'
+import { harvestLoc, verifyLocItem, masterByteSize } from './loc'
 import { getNumberSetting } from './settings'
 
 // Harvest and review for "From the Archives" (Emerald, Dec 4 2026).
 //
-// The split that matters: approving a print is FAST (it verifies rights from a
-// small JSON record and nothing else), while building the print-ready file is
-// SLOW (a Library of Congress master can be 140MB). So a swipe never downloads
-// anything. She approves, and scripts/archives/build-prints.mjs fills in the
-// real file afterwards. A place only goes live once three approved prints have
-// an actual print-ready file behind them, never on approvals alone.
+// RIGHTS ARE CHECKED AT HARVEST, NOT AT APPROVAL (Emerald, Dec 5): "you should
+// be doing rights check before we see the pic that way we are not wasting time
+// on pics that we cant get rights to." Her swipes are the scarce resource, so
+// the machine does the slow, boring part first and only rights-cleared prints
+// ever reach her deck. Harvesting is therefore slow — one extra request per
+// candidate, against an archive that is already sluggish — and that is the
+// correct trade, because it is machine time instead of hers.
+//
+// Building the print-ready file stays separate and later: a Library of
+// Congress master can be 140MB, so a swipe never downloads anything. A place
+// only goes live once enough approved prints have a real file behind them.
+
+// A genuine archival master runs to tens of megabytes. Anything under this is
+// a thumbnail-grade scan that would fail the print floor later, so it is
+// dropped before it can waste one of her swipes.
+const MIN_MASTER_BYTES = 1_500_000
 
 export function placeSlug(city: string, state?: string | null): string {
   const base = `${city} ${state ?? ''}`.trim().toLowerCase()
@@ -17,7 +27,9 @@ export function placeSlug(city: string, state?: string | null): string {
 }
 
 /** Pull fresh candidates for a place into her review deck. */
-export async function harvestPlace(placeId: string): Promise<{ found: number; added: number }> {
+export async function harvestPlace(
+  placeId: string,
+): Promise<{ found: number; added: number; noRights: number; tooSmall: number; unreachable: number }> {
   const place = await prisma.archivalPlace.findUnique({ where: { id: placeId } })
   if (!place) throw new Error('place not found')
 
@@ -29,6 +41,9 @@ export async function harvestPlace(placeId: string): Promise<{ found: number; ad
 
   let added = 0
   let found = 0
+  let noRights = 0
+  let tooSmall = 0
+  let unreachable = 0
   try {
     const candidates = await harvestLoc({ locFacet: facet, earliestYear, cutoffYear })
     found = candidates.length
@@ -42,6 +57,19 @@ export async function harvestPlace(placeId: string): Promise<{ found: number; ad
       })
       if (existing) continue
 
+      // Gate 1: the archive must say, in its own words, that this is public
+      // domain. Anything less never reaches her.
+      const rights = await verifyLocItem(c.sourceId)
+      if (!rights) { unreachable++; continue }
+      if (!rights.ok) { noRights++; continue }
+
+      // Gate 2: the master has to be big enough to be worth printing. Pixel
+      // dimensions are unreliable here (masters often report 0x0), so this
+      // judges by file size, which is not.
+      const masterUrl = rights.masterUrl ?? c.largestKnownUrl
+      const bytes = await masterByteSize(masterUrl)
+      if (bytes !== null && bytes < MIN_MASTER_BYTES) { tooSmall++; continue }
+
       await prisma.archivalPrint.create({
         data: {
           placeId,
@@ -52,12 +80,12 @@ export async function harvestPlace(placeId: string): Promise<{ found: number; ad
           year: c.year,
           dateText: c.dateText,
           collection: c.collection,
-          // Filled in properly when she approves; the harvest never claims
-          // rights it has not read.
-          creditLine: 'Library of Congress, Prints & Photographs Division',
-          rightsText: 'Not yet verified — checked at approval',
+          creditLine: rights.creditLine,
+          rightsText: rights.rightsText,
           previewUrl: c.previewUrl,
-          masterUrl: c.largestKnownUrl,
+          masterUrl,
+          width: rights.width,
+          height: rights.height,
           status: 'IN_REVIEW',
         },
       })
@@ -68,7 +96,7 @@ export async function harvestPlace(placeId: string): Promise<{ found: number; ad
   }
 
   await prisma.archivalPlace.update({ where: { id: placeId }, data: { harvestedAt: new Date() } })
-  return { found, added }
+  return { found, added, noRights, tooSmall, unreachable }
 }
 
 /**
@@ -92,36 +120,11 @@ export async function reviewPrint(
     return { status: 'REJECTED' }
   }
 
-  if (print.source !== 'LOC') throw new Error(`no rights check written for source ${print.source}`)
-
-  const rights = await verifyLocItem(print.sourceId)
-  if (!rights) {
-    return { status: 'IN_REVIEW', reason: 'The archive did not answer. Left in the deck to try again.' }
-  }
-  if (!rights.ok) {
-    await prisma.archivalPrint.update({
-      where: { id: printId },
-      data: {
-        status: 'REJECTED',
-        rightsText: rights.rightsText,
-        reviewedAt: new Date(),
-      },
-    })
-    await refreshPlaceStatus(print.placeId)
-    return { status: 'REJECTED', reason: 'The archive does not state this is public domain, so it cannot go on a card we sell.' }
-  }
-
+  // Rights were settled at harvest, before this print was ever shown to her,
+  // so a keep is simply a keep. Nothing here can overrule her taste.
   await prisma.archivalPrint.update({
     where: { id: printId },
-    data: {
-      status: 'APPROVED',
-      reviewedAt: new Date(),
-      rightsText: rights.rightsText,
-      creditLine: rights.creditLine,
-      masterUrl: rights.masterUrl ?? print.masterUrl,
-      width: rights.width,
-      height: rights.height,
-    },
+    data: { status: 'APPROVED', reviewedAt: new Date() },
   })
   await refreshPlaceStatus(print.placeId)
   return { status: 'APPROVED' }

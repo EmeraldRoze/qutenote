@@ -145,11 +145,18 @@ export default function AdminArchivesPage() {
 
   async function harvest(place: Place) {
     hapticTap()
-    setNote(`Digging for ${place.city}. The Library of Congress is slow, give it a minute.`)
+    setNote(`Digging for ${place.city}. Every picture gets its rights checked before it reaches you, so this takes a few minutes. You can leave the page.`)
     try {
       const r = await api.post(`/admin/archives/places/${place.id}/harvest`)
-      const { found, added } = r.data?.data ?? {}
-      setNote(`${place.city}: found ${found}, ${added} new to look at.`)
+      const { found, added, noRights, tooSmall } = r.data?.data ?? {}
+      const dropped = [
+        noRights ? `${noRights} had no clear rights` : '',
+        tooSmall ? `${tooSmall} too small to print` : '',
+      ].filter(Boolean).join(', ')
+      setNote(
+        `${place.city}: ${found} found, ${added} cleared and waiting for you` +
+        (dropped ? ` (${dropped}, dropped before you saw them).` : '.'),
+      )
       loadPlaces()
       if (active === place.slug) loadDeck(place.slug)
     } catch {
@@ -168,7 +175,7 @@ export default function AdminArchivesPage() {
           From the Archives
         </h1>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', opacity: 0.7, margin: '0 0 18px' }}>
-          Swipe right to keep it, left to bin it. {remaining} waiting.
+          Swipe right to keep it, left to bin it. {remaining} waiting. Everything here is already cleared for rights and big enough to print, so this is purely taste.
           {tally.kept + tally.binned > 0 && ` Kept ${tally.kept}, binned ${tally.binned} today.`}
         </p>
 

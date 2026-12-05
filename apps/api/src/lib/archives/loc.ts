@@ -214,3 +214,27 @@ export async function verifyLocItem(sourceId: string): Promise<LocRights | null>
 
   return { ok, rightsText: rightsRaw.slice(0, 2000) || 'No rights statement found', creditLine, masterUrl, width, height }
 }
+
+/**
+ * How big the master file is, without downloading it.
+ *
+ * The item record usually reports the master TIFF as 0x0, so pixel dimensions
+ * cannot be trusted as a size check. File size can: a real archival master is
+ * tens of megabytes, while a thumbnail-grade scan is well under one. This is
+ * a cheap way to keep prints that would later fail the print floor out of
+ * Emerald's deck entirely.
+ */
+export async function masterByteSize(url: string): Promise<number | null> {
+  try {
+    const res = await fetch(url, {
+      method: 'HEAD',
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(45_000),
+    })
+    if (!res.ok) return null
+    const len = Number(res.headers.get('content-length'))
+    return Number.isFinite(len) && len > 0 ? len : null
+  } catch {
+    return null
+  }
+}
