@@ -1,6 +1,21 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## FROM THE ARCHIVES — HER FIREFLY EXECUTED Dec 5
+HER RULINGS THIS ROUND: stereo cards stay DOUBLE but lose the black outer frame; panoramas OUT for now; free keys to go to emerald@qutenote.com; "search the city and then swipe images like Tinder and as I approve them, they go into that cities archive."
+
+DONE AND VERIFIED:
+- SCHEMA IS LIVE on the production database (`prisma db push`, 4s, purely additive). Post-check: users 30, addresses 7, notes 24, artists 2 — all intact; all 7 addresses still v1-encrypted and verify status GOOD; new tables present and empty.
+- HER SIX TOWNS SEEDED with coordinates and LoC location facets: santa-fe-nm, portland-or, los-angeles-ca, austin-tx, chicago-il, brooklyn-ny. archival.cutoffYear = 1960 stored as a setting.
+- STATE MATCHING ADDED, because the facet "portland" finds Maine as well as Oregon. STATE_NAMES maps her six two-letter codes to the full names the Library writes out. Only rejects a record that actually names a state, so untagged records survive.
+- PANORAMAS FILTERED at harvest via previewAspect() (fetches the small preview, reads dimensions with sharp). MAX_ASPECT = 3.0, and raising that number lets them back in.
+- STEREO CARDS: no new code needed. The existing film-border removal already does exactly what she asked — verified on all five Santa Fe stereo cards (f_0/14/17/20/28): black outer frame gone, BOTH halves kept, and the grey/orange/yellow mounts preserved. Sheet on her Desktop as "Stereo cards border removed.jpg".
+- CITY SEARCH in the deck: type a town, and if we have it she jumps to its cards, otherwise it is created and a dig starts. Parses both "Santa Fe, NM" and "Santa Fe NM".
+- DPLA KEY REQUESTED for emerald@qutenote.com — the API answered "Your API key has been sent to emerald@qutenote.com". SHE MUST PASTE IT BACK; it is in her inbox and I cannot read it.
+- NYPL still needs a human: the form at api.repo.nypl.org, token arrives by email.
+
+STILL TO DO: the map section in Send-a-card, From-the-Archives in the send flow (mounted with a margin, credit on the back), location + search for users, the "want us to dig?" button, and running scripts/archives/build-prints.mjs once she has approved three for a town.
+
 ## FROM THE ARCHIVES — RIGHTS MOVED TO HARVEST Dec 5 (her call)
 HER RULING: "you should be doing rights check before we see the pic that way we are not wasting time on pics that we cant get rights to." Correct, and now how it works: her swipes are the scarce resource, so the machine does the slow boring part first and ONLY rights-cleared, big-enough prints ever enter her deck. Approving is now just a keep — nothing can overrule her taste after the fact.
 
