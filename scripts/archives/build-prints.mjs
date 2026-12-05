@@ -47,7 +47,12 @@ const FLOOR = { w: 1875, h: 1275 }
  */
 async function findContentBox(file) {
   const probeW = 400
-  const { data, info } = await sharp(file)
+  // failOn 'none': a few Library of Congress TIFFs carry a malformed tag, and
+  // sharp's default refuses the whole file over a warning. Santa Fe Fiesta,
+  // De Vargas Day 1921 failed on "ASCII value for tag DocumentName does not
+  // [end in null]". The picture itself is perfectly good, so a cosmetic
+  // metadata complaint must not cost her a print.
+  const { data, info } = await sharp(file, { failOn: 'none' })
     .resize({ width: probeW, fit: 'inside' })
     .greyscale()
     .raw()
@@ -92,7 +97,7 @@ async function buildOne(print, admin) {
   const raw = path.join(dir, 'master')
   try {
     const bytes = await download(print.masterUrl, raw)
-    let img = sharp(raw, { limitInputPixels: 500_000_000 })
+    let img = sharp(raw, { limitInputPixels: 500_000_000, failOn: 'none' })
     let meta = await img.metadata()
     if (!meta.width || !meta.height) throw new Error('could not read the image')
 
@@ -104,7 +109,7 @@ async function buildOne(print, admin) {
         const W = Math.round(meta.width * (1 - box.leftPct - box.rightPct))
         const H = Math.round(meta.height * (1 - box.topPct - box.bottomPct))
         if (W > 200 && H > 200) {
-          img = sharp(raw, { limitInputPixels: 500_000_000 }).extract({ left: L, top: T, width: W, height: H })
+          img = sharp(raw, { limitInputPixels: 500_000_000, failOn: 'none' }).extract({ left: L, top: T, width: W, height: H })
           meta = { ...meta, width: W, height: H }
         }
       }
