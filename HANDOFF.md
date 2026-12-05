@@ -1,11 +1,73 @@
 # QuteNote — Handoff / Status Board
-Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-05 (the map + sending a print, built but not deployed).
+Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-05 EVENING — SHIPPED. Her FIREFLY covered everything.
 
-## DECKS AS OF Dec 5 EVENING: Chicago 108, Brooklyn 86, Austin 35, Portland 34, Los Angeles 29, Santa Fe 28 to swipe (320 total), Santa Fe LIVE with 3 built.
+## SHIPPED Dec 5, deployment 176949c, live and verified
 
-TWO THINGS THE LIVE DATA EXPOSED, BOTH PUT TO HER:
-- An artist profile has the city "Dsguh", evidently a test row. It would draw a chip on her map. NOT deleted: deleting a record is hers to approve.
-- A REAL BUG, FOUND AND FIXED: an artist typed "Santa Fe, NM" while the archive place is "Santa Fe", so /archives/map keyed them as two different towns and would have drawn two chips, one holding her artist and one holding her prints. The map key now strips a trailing state in either spelling, and when the two meet, the archive's spelling wins because it is the curated one.
+She said "Firefly for everything" to three asks. All three are done.
+
+ORDER OF OPERATIONS, which matters: the four database columns went on
+FIRST (all additive, nothing dropped, nothing made required), so the
+running app was never out of step with its own schema. Then the merge
+and push, which is what deploys. Then the backfill. `prisma migrate
+diff` was read before applying, and it showed exactly four additions.
+
+1. DATABASE (applied to production, additive only)
+   ALTER TYPE CardDesignType ADD VALUE 'ARCHIVE'
+   ArchivalPrint.cropBox TEXT, ArchivalPrint.fingerprint BYTEA
+   Note.archivalPrintId TEXT + its foreign key
+
+2. DEPLOY (merged archives-map into main, pushed, DO built it)
+   Verified on the real site, not just the green light:
+   - qutenote.com/js/main.js serves the new rackStart, so the scroll fix is live
+   - /api/archives/map answers 401, so the new endpoint exists and wants a login
+   - /api/health is 200
+
+3. BACKFILL (325 prints, 0 failures)
+   259 of 325 had a black film edge, now stored as a crop box.
+   All 325 fingerprinted.
+
+4. THE TEST ARTIST IS DELETED
+   "Dsguh" by @emeraldrozeeeeeeeee, 0 cards, 0 earnings, $0 paid.
+   It was APPROVED, so it was drawing a pin on her new map in a town
+   called Dsguh. The script refused to delete any profile that had
+   cards or earnings attached, as a guard against hitting the wrong row.
+   Her user account is untouched; only the artist profile went.
+   LEFT ALONE DELIBERATELY: the "Apple Review" artist profile in Santa
+   Fe with 3 approved cards. That is the App Store reviewer's demo
+   account and it should keep its artist side.
+
+## THE BLACK BORDER, her Dec 5 note "you need to remove the black border"
+Her sentence cut off. Measured rather than guessed: 240 of 312 prints
+had a mostly-black outer frame, the unexposed edge of the negative. The
+printer was ALREADY cutting it off, so mailed cards were always fine,
+but the SWIPE DECK showed the raw scan, so she was judging a picture
+that is not the card it becomes. findContentBox now runs at harvest
+time on the download the shape gate was already making, and the deck
+and map apply the cut with a CSS inset().
+
+THE TRAP, caught on a proof sheet and not in theory: a 1942 Chicago
+church interior is genuinely dark along its top edge, and the walk ran
+20% into the photograph before the old cap stopped it. A real rebate is
+thin, 2% to 7% a side across her towns. So a side that wants more than
+12% is not a rebate, it is a dark picture, and that side is left alone.
+scripts/archives/crop-proof.ts renders before and after side by side.
+ALWAYS LOOK AT THE SHEET. The arithmetic looked fine; the picture did not.
+
+## THE DUPLICATES, her Dec 5 note "i have seen some duplicates"
+SETTLED, and the obvious fix would have been a disaster. Collapsing by
+town + caption + year would have looked right and destroyed 16 real
+pictures: the FSA filed many separate frames under one identical
+caption. Comparing actual pixels (16x16 grey thumbnail, mean per-cell
+difference) found that of 17 caption look-alikes only ONE is the same
+photograph. A true dupe scores 5.2; the closest genuinely different
+pair scores 10.8; the threshold sits at 8.
+
+Across all 325 prints there is exactly ONE true duplicate pair, in
+Santa Fe, and she had already rejected one of the two. So there is no
+duplicate left in any deck, and the harvester now compares pixels
+against every known print INCLUDING rejected ones, so a picture she
+passed on can never come back.
+
 
 ## SANTA FE IS LIVE Dec 5 — the first three prints exist as files
 She swiped, kept 3, passed 2. build-prints.mjs turned the keeps into print-ready files and flipped the town LIVE:
