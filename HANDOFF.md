@@ -1,6 +1,19 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## SANTA FE DECK IS READY Dec 5 — 33 prints, and the bug the dig numbers caught
+FIRST DIG: found 51 | kept 11 | no rights 15 | TOO SMALL 23 | panoramic 2 | 10.7 min.
+That 23 was a BUG, and the per-reason counts are the only reason it was visible. A collection cleared as a whole (FSA/OWI) skips verifyLocItem — which is ALSO the only place the master file's URL comes from. So those prints kept `largestKnownUrl`, a ~200KB 1024px derivative, and the 1.5MB size gate binned them. It was silently throwing away the 1943 FSA photographs, the best material in the town.
+FIX: deriveMasterUrl() in lib/archives/loc.ts turns a derivative address into its master by `/service/`->`/master/` and `[rv].jpg`->`u.tif`, confirmed with a HEAD (138,945,866 bytes). Falls back to the slow lookup when the derived address is not really there.
+SECOND DIG: found 51 | KEPT 22 | no rights 15 | too small 1 | panoramic 2 | 1.4 MIN. Twice the keeps and SEVEN TIMES FASTER, because the blanket path no longer needs the 50-second item lookup at all.
+DECK NOW: 33 Santa Fe prints IN_REVIEW, 33/33 pointing at a real master TIFF, 22 from the 1943 collection, spanning 1868 to 1943.
+
+TWO BUGS SHE HIT IN THE UI, BOTH FIXED:
+- "SANTA FE" was parsed as the town of Santa in the state of FE, because the search treated any trailing two letters as a state code. Now checked against the real list (the same trap waits in Los Alamos NM, Cedar Key FL).
+- A refused account surfaced as "Couldn't load the deck", because the deck's vague error overwrote the specific 401/403. ONLY her @emeraldroze account has isAdmin; her second account @ema does not, and she was signed into that one — the same thing that hid the demo cast in November. The wrong-account error now wins, names which account to use, and is shown on a red block.
+
+NEXT: she swipes; then run `node scripts/archives/build-prints.mjs` to turn approvals into print-ready files and flip Santa Fe LIVE. Then the map section, the send flow, user-facing location + search, and the "want us to dig?" button.
+
 ## DPLA VERDICT Dec 5 — key works, but DPLA CANNOT SERVE THIS PRODUCT
 Her key arrived and is valid (stored as DPLA_API_KEY in the gitignored root .env; NOT on DigitalOcean, because nothing uses it yet). Measured against the live API before building anything on it:
 - Place filtering WORKS and is good: `sourceResource.spatial.name=Santa+Fe&sourceResource.type=image` returns 1,373, with real coordinates on the records. Better place data than LoC in some ways.
