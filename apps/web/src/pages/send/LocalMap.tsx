@@ -38,6 +38,8 @@ export type ArchivalPrint = {
   creditLine: string
   previewUrl: string
   imageUrl: string | null
+  // "left,top,right,bottom" insets that cut the black film edge off a raw scan
+  cropBox: string | null
   width: number | null
   height: number | null
 }
@@ -66,6 +68,17 @@ const US_PATH =
   'L70 162 L44 142 L28 112 Z'
 
 const key = (c: string) => c.trim().toLowerCase()
+
+// A finished print has already had the black unexposed edge of the negative
+// cut off by the printer. Only the raw preview still carries it, so the crop
+// is applied only when falling back to that.
+function cropStyle(cropBox: string | null): React.CSSProperties {
+  if (!cropBox) return {}
+  const n = cropBox.split(',').map(Number)
+  if (n.length !== 4 || n.some((v) => !isFinite(v) || v < 0 || v > 0.5)) return {}
+  const [l, t, r, b] = n.map((v) => (v * 100).toFixed(2) + '%')
+  return { clipPath: `inset(${t} ${r} ${b} ${l})` }
+}
 
 /** Straight-line miles, for matching a phone's position to the nearest town. */
 function milesBetween(aLat: number, aLon: number, bLat: number, bLon: number) {
@@ -425,7 +438,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                         alignItems: 'center', justifyContent: 'center',
                       }}>
                         <img src={p.imageUrl ?? p.previewUrl} alt=""
-                          style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }} />
+                          style={{
+                            maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block',
+                            ...(p.imageUrl ? {} : cropStyle(p.cropBox)),
+                          }} />
                       </span>
                       <span style={{ display: 'block', marginTop: '6px', fontSize: '12px', fontWeight: 700, lineHeight: 1.35 }}>
                         {p.year ?? ''}

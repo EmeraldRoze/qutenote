@@ -352,7 +352,7 @@ export async function previewAspect(url: string): Promise<number | null> {
  * the same words. Collapsing those by caption would have thrown away sixteen
  * real pictures.
  */
-export type PreviewLook = { aspect: number; fingerprint: Buffer }
+export type PreviewLook = { aspect: number; fingerprint: Buffer; cropBox: string | null }
 
 export async function inspectPreview(url: string): Promise<PreviewLook | null> {
   try {
@@ -360,11 +360,72 @@ export async function inspectPreview(url: string): Promise<PreviewLook | null> {
     if (!res.ok) return null
     const buf = Buffer.from(await res.arrayBuffer())
     const sharp = (await import('sharp')).default
-    const img = sharp(buf)
-    const { width, height } = await img.metadata()
+    const { width, height } = await sharp(buf).metadata()
     if (!width || !height) return null
     const fingerprint = await sharp(buf).greyscale().resize(16, 16, { fit: 'fill' }).raw().toBuffer()
-    return { aspect: width / height, fingerprint }
+    const cropBox = await findContentBox(buf)
+    return { aspect: width / height, fingerprint, cropBox }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Where the picture actually starts, inside a scan that carries the black
+ * unexposed edge of the negative around it (the film rebate).
+ *
+ * The printing step has always cut this off, so the mailed card is clean. The
+ * SWIPE DECK was showing the raw scan, black frame and all, so she was judging
+ * pictures that looked nothing like the card they become (her note, Dec 5:
+ * 240 of 312 prints have a mostly-black outer edge). Measuring it here, on the
+ * preview that is already being downloaded, lets the deck show the same crop
+ * the printer will make, for free.
+ *
+ * Returned as "left,top,right,bottom" insets in fractions of the whole, which
+ * drops straight into a CSS inset() with no arithmetic in the app.
+ */
+export async function findContentBox(buf: Buffer): Promise<string | null> {
+  try {
+    const sharp = (await import('sharp')).default
+    const { data, info } = await sharp(buf).resize({ width: 400, fit: 'inside' }).greyscale().raw()
+      .toBuffer({ resolveWithObject: true })
+    const w = info.width, h = info.height
+    const at = (x: number, y: number) => data[y * w + x]
+    const DARK = 62 // 0-255; the rebate sits well below this
+    const rowBright = (y: number) => { let s = 0; for (let x = 0; x < w; x++) s += at(x, y); return s / w }
+    const colBright = (x: number) => { let s = 0; for (let y = 0; y < h; y++) s += at(x, y); return s / h }
+
+    let top = 0, bottom = h - 1, left = 0, right = w - 1
+    while (top < h - 1 && rowBright(top) < DARK) top++
+    while (bottom > top && rowBright(bottom) < DARK) bottom--
+    while (left < w - 1 && colBright(left) < DARK) left++
+    while (right > left && colBright(right) < DARK) right--
+
+    // If the walk would eat more than a third of the picture the detection is
+    // probably wrong, and a wrong crop is worse than a black edge.
+    if ((right - left + 1) / w < 0.65 || (bottom - top + 1) / h < 0.65) return null
+    if (top === 0 && left === 0 && bottom === h - 1 && right === w - 1) return null // nothing to cut
+
+    // A real film rebate is a thin frame: across her towns the cuts measure
+    // 2% to 7% a side. Anything claiming more than 12% is not a rebate, it is
+    // a picture that happens to be dark at that edge, and cutting it would
+    // take the photograph. Found on a 1942 Chicago church interior, where the
+    // dark top of the frame drove the walk 20% into the picture.
+    // So a side that overreaches is simply not cut.
+    const MAX_SIDE = 0.12
+    const pad = 2 // probe pixels of safety, so no dark fringe survives
+    const f = (n: number) => {
+      const v = Math.max(0, n)
+      return (v > MAX_SIDE ? 0 : v).toFixed(4)
+    }
+    const box = [
+      f((left + pad) / w),
+      f((top + pad) / h),
+      f((w - 1 - right + pad) / w),
+      f((h - 1 - bottom + pad) / h),
+    ]
+    if (box.every((v) => Number(v) === 0)) return null
+    return box.join(',')
   } catch {
     return null
   }

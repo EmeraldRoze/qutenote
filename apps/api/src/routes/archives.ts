@@ -25,6 +25,7 @@ const publicPrint = {
   collection: true,
   creditLine: true,
   previewUrl: true,
+  cropBox: true,
   width: true,
   height: true,
 }

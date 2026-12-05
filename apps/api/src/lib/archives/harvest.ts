@@ -175,6 +175,7 @@ export async function harvestPlace(
           width,
           height,
           fingerprint: look?.fingerprint ?? null,
+          cropBox: look?.cropBox ?? null,
           status: 'IN_REVIEW',
         },
       })
