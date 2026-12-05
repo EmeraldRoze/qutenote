@@ -1,6 +1,23 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## FROM THE ARCHIVES — SOURCE STUDY Dec 4 (answers her "are there other sources / how did you pick those 19")
+HONEST ANSWER ON THE FIRST SHEET: it was NOT curated. Default relevance order, first 25 free-text hits, kept whatever had a preview. That is why a 2003 Home Depot, Pizza Hut and McDonald's were in it.
+
+THE PRECISION FIX (big): free text is the problem, not the archive.
+- `?q=santa fe new mexico` -> 1,059 hits, full of the Santa Fe RAILROAD and modern chain stores.
+- `?fa=location:santa+fe&dates=1850/1959` -> 51 records, ALL genuinely the city, ALL pre-1960, zero duds. 35 had previews; contact sheet "Santa Fe archival FILTERED.jpg" on her Desktop.
+- So the pipeline MUST use LoC's location facet + a date ceiling, never free-text place names. Place names are ambiguous (Santa Fe the railway, Austin the surname, Brooklyn everywhere).
+
+SOURCE VERDICT (all probed live Dec 4):
+1. LIBRARY OF CONGRESS — the backbone. Keyless, location-faceted, dated, explicit public domain, masters 10k+ px. Mine these collections by name: Detroit Publishing Co (25,400 items, 1890-1910 COLOR photochroms — they were literally a postcard company), FSA/OWI (1935-45), HABS (architecture), Panoramic Photographs.
+2. DPLA — aggregates 50M+ items from US state and local historical societies; the real unlock for small towns. Needs a free API key (api.dp.la returns 403 without one).
+3. NYPL DIGITAL COLLECTIONS — exceptional for Brooklyn/NYC, curated public-domain set. Needs a free token.
+4. SMITHSONIAN OPEN ACCESS — 5,367 CC0 image records for "santa fe", BUT the top hits are botanical specimens from NMNH. Needs unit filtering (Archives of American Art, American History, Cooper Hewitt posters) before it is card material. DEMO_KEY works for probing; real use needs a free api.data.gov key.
+5. WIKIMEDIA COMMONS — the only source with TRUE geosearch (images within N km of a lat/lon, exactly her "geolocating" idea), but its geotagged files skew modern and CC BY-SA: only 3 of 50 around the Santa Fe Plaza were public domain. Secondary at best, and share-alike is a licensing agreement she said she wants to avoid.
+
+LoC API GOTCHAS: slow and flaky — c<=25, 90-120s timeouts, retry on an empty body, and sleep ~5s between calls or it starts returning nothing. Some responses contain raw control characters: parse with `json.loads(..., strict=False)`. Search results carry NO rights field; rights live on the ITEM json. The `at=` parameter trims the payload usefully.
+
 ## FROM THE ARCHIVES — new round, scoped Dec 4 (her idea), FEASIBILITY PROVEN, not yet built
 HER 12 ANSWERS: (1) location-enabled "where I am now" PLUS manual search of any place (recipient's address NOT a source); (2) anything tied to the place counts; (3) lives in the Send-a-card MAP section at the bottom, beside Local artists (cards.html already draws it: city chips Portland/L.A./Santa Fe/Austin/Chicago/Brooklyn, dots with counts, "ARTISTS IN SANTA FE" list); (4) SHE HAND-PICKS EVERY PRINT; (5) uncurated town -> queued for her approval, user told "working on it"; (6) STRICT proven public domain only (she sells these cards); (7) small credit line on the card back; (8) same price as an artist card; (9) review via a SWIPE DECK ON HER PHONE; (10) 3 approved prints makes a town live (matches artists); (11) build her six design cities first; (12) name it "FROM THE ARCHIVES"; (13) build the map WITH BOTH artists and archives; (14) images sit MOUNTED WITH A MARGIN, never cropped; (15) no coverage -> "want us to dig?" one-tap adds their town to her queue + notify when ready; (16) start now, next round.
 
