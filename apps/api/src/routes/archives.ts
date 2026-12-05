@@ -221,7 +221,8 @@ archivesAdminRouter.post('/places/:id/harvest', async (req: AuthRequest, res: Re
     .then((out) => {
       console.log(
         `[archives] ${place.city}: found ${out.found}, kept ${out.added}, ` +
-        `no rights ${out.noRights}, too small ${out.tooSmall}, no answer ${out.unreachable}`,
+        `no rights ${out.noRights}, too small ${out.tooSmall}, panoramic ${out.panoramic}, ` +
+        `no answer ${out.unreachable}`,
       )
     })
     .catch((e) => console.error(`[archives] harvest failed for ${place.city}:`, e?.message))

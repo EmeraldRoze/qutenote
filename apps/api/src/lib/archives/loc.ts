@@ -92,9 +92,12 @@ export async function harvestLoc(opts: {
   locFacet: string
   earliestYear: number
   cutoffYear: number
+  /** Two-letter state. "portland" alone matches Oregon AND Maine. */
+  stateName?: string | null
   maxPages?: number
 }): Promise<LocCandidate[]> {
-  const { locFacet, earliestYear, cutoffYear, maxPages = 4 } = opts
+  const { locFacet, earliestYear, cutoffYear, stateName, maxPages = 4 } = opts
+  const wantState = (stateName ?? '').trim().toLowerCase()
   const out: LocCandidate[] = []
   const seen = new Set<string>()
 
@@ -118,6 +121,15 @@ export async function harvestLoc(opts: {
       if (!imgs) continue // nothing to show her in the deck
       const formats: string[] = Array.isArray(r.online_format) ? r.online_format : []
       if (formats.length && !formats.includes('image')) continue
+
+      // Same town name, wrong state. Only rejects when the record actually
+      // says a state, so an untagged record is never thrown away for it.
+      if (wantState) {
+        const states = (Array.isArray(r.location_state) ? r.location_state : [r.location_state])
+          .filter(Boolean)
+          .map((x: unknown) => String(x).toLowerCase())
+        if (states.length && !states.some((st: string) => st.includes(wantState))) continue
+      }
 
       seen.add(sourceId)
       out.push({
@@ -278,4 +290,29 @@ export function clearByCollection(partof: string[]): { rights: string; credit: s
     if (c.match.test(hay)) return { rights: c.rights, credit: c.credit }
   }
   return null
+}
+
+/**
+ * The shape of a candidate, read from its small preview file.
+ *
+ * Used to keep panoramas out of her deck (Emerald, Dec 5: "let's keep
+ * panorama's out for now"). A 5:1 panorama mounted on a 6x4 card is a thin
+ * strip stranded in the middle, and cropping one would break her rule that a
+ * print is never cropped. So they are dropped before she sees them.
+ *
+ * The preview is a few tens of kilobytes from a CDN, so this is fast, unlike
+ * the item lookups.
+ */
+export async function previewAspect(url: string): Promise<number | null> {
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(45_000) })
+    if (!res.ok) return null
+    const buf = Buffer.from(await res.arrayBuffer())
+    const sharp = (await import('sharp')).default
+    const { width, height } = await sharp(buf).metadata()
+    if (!width || !height) return null
+    return width / height
+  } catch {
+    return null
+  }
 }

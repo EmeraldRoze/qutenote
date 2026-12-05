@@ -56,6 +56,8 @@ export default function AdminArchivesPage() {
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
   const [tally, setTally] = useState({ kept: 0, binned: 0 })
+  const [search, setSearch] = useState('')
+  const [searching, setSearching] = useState(false)
 
   // drag state for the top card
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
@@ -162,6 +164,57 @@ export default function AdminArchivesPage() {
     }
   }
 
+  /**
+   * Type a town, get a deck. If we already have it she jumps straight to its
+   * cards; if we do not, it is created and a dig starts, which is what she
+   * asked for: "I wanna be able to search the city and then swipe images like
+   * Tinder and as I approve them, they go into that cities archive."
+   */
+  async function searchCity(e: React.FormEvent) {
+    e.preventDefault()
+    const raw = search.trim()
+    if (!raw || searching) return
+    hapticTap()
+    setSearching(true)
+
+    // "Santa Fe, NM" and "Santa Fe NM" both work.
+    const m = raw.match(/^(.*?)[,\s]+([A-Za-z]{2})$/)
+    const city = (m ? m[1] : raw).trim()
+    const state = m ? m[2].toUpperCase() : null
+
+    try {
+      const existing = places.find(
+        (p) => p.city.toLowerCase() === city.toLowerCase() && (!state || (p.state ?? '').toUpperCase() === state),
+      )
+      if (existing) {
+        setActive(existing.slug)
+        setNote(
+          existing.counts.inReview > 0
+            ? `${existing.city}: ${existing.counts.inReview} waiting for you.`
+            : `${existing.city} has nothing waiting. Press DIG below to go looking.`,
+        )
+        setSearch('')
+        return
+      }
+
+      const r = await api.post('/admin/archives/places', { city, state })
+      const place = r.data?.data
+      await loadPlaces()
+      setActive(place?.slug ?? null)
+      setSearch('')
+      await api.post(`/admin/archives/places/${place.id}/harvest`)
+      setNote(
+        `Added ${city} and started digging. Every picture has its rights checked before it reaches you, ` +
+        `so this takes a while. Come back and the count will have gone up.`,
+      )
+      loadPlaces()
+    } catch {
+      setNote(`Could not add ${city}. Worth trying again.`)
+    } finally {
+      setSearching(false)
+    }
+  }
+
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '40px' }}>
       <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
@@ -178,6 +231,32 @@ export default function AdminArchivesPage() {
         </p>
 
         {error && <p style={{ color: 'var(--danger, #b00)', fontSize: '13px' }}>{error}</p>}
+
+        {/* search a town */}
+        <form onSubmit={searchCity} style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search a town, e.g. Taos NM"
+            autoCapitalize="words"
+            autoCorrect="off"
+            style={{
+              flex: 1, minWidth: 0, height: '44px', padding: '0 14px', borderRadius: '22px',
+              border: '1.5px solid var(--outline)', background: 'var(--card)', color: 'var(--ink)',
+              fontFamily: 'var(--font-body)', fontSize: '14px',
+            }}
+          />
+          <button
+            type="submit"
+            disabled={searching || !search.trim()}
+            style={{
+              flex: 'none', height: '44px', padding: '0 18px', borderRadius: '22px', cursor: 'pointer',
+              border: '1.5px solid var(--ink)', background: 'var(--ink)', color: 'var(--paper)',
+              fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 800, letterSpacing: '0.08em',
+              opacity: searching || !search.trim() ? 0.45 : 1,
+            }}
+          >{searching ? '…' : 'DIG'}</button>
+        </form>
 
         {/* towns */}
         <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '10px', marginBottom: '18px' }}>

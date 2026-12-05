@@ -1,5 +1,5 @@
 import { prisma } from '../prisma'
-import { harvestLoc, verifyLocItem, masterByteSize, clearByCollection } from './loc'
+import { harvestLoc, verifyLocItem, masterByteSize, clearByCollection, previewAspect } from './loc'
 import { getNumberSetting } from './settings'
 
 // Harvest and review for "From the Archives" (Emerald, Dec 4 2026).
@@ -21,6 +21,20 @@ import { getNumberSetting } from './settings'
 // dropped before it can waste one of her swipes.
 const MIN_MASTER_BYTES = 1_500_000
 
+// Anything this wide is a panorama. Mounted on a 6x4 card it becomes a thin
+// strip lost in the middle, and cropping it would break her rule that a print
+// is shown whole. She ruled them out on Dec 5: "let's keep panorama's out for
+// now" — so they never reach the deck. Raising this number lets them back in.
+const MAX_ASPECT = 3.0
+
+// The Library writes states out in full, so a two-letter code has to be
+// turned back into a name before it can be matched. Only the states her towns
+// are in; anything missing simply skips the state check.
+const STATE_NAMES: Record<string, string> = {
+  NM: 'new mexico', OR: 'oregon', CA: 'california',
+  TX: 'texas', IL: 'illinois', NY: 'new york',
+}
+
 export function placeSlug(city: string, state?: string | null): string {
   const base = `${city} ${state ?? ''}`.trim().toLowerCase()
   return base.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -29,7 +43,7 @@ export function placeSlug(city: string, state?: string | null): string {
 /** Pull fresh candidates for a place into her review deck. */
 export async function harvestPlace(
   placeId: string,
-): Promise<{ found: number; added: number; noRights: number; tooSmall: number; unreachable: number }> {
+): Promise<{ found: number; added: number; noRights: number; tooSmall: number; unreachable: number; panoramic: number }> {
   const place = await prisma.archivalPlace.findUnique({ where: { id: placeId } })
   if (!place) throw new Error('place not found')
 
@@ -44,8 +58,14 @@ export async function harvestPlace(
   let noRights = 0
   let tooSmall = 0
   let unreachable = 0
+  let panoramic = 0
   try {
-    const candidates = await harvestLoc({ locFacet: facet, earliestYear, cutoffYear })
+    const candidates = await harvestLoc({
+      locFacet: facet,
+      earliestYear,
+      cutoffYear,
+      stateName: STATE_NAMES[(place.state ?? '').toUpperCase()] ?? null,
+    })
     found = candidates.length
 
     for (const c of candidates) {
@@ -63,6 +83,10 @@ export async function harvestPlace(
       // An item lookup costs about fifty seconds, so collections the Library
       // clears as a whole are taken at their word and cost nothing. Anything
       // else pays for the slow route.
+      // Gate 0: shape. Cheapest check of the three, so it runs first.
+      const aspect = await previewAspect(c.previewUrl)
+      if (aspect !== null && (aspect >= MAX_ASPECT || aspect <= 1 / MAX_ASPECT)) { panoramic++; continue }
+
       const blanket = clearByCollection(c.partof)
       let rightsText: string
       let creditLine: string
@@ -116,7 +140,7 @@ export async function harvestPlace(
   }
 
   await prisma.archivalPlace.update({ where: { id: placeId }, data: { harvestedAt: new Date() } })
-  return { found, added, noRights, tooSmall, unreachable }
+  return { found, added, noRights, tooSmall, unreachable, panoramic }
 }
 
 /**
