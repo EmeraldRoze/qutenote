@@ -29,6 +29,7 @@ export type LocCandidate = {
   collection: string | null
   previewUrl: string
   largestKnownUrl: string
+  partof: string[]
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -126,6 +127,7 @@ export async function harvestLoc(opts: {
         year: yearFrom(r.date),
         dateText: r.date ? String(r.date).slice(0, 60) : null,
         collection: Array.isArray(r.partof) && r.partof.length ? String(r.partof[0]).slice(0, 120) : null,
+        partof: Array.isArray(r.partof) ? r.partof.map((x: unknown) => String(x)) : [],
         previewUrl: imgs.preview,
         largestKnownUrl: imgs.largest,
       })
@@ -237,4 +239,43 @@ export async function masterByteSize(url: string): Promise<number | null> {
   } catch {
     return null
   }
+}
+
+/**
+ * Collections the Library clears as a whole.
+ *
+ * An item lookup against loc.gov takes about fifty seconds, so checking every
+ * candidate one at a time would mean forty minutes per town. These are
+ * collections whose rights statement is written about the entire collection,
+ * not a single item, quoted from the Library's own wording. Matching one of
+ * these clears a print without a second request.
+ *
+ * Nothing goes in this list that has not been read from a real item record
+ * first. Anything not matched here still takes the slow, per-item route.
+ */
+export const CLEARED_COLLECTIONS: { match: RegExp; rights: string; credit: string }[] = [
+  {
+    match: /farm security administration|office of war information/i,
+    rights:
+      'The contents of the Library of Congress Farm Security Administration/Office of War Information ' +
+      'Black-and-White Negatives are in the public domain and are free to use and reuse.',
+    credit:
+      'Library of Congress, Prints & Photographs Division, ' +
+      'Farm Security Administration/Office of War Information Collection',
+  },
+  // DELIBERATELY NOT HERE: the Detroit Publishing Company collection. Its
+  // statement reads "many of the papers ... are in the public domain or have
+  // no known copyright restrictions" — "many", not all, and hedged with "or".
+  // That is not a blanket clearance, so every Detroit Publishing print takes
+  // the slow per-item route, where the record does say "No known restrictions
+  // on publication". Checked on Dec 5 2026 against item 2016818127, not
+  // assumed from the collection's reputation.
+]
+
+export function clearByCollection(partof: string[]): { rights: string; credit: string } | null {
+  const hay = partof.join(' | ')
+  for (const c of CLEARED_COLLECTIONS) {
+    if (c.match.test(hay)) return { rights: c.rights, credit: c.credit }
+  }
+  return null
 }

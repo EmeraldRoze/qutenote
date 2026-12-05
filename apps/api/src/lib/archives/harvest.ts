@@ -1,5 +1,5 @@
 import { prisma } from '../prisma'
-import { harvestLoc, verifyLocItem, masterByteSize } from './loc'
+import { harvestLoc, verifyLocItem, masterByteSize, clearByCollection } from './loc'
 import { getNumberSetting } from './settings'
 
 // Harvest and review for "From the Archives" (Emerald, Dec 4 2026).
@@ -59,14 +59,34 @@ export async function harvestPlace(
 
       // Gate 1: the archive must say, in its own words, that this is public
       // domain. Anything less never reaches her.
-      const rights = await verifyLocItem(c.sourceId)
-      if (!rights) { unreachable++; continue }
-      if (!rights.ok) { noRights++; continue }
+      //
+      // An item lookup costs about fifty seconds, so collections the Library
+      // clears as a whole are taken at their word and cost nothing. Anything
+      // else pays for the slow route.
+      const blanket = clearByCollection(c.partof)
+      let rightsText: string
+      let creditLine: string
+      let masterUrl = c.largestKnownUrl
+      let width: number | null = null
+      let height: number | null = null
+
+      if (blanket) {
+        rightsText = blanket.rights
+        creditLine = blanket.credit
+      } else {
+        const rights = await verifyLocItem(c.sourceId)
+        if (!rights) { unreachable++; continue }
+        if (!rights.ok) { noRights++; continue }
+        rightsText = rights.rightsText
+        creditLine = rights.creditLine
+        masterUrl = rights.masterUrl ?? c.largestKnownUrl
+        width = rights.width
+        height = rights.height
+      }
 
       // Gate 2: the master has to be big enough to be worth printing. Pixel
       // dimensions are unreliable here (masters often report 0x0), so this
       // judges by file size, which is not.
-      const masterUrl = rights.masterUrl ?? c.largestKnownUrl
       const bytes = await masterByteSize(masterUrl)
       if (bytes !== null && bytes < MIN_MASTER_BYTES) { tooSmall++; continue }
 
@@ -80,12 +100,12 @@ export async function harvestPlace(
           year: c.year,
           dateText: c.dateText,
           collection: c.collection,
-          creditLine: rights.creditLine,
-          rightsText: rights.rightsText,
+          creditLine,
+          rightsText,
           previewUrl: c.previewUrl,
           masterUrl,
-          width: rights.width,
-          height: rights.height,
+          width,
+          height,
           status: 'IN_REVIEW',
         },
       })

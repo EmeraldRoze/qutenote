@@ -145,20 +145,18 @@ export default function AdminArchivesPage() {
 
   async function harvest(place: Place) {
     hapticTap()
-    setNote(`Digging for ${place.city}. Every picture gets its rights checked before it reaches you, so this takes a few minutes. You can leave the page.`)
     try {
       const r = await api.post(`/admin/archives/places/${place.id}/harvest`)
-      const { found, added, noRights, tooSmall } = r.data?.data ?? {}
-      const dropped = [
-        noRights ? `${noRights} had no clear rights` : '',
-        tooSmall ? `${tooSmall} too small to print` : '',
-      ].filter(Boolean).join(', ')
+      if (r.data?.data?.alreadyRunning) {
+        setNote(`Already digging for ${place.city}. Leave it be and check back.`)
+        return
+      }
       setNote(
-        `${place.city}: ${found} found, ${added} cleared and waiting for you` +
-        (dropped ? ` (${dropped}, dropped before you saw them).` : '.'),
+        `Digging for ${place.city}. Every picture has its rights checked before it reaches you, ` +
+        `so this can take a while — the archive is slow. Close this and come back later; ` +
+        `the count on the town will go up as prints clear.`,
       )
       loadPlaces()
-      if (active === place.slug) loadDeck(place.slug)
     } catch {
       setNote(`Could not reach the archive for ${place.city}. Worth trying again.`)
     }

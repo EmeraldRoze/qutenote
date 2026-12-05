@@ -1,6 +1,19 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## FROM THE ARCHIVES — RIGHTS MOVED TO HARVEST Dec 5 (her call)
+HER RULING: "you should be doing rights check before we see the pic that way we are not wasting time on pics that we cant get rights to." Correct, and now how it works: her swipes are the scarce resource, so the machine does the slow boring part first and ONLY rights-cleared, big-enough prints ever enter her deck. Approving is now just a keep — nothing can overrule her taste after the fact.
+
+HARD NUMBER THAT DROVE THE DESIGN: a loc.gov ITEM lookup takes ~50 SECONDS (measured, HTTP 200 in 50.3s). At 51 candidates that is 40+ minutes a town. Two consequences:
+1. COLLECTION-LEVEL CLEARING (lib/archives/loc.ts CLEARED_COLLECTIONS): collections whose rights statement covers the whole collection are taken at their word, costing zero extra requests. FSA/OWI qualifies: "The contents of the ... Black-and-White Negatives are in the public domain and are free to use and reuse." Most Santa Fe results are FSA/OWI, so most clear instantly.
+   DETROIT PUBLISHING IS DELIBERATELY NOT ON THAT LIST. Its statement hedges: "MANY of the papers ... are in the public domain OR have no known copyright restrictions". Many, not all, and "or". So every Detroit Publishing print takes the slow per-item route, where the record does say "No known restrictions on publication". Verified Dec 5 against item 2016818127 rather than assumed from the collection's reputation. Any collection added to that list must be read from a real item record first.
+2. HARVEST NOW RUNS IN THE BACKGROUND. POST /admin/archives/places/:id/harvest returns immediately and keeps working; an in-memory `running` set stops double-digs. Holding the request open would have hit the gateway timeout and the DIG button would have looked broken.
+Second gate at harvest: masterByteSize() HEADs the master and drops anything under 1.5MB, because masters report 0x0 dimensions so file size is the only honest size signal before download.
+
+ALSO FIXED: the admin endpoints had no guard, so before the tables exist they hung until the gateway gave up and the deck page just sat there (she saw "Couldn't load the deck"). They now answer 503 immediately and the page says the archive is not switched on yet.
+
+STILL BLOCKED ON HER FIREFLY: the tables do not exist, so the deck is empty and will stay empty.
+
 ## FROM THE ARCHIVES — BUILD STARTED Dec 4/5, backend + swipe deck DONE, NOT YET ON THE DATABASE
 BUILT AND TYPE-CLEAN (committed, deployed as code, but the tables do not exist yet):
 - prisma/schema.prisma: ArchivalPlace / ArchivalPrint / ArchivalRequest + a small AppSetting key-value store (archival.cutoffYear = 1960, archival.earliestYear = 1840, archival.minApprovedForLive = 3). She said 1960 is "for now", so it is a setting, not a constant.

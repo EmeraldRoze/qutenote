@@ -199,13 +199,35 @@ archivesAdminRouter.post('/places', async (req: AuthRequest, res: Response) => {
 })
 
 // POST /admin/archives/places/:id/harvest — go and fetch candidates.
+//
+// This RETURNS IMMEDIATELY and keeps working in the background, because a
+// harvest can run for the better part of an hour: an item lookup against
+// loc.gov takes around fifty seconds, and anything outside a blanket-cleared
+// collection needs one. Holding the request open would hit the gateway's
+// timeout long before the work finished, and the button would look broken.
+// The place sits at HARVESTING until it is done; she just comes back.
+const running = new Set<string>()
+
 archivesAdminRouter.post('/places/:id/harvest', async (req: AuthRequest, res: Response) => {
-  try {
-    const out = await harvestPlace(String(req.params.id))
-    return res.json({ data: out })
-  } catch (e: any) {
-    return res.status(400).json({ error: e?.message ?? 'Harvest failed.' })
+  const id = String(req.params.id)
+  const place = await prisma.archivalPlace.findUnique({ where: { id } }).catch(() => null)
+  if (!place) return res.status(404).json({ error: 'No such place.' })
+  if (running.has(id)) {
+    return res.json({ data: { started: false, alreadyRunning: true, city: place.city } })
   }
+
+  running.add(id)
+  harvestPlace(id)
+    .then((out) => {
+      console.log(
+        `[archives] ${place.city}: found ${out.found}, kept ${out.added}, ` +
+        `no rights ${out.noRights}, too small ${out.tooSmall}, no answer ${out.unreachable}`,
+      )
+    })
+    .catch((e) => console.error(`[archives] harvest failed for ${place.city}:`, e?.message))
+    .finally(() => running.delete(id))
+
+  return res.json({ data: { started: true, city: place.city } })
 })
 
 // GET/POST /admin/archives/settings — the cutoff year lives here, because she
