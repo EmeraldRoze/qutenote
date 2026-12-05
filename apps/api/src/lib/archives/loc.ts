@@ -316,3 +316,23 @@ export async function previewAspect(url: string): Promise<number | null> {
     return null
   }
 }
+
+/**
+ * Work out a master file's address from a derivative's, without asking.
+ *
+ * loc.gov files follow a fixed shape:
+ *   .../storage-services/service/pnp/fsa/8d14000/8d14900/8d14942v.jpg   (1024px)
+ *   .../storage-services/master/pnp/fsa/8d14000/8d14900/8d14942u.tif    (139MB)
+ *
+ * This matters because a collection cleared as a whole skips the item lookup,
+ * and the item lookup is also where the master address comes from. Without
+ * this, blanket-cleared prints were judged on a thumbnail and thrown out as
+ * "too small" — which silently binned the best FSA photographs in Santa Fe.
+ * Caller must still confirm the derived address exists.
+ */
+export function deriveMasterUrl(derivativeUrl: string): string | null {
+  if (!derivativeUrl.includes('/service/')) return null
+  const m = derivativeUrl.match(/^(.*)\/([^/]+?)[rv]\.jpg$/i)
+  if (!m) return null
+  return `${m[1].replace('/service/', '/master/')}/${m[2]}u.tif`
+}

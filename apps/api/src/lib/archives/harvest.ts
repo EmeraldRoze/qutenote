@@ -1,5 +1,5 @@
 import { prisma } from '../prisma'
-import { harvestLoc, verifyLocItem, masterByteSize, clearByCollection, previewAspect } from './loc'
+import { harvestLoc, verifyLocItem, masterByteSize, clearByCollection, previewAspect, deriveMasterUrl } from './loc'
 import { getNumberSetting } from './settings'
 
 // Harvest and review for "From the Archives" (Emerald, Dec 4 2026).
@@ -97,6 +97,22 @@ export async function harvestPlace(
       if (blanket) {
         rightsText = blanket.rights
         creditLine = blanket.credit
+        // A blanket clearance skips the item lookup, which is also where the
+        // master address lives. Derive it from the preview instead; if the
+        // guess is not really there, fall back to the slow route rather than
+        // judge the print on a thumbnail.
+        const guess = deriveMasterUrl(c.largestKnownUrl)
+        const guessBytes = guess ? await masterByteSize(guess) : null
+        if (guess && guessBytes && guessBytes >= MIN_MASTER_BYTES) {
+          masterUrl = guess
+        } else {
+          const rights = await verifyLocItem(c.sourceId)
+          if (rights?.masterUrl) {
+            masterUrl = rights.masterUrl
+            width = rights.width
+            height = rights.height
+          }
+        }
       } else {
         const rights = await verifyLocItem(c.sourceId)
         if (!rights) { unreachable++; continue }
