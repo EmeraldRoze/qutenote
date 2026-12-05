@@ -59,9 +59,19 @@
       var e = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.42)));
       el.style.setProperty('--e', e.toFixed(3));
     });
-    // artists rack slides sideways while the section crosses the screen
+    // Artists rack slides sideways while the section crosses the screen.
+    // It used to start the moment the rack's top edge appeared at the very
+    // bottom of the screen (vh*0.85) and finish 0.75 of a screen later, so
+    // on a phone the first card had already slid off to the left before you
+    // could look at it (Emerald, Dec 5). Now nothing moves until the rack is
+    // half way up the screen and properly in view, and the slide is spread
+    // over a longer scroll so it reads as a pan rather than a jump. The end
+    // is tied to the rack's own height, so it finishes while the cards are
+    // still on screen instead of completing after they have gone.
     var ar = rack.getBoundingClientRect();
-    var rp = Math.min(1, Math.max(0, (vh * 0.85 - ar.top) / (vh * 0.75)));
+    var rackStart = vh * 0.50;
+    var rackSpan = vh * 0.50 + ar.height * 0.30;
+    var rp = Math.min(1, Math.max(0, (rackStart - ar.top) / rackSpan));
     rack.style.setProperty('--rp', rp.toFixed(4));
     rack.style.setProperty('--rackw', rack.scrollWidth + 'px');
     // bleachers band: words light up in order
