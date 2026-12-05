@@ -46,6 +46,7 @@
     <li><b>What you write and send.</b> The words on your cards, the art you pick, photos you upload, voice notes you record, and the handwriting samples you give us so we can print in your hand.</li>
     <li><b>Your dates and your QTs.</b> Birthdays and occasions you save, and the people you connect with.</li>
     <li><b>Basic usage.</b> Which screens get opened and which buttons get tapped, so we can tell what is confusing. No advertising trackers, ever.</li>
+    <li><b>Website visits.</b> A count of visits to qutenote.com, measured by Cloudflare Web Analytics. It uses no cookies, builds no profile, and never follows you to other sites.</li>
   </ul>
 
   <h2>Addresses</h2>
@@ -82,5 +83,10 @@
     <a href="mailto:hello@qutenote.com">hello@qutenote.com</a>
   </footer>
 </main>
+<!-- Cloudflare Web Analytics: visitor counts for the public site. Cookie-free
+     and no fingerprinting, so it needs no consent banner. Deliberately NOT in
+     the React shell (apps/web/index.html) — that same file is bundled into the
+     iPhone app, and the app must not phone a tracker home. -->
+<script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fb1a8be49b0e44ceb5d6d3dd6f139fc2"}'></script>
 </body>
 </html>

@@ -348,5 +348,10 @@
 
 
 <script src="js/main.js"></script>
+<!-- Cloudflare Web Analytics: visitor counts for the public site. Cookie-free
+     and no fingerprinting, so it needs no consent banner. Deliberately NOT in
+     the React shell (apps/web/index.html) — that same file is bundled into the
+     iPhone app, and the app must not phone a tracker home. -->
+<script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fb1a8be49b0e44ceb5d6d3dd6f139fc2"}'></script>
 </body>
 </html>
