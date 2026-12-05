@@ -26,6 +26,8 @@ interface ScannedCard {
   occasionType: string
   cardDesignId: string | null
   cardImageUrl: string | null
+  // Set only for a "From the Archives" card
+  archive: { title: string; year: number | null; creditLine: string } | null
   voiceUploadId: string | null
   createdAt: string
   sender: { id: string; displayName: string; username: string }
@@ -152,10 +154,26 @@ export default function CardScanPage() {
         {/* The card itself */}
         <div style={{ marginTop: '22px', display: 'flex', justifyContent: 'center' }}>
           {art ? (
+            /* An archive print arrives mounted with a margin (her answer
+               14), so the screen shows it the same way the card looks in
+               the hand: white mount, whole picture, credit underneath. */
+            card.archive ? (
+              <div style={{
+                maxWidth: '92%', padding: '14px 14px 10px', background: '#FFFFFF', borderRadius: '6px',
+                transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(17,17,17, 0.2)',
+              }}>
+                <img src={art} alt={`The front of your card from ${card.sender.displayName}: ${card.archive.title}`}
+                  style={{ display: 'block', maxHeight: '280px', maxWidth: '100%', width: 'auto', margin: '0 auto' }} />
+                <p style={{ margin: '10px 0 0', fontFamily: 'var(--font-body)', fontSize: '9px', lineHeight: 1.4, color: 'var(--ink-mid)' }}>
+                  {card.archive.creditLine}
+                </p>
+              </div>
+            ) : (
             <img src={art} alt={`The front of your card from ${card.sender.displayName}`} style={{
               maxHeight: '300px', maxWidth: '92%', width: 'auto', borderRadius: '6px',
               transform: 'rotate(-2deg)', boxShadow: '0 14px 28px rgba(17,17,17, 0.2)',
             }} />
+            )
           ) : (
             <div style={{
               height: '280px', width: '210px', borderRadius: '6px', background: design?.bg ?? 'var(--lavender-pale)',

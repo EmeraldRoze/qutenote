@@ -34,8 +34,28 @@ type Print = {
   collection: string | null
   creditLine: string
   previewUrl: string
+  // "left,top,right,bottom" insets that cut the black film edge off the scan
+  cropBox: string | null
   sourceUrl: string
   place?: { slug: string; city: string; state: string | null }
+}
+
+// The printer cuts the black unexposed edge of the negative off every card.
+// The deck used to show the raw scan with that frame still on it, so she was
+// judging a picture that looked nothing like the card it becomes (Dec 5: 240
+// of 312 prints carry one). The same cut is applied here.
+function cropStyle(cropBox: string | null): React.CSSProperties {
+  if (!cropBox) return {}
+  const n = cropBox.split(',').map(Number)
+  if (n.length !== 4 || n.some((v) => !isFinite(v) || v < 0 || v > 0.5)) return {}
+  const [l, t, r, b] = n.map((v) => (v * 100).toFixed(2) + '%')
+  // Scaled up by the amount cut away, so the picture still fills its frame.
+  const sx = 1 / (1 - n[0] - n[2])
+  const sy = 1 / (1 - n[1] - n[3])
+  return {
+    clipPath: `inset(${t} ${r} ${b} ${l})`,
+    transform: `scale(${Math.min(sx, sy).toFixed(4)})`,
+  }
 }
 
 type Place = {
@@ -367,7 +387,10 @@ export default function AdminArchivesPage() {
                 src={top.previewUrl}
                 alt={top.title}
                 draggable={false}
-                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none' }}
+                style={{
+                  maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none',
+                  ...cropStyle(top.cropBox),
+                }}
               />
             </div>
 

@@ -20,6 +20,17 @@
 const UA = 'QuteNote archival harvester (public-domain research)'
 const BASE = 'https://www.loc.gov'
 
+// Collections that answer a location search with something that is not a
+// picture of the place. Dropped before anything is verified, because
+// verifying one costs about 50 seconds.
+//
+// The card catalog was found on Dec 5: Austin returned 89 records and 79 of
+// them failed the size gate. They were right to fail — they are scans of
+// typed index cards from the folk-music catalog, about 70KB each — but they
+// had already burned the whole four-page search budget, so Austin ended up
+// with 6 prints out of a city that has far more.
+const JUNK_COLLECTIONS = /card catalog/i
+
 export type LocCandidate = {
   sourceId: string
   sourceUrl: string
@@ -41,9 +52,12 @@ function parseLoose(text: string): any {
 }
 
 /** One request, with the retries loc.gov needs to be usable. */
-async function getJson(url: string, attempts = 3): Promise<any | null> {
+async function getJson(url: string, attempts = 5): Promise<any | null> {
   for (let i = 0; i < attempts; i++) {
-    if (i > 0) await sleep(4000 * i)
+    // Backs off hard. After an hour of harvesting loc.gov starts refusing
+    // outright, and Chicago came back with nothing on Dec 5 because three
+    // quick tries all landed inside the same cold shoulder.
+    if (i > 0) await sleep(5000 * i * i)
     try {
       const res = await fetch(url, {
         headers: { 'User-Agent': UA, Accept: 'application/json' },
@@ -96,23 +110,38 @@ export async function harvestLoc(opts: {
   stateName?: string | null
   maxPages?: number
 }): Promise<LocCandidate[]> {
-  const { locFacet, earliestYear, cutoffYear, stateName, maxPages = 4 } = opts
+  const { locFacet, earliestYear, cutoffYear, stateName, maxPages = 6 } = opts
   const wantState = (stateName ?? '').trim().toLowerCase()
   const out: LocCandidate[] = []
   const seen = new Set<string>()
 
   for (let page = 1; page <= maxPages; page++) {
+    // TWO facets, pipe-joined. The second one confines the search to the
+    // Prints & Photographs Division, which is where printable photographs
+    // and their masters actually live. Measured Dec 5 on every one of her
+    // towns before it was adopted, and it is nearly free:
+    //   Santa Fe 51 -> 51, Brooklyn 307 -> 306, Los Angeles 1493 -> 1492,
+    //   Chicago 5613 -> 5460, Portland 358 -> 343.
+    // Austin is the reason it exists: 552 -> 133, because the other 419 are
+    // typed index cards from a folk-music catalog that answer a location
+    // search and are not pictures of anywhere. Without this, a four-page
+    // search spent its whole budget on them and Austin looked like a city
+    // with six old photographs.
+    // The colon and pipe are written literally; loc.gov wants them that way.
     const url =
       `${BASE}/photos/?fa=location:${encodeURIComponent(locFacet)}` +
+      `%7Cpartof:prints%20and%20photographs%20division` +
       `&dates=${earliestYear}/${cutoffYear - 1}` +
       `&fo=json&c=25&sp=${page}&at=results,pagination`
 
     if (page > 1) await sleep(5000) // loc.gov starts refusing without a pause
     const data = await getJson(url)
-    if (!data) break
+    // One refused page must never end the town. Before Dec 5 this was a
+    // `break`, so a stumble on page 1 reported the whole city as empty.
+    if (!data) continue
 
     const results: any[] = Array.isArray(data.results) ? data.results : []
-    if (!results.length) break
+    if (!results.length) continue
 
     for (const r of results) {
       const sourceId = idFrom(r.id) || idFrom(r.url)
@@ -121,6 +150,9 @@ export async function harvestLoc(opts: {
       if (!imgs) continue // nothing to show her in the deck
       const formats: string[] = Array.isArray(r.online_format) ? r.online_format : []
       if (formats.length && !formats.includes('image')) continue
+
+      const partof: string[] = Array.isArray(r.partof) ? r.partof.map((x: unknown) => String(x)) : []
+      if (partof.some((x) => JUNK_COLLECTIONS.test(x))) continue
 
       // Same town name, wrong state. Only rejects when the record actually
       // says a state, so an untagged record is never thrown away for it.
@@ -138,8 +170,8 @@ export async function harvestLoc(opts: {
         title: String(r.title ?? 'Untitled').trim().slice(0, 300),
         year: yearFrom(r.date),
         dateText: r.date ? String(r.date).slice(0, 60) : null,
-        collection: Array.isArray(r.partof) && r.partof.length ? String(r.partof[0]).slice(0, 120) : null,
-        partof: Array.isArray(r.partof) ? r.partof.map((x: unknown) => String(x)) : [],
+        collection: partof.length ? partof[0].slice(0, 120) : null,
+        partof,
         previewUrl: imgs.preview,
         largestKnownUrl: imgs.largest,
       })
@@ -304,6 +336,25 @@ export function clearByCollection(partof: string[]): { rights: string; credit: s
  * the item lookups.
  */
 export async function previewAspect(url: string): Promise<number | null> {
+  const look = await inspectPreview(url)
+  return look?.aspect ?? null
+}
+
+/**
+ * One look at the small preview, giving back both things worth knowing about
+ * it: its shape, and a fingerprint of what it actually shows.
+ *
+ * The fingerprint is a 16x16 grey thumbnail. Two prints are the same picture
+ * when their thumbnails match cell for cell, and NOTHING ELSE can tell you
+ * that. Captions certainly cannot: of 17 prints sharing a town, a caption and
+ * a year on Dec 5, exactly ONE was the same photograph. The other 16 were
+ * separate frames an FSA photographer shot of the same subject and filed under
+ * the same words. Collapsing those by caption would have thrown away sixteen
+ * real pictures.
+ */
+export type PreviewLook = { aspect: number; fingerprint: Buffer; cropBox: string | null }
+
+export async function inspectPreview(url: string): Promise<PreviewLook | null> {
   try {
     const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(45_000) })
     if (!res.ok) return null
@@ -311,10 +362,81 @@ export async function previewAspect(url: string): Promise<number | null> {
     const sharp = (await import('sharp')).default
     const { width, height } = await sharp(buf).metadata()
     if (!width || !height) return null
-    return width / height
+    const fingerprint = await sharp(buf).greyscale().resize(16, 16, { fit: 'fill' }).raw().toBuffer()
+    const cropBox = await findContentBox(buf)
+    return { aspect: width / height, fingerprint, cropBox }
   } catch {
     return null
   }
+}
+
+/**
+ * Where the picture actually starts, inside a scan that carries the black
+ * unexposed edge of the negative around it (the film rebate).
+ *
+ * The printing step has always cut this off, so the mailed card is clean. The
+ * SWIPE DECK was showing the raw scan, black frame and all, so she was judging
+ * pictures that looked nothing like the card they become (her note, Dec 5:
+ * 240 of 312 prints have a mostly-black outer edge). Measuring it here, on the
+ * preview that is already being downloaded, lets the deck show the same crop
+ * the printer will make, for free.
+ *
+ * Returned as "left,top,right,bottom" insets in fractions of the whole, which
+ * drops straight into a CSS inset() with no arithmetic in the app.
+ */
+export async function findContentBox(buf: Buffer): Promise<string | null> {
+  try {
+    const sharp = (await import('sharp')).default
+    const { data, info } = await sharp(buf).resize({ width: 400, fit: 'inside' }).greyscale().raw()
+      .toBuffer({ resolveWithObject: true })
+    const w = info.width, h = info.height
+    const at = (x: number, y: number) => data[y * w + x]
+    const DARK = 62 // 0-255; the rebate sits well below this
+    const rowBright = (y: number) => { let s = 0; for (let x = 0; x < w; x++) s += at(x, y); return s / w }
+    const colBright = (x: number) => { let s = 0; for (let y = 0; y < h; y++) s += at(x, y); return s / h }
+
+    let top = 0, bottom = h - 1, left = 0, right = w - 1
+    while (top < h - 1 && rowBright(top) < DARK) top++
+    while (bottom > top && rowBright(bottom) < DARK) bottom--
+    while (left < w - 1 && colBright(left) < DARK) left++
+    while (right > left && colBright(right) < DARK) right--
+
+    // If the walk would eat more than a third of the picture the detection is
+    // probably wrong, and a wrong crop is worse than a black edge.
+    if ((right - left + 1) / w < 0.65 || (bottom - top + 1) / h < 0.65) return null
+    if (top === 0 && left === 0 && bottom === h - 1 && right === w - 1) return null // nothing to cut
+
+    // A real film rebate is a thin frame: across her towns the cuts measure
+    // 2% to 7% a side. Anything claiming more than 12% is not a rebate, it is
+    // a picture that happens to be dark at that edge, and cutting it would
+    // take the photograph. Found on a 1942 Chicago church interior, where the
+    // dark top of the frame drove the walk 20% into the picture.
+    // So a side that overreaches is simply not cut.
+    const MAX_SIDE = 0.12
+    const pad = 2 // probe pixels of safety, so no dark fringe survives
+    const f = (n: number) => {
+      const v = Math.max(0, n)
+      return (v > MAX_SIDE ? 0 : v).toFixed(4)
+    }
+    const box = [
+      f((left + pad) / w),
+      f((top + pad) / h),
+      f((w - 1 - right + pad) / w),
+      f((h - 1 - bottom + pad) / h),
+    ]
+    if (box.every((v) => Number(v) === 0)) return null
+    return box.join(',')
+  } catch {
+    return null
+  }
+}
+
+/** Mean per-cell difference of two fingerprints, 0 (identical) to 255. */
+export function fingerprintDistance(a: Buffer, b: Buffer): number {
+  if (a.length !== b.length || !a.length) return 255
+  let total = 0
+  for (let i = 0; i < a.length; i++) total += Math.abs(a[i] - b[i])
+  return total / a.length
 }
 
 /**

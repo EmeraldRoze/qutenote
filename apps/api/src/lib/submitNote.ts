@@ -14,7 +14,7 @@ export const EDIT_WINDOW_MS = 2 * 60 * 60 * 1000
 export async function submitNoteToLob(noteId: string): Promise<void> {
   const note = await prisma.note.findUnique({
     where: { id: noteId },
-    include: { sender: true, recipient: true },
+    include: { sender: true, recipient: true, archivalPrint: { select: { creditLine: true } } },
   })
   if (!note || note.status !== 'PENDING') return
 
@@ -95,7 +95,16 @@ export async function submitNoteToLob(noteId: string): Promise<void> {
   // quote, so it cannot climb out of the src="..." it is dropped into. The
   // note text on this page is escaped; this was the one value that was not.
   const frontPhoto = isOwnUploadUrl(note.cardImageUrl) ? note.cardImageUrl : null
-  const frontHtml = frontPhoto
+  // Her answer 14: an archive print sits MOUNTED WITH A MARGIN and is never
+  // cropped. A photo still fills the card edge to edge; only the archive
+  // prints get the mount, because they are pictures of a fixed shape that
+  // a crop would ruin.
+  const archiveFront = note.archivalPrint && frontPhoto
+    ? `<html><body style="margin:0;width:6in;height:4in;background:#FFFFFF;"><div style="box-sizing:border-box;width:6in;height:4in;padding:0.3in;display:flex;align-items:center;justify-content:center;"><img src="${frontPhoto}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;" /></div></body></html>`
+    : null
+  const frontHtml = archiveFront
+    ? archiveFront
+    : frontPhoto
     ? `<html><body style="margin:0;width:6in;height:4in;"><img src="${frontPhoto}" style="width:6in;height:4in;object-fit:cover;display:block;" /></body></html>`
     : realArt
       ? `<html><body style="margin:0;width:6in;height:4in;"><img src="${SITE}${realArt}" style="width:6in;height:4in;object-fit:cover;display:block;" /></body></html>`
@@ -117,7 +126,12 @@ export async function submitNoteToLob(noteId: string): Promise<void> {
   // 12px for a long note so even a 450-character one keeps its signature
   // on the card; the proof with the longest possible note is what set this.
   const noteFontPx = safeText.length <= 200 ? 18 : 12
-  const backHtml = `<html><body style="margin:0;padding:0;width:6in;height:4in;background:#F1EBE3;"><div style="box-sizing:border-box;width:6in;height:4in;padding:0.3in;font-family:Georgia,serif;"><div style="float:right;width:3.3in;height:2.28in;margin-top:1.12in;"></div><p style="margin:0;font-size:${noteFontPx}px;color:#2B2238;line-height:1.5;font-style:italic;">${safeText}</p><p style="margin:14px 0 0;font-size:12px;color:#766E82;">With love, ${note.sender.displayName}</p></div></body></html>`
+  // Her answer 7: the archive's credit line goes small on the back. Stored
+  // verbatim from the archive, so it is escaped here like the note text.
+  const credit = note.archivalPrint?.creditLine
+    ? `<p style="margin:10px 0 0;font-size:8px;color:#8A8A8A;line-height:1.35;">${note.archivalPrint.creditLine.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`
+    : ''
+  const backHtml = `<html><body style="margin:0;padding:0;width:6in;height:4in;background:#F1EBE3;"><div style="box-sizing:border-box;width:6in;height:4in;padding:0.3in;font-family:Georgia,serif;"><div style="float:right;width:3.3in;height:2.28in;margin-top:1.12in;"></div><p style="margin:0;font-size:${noteFontPx}px;color:#2B2238;line-height:1.5;font-style:italic;">${safeText}</p><p style="margin:14px 0 0;font-size:12px;color:#766E82;">With love, ${note.sender.displayName}</p>${credit}</div></body></html>`
 
   try {
     const postcard = await lob.postcards.create({

@@ -1,5 +1,5 @@
 import { prisma } from '../prisma'
-import { harvestLoc, verifyLocItem, masterByteSize, clearByCollection, previewAspect, deriveMasterUrl } from './loc'
+import { harvestLoc, verifyLocItem, masterByteSize, clearByCollection, inspectPreview, fingerprintDistance, deriveMasterUrl } from './loc'
 import { getNumberSetting } from './settings'
 
 // Harvest and review for "From the Archives" (Emerald, Dec 4 2026).
@@ -20,6 +20,13 @@ import { getNumberSetting } from './settings'
 // a thumbnail-grade scan that would fail the print floor later, so it is
 // dropped before it can waste one of her swipes.
 const MIN_MASTER_BYTES = 1_500_000
+// Mean per-cell difference below which two 16x16 grey thumbnails are the same
+// photograph. Measured against the 17 same-caption pairs in her towns on
+// Dec 5: the one true duplicate scored 5.2, and the closest pair that is
+// genuinely two different frames scored 10.8. 8 sits between them.
+// Raise it and real pictures start disappearing; those FSA frames of the same
+// subject are separate photographs, not copies.
+const SAME_PICTURE = 8
 
 // Anything this wide is a panorama. Mounted on a 6x4 card it becomes a thin
 // strip lost in the middle, and cropping it would break her rule that a print
@@ -43,7 +50,7 @@ export function placeSlug(city: string, state?: string | null): string {
 /** Pull fresh candidates for a place into her review deck. */
 export async function harvestPlace(
   placeId: string,
-): Promise<{ found: number; added: number; noRights: number; tooSmall: number; unreachable: number; panoramic: number }> {
+): Promise<{ found: number; added: number; noRights: number; tooSmall: number; unreachable: number; panoramic: number; duplicate: number }> {
   const place = await prisma.archivalPlace.findUnique({ where: { id: placeId } })
   if (!place) throw new Error('place not found')
 
@@ -59,6 +66,18 @@ export async function harvestPlace(
   let tooSmall = 0
   let unreachable = 0
   let panoramic = 0
+  let duplicate = 0
+
+  // Every fingerprint this town already holds, so the same photograph cannot
+  // arrive twice under two different archive ids. Rejected ones count too:
+  // she passed on that picture once and should not be shown it again.
+  const known: Buffer[] = (
+    await prisma.archivalPrint.findMany({
+      where: { placeId, fingerprint: { not: null } },
+      select: { fingerprint: true },
+    })
+  ).map((r) => r.fingerprint as Buffer)
+
   try {
     const candidates = await harvestLoc({
       locFacet: facet,
@@ -83,9 +102,18 @@ export async function harvestPlace(
       // An item lookup costs about fifty seconds, so collections the Library
       // clears as a whole are taken at their word and cost nothing. Anything
       // else pays for the slow route.
-      // Gate 0: shape. Cheapest check of the three, so it runs first.
-      const aspect = await previewAspect(c.previewUrl)
+      // Gate 0: one look at the preview answers both the cheap questions,
+      // its shape and what it actually shows, on a single download.
+      const look = await inspectPreview(c.previewUrl)
+      const aspect = look?.aspect ?? null
       if (aspect !== null && (aspect >= MAX_ASPECT || aspect <= 1 / MAX_ASPECT)) { panoramic++; continue }
+
+      // Gate 0b: is this the same photograph as one she has already seen?
+      // Judged on pixels, never on the caption.
+      if (look && known.some((k) => fingerprintDistance(k, look.fingerprint) < SAME_PICTURE)) {
+        duplicate++
+        continue
+      }
 
       const blanket = clearByCollection(c.partof)
       let rightsText: string
@@ -146,9 +174,12 @@ export async function harvestPlace(
           masterUrl,
           width,
           height,
+          fingerprint: look?.fingerprint ?? null,
+          cropBox: look?.cropBox ?? null,
           status: 'IN_REVIEW',
         },
       })
+      if (look) known.push(look.fingerprint)
       added++
     }
   } finally {
@@ -156,7 +187,7 @@ export async function harvestPlace(
   }
 
   await prisma.archivalPlace.update({ where: { id: placeId }, data: { harvestedAt: new Date() } })
-  return { found, added, noRights, tooSmall, unreachable, panoramic }
+  return { found, added, noRights, tooSmall, unreachable, panoramic, duplicate }
 }
 
 /**

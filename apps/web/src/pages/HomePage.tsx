@@ -85,8 +85,11 @@ function gemStyle(gem: OfferCard['gem']): React.CSSProperties {
   if (typeof gem === 'number') return { ...GEM_LAVENDER, filter: `hue-rotate(${gem}deg) saturate(1.05)` }
   return GEM_LAVENDER
 }
-// Every other carousel CTA is the white 9-slice (the second-choice button)
-function whitePill(fontSize: number): React.CSSProperties {
+// Every other carousel CTA is the white 9-slice (the second-choice button).
+// Nothing on this screen uses it since the Dec 2 black-and-white package, but
+// it is the recipe for the second-choice pill, so it is exported rather than
+// deleted. The project build refuses to compile an unused local.
+export function whitePill(fontSize: number): React.CSSProperties {
   return {
     fontSize: `${fontSize}px`, flexShrink: 0, textTransform: 'uppercase', letterSpacing: '.12em',
     height: '40px', padding: '0 6px',

@@ -62,6 +62,7 @@ adminPdfRouter.get('/notes/:id/pdf', async (req: AuthRequest, res) => {
       sender: { select: { displayName: true, username: true } },
       recipient: { select: { id: true, displayName: true, username: true } },
       cardDesign: true,
+      archivalPrint: { select: { creditLine: true } },
     },
   })
 
@@ -95,12 +96,27 @@ adminPdfRouter.get('/notes/:id/pdf', async (req: AuthRequest, res) => {
   // Background
   doc.rect(0, 0, WIDTH, HEIGHT).fill('#F1EBE3')
 
+  // Her answer 14: a "From the Archives" print is MOUNTED WITH A MARGIN and
+  // never cropped, so it gets a white card with the whole picture fitted
+  // inside. A sender's own photo still fills the card edge to edge.
+  const isArchive = !!note.archivalPrint
+  const MOUNT = 22 // points, about 0.3in of white on all four sides
+
   if (imageUrl) {
     try {
       const response = await fetch(imageUrl)
       const arrayBuffer = await response.arrayBuffer()
       const buffer = Buffer.from(arrayBuffer)
-      doc.image(buffer, 0, 0, { width: WIDTH, height: HEIGHT, cover: [WIDTH, HEIGHT] as any })
+      if (isArchive) {
+        doc.rect(0, 0, WIDTH, HEIGHT).fill('#FFFFFF')
+        doc.image(buffer, MOUNT, MOUNT, {
+          fit: [WIDTH - MOUNT * 2, HEIGHT - MOUNT * 2],
+          align: 'center',
+          valign: 'center',
+        })
+      } else {
+        doc.image(buffer, 0, 0, { width: WIDTH, height: HEIGHT, cover: [WIDTH, HEIGHT] as any })
+      }
     } catch {
       // If image fails, show placeholder
       doc.rect(0, 0, WIDTH, HEIGHT).fill('#F4ECE6')
@@ -159,6 +175,14 @@ adminPdfRouter.get('/notes/:id/pdf', async (req: AuthRequest, res) => {
   // Sender sign-off at bottom left
   doc.fontSize(9).fillColor('#A07D7D')
   doc.text(`— ${note.sender.displayName}`, 28, HEIGHT - 40, { width: midX - 56 })
+
+  // Her answer 7: the archive credit, small, on the back. Stored verbatim
+  // from the archive and printed verbatim; it is the thing that makes the
+  // card honest about where the picture came from.
+  if (note.archivalPrint?.creditLine) {
+    doc.font('Helvetica').fontSize(5.5).fillColor('#A07D7D')
+    doc.text(note.archivalPrint.creditLine, 28, HEIGHT - 27, { width: midX - 56, lineGap: 0.5 })
+  }
 
   // RIGHT SIDE: stamp area + address
   // Stamp placeholder
