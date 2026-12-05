@@ -46,6 +46,14 @@ type Place = {
 
 const SWIPE_DISTANCE = 90 // how far a drag has to travel to count as a decision
 
+// Real two-letter state codes, so a town whose last word happens to be two
+// letters is not mistaken for one.
+const US_STATES = new Set([
+  'AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD',
+  'MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC',
+  'SD','TN','TX','UT','VT','VA','WA','WV','WI','WY','DC','PR',
+])
+
 export default function AdminArchivesPage() {
   const navigate = useNavigate()
   const [places, setPlaces] = useState<Place[]>([])
@@ -58,6 +66,7 @@ export default function AdminArchivesPage() {
   const [tally, setTally] = useState({ kept: 0, binned: 0 })
   const [search, setSearch] = useState('')
   const [searching, setSearching] = useState(false)
+  const [blocked, setBlocked] = useState(false)
 
   // drag state for the top card
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
@@ -67,13 +76,17 @@ export default function AdminArchivesPage() {
     try {
       const r = await api.get('/admin/archives/places')
       setPlaces(r.data.data ?? [])
+      setBlocked(false)
+      setError('')
     } catch (err: any) {
       const code = err?.response?.status
       setError(
-        code === 403 ? 'This account is not an admin.'
-        : code === 503 ? 'NOT SWITCHED ON YET — the archive tables have not been added to the database. Nothing is broken; say the word and it goes live.'
+        code === 403 || code === 401
+          ? 'WRONG ACCOUNT — this one is not an admin. Sign out and sign back in as emma@final.co (@emeraldroze).'
+        : code === 503 ? 'NOT SWITCHED ON YET — the archive tables have not been added to the database.'
         : "Couldn't load the places.",
       )
+      setBlocked(code === 403 || code === 401)
     }
   }, [])
 
@@ -85,7 +98,12 @@ export default function AdminArchivesPage() {
       setRemaining(r.data.data?.remaining ?? 0)
       setError('')
     } catch (err: any) {
-      if (err?.response?.status !== 503) setError("Couldn't load the deck.")
+      const code = err?.response?.status
+      if (code === 403 || code === 401) setBlocked(true)
+      // Never paper over the real reason with a vaguer one: a refused account
+      // showed up as "Couldn't load the deck", which sent her hunting for a
+      // bug that was not there.
+      else if (code !== 503) setError((prev) => prev || "Couldn't load the deck.")
     } finally {
       setLoading(false)
     }
@@ -177,10 +195,16 @@ export default function AdminArchivesPage() {
     hapticTap()
     setSearching(true)
 
-    // "Santa Fe, NM" and "Santa Fe NM" both work.
+    // "Santa Fe, NM" and "Santa Fe NM" both work — but only if the last two
+    // letters are a REAL state. Matching any two letters turned "SANTA FE"
+    // into the town of Santa in the state of Fe (Emerald hit this straight
+    // away), and the same trap waits in Los Alamos NM, Cedar Key FL and every
+    // other place whose last word is two letters.
     const m = raw.match(/^(.*?)[,\s]+([A-Za-z]{2})$/)
-    const city = (m ? m[1] : raw).trim()
-    const state = m ? m[2].toUpperCase() : null
+    const maybeState = m ? m[2].toUpperCase() : null
+    const isState = !!maybeState && US_STATES.has(maybeState)
+    const city = (isState ? m![1] : raw).trim()
+    const state = isState ? maybeState : null
 
     try {
       const existing = places.find(
@@ -230,7 +254,15 @@ export default function AdminArchivesPage() {
           {tally.kept + tally.binned > 0 && ` Kept ${tally.kept}, binned ${tally.binned} today.`}
         </p>
 
-        {error && <p style={{ color: 'var(--danger, #b00)', fontSize: '13px' }}>{error}</p>}
+        {error && (
+          <p style={{
+            color: blocked ? 'var(--paper)' : 'var(--danger, #b00)',
+            background: blocked ? '#a3242b' : 'transparent',
+            borderRadius: blocked ? '14px' : 0,
+            padding: blocked ? '12px 14px' : 0,
+            fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.5, fontWeight: blocked ? 700 : 400,
+          }}>{error}</p>
+        )}
 
         {/* search a town */}
         <form onSubmit={searchCity} style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
