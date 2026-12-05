@@ -1,6 +1,12 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## CLOUDFLARE WEB ANALYTICS LIVE Dec 4 (her ask)
+- Beacon (token fb1a8be49b0e44ceb5d6d3dd6f139fc2) on the 5 PUBLIC pages only: waitlist/index.html + privacy/terms/support/accessibility. Verified live on all five and proven firing (POST to /cdn-cgi/rum from a real browser load).
+- DELIBERATELY NOT in apps/web/index.html — that file becomes app.html AND the iOS bundle; a remote tracker inside the native app would be wrong. If she ever wants web-app traffic too, inject it in waitlist-deploy.mjs AFTER the rename to app.html, never in the source shell.
+- Privacy policy updated twice: a "Website visits" bullet, then naming __cf_bm (Cloudflare's bot cookie, the only cookie the site sets — Web Analytics itself sets none).
+- Also went live in the same push: the Dec 3 press-feel + reduced-transparency/contrast commit (web app only; PHONES still need build 73 for the press feel).
+
 ## BUILD 72 SHIPPED Dec 3 (her FIREFLY "ship all these to the app") — the play-session build, EVERYTHING LIVE
 - Apple-verified 72 VALID, notes set, Public Beta, beta review APPROVED; addresses 7/7 GOOD. First build with the AUTOFILL entitlement (webcredentials) — password autofill now works for testers.
 - Carries the whole Dec 3 live session: Upcoming Bdays section (week-of birthdays, big cake cards, when-chip right, whole-card tap) + farther bdays scattered in the dated feed + The End / Send Yourself Some Love sign-off; gemstone CTAs on all top cards (hue-shifted lavender variety + octagon); 16 new 3D status emojis (picker = new set ONLY; crying replaced app-wide; old cake DEAD everywhere, calendar rotates cake-1..4 by name hash); pearl postcard on card-send rows; whole-feed-card tap targets (wax buttons gone from feed); status editor = DragSheet drawer (visual-viewport pinned) with black SET STATUS; golden glass waving hand on Login (one piece, qnWave keyframes); auth trio shares Welcome's pinned-button skeleton (minHeight-0 chain!) with matched logo position + solid or-rails + field rhythm 18/4/6; steady-keyboard hook (middle gains keyboard height, window pinned at 0); swipe-back from left edge app-wide; 32px breathing-room law app-wide; carousel shadow room (track was slicing the float shadow into a 'hard line'); Login copy "Let's get sendy."
