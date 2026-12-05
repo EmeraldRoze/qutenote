@@ -98,8 +98,10 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
 
   // The chosen card, shown up top with a CHANGE link back to step 1
   const design = note.cardDesignId ? CARD_LOOKUP[note.cardDesignId] : undefined
-  const cardThumb = note.cardImageUrl ?? design?.art
-  const cardLine = note.cardImageUrl
+  const cardThumb = note.archiveImageUrl ?? note.cardImageUrl ?? design?.art
+  const cardLine = note.cardDesignType === 'ARCHIVE'
+    ? note.archiveTitle ?? 'From the Archives'
+    : note.cardImageUrl
     ? 'Your photo'
     : design
       ? `${design.title} by ${design.handle ?? design.artist}`

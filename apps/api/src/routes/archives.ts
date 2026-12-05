@@ -29,6 +29,17 @@ const publicPrint = {
   height: true,
 }
 
+// build-prints.mjs stores the bare upload id, while artist cards happen to
+// store a whole URL. Rather than make the app know which is which, the
+// finished print's picture address is assembled here, exactly the way
+// /uploads does it.
+function printImageUrl(uploadId: string | null): string | null {
+  if (!uploadId) return null
+  if (uploadId.startsWith('http')) return uploadId
+  const base = process.env.WEB_URL ?? 'https://qutenote.com'
+  return `${base}/api/uploads/${uploadId}`
+}
+
 // ─── Public ──────────────────────────────────────────────────────────────────
 
 // GET /archives/places — the pins on her map. Live places only.
@@ -74,9 +85,60 @@ archivesRouter.get('/places/:slug', async (req, res: Response) => {
   return res.json({
     data: {
       place: { id: place.id, slug: place.slug, city: place.city, state: place.state, lat: place.lat, lon: place.lon },
-      prints,
+      prints: prints.map((p) => ({ ...p, imageUrl: printImageUrl(p.uploadId) })),
     },
   })
+})
+
+// GET /archives/map — one call for the whole map section on Send a card.
+// Her answer 13 was "build the map with BOTH", so artists and archives are
+// merged here by city rather than leaving the app to stitch two lists
+// together. Only LIVE archive places and APPROVED artists are counted, so a
+// town she has not finished curating never shows a pin.
+archivesRouter.get('/map', requireAuth, async (_req: AuthRequest, res: Response) => {
+  type Row = { city: string; state: string | null; slug: string | null; lat: number | null; lon: number | null; artists: number; prints: number }
+  const byKey = new Map<string, Row>()
+  const key = (city: string) => city.trim().toLowerCase()
+
+  // Archives first: these are the only rows that carry coordinates.
+  try {
+    const places = await prisma.archivalPlace.findMany({
+      where: { status: 'LIVE' },
+      select: {
+        slug: true, city: true, state: true, lat: true, lon: true,
+        _count: { select: { prints: { where: { status: 'APPROVED', uploadId: { not: null } } } } },
+      },
+    })
+    for (const p of places) {
+      byKey.set(key(p.city), {
+        city: p.city, state: p.state, slug: p.slug, lat: p.lat, lon: p.lon,
+        artists: 0, prints: p._count.prints,
+      })
+    }
+  } catch {
+    // archive tables not in place yet: the artists half still works
+  }
+
+  try {
+    const cities = await prisma.artistProfile.groupBy({
+      by: ['city'],
+      where: { status: 'APPROVED' },
+      _count: { city: true },
+    })
+    for (const c of cities) {
+      const k = key(c.city)
+      const existing = byKey.get(k)
+      if (existing) existing.artists = c._count.city
+      else byKey.set(k, { city: c.city, state: null, slug: null, lat: null, lon: null, artists: c._count.city, prints: 0 })
+    }
+  } catch {
+    // no artist tables: the archive half still works
+  }
+
+  const data = [...byKey.values()]
+    .filter((r) => r.artists > 0 || r.prints > 0)
+    .sort((a, b) => b.artists + b.prints - (a.artists + a.prints) || a.city.localeCompare(b.city))
+  return res.json({ data })
 })
 
 // POST /archives/request — "no prints from Boise yet, want us to dig?"

@@ -1,5 +1,29 @@
 # QuteNote — Handoff / Status Board
-Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
+Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-05 (the map + sending a print, built but not deployed).
+
+## THE MAP + SEND A PRINT, BUILT Dec 5 (needs one FIREFLY to go live)
+Her approved scope from the 16 answers, now coded. NOT DEPLOYED: the schema change and the push both wait for her word.
+
+WHAT WAS BUILT:
+- GET /archives/map (new, authed): ONE call that merges artists and archives by city, which is her answer 13, "build the map with BOTH". Only LIVE archive places and APPROVED artists count, so a half-curated town never shows a pin. Each half is in its own try/catch, so one missing table cannot blank the other.
+- apps/web/src/pages/send/LocalMap.tsx (new): the map section at the bottom of Send a card. Her silhouette path and all six pin positions are VERBATIM from her own design (qutenote-artists.zip, screens/08-send-page-local-artists.html), repainted into the black-and-white era. The pins are her send-stamp-heart artwork. Deliberately decorative, not a real map: a tile service would cost money, need a key, and tell her nothing her six cities do not.
+- Her answer 1, both halves: USE MY LOCATION (browser geolocation, nearest city by great-circle miles) AND a type-any-town search. Over 250 miles from every pin it refuses to call the nearest pin "local" and offers to dig instead.
+- Her answer 15: a town with nothing gets "Nothing from X yet. Want us to dig?" wired to POST /archives/request, then "On the list" once added.
+- Her answer 5: a pin with artists but no finished prints says archive prints "are being worked on" rather than showing an empty shelf.
+- SENDING A PRINT, end to end: CardDesignType gains ARCHIVE, and Note gains archivalPrintId (its own column, because cardDesignId carries a foreign key into CardDesign and cannot hold a print id). POST /notes will only accept a print that is APPROVED and has a built file, and it reads the front address off the print itself rather than trusting the app. sentCount increments, so she can see which of her picks people actually send.
+- HER ANSWER 14 IS ENFORCED IN THREE PLACES: an archive print is MOUNTED WITH A MARGIN and never cropped, in the in-app preview, in the hand-print PDF (fit + white mount, not cover), and in the Lob front HTML (contain inside a 0.3in pad). A sender's own photo still fills the card edge to edge; only archive prints get the mount.
+- HER ANSWER 7: the credit line prints small on the back, in both the PDF (5.5pt under the sign-off) and the Lob back (8px). Stored verbatim from the archive and escaped where it is printed.
+
+THE ONE NAME SHE SHOULD RULE ON: the map section's tape label reads BY CITY. Her design said "Local artists", which is now only half of what is under it. Easy to change, one string in LocalMap.tsx.
+
+STILL NEEDS HER: a FIREFLY to run `prisma db push` for the two additive schema bits (ARCHIVE enum value, Note.archivalPrintId) and push the code. Nothing here is live yet.
+
+## FIVE MORE TOWNS DUG Dec 5, and two things the counts exposed
+Portland found 49 | KEPT 34. Brooklyn found 99 | KEPT 86. Los Angeles found 93 | KEPT 29 (48 no rights, 15 unreachable). Austin found 89 | KEPT 6. Chicago found 0.
+
+CHICAGO 0 WAS A BUG, not an empty city: it has 5,613 records. loc.gov refuses requests outright after an hour of harvesting, all three attempts landed inside the same cold shoulder, and harvestLoc treated a failed page 1 as "this city is empty" and stopped. FIXED: 5 attempts with hard quadratic backoff, and a refused page is now `continue`, never `break`, so one stumble cannot end a town.
+
+AUSTIN'S 79 "TOO SMALL" WAS NOT A BUG, and the size gate did its job. Sampling showed what they are: scans of TYPED INDEX CARDS from the folk-music "traditional music and spoken word card catalog", about 70KB each, which answer a location search but are not pictures of Austin. They were right to fail. The real cost was that they ate the whole four-page search budget, so Austin ended with 6 prints out of a city that has far more. FIXED: JUNK_COLLECTIONS in lib/archives/loc.ts drops anything from a card catalog before any rights check, and the search now reads 6 pages instead of 4. Austin wants a re-dig.
 
 ## SANTA FE DECK IS READY Dec 5 — 33 prints, and the bug the dig numbers caught
 FIRST DIG: found 51 | kept 11 | no rights 15 | TOO SMALL 23 | panoramic 2 | 10.7 min.

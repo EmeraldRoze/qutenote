@@ -196,11 +196,15 @@ model Note {
   scanCode        String?        @unique
   // Upload id of the sender's recorded voice note (audio), if they added one
   voiceUploadId   String?
+  // Set when the front is a "From the Archives" print. Kept separate from
+  // cardDesignId, which carries a foreign key into CardDesign.
+  archivalPrintId String?
   createdAt       DateTime       @default(now())
 
   sender        User           @relation("NotesSent", fields: [senderId], references: [id])
   recipient     User           @relation("NotesReceived", fields: [recipientId], references: [id])
   cardDesign    CardDesign?    @relation(fields: [cardDesignId], references: [id])
+  archivalPrint ArchivalPrint? @relation(fields: [archivalPrintId], references: [id])
   receivedCards ReceivedCard[]
 }
 
@@ -325,6 +329,10 @@ enum NoteStatus {
 enum CardDesignType {
   ARTIST
   USER_UPLOAD
+  // A public-domain print from "From the Archives" (Emerald, Dec 5). It is
+  // priced like an artist card, but nobody gets paid for it; what it owes is
+  // the credit line, printed small on the back.
+  ARCHIVE
 }
 
 enum Tone {
@@ -661,6 +669,8 @@ model ArchivalPrint {
   sentCount  Int                 @default(0)
   createdAt  DateTime            @default(now())
   reviewedAt DateTime?
+
+  notes Note[]
 
   @@unique([source, sourceId])
   @@index([placeId, status])

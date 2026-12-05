@@ -20,6 +20,17 @@
 const UA = 'QuteNote archival harvester (public-domain research)'
 const BASE = 'https://www.loc.gov'
 
+// Collections that answer a location search with something that is not a
+// picture of the place. Dropped before anything is verified, because
+// verifying one costs about 50 seconds.
+//
+// The card catalog was found on Dec 5: Austin returned 89 records and 79 of
+// them failed the size gate. They were right to fail — they are scans of
+// typed index cards from the folk-music catalog, about 70KB each — but they
+// had already burned the whole four-page search budget, so Austin ended up
+// with 6 prints out of a city that has far more.
+const JUNK_COLLECTIONS = /card catalog/i
+
 export type LocCandidate = {
   sourceId: string
   sourceUrl: string
@@ -41,9 +52,12 @@ function parseLoose(text: string): any {
 }
 
 /** One request, with the retries loc.gov needs to be usable. */
-async function getJson(url: string, attempts = 3): Promise<any | null> {
+async function getJson(url: string, attempts = 5): Promise<any | null> {
   for (let i = 0; i < attempts; i++) {
-    if (i > 0) await sleep(4000 * i)
+    // Backs off hard. After an hour of harvesting loc.gov starts refusing
+    // outright, and Chicago came back with nothing on Dec 5 because three
+    // quick tries all landed inside the same cold shoulder.
+    if (i > 0) await sleep(5000 * i * i)
     try {
       const res = await fetch(url, {
         headers: { 'User-Agent': UA, Accept: 'application/json' },
@@ -96,7 +110,7 @@ export async function harvestLoc(opts: {
   stateName?: string | null
   maxPages?: number
 }): Promise<LocCandidate[]> {
-  const { locFacet, earliestYear, cutoffYear, stateName, maxPages = 4 } = opts
+  const { locFacet, earliestYear, cutoffYear, stateName, maxPages = 6 } = opts
   const wantState = (stateName ?? '').trim().toLowerCase()
   const out: LocCandidate[] = []
   const seen = new Set<string>()
@@ -109,10 +123,12 @@ export async function harvestLoc(opts: {
 
     if (page > 1) await sleep(5000) // loc.gov starts refusing without a pause
     const data = await getJson(url)
-    if (!data) break
+    // One refused page must never end the town. Before Dec 5 this was a
+    // `break`, so a stumble on page 1 reported the whole city as empty.
+    if (!data) continue
 
     const results: any[] = Array.isArray(data.results) ? data.results : []
-    if (!results.length) break
+    if (!results.length) continue
 
     for (const r of results) {
       const sourceId = idFrom(r.id) || idFrom(r.url)
@@ -121,6 +137,9 @@ export async function harvestLoc(opts: {
       if (!imgs) continue // nothing to show her in the deck
       const formats: string[] = Array.isArray(r.online_format) ? r.online_format : []
       if (formats.length && !formats.includes('image')) continue
+
+      const partof: string[] = Array.isArray(r.partof) ? r.partof.map((x: unknown) => String(x)) : []
+      if (partof.some((x) => JUNK_COLLECTIONS.test(x))) continue
 
       // Same town name, wrong state. Only rejects when the record actually
       // says a state, so an untagged record is never thrown away for it.
@@ -138,8 +157,8 @@ export async function harvestLoc(opts: {
         title: String(r.title ?? 'Untitled').trim().slice(0, 300),
         year: yearFrom(r.date),
         dateText: r.date ? String(r.date).slice(0, 60) : null,
-        collection: Array.isArray(r.partof) && r.partof.length ? String(r.partof[0]).slice(0, 120) : null,
-        partof: Array.isArray(r.partof) ? r.partof.map((x: unknown) => String(x)) : [],
+        collection: partof.length ? partof[0].slice(0, 120) : null,
+        partof,
         previewUrl: imgs.preview,
         largestKnownUrl: imgs.largest,
       })

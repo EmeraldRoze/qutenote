@@ -20,9 +20,13 @@ const createNoteSchema = z.object({
   noteText: z.string().min(5).max(450),
   toneUsed: z.string(),
   fontChoice: z.string(),
-  cardDesignType: z.enum(['ARTIST', 'USER_UPLOAD']),
+  cardDesignType: z.enum(['ARTIST', 'USER_UPLOAD', 'ARCHIVE']),
   cardDesignId: z.string().optional(),
   cardImageUrl: z.string().optional(),
+  // "From the Archives": the sender picks a print, not a picture. The front
+  // is taken from the print itself, so nothing about the image is trusted
+  // from the app.
+  archivalPrintId: z.string().uuid().optional(),
   // Scheduling: the EVENT day the card should land near (we mail ~6 days out)
   scheduledFor: z.string().datetime().optional(),
   // A recorded voice note (Upload id) the recipient hears by scanning the card
@@ -57,6 +61,7 @@ notesRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
     cardImageUrl,
     scheduledFor,
     voiceUploadId,
+    archivalPrintId,
   } = parsed.data
 
   // The card photo must be one WE stored, same as the voice note below has
@@ -65,6 +70,19 @@ notesRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
   // from inside our own network.
   if (cardImageUrl !== undefined && !isOwnUploadUrl(cardImageUrl)) {
     return res.status(400).json({ error: "That photo didn't come through. Try uploading it again." })
+  }
+
+  // An archive card has to name a print she actually approved and that has a
+  // print-ready file built. The front address is then read off the print
+  // here, never taken from the request.
+  let archivePrint: { id: string; uploadId: string | null } | null = null
+  if (cardDesignType === 'ARCHIVE') {
+    if (!archivalPrintId) return res.status(400).json({ error: 'Pick a print first.' })
+    archivePrint = await prisma.archivalPrint.findFirst({
+      where: { id: archivalPrintId, status: 'APPROVED', uploadId: { not: null } },
+      select: { id: true, uploadId: true },
+    })
+    if (!archivePrint) return res.status(400).json({ error: 'That print is not ready to send.' })
   }
 
   // A voice note must be the sender's own audio upload
@@ -151,7 +169,10 @@ notesRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
       fontChoice: fontChoice as any,
       cardDesignType: cardDesignType as any,
       cardDesignId: cardDesignId ?? null,
-      cardImageUrl: cardImageUrl ?? null,
+      cardImageUrl: archivePrint
+        ? `${process.env.WEB_URL ?? 'https://qutenote.com'}/api/uploads/${archivePrint.uploadId}`
+        : cardImageUrl ?? null,
+      archivalPrintId: archivePrint?.id ?? null,
       stripeChargeId: null,
       status: 'PENDING',
       scheduledFor: eventDate,
@@ -160,6 +181,15 @@ notesRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
       scanCode: makeScanCode(),
     },
   })
+
+  // How many cards each print has gone out on, so she can see which of her
+  // picks people actually send.
+  if (archivePrint) {
+    await prisma.archivalPrint.update({
+      where: { id: archivePrint.id },
+      data: { sentCount: { increment: 1 } },
+    }).catch(() => {})
+  }
 
   // The note waits in PENDING for 2 hours — the sender can still edit it.
   // The scheduler submits it to Lob when the window closes.

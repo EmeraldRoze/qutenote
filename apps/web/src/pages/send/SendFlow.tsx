@@ -12,6 +12,7 @@ import { varyHandwrittenText, renderAltCounts } from '../../lib/handwriting/vari
 import { useAuth } from '../../context/AuthContext'
 import TabBar from '../../components/TabBar'
 import StepRecipient from './StepRecipient'
+import LocalMap from './LocalMap'
 import { askForAddressByText } from '../../lib/inviteText'
 import { listDrafts, saveDraft, deleteDraft, getDraft, type CardDraft } from '../../lib/drafts'
 import VoiceNoteSheet, { formatSeconds } from '../../components/VoiceNoteSheet'
@@ -37,9 +38,16 @@ export interface NoteData {
   recipientId: string
   recipientName: string
   occasionType: string
-  cardDesignType: 'ARTIST' | 'USER_UPLOAD'
+  cardDesignType: 'ARTIST' | 'USER_UPLOAD' | 'ARCHIVE'
   cardDesignId?: string
   cardImageUrl?: string
+  // "From the Archives" (Dec 5). Only the id is sent; the other three are
+  // carried along so the preview can show the print and its credit without
+  // another round trip.
+  archivalPrintId?: string
+  archiveImageUrl?: string
+  archiveTitle?: string
+  archiveCredit?: string
   noteText: string
   toneUsed: string
   fontChoice: string
@@ -396,6 +404,8 @@ export default function SendFlow() {
         cardDesignType: n.cardDesignType,
         cardDesignId: n.cardDesignId ?? undefined,
         cardImageUrl: n.cardImageUrl ?? undefined,
+        archivalPrintId: n.archivalPrintId ?? undefined,
+        archiveImageUrl: n.cardImageUrl ?? undefined,
       })
       setSentNoteId(n.id)
       setSkipRecipient(true)
@@ -730,8 +740,10 @@ function CardPicker({ note, update, onWrite }: {
     const item = DECK[i]
     if (!item) return
     setCardIdx(i)
-    if (item.artistIdx === -1) update({ cardDesignType: 'USER_UPLOAD', cardDesignId: undefined })
-    else update({ cardDesignType: 'ARTIST', cardDesignId: item.card.id, cardImageUrl: undefined })
+    // Choosing from the deck always drops an archive pick (Dec 5), or the
+    // print would still be the one that gets mailed.
+    if (item.artistIdx === -1) update({ cardDesignType: 'USER_UPLOAD', cardDesignId: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
+    else update({ cardDesignType: 'ARTIST', cardDesignId: item.card.id, cardImageUrl: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
   }
 
   function goToCard(i: number, smooth = true) {
@@ -766,7 +778,7 @@ function CardPicker({ note, update, onWrite }: {
         const el = panelRef.current
         if (el) el.scrollTo({ left: chosen * el.clientWidth, behavior: 'auto' })
       })
-    } else if (!note.cardDesignId && !note.cardImageUrl) {
+    } else if (!note.cardDesignId && !note.cardImageUrl && !note.archivalPrintId) {
       update({ cardDesignType: 'ARTIST', cardDesignId: DECK[0].card.id })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -781,7 +793,7 @@ function CardPicker({ note, update, onWrite }: {
       // the id is the last part of the address: the paint step needs it to
       // tell the server WHICH stored photo to repaint
       setPhotoUploadId(url.split('/').pop() ?? null)
-      update({ cardDesignType: 'USER_UPLOAD', cardImageUrl: url, cardDesignId: undefined })
+      update({ cardDesignType: 'USER_UPLOAD', cardImageUrl: url, cardDesignId: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
       // Straight into editing (Emerald, Nov 19): picking a photo and then
       // having to find a separate button to do anything with it was a step
       // nobody asked for.
@@ -950,7 +962,7 @@ function CardPicker({ note, update, onWrite }: {
                     aria-label={`${c.title} card by ${a.handle ?? a.name}, write on it`}
                     onClick={() => {
                       // Tap a card, go write on it (Emerald, Oct 18)
-                      update({ cardDesignType: 'ARTIST', cardDesignId: c.id, cardImageUrl: undefined })
+                      update({ cardDesignType: 'ARTIST', cardDesignId: c.id, cardImageUrl: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
                       onWrite()
                     }}
                     style={{
@@ -970,6 +982,32 @@ function CardPicker({ note, update, onWrite }: {
           )
         })}
       </TornSheet>
+
+      {/* The map: her artists and her archives, by town (answer 13) */}
+      <LocalMap
+        onPickPrint={(p) => {
+          // Her FIREFLY round: an approved print behaves exactly like an
+          // artist card. Pick it, go write on it.
+          update({
+            cardDesignType: 'ARCHIVE',
+            archivalPrintId: p.id,
+            archiveImageUrl: p.imageUrl ?? p.previewUrl,
+            archiveTitle: p.title,
+            archiveCredit: p.creditLine,
+            cardDesignId: undefined,
+            cardImageUrl: undefined,
+          })
+          onWrite()
+        }}
+        onPickArtistCard={(cardId) => {
+          update({
+            cardDesignType: 'ARTIST', cardDesignId: cardId,
+            cardImageUrl: undefined, archivalPrintId: undefined,
+            archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined,
+          })
+          onWrite()
+        }}
+      />
     </>
   )
 }
@@ -1357,7 +1395,8 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
       : note.noteText
 
   const design = note.cardDesignId ? CARD_LOOKUP[note.cardDesignId] : undefined
-  const frontArt = note.cardImageUrl ?? design?.art
+  const isArchive = note.cardDesignType === 'ARCHIVE'
+  const frontArt = note.archiveImageUrl ?? note.cardImageUrl ?? design?.art
 
   // Free mode: no prices, just the monthly allowance count.
   const allowanceLine = user && (user.giftedCredits ?? 0) > 0 && (user.notesUsed ?? 0) >= (user.notesAllowance ?? 0)
@@ -1401,6 +1440,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           cardDesignType: note.cardDesignType,
           cardDesignId: note.cardDesignId,
           cardImageUrl: note.cardImageUrl,
+          ...(note.archivalPrintId ? { archivalPrintId: note.archivalPrintId } : {}),
           ...(voiceUploadId ? { voiceUploadId } : {}),
           ...(mailWhen === 'schedule' && scheduleDate
             ? { scheduledFor: new Date(scheduleDate + 'T12:00:00').toISOString() }
@@ -1458,7 +1498,22 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
             boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
           }}>
             {frontArt ? (
-              <img src={frontArt} alt={design ? `Front of the card: ${design.title} by ${design.handle ?? design.artist}` : 'Front of the card: your photo'} style={{ display: 'block', width: '100%', height: '340px', objectFit: 'cover' }} />
+              /* An archive print is MOUNTED WITH A MARGIN and never cropped
+                 (her answer 14), so it is contained inside a white card
+                 instead of filling it. The print pipeline does the same. */
+              <img
+                src={frontArt}
+                alt={
+                  isArchive
+                    ? `Front of the card: ${note.archiveTitle ?? 'an archive print'}`
+                    : design
+                      ? `Front of the card: ${design.title} by ${design.handle ?? design.artist}`
+                      : 'Front of the card: your photo'
+                }
+                style={isArchive
+                  ? { display: 'block', width: '100%', height: '340px', objectFit: 'contain', padding: '14px', boxSizing: 'border-box', background: '#FFFFFF' }
+                  : { display: 'block', width: '100%', height: '340px', objectFit: 'cover' }}
+              />
             ) : (
               <div style={{ width: '100%', height: '340px', background: design?.bg ?? 'var(--selected-fill)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{design?.title ?? 'Your card'}</span>
@@ -1487,7 +1542,12 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
               )}
             </div>
             <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-body)' }}>
-              {design ? (
+              {isArchive ? (
+                /* The credit line as it will be printed, small, on the back */
+                <span style={{ fontSize: '9px', letterSpacing: '.04em', lineHeight: 1.4, color: 'var(--ink-mid)' }}>
+                  {note.archiveCredit ?? 'From the Archives'}
+                </span>
+              ) : design ? (
                 <span style={{ fontSize: '10px', letterSpacing: '.14em', lineHeight: 1.4, color: 'var(--ink)', textTransform: 'uppercase' }}>
                   Art by {design.handle ?? design.artist}
                 </span>

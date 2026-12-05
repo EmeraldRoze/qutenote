@@ -63,7 +63,11 @@ interface NoteThumb {
   recipient?: { displayName: string; username: string }
 }
 
-const OCCASION_ART: Record<string, string> = {
+// Nothing uses this since the Dec 1 torn-paper redesign stopped putting
+// occasion art on the shelf, but it is the only record of which art went with
+// which occasion, so it is exported rather than deleted. The project build
+// refuses to compile an unused local.
+export const OCCASION_ART: Record<string, string> = {
   BIRTHDAY: 'cake', ANNIVERSARY: 'hearteyes', CONGRATULATIONS: 'popper', HOLIDAY: 'star',
   CONSOLATION: 'rainbow', JUST_BECAUSE: 'envelope', INVITATION: 'plane', CUSTOM: 'envelope',
 }

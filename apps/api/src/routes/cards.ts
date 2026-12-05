@@ -14,6 +14,7 @@ cardsRouter.get('/scan/:code', requireAuth, async (req: AuthRequest, res) => {
     include: {
       sender: { select: { id: true, displayName: true, username: true } },
       cardDesign: true,
+      archivalPrint: { select: { title: true, year: true, creditLine: true } },
     },
   })
   if (!note) return res.status(404).json({ error: "Hmm, that code doesn't match any card." })
@@ -35,6 +36,12 @@ cardsRouter.get('/scan/:code', requireAuth, async (req: AuthRequest, res) => {
       occasionType: note.occasionType,
       cardDesignId: note.cardDesignId,
       cardImageUrl: note.cardImageUrl ?? note.cardDesign?.imageUrl ?? null,
+      // Set only for a "From the Archives" card. The app uses it to mount the
+      // picture with a margin, the way the printed card is mounted, and to
+      // show the same credit that is printed on the back.
+      archive: note.archivalPrint
+        ? { title: note.archivalPrint.title, year: note.archivalPrint.year, creditLine: note.archivalPrint.creditLine }
+        : null,
       voiceUploadId: note.voiceUploadId,
       createdAt: note.createdAt,
       sender: note.sender,
