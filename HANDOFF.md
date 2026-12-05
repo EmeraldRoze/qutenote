@@ -1,6 +1,13 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## DPLA VERDICT Dec 5 — key works, but DPLA CANNOT SERVE THIS PRODUCT
+Her key arrived and is valid (stored as DPLA_API_KEY in the gitignored root .env; NOT on DigitalOcean, because nothing uses it yet). Measured against the live API before building anything on it:
+- Place filtering WORKS and is good: `sourceResource.spatial.name=Santa+Fe&sourceResource.type=image` returns 1,373, with real coordinates on the records. Better place data than LoC in some ways.
+- BUT RIGHTS ARE MOSTLY VAGUE. Only 255 of those 1,373 (18%) say "public domain" anywhere. The standardized rightsstatements.org NoC-US URI returns ZERO. A typical record reads "Use of this item may be governed by US and international copyright laws" — the opposite of the clear statement her strict bar needs for a card that is sold.
+- AND, DECISIVE: THERE IS NO PRINTABLE FILE. Of 20 sampled records, 15 expose an explicit THUMBNAIL url (contentdm `thumbnail.exe`) and ZERO expose a real full-size image file. `object` is a thumbnail, `isShownAt` is a provider web page. Those 20 came from 6 different institutions, so getting masters would mean writing and maintaining a scraper per provider, hundreds of them, each able to break.
+CONCLUSION: DPLA is a discovery index, not a file source. Do NOT build the harvester on it. It could one day answer "does anything exist for this town", but it cannot put a print on a card. Priority goes to NYPL instead (still needs her token from api.repo.nypl.org), which serves its own high-resolution captures and has a publicDomainOnly switch.
+
 ## FROM THE ARCHIVES — HER FIREFLY EXECUTED Dec 5
 HER RULINGS THIS ROUND: stereo cards stay DOUBLE but lose the black outer frame; panoramas OUT for now; free keys to go to emerald@qutenote.com; "search the city and then swipe images like Tinder and as I approve them, they go into that cities archive."
 
