@@ -1,6 +1,17 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## READ THIS FIRST Dec 5 — TODAY'S ARCHIVE WORK IS ON A BRANCH, NOT HERE
+`git checkout archives-map` for all of it, and for the full write-up (that branch's HANDOFF.md has the detail).
+
+WHY IT IS SPLIT: the archive round adds a column to the Note table. Deploying that code before the column exists would break creating a card and scanning one, for everybody. She reported a website scroll bug the same evening and should not have to wait on a database change to get it fixed, so main holds ONLY that one-file website fix and the archive work waits on the branch for her FIREFLY.
+
+ON THE BRANCH (archives-map, 3 commits): the map on Send a card with artists and archives together, sending an archive print end to end, the Prints & Photographs facet that took Austin from 6 prints to 35, the map-merge bug where one town became two chips, and scripts/archives/status.ts + proof-sheet.ts.
+
+ALREADY DONE AND NOT ON ANY BRANCH, because it is in the production DATABASE: Santa Fe is LIVE with 3 built prints, and the six decks hold 320 prints waiting for her swipe (Chicago 108, Brooklyn 86, Austin 35, Portland 34, Los Angeles 29, Santa Fe 28).
+
+TO SHIP THE BRANCH: merge it, run `prisma db push` (additive: one enum value, one nullable column), then push.
+
 ## SANTA FE DECK IS READY Dec 5 — 33 prints, and the bug the dig numbers caught
 FIRST DIG: found 51 | kept 11 | no rights 15 | TOO SMALL 23 | panoramic 2 | 10.7 min.
 That 23 was a BUG, and the per-reason counts are the only reason it was visible. A collection cleared as a whole (FSA/OWI) skips verifyLocItem — which is ALSO the only place the master file's URL comes from. So those prints kept `largestKnownUrl`, a ~200KB 1024px derivative, and the 1.5MB size gate binned them. It was silently throwing away the 1943 FSA photographs, the best material in the town.
