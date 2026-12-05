@@ -336,17 +336,46 @@ export function clearByCollection(partof: string[]): { rights: string; credit: s
  * the item lookups.
  */
 export async function previewAspect(url: string): Promise<number | null> {
+  const look = await inspectPreview(url)
+  return look?.aspect ?? null
+}
+
+/**
+ * One look at the small preview, giving back both things worth knowing about
+ * it: its shape, and a fingerprint of what it actually shows.
+ *
+ * The fingerprint is a 16x16 grey thumbnail. Two prints are the same picture
+ * when their thumbnails match cell for cell, and NOTHING ELSE can tell you
+ * that. Captions certainly cannot: of 17 prints sharing a town, a caption and
+ * a year on Dec 5, exactly ONE was the same photograph. The other 16 were
+ * separate frames an FSA photographer shot of the same subject and filed under
+ * the same words. Collapsing those by caption would have thrown away sixteen
+ * real pictures.
+ */
+export type PreviewLook = { aspect: number; fingerprint: Buffer }
+
+export async function inspectPreview(url: string): Promise<PreviewLook | null> {
   try {
     const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(45_000) })
     if (!res.ok) return null
     const buf = Buffer.from(await res.arrayBuffer())
     const sharp = (await import('sharp')).default
-    const { width, height } = await sharp(buf).metadata()
+    const img = sharp(buf)
+    const { width, height } = await img.metadata()
     if (!width || !height) return null
-    return width / height
+    const fingerprint = await sharp(buf).greyscale().resize(16, 16, { fit: 'fill' }).raw().toBuffer()
+    return { aspect: width / height, fingerprint }
   } catch {
     return null
   }
+}
+
+/** Mean per-cell difference of two fingerprints, 0 (identical) to 255. */
+export function fingerprintDistance(a: Buffer, b: Buffer): number {
+  if (a.length !== b.length || !a.length) return 255
+  let total = 0
+  for (let i = 0; i < a.length; i++) total += Math.abs(a[i] - b[i])
+  return total / a.length
 }
 
 /**

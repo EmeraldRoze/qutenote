@@ -291,7 +291,7 @@ archivesAdminRouter.post('/places/:id/harvest', async (req: AuthRequest, res: Re
     .then((out) => {
       console.log(
         `[archives] ${place.city}: found ${out.found}, kept ${out.added}, ` +
-        `no rights ${out.noRights}, too small ${out.tooSmall}, panoramic ${out.panoramic}, ` +
+        `no rights ${out.noRights}, too small ${out.tooSmall}, panoramic ${out.panoramic}, same picture ${out.duplicate}, ` +
         `no answer ${out.unreachable}`,
       )
     })

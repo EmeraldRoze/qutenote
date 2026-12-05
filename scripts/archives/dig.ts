@@ -30,7 +30,7 @@ async function main() {
       console.log(
         `  found ${out.found} | KEPT ${out.added} | ` +
         `no rights ${out.noRights} | too small ${out.tooSmall} | ` +
-        `panoramic ${out.panoramic} | no answer ${out.unreachable}  (${mins} min)`,
+        `panoramic ${out.panoramic} | same picture ${out.duplicate} | no answer ${out.unreachable}  (${mins} min)`,
       )
     } catch (e: any) {
       console.log(`  failed: ${e?.message}`)

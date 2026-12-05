@@ -661,6 +661,11 @@ model ArchivalPrint {
   previewUrl String // small file, all the swipe deck ever loads
   masterUrl  String // the giant original, fetched only once she approves
 
+  // A 16x16 grey thumbnail of the preview, 256 bytes. The ONLY reliable way
+  // to tell that two prints are the same photograph: captions cannot do it,
+  // because photographers filed separate frames under identical words.
+  fingerprint Bytes?
+
   uploadId String? // print-ready file, built at approval time
   width    Int?
   height   Int?

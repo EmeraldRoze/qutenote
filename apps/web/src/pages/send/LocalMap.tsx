@@ -82,6 +82,12 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
   onPickPrint: (print: ArchivalPrint) => void
   onPickArtistCard: (cardId: string) => void
 }) {
+  // Her Dec 5 ruling: archival prints and local artists are TWO TABS, not one
+  // mixed list. The tab picks what you are looking for, and everything under
+  // it follows: which towns get a pin, what the counts on the chips mean, and
+  // what the panel shows. One number on a chip, never a sum of two unlike
+  // things.
+  const [tab, setTab] = useState<'artists' | 'archives'>('artists')
   const [cities, setCities] = useState<MapCity[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [artists, setArtists] = useState<Artist[] | null>(null)
@@ -104,7 +110,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
       .then((r) => {
         const rows: MapCity[] = r.data?.data ?? []
         setCities(rows)
-        if (rows.length && !selected) setSelected(rows[0].city)
+        // Open on a town that actually has artists, since that is the tab
+        // this starts on.
+        const first = rows.find((c) => c.artists > 0) ?? rows[0]
+        if (first && !selected) setSelected(first.city)
       })
       .catch(() => setCities([]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -157,7 +166,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
     if (!typed) return
     // "Santa Fe, NM" and "santa fe" both find Santa Fe
     const bare = key(typed.replace(/,\s*[A-Za-z]{2}\.?$/, ''))
-    const hit = cities.find((c) => key(c.city) === bare || key(c.city).startsWith(bare) || bare.startsWith(key(c.city)))
+    const hit = shown.find((c) => key(c.city) === bare || key(c.city).startsWith(bare) || bare.startsWith(key(c.city)))
     if (hit) { pick(hit.city); setSearch(''); return }
     setMissTown(typed)
     setSelected(null)
@@ -185,7 +194,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setLocating(false)
-        const withCoords = cities.filter((c) => c.lat != null && c.lon != null)
+        const withCoords = shown.filter((c) => c.lat != null && c.lon != null)
         if (!withCoords.length) { setLocateNote('No towns on the map yet.'); return }
         let best = withCoords[0]
         let bestMiles = Infinity
@@ -215,19 +224,60 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
     [cities, selected],
   )
 
+  // Only the towns that have something of the KIND you are looking at.
+  const countOf = (c: MapCity) => (tab === 'artists' ? c.artists : c.prints)
+  const shown = useMemo(() => cities.filter((c) => countOf(c) > 0), [cities, tab])
+
   // No pins yet is NOT a reason to hide the section: the search box and the
   // dig request are the whole point when there is no coverage.
-  const hasPins = cities.some((c) => PINS[key(c.city)])
+  const hasPins = shown.some((c) => PINS[key(c.city)])
 
   return (
     <>
       <div style={{ height: '32px' }} />
       <TornSheet tear="c" fullBleed pad="24px 40px 26px">
-        <Tape bg={TAPE_BLUE} h={26} fs={12}>BY CITY</Tape>
+        <Tape bg={tab === 'artists' ? TAPE_BLUE : TAPE_YELLOW} h={26} fs={12}>
+          {tab === 'artists' ? 'LOCAL ARTISTS' : 'FROM THE ARCHIVES'}
+        </Tape>
         <div style={{ height: '10px' }} />
         <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-          Artists near you, and old prints of the place itself.
+          {tab === 'artists'
+            ? 'Artists near you. Send their work, they get paid.'
+            : 'Old prints of the place itself, free of copyright, credited on the back.'}
         </p>
+
+        {/* The two tabs */}
+        <div role="tablist" aria-label="What to look for" style={{ marginTop: '14px', display: 'flex', gap: '8px' }}>
+          {(['artists', 'archives'] as const).map((t) => (
+            <TornChip
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              selected={tab === t}
+              h={40}
+              fs={12}
+              pad={14}
+              onClick={() => {
+                if (t === tab) return
+                feelSnap()
+                trackFeature(t === 'archives' ? 'map_tab_archives' : 'map_tab_artists')
+                setTab(t)
+                // The town you were looking at may have nothing of the other
+                // kind, so the panel reopens on a town that does.
+                setMissTown(null)
+                setLocateNote('')
+                const keep = selected && cities.find((c) => key(c.city) === key(selected))
+                const stillGood = keep && (t === 'artists' ? keep.artists : keep.prints) > 0
+                const next = stillGood ? keep.city : cities.find((c) => (t === 'artists' ? c.artists : c.prints) > 0)?.city ?? null
+                setSelected(next)
+                if (next) openTown(next)
+                else { setArtists(null); setPrints(null) }
+              }}
+            >
+              {t === 'artists' ? 'ARTISTS' : 'ARCHIVES'}
+            </TornChip>
+          ))}
+        </div>
 
         {/* The decorative map, her silhouette and her stamp pins */}
         {hasPins && (
@@ -239,7 +289,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
             <path d={US_PATH} fill="var(--card)" stroke="var(--outline)" strokeWidth="1.2" strokeLinejoin="round" />
             <path d="M60 110 C110 95 160 125 210 105 S290 90 310 110" fill="none"
               stroke="var(--divider)" strokeWidth="1" strokeDasharray="3 4" />
-            {cities.map((c) => {
+            {shown.map((c) => {
               const pin = PINS[key(c.city)]
               if (!pin) return null
               const on = !!selected && key(selected) === key(c.city)
@@ -247,7 +297,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                 <g key={c.city} role="button" tabIndex={0} style={{ cursor: 'pointer' }}
                   onClick={() => pick(c.city)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') pick(c.city) }}>
-                  <title>{`${c.city}: ${c.artists} artists, ${c.prints} prints`}</title>
+                  <title>{tab === 'artists' ? `${c.city}: ${c.artists} artists` : `${c.city}: ${c.prints} prints`}</title>
                   <image href="/tn/send-stamp-heart.png" x={pin.x - 9} y={pin.y - 8} width="18" height="16" />
                   <rect x={pin.x - pin.w / 2} y={pin.y + 10} width={pin.w} height="17" rx="8.5"
                     fill={on ? 'var(--ink)' : 'var(--card)'} stroke="var(--outline)" strokeWidth="1" />
@@ -261,13 +311,13 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
         )}
 
         {/* City chips, each with how much is waiting there */}
-        {!!cities.length && (
+        {!!shown.length && (
           <div style={{ marginTop: '12px', display: 'flex', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none' }}>
-            {cities.map((c) => (
+            {shown.map((c) => (
               <TornChip key={c.city} h={40} fs={13} pad={14}
                 selected={!!selected && key(selected) === key(c.city)}
                 onClick={() => pick(c.city)}>
-                {c.city} · {c.artists + c.prints}
+                {c.city} · {countOf(c)}
               </TornChip>
             ))}
           </div>
@@ -328,7 +378,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
               <p style={{ margin: 0, fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>Looking…</p>
             )}
 
-            {!!artists?.length && (
+            {tab === 'artists' && !!artists?.length && (
               <>
                 <p style={{ margin: '0 0 10px', fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
                   Artists in {selected}
@@ -352,13 +402,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
               </>
             )}
 
-            {!!prints?.length && (
+            {tab === 'archives' && !!prints?.length && (
               <>
-                <div style={{ marginTop: '18px' }}>
-                  <Tape bg={TAPE_YELLOW} h={26} fs={12}>FROM THE ARCHIVES</Tape>
-                </div>
-                <p style={{ margin: '10px 0 12px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                  {selected} as it was. Free of copyright, printed with a credit on the back.
+                <p style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+                  {selected} as it was
                 </p>
                 <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: '4px' }}>
                   {prints.map((p) => (
@@ -395,12 +442,12 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
 
             {/* A pin with artists but no finished prints yet. Her answer 5:
                 tell them it is being worked on rather than nothing at all. */}
-            {!loadingTown && prints?.length === 0 && row && row.prints === 0 && (
+            {!loadingTown && tab === 'archives' && prints?.length === 0 && row && row.prints === 0 && (
               <p style={{ margin: '16px 0 0', fontSize: '13px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>
                 Archive prints of {selected} are being worked on.
               </p>
             )}
-            {!loadingTown && artists?.length === 0 && (
+            {!loadingTown && tab === 'artists' && artists?.length === 0 && (
               <p style={{ margin: '8px 0 0', fontSize: '13px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>
                 No artists in {selected} yet.
               </p>
