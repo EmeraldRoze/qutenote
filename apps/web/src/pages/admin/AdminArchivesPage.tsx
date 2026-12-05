@@ -66,7 +66,12 @@ export default function AdminArchivesPage() {
       const r = await api.get('/admin/archives/places')
       setPlaces(r.data.data ?? [])
     } catch (err: any) {
-      setError(err?.response?.status === 403 ? 'This account is not an admin.' : "Couldn't load the places.")
+      const code = err?.response?.status
+      setError(
+        code === 403 ? 'This account is not an admin.'
+        : code === 503 ? 'NOT SWITCHED ON YET — the archive tables have not been added to the database. Nothing is broken; say the word and it goes live.'
+        : "Couldn't load the places.",
+      )
     }
   }, [])
 
@@ -77,8 +82,8 @@ export default function AdminArchivesPage() {
       setDeck(r.data.data?.prints ?? [])
       setRemaining(r.data.data?.remaining ?? 0)
       setError('')
-    } catch {
-      setError("Couldn't load the deck.")
+    } catch (err: any) {
+      if (err?.response?.status !== 503) setError("Couldn't load the deck.")
     } finally {
       setLoading(false)
     }

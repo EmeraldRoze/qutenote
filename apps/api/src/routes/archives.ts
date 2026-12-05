@@ -112,7 +112,12 @@ archivesAdminRouter.get('/deck', async (req: AuthRequest, res: Response) => {
   const limit = Math.min(60, Math.max(1, Number(req.query.limit) || 30))
   const slug = req.query.place ? String(req.query.place) : null
 
-  const place = slug ? await prisma.archivalPlace.findUnique({ where: { slug } }) : null
+  let place = null
+  try {
+    place = slug ? await prisma.archivalPlace.findUnique({ where: { slug } }) : null
+  } catch {
+    return res.status(503).json({ error: 'not-set-up' })
+  }
   if (slug && !place) return res.status(404).json({ error: 'No such place.' })
 
   const prints = await prisma.archivalPrint.findMany({
@@ -148,7 +153,14 @@ archivesAdminRouter.post('/prints/:id/review', async (req: AuthRequest, res: Res
 
 // GET /admin/archives/places — every place with its counts, hers to manage.
 archivesAdminRouter.get('/places', async (_req: AuthRequest, res: Response) => {
-  const places = await prisma.archivalPlace.findMany({ orderBy: [{ status: 'asc' }, { city: 'asc' }] })
+  // Until the tables exist this would hang until the gateway gives up, which
+  // reads as a broken page rather than a feature that is not switched on yet.
+  let places
+  try {
+    places = await prisma.archivalPlace.findMany({ orderBy: [{ status: 'asc' }, { city: 'asc' }] })
+  } catch {
+    return res.status(503).json({ error: 'not-set-up' })
+  }
   const need = await getNumberSetting('archival.minApprovedForLive')
   const out = []
   for (const p of places) {
