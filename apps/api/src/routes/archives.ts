@@ -98,7 +98,13 @@ archivesRouter.get('/places/:slug', async (req, res: Response) => {
 archivesRouter.get('/map', requireAuth, async (_req: AuthRequest, res: Response) => {
   type Row = { city: string; state: string | null; slug: string | null; lat: number | null; lon: number | null; artists: number; prints: number }
   const byKey = new Map<string, Row>()
-  const key = (city: string) => city.trim().toLowerCase()
+
+  // Artists type their own city, so one wrote "Santa Fe, NM" while the
+  // archive place is plain "Santa Fe". Keyed literally, those became two
+  // chips on the map for the same town. The state suffix is stripped, in
+  // either spelling, before anything is matched.
+  const key = (city: string) =>
+    city.trim().toLowerCase().replace(/[,\s]+[a-z]{2}\.?$/, '').replace(/\s+/g, ' ').trim()
 
   // Archives first: these are the only rows that carry coordinates.
   try {
@@ -128,7 +134,9 @@ archivesRouter.get('/map', requireAuth, async (_req: AuthRequest, res: Response)
     for (const c of cities) {
       const k = key(c.city)
       const existing = byKey.get(k)
-      if (existing) existing.artists = c._count.city
+      // An archive place already here keeps ITS spelling of the town name:
+      // it is the curated one, and the artist's is whatever they typed.
+      if (existing) existing.artists += c._count.city
       else byKey.set(k, { city: c.city, state: null, slug: null, lat: null, lon: null, artists: c._count.city, prints: 0 })
     }
   } catch {

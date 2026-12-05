@@ -116,8 +116,21 @@ export async function harvestLoc(opts: {
   const seen = new Set<string>()
 
   for (let page = 1; page <= maxPages; page++) {
+    // TWO facets, pipe-joined. The second one confines the search to the
+    // Prints & Photographs Division, which is where printable photographs
+    // and their masters actually live. Measured Dec 5 on every one of her
+    // towns before it was adopted, and it is nearly free:
+    //   Santa Fe 51 -> 51, Brooklyn 307 -> 306, Los Angeles 1493 -> 1492,
+    //   Chicago 5613 -> 5460, Portland 358 -> 343.
+    // Austin is the reason it exists: 552 -> 133, because the other 419 are
+    // typed index cards from a folk-music catalog that answer a location
+    // search and are not pictures of anywhere. Without this, a four-page
+    // search spent its whole budget on them and Austin looked like a city
+    // with six old photographs.
+    // The colon and pipe are written literally; loc.gov wants them that way.
     const url =
       `${BASE}/photos/?fa=location:${encodeURIComponent(locFacet)}` +
+      `%7Cpartof:prints%20and%20photographs%20division` +
       `&dates=${earliestYear}/${cutoffYear - 1}` +
       `&fo=json&c=25&sp=${page}&at=results,pagination`
 
