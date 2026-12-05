@@ -1,6 +1,19 @@
 # QuteNote — Handoff / Status Board
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-02 (evening ship).
 
+## FROM THE ARCHIVES — new round, scoped Dec 4 (her idea), FEASIBILITY PROVEN, not yet built
+HER 12 ANSWERS: (1) location-enabled "where I am now" PLUS manual search of any place (recipient's address NOT a source); (2) anything tied to the place counts; (3) lives in the Send-a-card MAP section at the bottom, beside Local artists (cards.html already draws it: city chips Portland/L.A./Santa Fe/Austin/Chicago/Brooklyn, dots with counts, "ARTISTS IN SANTA FE" list); (4) SHE HAND-PICKS EVERY PRINT; (5) uncurated town -> queued for her approval, user told "working on it"; (6) STRICT proven public domain only (she sells these cards); (7) small credit line on the card back; (8) same price as an artist card; (9) review via a SWIPE DECK ON HER PHONE; (10) 3 approved prints makes a town live (matches artists); (11) build her six design cities first; (12) name it "FROM THE ARCHIVES"; (13) build the map WITH BOTH artists and archives; (14) images sit MOUNTED WITH A MARGIN, never cropped; (15) no coverage -> "want us to dig?" one-tap adds their town to her queue + notify when ready; (16) start now, next round.
+
+FEASIBILITY (verified live against loc.gov, Dec 4):
+- VOLUME: Santa Fe 1,059 / Portland 1,126 / Austin 1,522 / Brooklyn 5,772 / L.A. 8,510 / Chicago 10,699 photo records at the Library of Congress ALONE. Supply is not the constraint; her review time is.
+- RIGHTS: the FSA/OWI collection states "in the public domain and are free to use and reuse" with a required-style credit line ("Library of Congress, Prints & Photographs Division, FSA/OWI..."). Meets her strict bar for a card she charges for.
+- RESOLUTION: master TIFFs are enormous — sampled item 2017847138 is 10,529x13,194 px (35x44in at 300dpi) vs the 1,800x1,200 a 6x4 card needs. BUT the easy JPEG derivatives top out at ~1024px, NOT printable. The master is ~139MB. Pipeline therefore: pull the master ONCE at approval time, make a print-ready 1800x1200+ JPEG, store it. Her hand-pick model makes this cheap (tens of images, not thousands).
+- LoC API: no key needed; `?fo=json`; it is SLOW and flaky — use c<=25, 90s timeouts and retry on empty body. Search results carry no rights field; rights live on the ITEM json.
+- PRODUCTION DETAIL SPOTTED: FSA/OWI scans include the black film rebate and an etched negative number (e.g. "OWI-19238-C"). Auto-crop the border before it becomes a card front.
+- The queue WILL contain duds (2003 Home Depot, Pizza Hut and McDonald's photos came back for Santa Fe) — which is exactly why her approval step exists. Contact sheet of 19 real Santa Fe candidates saved to her Desktop as "Santa Fe archival candidates.jpg".
+
+STILL TO DECIDE WITH HER: how many archives beyond LoC (Smithsonian CC0, NARA, NYPL all plausible); whether the swipe deck lives in the existing /admin area; notification copy when a requested town goes live.
+
 ## CLOUDFLARE WEB ANALYTICS LIVE Dec 4 (her ask)
 - Beacon (token fb1a8be49b0e44ceb5d6d3dd6f139fc2) on the 5 PUBLIC pages only: waitlist/index.html + privacy/terms/support/accessibility. Verified live on all five and proven firing (POST to /cdn-cgi/rum from a real browser load).
 - DELIBERATELY NOT in apps/web/index.html — that file becomes app.html AND the iOS bundle; a remote tracker inside the native app would be wrong. If she ever wants web-app traffic too, inject it in waitlist-deploy.mjs AFTER the rename to app.html, never in the source shell.
