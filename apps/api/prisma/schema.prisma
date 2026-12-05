@@ -83,16 +83,16 @@ model User {
 // encryptedCountry is deliberately left readable: "US" for everyone.
 
 model Address {
-  id               String   @id @default(uuid())
-  userId           String   @unique
+  id               String  @id @default(uuid())
+  userId           String  @unique
   encryptedLine1   String
   encryptedLine2   String?
   encryptedCity    String
   encryptedState   String
   encryptedZip     String
-  encryptedCountry String   @default("US")
+  encryptedCountry String  @default("US")
   lobAddressId     String?
-  isVerified       Boolean  @default(false)
+  isVerified       Boolean @default(false)
 
   // Verification, Melissa era (Nov 9 2026). isVerified above is kept as a
   // mirror of verifyStatus == "GOOD" so older code keeps working.
@@ -105,8 +105,8 @@ model Address {
   //   BAD       — Melissa named a problem. Cards are blocked and it is flagged.
   //   UNCHECKED — no key, timeout, outage, out of credits. Cards still go.
   verifyStatus String    @default("UNCHECKED")
-  verifyCodes  String?   // Melissa's raw codes, verbatim, e.g. "AS01,AC16,GS05"
-  verifyReason String?   // plain-English reason a BAD address failed
+  verifyCodes  String? // Melissa's raw codes, verbatim, e.g. "AS01,AC16,GS05"
+  verifyReason String? // plain-English reason a BAD address failed
   verifiedAt   DateTime?
 
   // The USPS-standardised spelling Melissa gives back. This is what Ryan
@@ -118,8 +118,8 @@ model Address {
   stdState String?
   stdZip   String?
 
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -594,4 +594,113 @@ enum SavedVisibility {
   ONLY_ME
   FRIENDS
   EVERYONE
+}
+
+// ─── FROM THE ARCHIVES ───────────────────────────────────────────────────────
+// Geolocated public-domain prints (Emerald, Dec 4 2026). A place is harvested
+// out of the public archives, she swipes every candidate herself on her phone,
+// and three approved prints make that place live — the same bar as an artist.
+//
+// Two rules are load-bearing and must never be relaxed quietly:
+//  1. STRICT public domain only. These cards are sold, so "rights unknown" is
+//     not good enough. We store the archive's own rights wording verbatim on
+//     every row, so the reason a print was allowed is always provable.
+//  2. Never search an archive by place name as free text. "Santa Fe" matches
+//     the railroad and every modern business; the Library of Congress tags
+//     records with a real location, and `locFacet` is that tag. Word search
+//     gave 1,059 polluted hits for Santa Fe, the location tag gave 51 clean
+//     ones.
+
+model ArchivalPlace {
+  id       String  @id @default(uuid())
+  slug     String  @unique // "santa-fe-nm"
+  city     String
+  state    String?
+  lat      Float?
+  lon      Float?
+  locFacet String? // the archive's own location tag, never a free-text guess
+
+  status       ArchivalPlaceStatus @default(REQUESTED)
+  requestCount Int                 @default(0) // how many people asked for it
+  harvestedAt  DateTime?
+  createdAt    DateTime            @default(now())
+
+  prints   ArchivalPrint[]
+  requests ArchivalRequest[]
+
+  @@index([status])
+  @@index([city])
+}
+
+model ArchivalPrint {
+  id      String        @id @default(uuid())
+  placeId String
+  place   ArchivalPlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  source     String // LOC | DPLA | NYPL | SMITHSONIAN
+  sourceId   String // the archive's own id, so re-harvesting never duplicates
+  sourceUrl  String
+  title      String
+  year       Int?
+  dateText   String?
+  collection String?
+
+  // Both stored verbatim from the archive, never paraphrased. creditLine is
+  // what gets printed small on the back of the card; rightsText is the proof.
+  creditLine String
+  rightsText String
+
+  previewUrl String // small file, all the swipe deck ever loads
+  masterUrl  String // the giant original, fetched only once she approves
+
+  uploadId String? // print-ready file, built at approval time
+  width    Int?
+  height   Int?
+
+  status     ArchivalPrintStatus @default(IN_REVIEW)
+  sentCount  Int                 @default(0)
+  createdAt  DateTime            @default(now())
+  reviewedAt DateTime?
+
+  @@unique([source, sourceId])
+  @@index([placeId, status])
+  @@index([status])
+}
+
+// Someone switched on location in a town that has nothing in it yet. This is
+// the demand signal that tells her which place to harvest next.
+model ArchivalRequest {
+  id       String         @id @default(uuid())
+  userId   String?
+  placeId  String?
+  place    ArchivalPlace? @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  cityText String // what they actually asked for, in their words
+  notified Boolean        @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([placeId])
+  @@index([notified])
+}
+
+// Small key/value store so Emerald can change a rule without a code change.
+// First tenant: archival.cutoffYear, which she set to 1960 on Dec 4 2026 and
+// explicitly said may move later.
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+enum ArchivalPlaceStatus {
+  REQUESTED // asked for, nothing pulled yet
+  HARVESTING // candidates being pulled from the archives
+  REVIEWING // candidates waiting in her swipe deck
+  LIVE // three or more approved, visible to everyone
+}
+
+enum ArchivalPrintStatus {
+  IN_REVIEW
+  APPROVED
+  REJECTED
 }

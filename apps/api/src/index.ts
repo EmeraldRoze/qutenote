@@ -38,6 +38,7 @@ import { importantDatesRouter } from './routes/important-dates'
 import { invitesRouter } from './routes/invites'
 import { accountRouter } from './routes/account'
 import { artistsRouter } from './routes/artists'
+import { archivesRouter, archivesAdminRouter } from './routes/archives'
 
 const app = express()
 const PORT = process.env.PORT ?? 4000
@@ -86,6 +87,9 @@ app.get(['/.well-known/apple-app-site-association', '/apple-app-site-association
 
 app.use('/account', accountRouter)
 app.use('/artists', artistsRouter)
+app.use('/archives', archivesRouter)
+// Her swipe deck. Mounted under /admin so requireAdmin guards all of it.
+app.use('/admin/archives', archivesAdminRouter)
 app.use('/auth', authRouter)
 app.use('/auth', googleAuthRouter)
 app.use('/auth', appleAuthRouter)

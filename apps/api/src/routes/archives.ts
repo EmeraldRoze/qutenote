@@ -1,0 +1,212 @@
+import { Router, Response } from 'express'
+import { prisma } from '../lib/prisma'
+import { requireAdmin, requireAuth, AuthRequest } from '../middleware/auth'
+import { harvestPlace, reviewPrint, refreshPlaceStatus, placeSlug } from '../lib/archives/harvest'
+import { allArchivalSettings, setSetting, getNumberSetting } from '../lib/archives/settings'
+
+// "From the Archives" — geolocated public-domain prints (Emerald, Dec 4 2026).
+//
+// Two audiences in one file: the public side (what places exist, what prints
+// are in them, and asking for a town that is missing), and the admin side
+// (her swipe deck). The admin half is mounted separately under /admin so the
+// whole of it sits behind requireAdmin.
+
+export const archivesRouter = Router()
+export const archivesAdminRouter = Router()
+archivesAdminRouter.use(requireAdmin)
+
+// Shape the app sees. The master file URL and the raw rights text are
+// deliberately NOT public: the credit line is the part that belongs on a card.
+const publicPrint = {
+  id: true,
+  title: true,
+  year: true,
+  dateText: true,
+  collection: true,
+  creditLine: true,
+  previewUrl: true,
+  width: true,
+  height: true,
+}
+
+// ─── Public ──────────────────────────────────────────────────────────────────
+
+// GET /archives/places — the pins on her map. Live places only.
+archivesRouter.get('/places', async (_req, res: Response) => {
+  const places = await prisma.archivalPlace.findMany({
+    where: { status: 'LIVE' },
+    select: {
+      id: true, slug: true, city: true, state: true, lat: true, lon: true,
+      _count: { select: { prints: { where: { status: 'APPROVED', uploadId: { not: null } } } } },
+    },
+    orderBy: { city: 'asc' },
+  })
+  return res.json({
+    data: places.map((p) => ({
+      id: p.id, slug: p.slug, city: p.city, state: p.state,
+      lat: p.lat, lon: p.lon, printCount: p._count.prints,
+    })),
+  })
+})
+
+// GET /archives/places/:slug — one town's prints, ready to put on a card.
+archivesRouter.get('/places/:slug', async (req, res: Response) => {
+  const place = await prisma.archivalPlace.findUnique({ where: { slug: String(req.params.slug) } })
+  if (!place) return res.status(404).json({ error: 'No such place.' })
+
+  const prints = await prisma.archivalPrint.findMany({
+    where: { placeId: place.id, status: 'APPROVED', uploadId: { not: null } },
+    select: { ...publicPrint, uploadId: true },
+    orderBy: [{ year: 'asc' }, { title: 'asc' }],
+  })
+
+  return res.json({
+    data: {
+      place: { id: place.id, slug: place.slug, city: place.city, state: place.state, lat: place.lat, lon: place.lon },
+      prints,
+    },
+  })
+})
+
+// POST /archives/request — "no prints from Boise yet, want us to dig?"
+// Her answer to the empty-town question: turn a dead end into a demand signal.
+archivesRouter.post('/request', requireAuth, async (req: AuthRequest, res: Response) => {
+  const cityText = String(req.body?.city ?? '').trim().slice(0, 120)
+  if (!cityText) return res.status(400).json({ error: 'Tell us which town.' })
+
+  const slug = placeSlug(cityText, req.body?.state)
+  const place = await prisma.archivalPlace.upsert({
+    where: { slug },
+    create: {
+      slug,
+      city: cityText,
+      state: req.body?.state ? String(req.body.state).slice(0, 40) : null,
+      requestCount: 1,
+      status: 'REQUESTED',
+    },
+    update: { requestCount: { increment: 1 } },
+  })
+
+  await prisma.archivalRequest.create({
+    data: { userId: req.userId ?? null, placeId: place.id, cityText },
+  })
+
+  return res.json({ data: { ok: true, place: { slug: place.slug, city: place.city, status: place.status } } })
+})
+
+// ─── Her swipe deck ──────────────────────────────────────────────────────────
+
+// GET /admin/archives/deck?place=<slug> — the next candidates to judge.
+archivesAdminRouter.get('/deck', async (req: AuthRequest, res: Response) => {
+  const limit = Math.min(60, Math.max(1, Number(req.query.limit) || 30))
+  const slug = req.query.place ? String(req.query.place) : null
+
+  const place = slug ? await prisma.archivalPlace.findUnique({ where: { slug } }) : null
+  if (slug && !place) return res.status(404).json({ error: 'No such place.' })
+
+  const prints = await prisma.archivalPrint.findMany({
+    where: { status: 'IN_REVIEW', ...(place ? { placeId: place.id } : {}) },
+    select: {
+      ...publicPrint, sourceUrl: true, masterUrl: true,
+      place: { select: { slug: true, city: true, state: true } },
+    },
+    orderBy: [{ year: 'asc' }],
+    take: limit,
+  })
+
+  const remaining = await prisma.archivalPrint.count({
+    where: { status: 'IN_REVIEW', ...(place ? { placeId: place.id } : {}) },
+  })
+
+  return res.json({ data: { prints, remaining } })
+})
+
+// POST /admin/archives/prints/:id/review — one swipe.
+archivesAdminRouter.post('/prints/:id/review', async (req: AuthRequest, res: Response) => {
+  const decision = String(req.body?.decision ?? '').toUpperCase()
+  if (decision !== 'APPROVED' && decision !== 'REJECTED') {
+    return res.status(400).json({ error: 'decision must be APPROVED or REJECTED' })
+  }
+  try {
+    const out = await reviewPrint(String(req.params.id), decision)
+    return res.json({ data: out })
+  } catch (e: any) {
+    return res.status(400).json({ error: e?.message ?? 'Could not record that.' })
+  }
+})
+
+// GET /admin/archives/places — every place with its counts, hers to manage.
+archivesAdminRouter.get('/places', async (_req: AuthRequest, res: Response) => {
+  const places = await prisma.archivalPlace.findMany({ orderBy: [{ status: 'asc' }, { city: 'asc' }] })
+  const need = await getNumberSetting('archival.minApprovedForLive')
+  const out = []
+  for (const p of places) {
+    const [inReview, approved, ready, rejected] = await Promise.all([
+      prisma.archivalPrint.count({ where: { placeId: p.id, status: 'IN_REVIEW' } }),
+      prisma.archivalPrint.count({ where: { placeId: p.id, status: 'APPROVED' } }),
+      prisma.archivalPrint.count({ where: { placeId: p.id, status: 'APPROVED', uploadId: { not: null } } }),
+      prisma.archivalPrint.count({ where: { placeId: p.id, status: 'REJECTED' } }),
+    ])
+    out.push({ ...p, counts: { inReview, approved, ready, rejected, needed: need } })
+  }
+  return res.json({ data: out })
+})
+
+// POST /admin/archives/places — add a town to the map.
+archivesAdminRouter.post('/places', async (req: AuthRequest, res: Response) => {
+  const city = String(req.body?.city ?? '').trim()
+  if (!city) return res.status(400).json({ error: 'city is required' })
+  const state = req.body?.state ? String(req.body.state).trim() : null
+  const place = await prisma.archivalPlace.upsert({
+    where: { slug: placeSlug(city, state) },
+    create: {
+      slug: placeSlug(city, state),
+      city,
+      state,
+      lat: req.body?.lat != null ? Number(req.body.lat) : null,
+      lon: req.body?.lon != null ? Number(req.body.lon) : null,
+      // The Library's own location tag. Defaults to the city name lowercased,
+      // which is what it is for every one of her six, but it is editable
+      // because the tag does not always match the everyday name.
+      locFacet: req.body?.locFacet ? String(req.body.locFacet).toLowerCase() : city.toLowerCase(),
+    },
+    update: {},
+  })
+  return res.json({ data: place })
+})
+
+// POST /admin/archives/places/:id/harvest — go and fetch candidates.
+archivesAdminRouter.post('/places/:id/harvest', async (req: AuthRequest, res: Response) => {
+  try {
+    const out = await harvestPlace(String(req.params.id))
+    return res.json({ data: out })
+  } catch (e: any) {
+    return res.status(400).json({ error: e?.message ?? 'Harvest failed.' })
+  }
+})
+
+// GET/POST /admin/archives/settings — the cutoff year lives here, because she
+// said on Dec 4 that 1960 is "for now" and may move.
+archivesAdminRouter.get('/settings', async (_req: AuthRequest, res: Response) => {
+  return res.json({ data: await allArchivalSettings() })
+})
+
+archivesAdminRouter.post('/settings', async (req: AuthRequest, res: Response) => {
+  const entries = Object.entries(req.body ?? {})
+  for (const [k, v] of entries) {
+    if (!k.startsWith('archival.')) continue
+    await setSetting(k, String(v))
+  }
+  return res.json({ data: await allArchivalSettings() })
+})
+
+// GET /admin/archives/requests — which towns people are asking for.
+archivesAdminRouter.get('/requests', async (_req: AuthRequest, res: Response) => {
+  const rows = await prisma.archivalPlace.findMany({
+    where: { requestCount: { gt: 0 } },
+    orderBy: { requestCount: 'desc' },
+    select: { id: true, slug: true, city: true, state: true, status: true, requestCount: true },
+    take: 50,
+  })
+  return res.json({ data: rows })
+})

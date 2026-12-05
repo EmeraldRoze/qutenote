@@ -1,0 +1,216 @@
+// The Library of Congress adapter (Emerald's "From the Archives", Dec 4 2026).
+//
+// Everything in here was learned the hard way against the live API:
+//
+//  * NEVER search by place name as free text. `q=santa fe new mexico` returns
+//    1,059 records full of the Santa Fe RAILROAD and 2003 chain stores.
+//    `fa=location:santa fe` returns 51, every one the actual city. The
+//    location facet is the whole feature.
+//  * loc.gov is slow and flaky. Ask for 25 at a time, allow 2 minutes, pause
+//    between calls, and retry when the body comes back empty — an empty body
+//    is the normal failure, not an error status.
+//  * Some responses contain raw control characters inside JSON strings, which
+//    is illegal JSON and makes JSON.parse throw. They have to be stripped.
+//  * Search results carry NO rights information. Rights live on the item
+//    record, so they are verified at approval time, never assumed here.
+//  * The easy JPEG derivatives top out around 1024px, far below the 1875x1275
+//    print floor. The real file is the master TIFF, which can be 140MB, so it
+//    is only ever fetched for a print she has actually approved.
+
+const UA = 'QuteNote archival harvester (public-domain research)'
+const BASE = 'https://www.loc.gov'
+
+export type LocCandidate = {
+  sourceId: string
+  sourceUrl: string
+  title: string
+  year: number | null
+  dateText: string | null
+  collection: string | null
+  previewUrl: string
+  largestKnownUrl: string
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** loc.gov sometimes emits raw control characters inside JSON strings. */
+function parseLoose(text: string): any {
+  const cleaned = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ')
+  return JSON.parse(cleaned)
+}
+
+/** One request, with the retries loc.gov needs to be usable. */
+async function getJson(url: string, attempts = 3): Promise<any | null> {
+  for (let i = 0; i < attempts; i++) {
+    if (i > 0) await sleep(4000 * i)
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': UA, Accept: 'application/json' },
+        signal: AbortSignal.timeout(120_000),
+      })
+      if (!res.ok) continue
+      const text = await res.text()
+      if (text.length < 200) continue // the usual failure: an empty body
+      return parseLoose(text)
+    } catch {
+      // fall through to the next attempt
+    }
+  }
+  return null
+}
+
+function pickImages(raw: unknown): { preview: string; largest: string } | null {
+  if (!Array.isArray(raw)) return null
+  const urls = raw
+    .filter((u): u is string => typeof u === 'string')
+    .map((u) => u.split('#')[0])
+    .filter((u) => u.startsWith('http'))
+  if (!urls.length) return null
+  // loc.gov's derivative suffixes, smallest to largest: _150px / t.gif, then
+  // r.jpg (640), then v.jpg (1024).
+  const big = urls.find((u) => u.endsWith('v.jpg')) || urls.find((u) => u.endsWith('r.jpg')) || urls[urls.length - 1]
+  const small = urls.find((u) => u.endsWith('r.jpg')) || big
+  return { preview: small, largest: big }
+}
+
+function yearFrom(date: unknown): number | null {
+  const m = String(date ?? '').match(/\b(1[6-9]\d{2}|20\d{2})\b/)
+  return m ? Number(m[1]) : null
+}
+
+function idFrom(url: unknown): string | null {
+  const m = String(url ?? '').match(/\/item\/([^/]+)\/?/)
+  return m ? m[1] : null
+}
+
+/**
+ * Pull candidates for one place. `locFacet` is the Library's own location tag
+ * (for example "santa fe"), never a sentence we made up.
+ */
+export async function harvestLoc(opts: {
+  locFacet: string
+  earliestYear: number
+  cutoffYear: number
+  maxPages?: number
+}): Promise<LocCandidate[]> {
+  const { locFacet, earliestYear, cutoffYear, maxPages = 4 } = opts
+  const out: LocCandidate[] = []
+  const seen = new Set<string>()
+
+  for (let page = 1; page <= maxPages; page++) {
+    const url =
+      `${BASE}/photos/?fa=location:${encodeURIComponent(locFacet)}` +
+      `&dates=${earliestYear}/${cutoffYear - 1}` +
+      `&fo=json&c=25&sp=${page}&at=results,pagination`
+
+    if (page > 1) await sleep(5000) // loc.gov starts refusing without a pause
+    const data = await getJson(url)
+    if (!data) break
+
+    const results: any[] = Array.isArray(data.results) ? data.results : []
+    if (!results.length) break
+
+    for (const r of results) {
+      const sourceId = idFrom(r.id) || idFrom(r.url)
+      if (!sourceId || seen.has(sourceId)) continue
+      const imgs = pickImages(r.image_url)
+      if (!imgs) continue // nothing to show her in the deck
+      const formats: string[] = Array.isArray(r.online_format) ? r.online_format : []
+      if (formats.length && !formats.includes('image')) continue
+
+      seen.add(sourceId)
+      out.push({
+        sourceId,
+        sourceUrl: typeof r.url === 'string' ? r.url : `${BASE}/item/${sourceId}/`,
+        title: String(r.title ?? 'Untitled').trim().slice(0, 300),
+        year: yearFrom(r.date),
+        dateText: r.date ? String(r.date).slice(0, 60) : null,
+        collection: Array.isArray(r.partof) && r.partof.length ? String(r.partof[0]).slice(0, 120) : null,
+        previewUrl: imgs.preview,
+        largestKnownUrl: imgs.largest,
+      })
+    }
+
+    const last = data?.pagination?.last
+    if (!last || !String(last).includes(`sp=`)) break
+    const lastPage = Number(String(last).match(/sp=(\d+)/)?.[1] ?? page)
+    if (page >= lastPage) break
+  }
+
+  return out
+}
+
+const PD_PHRASES = [
+  'public domain',
+  'no known restrictions',
+  'free to use and reuse',
+  'no known copyright',
+  'cc0',
+]
+
+export type LocRights = {
+  ok: boolean
+  rightsText: string
+  creditLine: string
+  masterUrl: string | null
+  width: number | null
+  height: number | null
+}
+
+function stripTags(s: string): string {
+  return s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Verify one item is genuinely public domain and find its real master file.
+ * Called only when Emerald approves a print, never during harvest: these cards
+ * are sold, so a print is never trusted on the strength of its collection.
+ */
+export async function verifyLocItem(sourceId: string): Promise<LocRights | null> {
+  const data = await getJson(`${BASE}/item/${encodeURIComponent(sourceId)}/?fo=json&at=item,resources`)
+  if (!data) return null
+
+  const item = data.item ?? {}
+  const rightsRaw = [item.rights, item.rights_advisory, item.rights_information]
+    .flat()
+    .filter(Boolean)
+    .map((x: unknown) => stripTags(String(x)))
+    .join(' | ')
+  const haystack = rightsRaw.toLowerCase()
+  const ok = PD_PHRASES.some((p) => haystack.includes(p))
+
+  // The archive's own credit line, printed small on the back of the card.
+  const creditMatch = rightsRaw.match(/Credit Line:\s*([^|]+)/i)
+  const creditLine = (creditMatch?.[1] ?? 'Library of Congress, Prints & Photographs Division').trim().slice(0, 300)
+
+  // Walk the file list for the biggest thing on offer. The master TIFF often
+  // reports 0x0 in the metadata even though it is the largest file there.
+  let masterUrl: string | null = null
+  let width: number | null = null
+  let height: number | null = null
+  let bestPixels = -1
+  const resources: any[] = Array.isArray(data.resources) ? data.resources : []
+  for (const res of resources) {
+    const groups: any[] = Array.isArray(res.files) ? res.files : []
+    for (const group of groups) {
+      const variants: any[] = Array.isArray(group) ? group : [group]
+      for (const v of variants) {
+        const u = typeof v?.url === 'string' ? v.url : null
+        if (!u) continue
+        const w = Number(v.width) || 0
+        const h = Number(v.height) || 0
+        const isTiff = /\.tiff?$/i.test(u) || String(v.mimetype ?? '').includes('tiff')
+        // A master TIFF wins outright; otherwise the largest pixel count wins.
+        const score = isTiff ? Number.MAX_SAFE_INTEGER - 1 : w * h
+        if (score > bestPixels) {
+          bestPixels = score
+          masterUrl = u
+          width = w || null
+          height = h || null
+        }
+      }
+    }
+  }
+
+  return { ok, rightsText: rightsRaw.slice(0, 2000) || 'No rights statement found', creditLine, masterUrl, width, height }
+}
