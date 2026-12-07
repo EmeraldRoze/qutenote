@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import QIcon from '../../components/QIcon'
@@ -141,6 +141,39 @@ export default function AdminArchivesPage() {
   useEffect(() => { loadDeck(active) }, [active, loadDeck])
 
   const top = deck[0]
+
+  // The next town that still has pictures waiting, starting after whichever
+  // one she is on and wrapping round. She should never have to scroll back up
+  // and hunt for a chip just because a deck ran out.
+  const nextTown = useMemo(() => {
+    const withWork = places.filter((p) => p.counts.inReview > 0 && p.slug !== active)
+    if (!withWork.length) return null
+    if (active === null) return withWork[0]
+    const order = places.filter((p) => p.counts.inReview > 0)
+    const here = order.findIndex((p) => p.slug === active)
+    if (here === -1) return withWork[0]
+    // Carry on round the list from where she is, not back to the top.
+    for (let i = 1; i <= order.length; i++) {
+      const cand = order[(here + i) % order.length]
+      if (cand.slug !== active) return cand
+    }
+    return withWork[0]
+  }, [places, active])
+
+  // The deck arrives thirty at a time, so running out of CARDS is not the same
+  // as running out of PICTURES. Chicago holds over a hundred; without this she
+  // would hit an empty deck after thirty swipes and be offered another town
+  // while seventy were still waiting. Fetch the next batch instead.
+  const refills = useRef(0)
+  useEffect(() => { refills.current = 0 }, [active])
+  useEffect(() => {
+    if (loading || deck.length > 0 || remaining <= 0) return
+    // If the server keeps saying there are more but hands back none, stop,
+    // rather than spinning against it forever.
+    if (refills.current >= 3) return
+    refills.current += 1
+    loadDeck(active)
+  }, [deck.length, remaining, loading, active, loadDeck])
 
   async function decide(approve: boolean) {
     if (!top) return
@@ -416,7 +449,21 @@ export default function AdminArchivesPage() {
             textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '13.5px', lineHeight: 1.6,
           }}>
             <b>Deck empty.</b><br />
-            Nothing left to judge here. Dig up more below.
+            {nextTown
+              ? 'Nothing left to judge here.'
+              : 'Nothing left to judge anywhere. Dig up more below.'}
+            {nextTown && (
+              <div style={{ marginTop: '16px' }}>
+                <button
+                  onClick={() => { hapticTap(); setActive(nextTown.slug) }}
+                  style={{
+                    height: '46px', padding: '0 22px', borderRadius: '23px', cursor: 'pointer',
+                    border: '2px solid var(--ink)', background: 'var(--ink)', color: 'var(--paper)',
+                    fontFamily: 'var(--font-body)', fontSize: '12.5px', fontWeight: 800, letterSpacing: '0.09em',
+                  }}
+                >NEXT: {nextTown.city.toUpperCase()} · {nextTown.counts.inReview}</button>
+              </div>
+            )}
           </div>
         )}
 
