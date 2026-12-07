@@ -211,11 +211,12 @@ archivesAdminRouter.get('/deck', async (req: AuthRequest, res: Response) => {
 // POST /admin/archives/prints/:id/review — one swipe.
 archivesAdminRouter.post('/prints/:id/review', async (req: AuthRequest, res: Response) => {
   const decision = String(req.body?.decision ?? '').toUpperCase()
-  if (decision !== 'APPROVED' && decision !== 'REJECTED') {
-    return res.status(400).json({ error: 'decision must be APPROVED or REJECTED' })
+  // IN_REVIEW is her undo: it puts the picture back in the deck.
+  if (decision !== 'APPROVED' && decision !== 'REJECTED' && decision !== 'IN_REVIEW') {
+    return res.status(400).json({ error: 'decision must be APPROVED, REJECTED or IN_REVIEW' })
   }
   try {
-    const out = await reviewPrint(String(req.params.id), decision)
+    const out = await reviewPrint(String(req.params.id), decision as any)
     return res.json({ data: out })
   } catch (e: any) {
     return res.status(400).json({ error: e?.message ?? 'Could not record that.' })

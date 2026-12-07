@@ -84,6 +84,11 @@ export default function AdminArchivesPage() {
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
   const [tally, setTally] = useState({ kept: 0, binned: 0 })
+  // Every swipe she has made this sitting, newest first, so any of them can be
+  // taken back. A swipe is a fast gesture on a small screen and the wrong one
+  // used to be permanent.
+  const [history, setHistory] = useState<{ print: Print; approve: boolean }[]>([])
+  const [undoing, setUndoing] = useState(false)
   const [search, setSearch] = useState('')
   const [searching, setSearching] = useState(false)
   const [blocked, setBlocked] = useState(false)
@@ -143,6 +148,7 @@ export default function AdminArchivesPage() {
     setDeck((d) => d.slice(1))
     setRemaining((n) => Math.max(0, n - 1))
     setTally((t) => (approve ? { ...t, kept: t.kept + 1 } : { ...t, binned: t.binned + 1 }))
+    setHistory((h) => [{ print: top, approve }, ...h].slice(0, 50))
     setDrag({ x: 0, y: 0, active: false })
 
     try {
@@ -173,6 +179,32 @@ export default function AdminArchivesPage() {
     if (!drag.active) return
     setDrag({ x: e.clientX - start.current.x, y: e.clientY - start.current.y, active: true })
   }
+  // Put the last picture back. The server is told IN_REVIEW, which is the same
+  // state it was in before she touched it, so it simply reappears in the deck.
+  async function undo() {
+    const last = history[0]
+    if (!last || undoing) return
+    setUndoing(true)
+    hapticTap()
+    setNote('')
+    try {
+      await api.post(`/admin/archives/prints/${last.print.id}/review`, { decision: 'IN_REVIEW' })
+      setHistory((h) => h.slice(1))
+      setDeck((d) => [last.print, ...d])
+      setRemaining((n) => n + 1)
+      setTally((t) => (last.approve
+        ? { ...t, kept: Math.max(0, t.kept - 1) }
+        : { ...t, binned: Math.max(0, t.binned - 1) }))
+      setDrag({ x: 0, y: 0, active: false })
+      loadPlaces()
+    } catch {
+      // Say nothing false: if the server refused, the card is still decided.
+      setNote('Could not take that one back. Reload and it will show its real state.')
+    } finally {
+      setUndoing(false)
+    }
+  }
+
   function onUp() {
     if (!drag.active) return
     if (drag.x > SWIPE_DISTANCE) decide(true)
@@ -405,6 +437,29 @@ export default function AdminArchivesPage() {
           </div>
         )}
       </div>
+
+      {/* Take back the last swipe. Outside the {top && ...} guard on purpose, so
+          she can still undo the final card of a town after the deck empties. */}
+      {history.length > 0 && (
+        <div style={{ ...col, display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
+          <button
+            onClick={undo}
+            disabled={undoing}
+            style={{
+              height: '38px', padding: '0 18px', borderRadius: '19px',
+              cursor: undoing ? 'default' : 'pointer', opacity: undoing ? 0.5 : 1,
+              border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
+              fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
+              display: 'flex', alignItems: 'center', gap: '8px',
+            }}
+          >
+            <span style={{ fontSize: '15px', lineHeight: 1 }}>&#8617;</span>
+            {undoing
+              ? 'Putting it back'
+              : `Undo ${history[0].approve ? 'keep' : 'nope'}: ${history[0].print.title.slice(0, 26)}${history[0].print.title.length > 26 ? '…' : ''}`}
+          </button>
+        </div>
+      )}
 
       {/* buttons, for anyone who would rather tap than swipe */}
       {top && (

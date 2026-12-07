@@ -197,10 +197,25 @@ export async function harvestPlace(
  */
 export async function reviewPrint(
   printId: string,
-  decision: 'APPROVED' | 'REJECTED',
+  decision: 'APPROVED' | 'REJECTED' | 'IN_REVIEW',
 ): Promise<{ status: string; reason?: string }> {
   const print = await prisma.archivalPrint.findUnique({ where: { id: printId } })
   if (!print) throw new Error('print not found')
+
+  // IN_REVIEW is the undo. A swipe is a fast gesture on a small screen and the
+  // wrong one used to be permanent, so the picture goes back in the deck as if
+  // it had never been judged. Any print file already built is kept: it cost a
+  // 140MB download and is still correct if she keeps the picture second time
+  // round. refreshPlaceStatus below recounts, so a town that only just went
+  // LIVE on this print drops back by itself.
+  if (decision === 'IN_REVIEW') {
+    await prisma.archivalPrint.update({
+      where: { id: printId },
+      data: { status: 'IN_REVIEW', reviewedAt: null },
+    })
+    await refreshPlaceStatus(print.placeId)
+    return { status: 'IN_REVIEW' }
+  }
 
   if (decision === 'REJECTED') {
     await prisma.archivalPrint.update({
