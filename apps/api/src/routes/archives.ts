@@ -1,7 +1,7 @@
 import { Router, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { requireAdmin, requireAuth, AuthRequest } from '../middleware/auth'
-import { harvestPlace, reviewPrint, refreshPlaceStatus, placeSlug } from '../lib/archives/harvest'
+import { harvestPlace, reviewPrint, refreshPlaceStatus, placeSlug, tidyCity } from '../lib/archives/harvest'
 import { allArchivalSettings, setSetting, getNumberSetting } from '../lib/archives/settings'
 
 // "From the Archives" — geolocated public-domain prints (Emerald, Dec 4 2026).
@@ -249,9 +249,9 @@ archivesAdminRouter.get('/places', async (_req: AuthRequest, res: Response) => {
 
 // POST /admin/archives/places — add a town to the map.
 archivesAdminRouter.post('/places', async (req: AuthRequest, res: Response) => {
-  const city = String(req.body?.city ?? '').trim()
+  const city = tidyCity(String(req.body?.city ?? ''))
   if (!city) return res.status(400).json({ error: 'city is required' })
-  const state = req.body?.state ? String(req.body.state).trim() : null
+  const state = req.body?.state ? String(req.body.state).trim().toUpperCase() : null
   const place = await prisma.archivalPlace.upsert({
     where: { slug: placeSlug(city, state) },
     create: {
@@ -268,6 +268,66 @@ archivesAdminRouter.post('/places', async (req: AuthRequest, res: Response) => {
     update: {},
   })
   return res.json({ data: place })
+})
+
+// PATCH /admin/archives/places/:id — fix a town she typed wrong.
+//
+// She adds towns on a phone, so "Taos" arrives as "toas" and the harvester
+// then searches the Library of Congress for a place that does not exist and
+// comes back empty, which looks like the town simply has no pictures.
+// Renaming rewrites the slug and the Library's own location tag to match,
+// unless she has deliberately set a different tag.
+archivesAdminRouter.patch('/places/:id', async (req: AuthRequest, res: Response) => {
+  const id = String(req.params.id)
+  const place = await prisma.archivalPlace.findUnique({ where: { id } }).catch(() => null)
+  if (!place) return res.status(404).json({ error: 'No such town.' })
+
+  const city = req.body?.city != null ? tidyCity(String(req.body.city)) : place.city
+  if (!city) return res.status(400).json({ error: 'A town needs a name.' })
+  const state = req.body?.state !== undefined
+    ? (req.body.state ? String(req.body.state).trim().toUpperCase() : null)
+    : place.state
+
+  const slug = placeSlug(city, state)
+  if (slug !== place.slug) {
+    const clash = await prisma.archivalPlace.findUnique({ where: { slug } })
+    if (clash) {
+      return res.status(409).json({
+        error: `There is already a town called ${clash.city}${clash.state ? ', ' + clash.state : ''}.`,
+      })
+    }
+  }
+
+  // The location tag follows the name only while it was the automatic one.
+  // If she set it by hand it is deliberate and must survive a rename.
+  const wasAutomatic = place.locFacet === place.city.toLowerCase()
+  const locFacet = req.body?.locFacet
+    ? String(req.body.locFacet).toLowerCase()
+    : wasAutomatic ? city.toLowerCase() : place.locFacet
+
+  const updated = await prisma.archivalPlace.update({
+    where: { id },
+    data: { city, state, slug, locFacet },
+  })
+  return res.json({ data: updated })
+})
+
+// DELETE /admin/archives/places/:id — drop a town added by mistake.
+// Refuses once it holds pictures, so a wrong tap can never bin her swiping.
+archivesAdminRouter.delete('/places/:id', async (req: AuthRequest, res: Response) => {
+  const id = String(req.params.id)
+  const place = await prisma.archivalPlace.findUnique({
+    where: { id },
+    include: { _count: { select: { prints: true } } },
+  }).catch(() => null)
+  if (!place) return res.status(404).json({ error: 'No such town.' })
+  if (place._count.prints > 0) {
+    return res.status(409).json({
+      error: `${place.city} holds ${place._count.prints} pictures. Rename it instead, or clear the pictures first.`,
+    })
+  }
+  await prisma.archivalPlace.delete({ where: { id } })
+  return res.json({ data: { ok: true } })
 })
 
 // POST /admin/archives/places/:id/harvest — go and fetch candidates.

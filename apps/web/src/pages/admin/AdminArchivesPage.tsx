@@ -89,6 +89,9 @@ export default function AdminArchivesPage() {
   // used to be permanent.
   const [history, setHistory] = useState<{ print: Print; approve: boolean }[]>([])
   const [undoing, setUndoing] = useState(false)
+  // The town being renamed, and what she has typed so far.
+  const [editing, setEditing] = useState<{ id: string; city: string; state: string } | null>(null)
+  const [savingName, setSavingName] = useState(false)
   const [search, setSearch] = useState('')
   const [searching, setSearching] = useState(false)
   const [blocked, setBlocked] = useState(false)
@@ -202,6 +205,48 @@ export default function AdminArchivesPage() {
       setNote('Could not take that one back. Reload and it will show its real state.')
     } finally {
       setUndoing(false)
+    }
+  }
+
+  // Fix a town typed wrong. The harvester searches the Library of Congress by
+  // this exact name, so "toas" quietly finds nothing and the town looks empty
+  // rather than misspelled. Renaming re-digs, because the first dig searched
+  // for a place that does not exist.
+  async function saveName() {
+    if (!editing || savingName) return
+    const city = editing.city.trim()
+    if (!city) return
+    setSavingName(true)
+    setNote('')
+    try {
+      const r = await api.patch(`/admin/archives/places/${editing.id}`, {
+        city,
+        state: editing.state.trim() || null,
+      })
+      const fixed = r.data?.data
+      setEditing(null)
+      await loadPlaces()
+      if (fixed) {
+        setNote(`Renamed to ${fixed.city}${fixed.state ? ', ' + fixed.state : ''}. Digging again, since the first search was for a town that does not exist.`)
+        await api.post(`/admin/archives/places/${fixed.id}/harvest`).catch(() => {})
+        loadPlaces()
+      }
+    } catch (err: any) {
+      setNote(err?.response?.data?.error ?? 'Could not rename that town.')
+    } finally {
+      setSavingName(false)
+    }
+  }
+
+  async function removePlace(p: Place) {
+    setNote('')
+    try {
+      await api.delete(`/admin/archives/places/${p.id}`)
+      setEditing(null)
+      if (active === p.slug) setActive(null)
+      loadPlaces()
+    } catch (err: any) {
+      setNote(err?.response?.data?.error ?? 'Could not remove that town.')
     }
   }
 
@@ -487,15 +532,91 @@ export default function AdminArchivesPage() {
       <div style={col}>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '17px', margin: '0 0 10px' }}>Towns</h2>
         {places.map((p) => (
+          editing?.id === p.id ? (
+            <div key={p.id} style={{
+              background: 'var(--card)', border: '1.5px solid var(--ink)', borderRadius: '16px',
+              padding: '12px 14px', marginBottom: '10px',
+            }}>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '11.5px', opacity: 0.68, marginBottom: '8px' }}>
+                The Library of Congress is searched by this exact name.
+              </div>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+                <input
+                  value={editing.city}
+                  onChange={(e) => setEditing({ ...editing, city: e.target.value })}
+                  onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setEditing(null) }}
+                  autoFocus
+                  placeholder="Town"
+                  style={{
+                    flex: 1, minWidth: 0, height: '40px', borderRadius: '12px', padding: '0 12px',
+                    border: '1.5px solid var(--outline)', background: 'var(--paper)', color: 'var(--ink)',
+                    fontFamily: 'var(--font-body)', fontSize: '14px',
+                  }}
+                />
+                <input
+                  value={editing.state}
+                  onChange={(e) => setEditing({ ...editing, state: e.target.value })}
+                  onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setEditing(null) }}
+                  placeholder="ST"
+                  maxLength={2}
+                  style={{
+                    flex: 'none', width: '62px', height: '40px', borderRadius: '12px', padding: '0 10px',
+                    border: '1.5px solid var(--outline)', background: 'var(--paper)', color: 'var(--ink)',
+                    fontFamily: 'var(--font-body)', fontSize: '14px', textTransform: 'uppercase',
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <button
+                  onClick={saveName}
+                  disabled={savingName || !editing.city.trim()}
+                  style={{
+                    height: '38px', padding: '0 16px', borderRadius: '19px',
+                    cursor: savingName ? 'default' : 'pointer', opacity: savingName ? 0.5 : 1,
+                    border: '1.5px solid var(--ink)', background: 'var(--ink)', color: 'var(--paper)',
+                    fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
+                  }}
+                >{savingName ? 'SAVING' : 'SAVE'}</button>
+                <button
+                  onClick={() => setEditing(null)}
+                  style={{
+                    height: '38px', padding: '0 16px', borderRadius: '19px', cursor: 'pointer',
+                    border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
+                    fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
+                  }}
+                >CANCEL</button>
+                {/* Removing is only offered while the town is still empty, so a
+                    wrong tap can never bin pictures she has already judged. */}
+                {p.counts.inReview + p.counts.approved + p.counts.rejected === 0 && (
+                  <button
+                    onClick={() => removePlace(p)}
+                    style={{
+                      marginLeft: 'auto', height: '38px', padding: '0 14px', borderRadius: '19px', cursor: 'pointer',
+                      border: 'none', background: 'transparent', color: 'var(--ink)', opacity: 0.6,
+                      fontFamily: 'var(--font-body)', fontSize: '11.5px', fontWeight: 700,
+                    }}
+                  >REMOVE TOWN</button>
+                )}
+              </div>
+            </div>
+          ) : (
           <div key={p.id} style={{
             background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '16px',
             padding: '12px 14px', marginBottom: '10px',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
           }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontFamily: 'var(--font-body)', fontSize: '13.5px', fontWeight: 700 }}>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '7px' }}>
                 {p.city}{p.state ? `, ${p.state}` : ''}
-                {p.status === 'LIVE' && <span style={{ marginLeft: '8px', fontSize: '11px', opacity: 0.7 }}>LIVE</span>}
+                {p.status === 'LIVE' && <span style={{ fontSize: '11px', opacity: 0.7 }}>LIVE</span>}
+                <button
+                  onClick={() => setEditing({ id: p.id, city: p.city, state: p.state ?? '' })}
+                  title="Fix the name"
+                  style={{
+                    border: 'none', background: 'transparent', cursor: 'pointer', padding: '2px 4px',
+                    color: 'var(--ink)', opacity: 0.55, fontSize: '12px', lineHeight: 1,
+                  }}
+                >&#9998;</button>
               </div>
               <div style={{ fontFamily: 'var(--font-body)', fontSize: '11.5px', opacity: 0.68, marginTop: '3px' }}>
                 {p.counts.ready} ready of {p.counts.needed} needed · {p.counts.inReview} to judge · {p.counts.rejected} binned
@@ -511,6 +632,7 @@ export default function AdminArchivesPage() {
               }}
             >DIG</button>
           </div>
+          )
         ))}
       </div>
     </div>

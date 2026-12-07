@@ -42,6 +42,28 @@ const STATE_NAMES: Record<string, string> = {
   TX: 'texas', IL: 'illinois', NY: 'new york',
 }
 
+/**
+ * Tidy a town name as typed. She enters these on a phone, so "las cruces"
+ * arrives lowercase and would sit on the map like that forever. Small words
+ * inside a name stay small ("Isle of Wight"), and anything already carrying a
+ * capital is left exactly as typed, so McAllen and DeKalb survive.
+ */
+export function tidyCity(raw: string): string {
+  const small = new Set(['of', 'the', 'on', 'in', 'at', 'by', 'upon', 'de', 'del', 'la', 'las', 'los', 'el'])
+  const words = raw.trim().replace(/\s+/g, ' ').split(' ')
+  return words
+    .map((w, i) => {
+      // Keep deliberate inner capitals (McAllen, DeKalb) but not SHOUTING,
+      // which is a caps-lock slip and should read like a name.
+      const isShout = w === w.toUpperCase()
+      if (!isShout && /[A-Z]/.test(w.slice(1))) return w
+      const lower = w.toLowerCase()
+      if (i > 0 && small.has(lower)) return lower
+      return lower.replace(/(^|[-'\u2019])([a-z])/g, (_m, p1, p2) => p1 + p2.toUpperCase())
+    })
+    .join(' ')
+}
+
 export function placeSlug(city: string, state?: string | null): string {
   const base = `${city} ${state ?? ''}`.trim().toLowerCase()
   return base.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
