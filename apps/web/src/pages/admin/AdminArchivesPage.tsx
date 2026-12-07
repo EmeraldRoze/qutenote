@@ -656,28 +656,33 @@ export default function AdminArchivesPage() {
               <div style={{ fontFamily: 'var(--font-body)', fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '7px' }}>
                 {p.city}{p.state ? `, ${p.state}` : ''}
                 {p.status === 'LIVE' && <span style={{ fontSize: '11px', opacity: 0.7 }}>LIVE</span>}
-                <button
-                  onClick={() => setEditing({ id: p.id, city: p.city, state: p.state ?? '' })}
-                  title="Fix the name"
-                  style={{
-                    border: 'none', background: 'transparent', cursor: 'pointer', padding: '2px 4px',
-                    color: 'var(--ink)', opacity: 0.55, fontSize: '12px', lineHeight: 1,
-                  }}
-                >&#9998;</button>
               </div>
               <div style={{ fontFamily: 'var(--font-body)', fontSize: '11.5px', opacity: 0.68, marginTop: '3px' }}>
                 {p.counts.ready} ready of {p.counts.needed} needed · {p.counts.inReview} to judge · {p.counts.rejected} binned
                 {p.requestCount > 0 && ` · ${p.requestCount} asked for it`}
               </div>
             </div>
-            <button
-              onClick={() => harvest(p)}
-              style={{
-                flex: 'none', height: '36px', padding: '0 14px', borderRadius: '18px', cursor: 'pointer',
-                border: '1.5px solid var(--ink)', background: 'transparent', color: 'var(--ink)',
-                fontFamily: 'var(--font-body)', fontSize: '11.5px', fontWeight: 700, letterSpacing: '0.07em',
-              }}
-            >DIG</button>
+            <div style={{ flex: 'none', display: 'flex', gap: '8px' }}>
+              {/* A real tap target. This started as a 12px pencil glyph beside
+                  the name and she could not find it at all, which is fair:
+                  it was too small to see and too small to hit. */}
+              <button
+                onClick={() => setEditing({ id: p.id, city: p.city, state: p.state ?? '' })}
+                style={{
+                  height: '36px', padding: '0 14px', borderRadius: '18px', cursor: 'pointer',
+                  border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
+                  fontFamily: 'var(--font-body)', fontSize: '11.5px', fontWeight: 700, letterSpacing: '0.07em',
+                }}
+              >EDIT</button>
+              <button
+                onClick={() => harvest(p)}
+                style={{
+                  height: '36px', padding: '0 14px', borderRadius: '18px', cursor: 'pointer',
+                  border: '1.5px solid var(--ink)', background: 'transparent', color: 'var(--ink)',
+                  fontFamily: 'var(--font-body)', fontSize: '11.5px', fontWeight: 700, letterSpacing: '0.07em',
+                }}
+              >DIG</button>
+            </div>
           </div>
           )
         ))}
