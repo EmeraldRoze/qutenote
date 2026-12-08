@@ -41,14 +41,17 @@ const pillBtn: React.CSSProperties = {
   cursor: 'pointer', fontFamily: 'inherit', justifyContent: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
-const starButton: React.CSSProperties = {
-  display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-  height: '96px', width: '141px', padding: '0 22px', boxSizing: 'border-box', flexShrink: 0,
-  whiteSpace: 'normal', lineHeight: 1.15, border: 0,
-  background: 'url(/tn/button-star.png) center / 100% 100% no-repeat',
+// SEND A CARD here stays a keyboard button (December 8, scheduled.html keeps
+// the black 9-slice: it is the one main action at the bottom of the screen).
+// The star button is retired.
+const blackButton: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+  height: '56px', padding: '0 6px', boxSizing: 'border-box', whiteSpace: 'nowrap', border: 0,
+  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
   color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
-  fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px',
-  letterSpacing: '.1em', textTransform: 'uppercase',
+  fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
+  letterSpacing: '.12em', textTransform: 'uppercase',
 }
 
 export default function ScheduledCardsPage() {
@@ -88,7 +91,7 @@ export default function ScheduledCardsPage() {
             background: 'none', color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
@@ -156,7 +159,7 @@ export default function ScheduledCardsPage() {
         {/* SEND A CARD on the star button, pinned to the bottom (Dec 2) */}
         <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <button onClick={() => navigate('/send')} style={pillBtn}>
-            <span className="tn-pill" style={starButton}>SEND A CARD</span>
+            <span className="tn-pill" style={blackButton}>SEND A CARD</span>
           </button>
         </div>
       </div>

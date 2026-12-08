@@ -20,6 +20,7 @@ import FlowerText from '../../components/FlowerText'
 import { trackFunnel, trackFeature, trackError } from '../../lib/analytics'
 import { encodeSecret } from '../../lib/secret'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
+import { RING, ring } from '../../lib/ring'
 
 // The four-step send flow, repainted to the BLACK AND WHITE era (her
 // QuteNote-BlackAndWhite package, December 2 — evening update): warm
@@ -219,6 +220,53 @@ export function InkButton({ chrome = 'black', h = 56, bw, fs = 13, pad = '0 6px'
   )
 }
 
+// THE GOLD RING BUTTON (December 8 package): every button in the MIDDLE of a
+// screen. The ring itself is CSS (.qn-wrap .qn-gold) because it is an animated
+// conic gradient, so the button only carries its size. No drop shadow: the
+// package draws the ring flat on the paper.
+export function RingButton({ h = 52, fs = 13, pad = 28, gap, disabled, children, style, pillStyle, ...rest }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    h?: number; fs?: number; pad?: number; gap?: number; pillStyle?: React.CSSProperties
+  }) {
+  return (
+    <button disabled={disabled} {...rest} style={{
+      border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
+      cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)',
+      opacity: disabled ? 0.45 : 1, ...style,
+    }}>
+      <span className={`tn-pill ${RING}`} style={{
+        ...ring(h, fs, pad), ...(gap ? { gap: `${gap}px` } : {}), ...pillStyle,
+      }}>
+        {children}
+      </span>
+    </button>
+  )
+}
+
+// A PICK-ONE CHOICE (December 8 package): gold ring outline, and the picked
+// one fills neon yellow. On Preview the ring also flashes green for about a
+// second when tapped — that is the `flash` prop, which adds .qn-pick.
+export function ChoicePill({ selected, flash, children, style, ...rest }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; flash?: boolean }) {
+  // The flash is a one-second animation, so it has to be re-triggered on every
+  // tap: the class comes off for a frame and goes back on.
+  const [lit, setLit] = useState(false)
+  return (
+    <button {...rest}
+      onPointerDown={() => { if (flash) { setLit(false); requestAnimationFrame(() => setLit(true)) } }}
+      onAnimationEnd={() => setLit(false)}
+      style={{
+        border: 0, background: 'transparent', padding: 0, display: 'flex', cursor: 'pointer',
+        fontFamily: 'var(--font-body)', ...style,
+      }}>
+      <span className={`${RING}${flash ? ' qn-pick' : ''}${lit ? ' qn-flash' : ''}`} style={{
+        ...ring(44, 12, 22), letterSpacing: '.14em',
+        background: selected ? '#EEFC4E' : 'transparent',
+      }}>{children}</span>
+    </button>
+  )
+}
+
 // The dotted outline pill (white, dashed rose): Send now / Schedule it.
 export function DottedPill({ selected, children, style, ...rest }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean }) {
@@ -246,7 +294,7 @@ export function BackCaret({ onClick }: { onClick: () => void }) {
       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
       color: 'var(--ink)', padding: 0,
     }}>
-      <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+      <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
     </button>
   )
 }
@@ -671,15 +719,17 @@ export default function SendFlow() {
                 <b style={{ marginLeft: 'auto', fontSize: '15px' }}>{Math.min((user.notesUsed ?? 0) + 1, user.notesAllowance)} of your {user.notesAllowance} cards</b>
               </div>
             )}
-            {/* The edit window lives inside the recap card now (Dec 1),
-                behind a dashed rule, with the little cream tape EDIT. */}
+            {/* The edit window lives inside the recap card, behind a dashed
+                rule. December 8: EDIT rides the SPACE BAR button, not blue
+                tape ("Space bar: small, quiet actions inside a card, like
+                Edit on Sent"). */}
             <div style={{ borderTop: DASHED, marginTop: '6px', padding: '14px 0 10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <img src="/tn/pen-1.png" alt="" style={{ width: '36px', height: '36px', objectFit: 'contain', flex: 'none' }} />
                 <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, flex: 1, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
                   Changed your mind about a word? You have <b>2 hours</b> to edit.
                 </p>
-                <TapeButton bg={TAPE_BLUE} h={40} fs={12} pad={26} onClick={() => setStep('write')} style={{ alignSelf: 'center' }}>EDIT</TapeButton>
+                <InkButton chrome="spacebar" h={40} bw={20} fs={12} pad="0 8px" onClick={() => setStep('write')} style={{ alignSelf: 'center' }}>EDIT</InkButton>
               </div>
             </div>
           </div>
@@ -919,12 +969,13 @@ function CardPicker({ note, update, onWrite }: {
         </div>
       ) : (
         <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
-          {/* UPLOAD PHOTO rides the space bar (Dec 2 evening): h 52, border
-              0 19px, slice 76 — verbatim from cards.html */}
-          <InkButton chrome="spacebar" h={52} bw={19} fs={13} pad="0 6px 4px" gap={12} disabled={uploading} onClick={() => fileRef.current?.click()}>
+          {/* UPLOAD PHOTO is the gold ring now (December 8, cards.html:
+              h 56, gap 12, padding 0 28) — it sits in the middle of the
+              screen, and the space bar is down to Edit on Sent. */}
+          <RingButton h={56} fs={13} pad={28} gap={12} disabled={uploading} onClick={() => fileRef.current?.click()}>
             <img src="/tn/camera.png" alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', flex: 'none' }} />
             <span>{uploading ? 'UPLOADING…' : 'UPLOAD PHOTO'}</span>
-          </InkButton>
+          </RingButton>
         </div>
       )}
       {uploadError && (
@@ -1586,9 +1637,9 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
             {(['now', 'schedule'] as const).map((opt) => {
               const selected = mailWhen === opt
               return (
-                <DottedPill key={opt} role="radio" aria-checked={selected} selected={selected} onClick={() => setMailWhen(opt)}>
+                <ChoicePill key={opt} flash role="radio" aria-checked={selected} selected={selected} onClick={() => setMailWhen(opt)}>
                   {opt === 'now' ? 'SEND NOW' : 'SCHEDULE IT'}
-                </DottedPill>
+                </ChoicePill>
               )
             })}
           </div>
@@ -1638,9 +1689,9 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           {/* No address? Don't dead-end — text them for it (Emerald, Oct 18) */}
           {/address/i.test(error) && (
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-              <PillButton chrome="neon" h={46} fs={12} onClick={() => askForAddressByText(note.recipientName?.split(' ')[0])}>
+              <RingButton h={46} fs={12} pad={20} onClick={() => askForAddressByText(note.recipientName?.split(' ')[0])}>
                 TEXT THEM FOR THEIR ADDRESS
-              </PillButton>
+              </RingButton>
             </div>
           )}
         </div>
@@ -1650,9 +1701,9 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
         <div style={{ background: 'var(--error-pale)', border: '1.5px dashed var(--error)', padding: '12px 16px', marginTop: '14px', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--error)' }}>
           You've sent all your cards for this month. More unlock on the 1st, or add one now.
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-            <PillButton chrome="neon" h={46} fs={12} disabled={buying} onClick={buyExtraCard}>
+            <RingButton h={46} fs={12} pad={20} disabled={buying} onClick={buyExtraCard}>
               {buying ? 'OPENING…' : 'ADD AN INDIVIDUAL CARD · $7.95'}
-            </PillButton>
+            </RingButton>
           </div>
         </div>
       )}

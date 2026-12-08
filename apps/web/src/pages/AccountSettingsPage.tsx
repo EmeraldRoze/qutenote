@@ -95,7 +95,7 @@ export default function AccountSettingsPage() {
             cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
@@ -179,10 +179,11 @@ export default function AccountSettingsPage() {
             }}
           >
             <span className="tn-pill" style={{
-              height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+              height: '56px', padding: '0 6px', fontSize: '15px', flexShrink: 0,
               fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 25px 0 33px',
-              borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 25px 0 33px stretch',
+              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+              borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+              color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
             }}>
               {saving ? 'SAVING…' : 'SAVE CHANGES'}
             </span>
@@ -233,10 +234,11 @@ export default function AccountSettingsPage() {
                   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
                 }}>
                   <span className="tn-pill" style={{
-                    height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+                    height: '56px', padding: '0 6px', fontSize: '13px', flexShrink: 0,
                     fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px 0 29px',
-                    borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 24px 0 29px stretch',
+                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+                    borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 28px stretch',
+                    color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
                   }}>NEVER MIND</span>
                 </button>
                 <button
@@ -250,10 +252,11 @@ export default function AccountSettingsPage() {
                   }}
                 >
                   <span className="tn-pill" style={{
-                    height: '56px', padding: '0 10px', fontSize: '13px', color: '#111111', flexShrink: 0,
+                    height: '56px', padding: '0 6px', fontSize: '13px', flexShrink: 0,
                     fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 25px 0 33px',
-                    borderImage: 'url(/tn/button-iridescent-blue.png) 0 74 0 96 fill / 0 25px 0 33px stretch',
+                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+                    borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+                    color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
                   }}>
                     {deleting ? 'DELETING…' : 'DELETE IT'}
                   </span>

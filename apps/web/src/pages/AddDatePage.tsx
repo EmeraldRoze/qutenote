@@ -4,8 +4,9 @@ import { api } from '../lib/api'
 
 // Add a date — Black and White, Dec 2 evening (bwpkg2 screens/add-date.html).
 // No tab bar here. Caret back (no circle), underlined inputs, the 4-wide
-// picture radios in one white shadow box (animated hands on Tiny triumphs,
-// the rose-gold animated present on Sweet traditions), wheel in a soft white
+// picture radios in one white shadow box. December 8: "Add a date: the emoji
+// are still images, not animated" — so the party face, the hands and the
+// present are the still art here (they stay animated elsewhere). Wheel in a soft white
 // card with a neon highlight band, SAVE DATE on the black 9-slice button.
 
 const ROW = 38 // wheel row height, 5 rows visible (the design's 38px rows)
@@ -17,12 +18,12 @@ const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 // Labels and art straight from the design package (/tn assets)
 const TYPES: { key: string; chip: string; art: string; big?: boolean; askOccasion?: boolean }[] = [
   { key: 'Birthday', chip: 'B-Day', art: '/tn/cake-2.png' },
-  // the animated party face runs bigger with a negative margin (add-date.html)
-  { key: 'Anniversary', chip: 'Anniversary', art: '/tn/emoji-party-face-animated.png', big: true },
+  // the party face runs bigger with a negative margin (add-date.html)
+  { key: 'Anniversary', chip: 'Anniversary', art: '/tn/emoji-party-face.png', big: true },
   { key: 'Hard day', chip: 'Hard day', art: '/tn/crying-face.png' },
   { key: 'Pet-iversary', chip: 'Pet-iversary', art: '/tn/heart-2.png' },
-  { key: 'Tiny Triumphs', chip: 'Tiny triumphs', art: '/tn/hands-heart-animated.png', askOccasion: true },
-  { key: 'Sweet Traditions', chip: 'Sweet traditions', art: '/tn/present-animated.png', askOccasion: true },
+  { key: 'Tiny Triumphs', chip: 'Tiny triumphs', art: '/tn/hands-heart.png', askOccasion: true },
+  { key: 'Sweet Traditions', chip: 'Sweet traditions', art: '/tn/present.png', askOccasion: true },
   { key: 'Seasonal Feels', chip: 'Seasonal feels', art: '/tn/calendar.png', askOccasion: true },
   { key: 'Other', chip: 'Other', art: '/tn/emoji-cloud.png', askOccasion: true },
 ]
@@ -227,7 +228,7 @@ export default function AddDatePage() {
             background: 'none', color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <img className="tn-obj" src="/tn/calendar.png" alt="" style={{ width: '96px', height: 'auto' }} />

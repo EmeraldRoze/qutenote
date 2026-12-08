@@ -126,7 +126,7 @@ export default function ArtistApplyPage() {
             color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
@@ -282,9 +282,10 @@ export default function ArtistApplyPage() {
             }}
           >
             <span className="tn-pill" style={{
-              height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
-              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px 0 30px',
-              borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 24px 0 30px stretch',
+              height: '56px', padding: '0 6px', fontSize: '15px', flexShrink: 0,
+              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+              borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+              color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
               fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: '.12em',
             }}>
               {saving ? 'SENDING…' : 'SUBMIT APPLICATION'}

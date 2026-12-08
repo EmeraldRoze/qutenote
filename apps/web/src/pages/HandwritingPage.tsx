@@ -29,7 +29,7 @@ function TnHeader({ onBack, title, center }: { onBack: () => void; title?: React
         cursor: 'pointer', color: '#111111', padding: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
-        <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+        <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
       </button>
       {title ? (
         <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
@@ -43,16 +43,19 @@ function TnHeader({ onBack, title, center }: { onBack: () => void; title?: React
   )
 }
 
-// The five-finish pills; slices copied exactly from the screen HTML.
-const PILL_FINISHES = {
-  neonYellow: { img: '/tn/button-neon-yellow.png', slice: '0 70 0 88', widths: '0 24px 0 30px' },
-  glassBlue: { img: '/tn/button-glass-blue.png', slice: '0 82 0 83', widths: '0 28px 0 28px' },
+// The keyboard buttons (December 8 package, handwriting-practice.html):
+// CLEAR & REWRITE on the WHITE button, SAVE on the BLACK one. This settles
+// the Dec 1 flag: the design had put neon on CLEAR and the quiet finish on
+// SAVE, which read backwards. The glass and neon pill finishes are retired.
+const INK_ART = {
+  white: { img: '/tn/button-white.png', slice: 130, color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)' },
+  black: { img: '/tn/button-black.png', slice: 160, color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)' },
 } as const
 
 function PillButton({ label, finish, onClick, disabled }: {
-  label: string; finish: keyof typeof PILL_FINISHES; onClick: () => void; disabled?: boolean
+  label: string; finish: keyof typeof INK_ART; onClick: () => void; disabled?: boolean
 }) {
-  const f = PILL_FINISHES[finish]
+  const f = INK_ART[finish]
   return (
     <button onClick={onClick} disabled={disabled} style={{
       border: 0, background: 'transparent', padding: 0,
@@ -61,10 +64,11 @@ function PillButton({ label, finish, onClick, disabled }: {
       filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
     }}>
       <span className="tn-pill" style={{
-        height: '56px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+        height: '56px', padding: '0 6px', fontSize: '13px', flexShrink: 0,
         fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-        borderStyle: 'solid', borderColor: 'transparent', borderWidth: f.widths,
-        borderImage: `url(${f.img}) ${f.slice} fill / ${f.widths} stretch`,
+        color: f.color, textShadow: f.textShadow,
+        borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+        borderImage: `url(${f.img}) 0 ${f.slice} fill / 0 28px stretch`,
       }}>{label}</span>
     </button>
   )
@@ -321,10 +325,10 @@ function WordFlow({ session, onSaved, glyphs, onBack }: {
 
       {/* Two pills, side by side, centered at the bottom */}
       <div style={{ marginTop: 'auto', paddingTop: '32px', display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
-        <PillButton label="CLEAR & REWRITE" finish="neonYellow" onClick={() => { disarm(); setStrokes([]) }} disabled={!strokes.length || saving} />
+        <PillButton label="CLEAR & REWRITE" finish="white" onClick={() => { disarm(); setStrokes([]) }} disabled={!strokes.length || saving} />
         {/* Save, not a pause: she decides when the word is finished
             (Emerald, Nov 3) */}
-        <PillButton label={saving ? 'SAVING…' : 'SAVE'} finish="glassBlue" onClick={() => finishWord(strokes, word, index)} disabled={!strokes.length || saving} />
+        <PillButton label={saving ? 'SAVING…' : 'SAVE'} finish="black" onClick={() => finishWord(strokes, word, index)} disabled={!strokes.length || saving} />
       </div>
     </div>
   )
@@ -393,10 +397,10 @@ function FixLetter({ char, glyphs, onSaved, onClose }: {
           onPointerLeave={() => { if (!drawingRef.current) return; drawingRef.current = false; if (currentRef.current.length >= 1) setStrokes([...strokes, currentRef.current]); currentRef.current = [] }}
         />
         <div style={{ display: 'flex', gap: '12px', marginTop: '14px', alignItems: 'center', justifyContent: 'center' }}>
-          <PillButton label="CLEAR" finish="neonYellow" onClick={() => setStrokes([])} disabled={!strokes.length} />
+          <PillButton label="CLEAR" finish="white" onClick={() => setStrokes([])} disabled={!strokes.length} />
           <PillButton
             label={saving ? 'SAVING…' : 'SAVE LETTER'}
-            finish="glassBlue"
+            finish="black"
             disabled={!strokes.length || saving}
             onClick={async () => {
               if (!strokes.length || saving) return

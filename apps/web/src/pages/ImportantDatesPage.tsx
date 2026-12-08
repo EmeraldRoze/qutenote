@@ -11,6 +11,7 @@ import type { DeviceContact } from '../lib/contacts'
 import QIcon from '../components/QIcon'
 import { App as CapApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
+import { RING, ring } from '../lib/ring'
 
 // Dates tab — Black and White, Dec 2 evening (bwpkg2 screens/dates.html):
 // scrap-highlight title, Reminders on the screen's one full-bleed torn sheet,
@@ -423,8 +424,9 @@ export default function ImportantDatesPage() {
             Fetching your dates…
           </p>
         ) : sorted.length === 0 ? (
-          /* The taped photo card: dusk gradient, cake, and the + ADD A DATE
-             black 9-slice pill (Dec 2 package) */
+          /* The taped photo card: dusk gradient, cake, and + ADD DATE on the
+             GOLD RING (December 8, dates.html: 46px tall, 13px text; she also
+             shortened the label from "+ Add a date"). */
           <div style={{ display: 'flex', padding: '36px 0 4px' }}>
             <div style={{ flex: 1 }}>
               <div className="tn-photo" style={{ position: 'relative', boxSizing: 'border-box', width: '100%', background: 'var(--card)', padding: '12px 12px 18px' }}>
@@ -437,16 +439,9 @@ export default function ImportantDatesPage() {
                 <div style={{ height: '12px' }} />
                 <button onClick={() => navigate('/dates/add')} style={{
                   display: 'flex', width: '100%', justifyContent: 'center', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
-                  filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', fontFamily: 'inherit',
+                  fontFamily: 'inherit',
                 }}>
-                  <span className="tn-pill" style={{
-                    height: '46px', padding: '0 6px', fontSize: '13px', flexShrink: 0,
-                    borderStyle: 'solid', borderColor: 'transparent',
-                    borderWidth: '0 23px',
-                    borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 23px stretch',
-                    color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
-                    textTransform: 'uppercase', letterSpacing: '.12em',
-                  }}>+ ADD A DATE</span>
+                  <span className={`tn-pill ${RING}`} style={ring(46, 13, 22)}>+ ADD DATE</span>
                 </button>
               </div>
             </div>
@@ -708,11 +703,6 @@ export default function ImportantDatesPage() {
         )}
       </div>
 
-      {/* the paper fades out under the tab bar */}
-      <div aria-hidden style={{
-        position: 'fixed', left: 0, right: 0, bottom: 0, height: '132px', zIndex: 40, pointerEvents: 'none',
-        background: 'linear-gradient(rgba(245,240,227,0), rgba(245,240,227,.94) 42%, #F5F0E3)',
-      }} />
       <TabBar />
     </div>
   )

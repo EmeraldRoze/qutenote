@@ -65,7 +65,7 @@ export default function SettingsPage() {
             cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em', color: '#111111' }}>
@@ -226,11 +226,13 @@ export default function SettingsPage() {
               filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
             }}
           >
+            {/* December 8: "White button … Log out." */}
             <span className="tn-pill" style={{
-              height: '48px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
+              height: '48px', padding: '0 6px', fontSize: '13px', flexShrink: 0,
               fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 20px 0 22px',
-              borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 20px 0 22px stretch',
+              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px',
+              borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 24px stretch',
+              color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
             }}>LOG OUT</span>
           </button>
         </div>

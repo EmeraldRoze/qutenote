@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import { setSetupNext } from '../../lib/postAuthRoute'
+import { RING, ring } from '../../lib/ring'
 
 // Pick your handle — Black and White, Dec 2 evening (bwpkg2 handle.html).
 // Shown only after Apple or Google just created a NEW account (they don't
@@ -108,7 +109,7 @@ export default function PickHandlePage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={backBtn}>
-            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />
@@ -196,12 +197,9 @@ export default function PickHandlePage() {
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     {suggestions.map((s) => (
                       <button key={s} type="button" onClick={() => setHandle(s)} style={chipBtn}>
-                        <span style={{
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          height: '44px', padding: '0 18px', border: '1.5px dashed #111111', borderRadius: '999px',
-                          backgroundColor: '#FFFFFF', color: '#111111', fontSize: '13px', fontWeight: 700,
-                          letterSpacing: '.1em', textTransform: 'uppercase', whiteSpace: 'nowrap',
-                        }}>
+                        {/* December 8 (handle.html): the suggestions are gold
+                            ring buttons, 44px tall, 13px text, 20px padding. */}
+                        <span className={RING} style={{ ...ring(44, 13, 20), letterSpacing: '.1em' }}>
                           @{s}
                         </span>
                       </button>

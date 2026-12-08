@@ -38,11 +38,15 @@ const pillBtn: React.CSSProperties = {
   cursor: 'pointer', fontFamily: 'inherit', alignSelf: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
+// December 8: the main action at the bottom of a screen is the BLACK
+// keyboard button (address.html, birthday.html). The iridescent pill is
+// retired; the name stays so the call sites read unchanged.
 const pillIridescentLilac: React.CSSProperties = {
-  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  height: '56px', padding: '0 6px', fontSize: '15px', flexShrink: 0,
   borderStyle: 'solid', borderColor: 'transparent',
-  borderWidth: '0 24px 0 25px',
-  borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 24px 0 25px stretch',
+  borderWidth: '0 28px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
   textTransform: 'uppercase', letterSpacing: '.12em',
 }
 
@@ -140,7 +144,7 @@ export default function SignupBirthdayPage() {
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate(-1)} aria-label="Back" style={backBtn}>
-            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />

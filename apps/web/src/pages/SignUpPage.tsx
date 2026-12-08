@@ -115,7 +115,7 @@ export default function SignUpPage() {
           position: 'relative',
         }}>
           <button onClick={() => navigate('/welcome')} aria-label="Back" style={backBtn}>
-            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />

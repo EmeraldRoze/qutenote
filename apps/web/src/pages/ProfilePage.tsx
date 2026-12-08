@@ -14,6 +14,7 @@ import FlowerText from '../components/FlowerText'
 import { trackFeature } from '../lib/analytics'
 import QIcon from '../components/QIcon'
 import CountBadge from '../components/CountBadge'
+import { RING, ring } from '../lib/ring'
 
 // Profile tab — Black & White, Dec 2 (QuteNote-BlackAndWhite/screens/
 // profile.html + profile-public.html): the torn paper now runs off the TOP of
@@ -88,17 +89,8 @@ const circleBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   boxShadow: '0 1px 2px rgba(17,17,17,.3), 0 6px 12px rgba(17,17,17,.18)',
 }
-// SEND A CARD on Profile is the STAR button now (Dec 2 evening package:
-// "Star button (button-star): Send a card on Profile and Scheduled") — a
-// fixed-size star shape, not a 9-slice, with the label wrapping inside it.
-const starSendACard: React.CSSProperties = {
-  flexShrink: 0, textTransform: 'uppercase',
-  height: '96px', width: '141px', padding: '0 22px', boxSizing: 'border-box',
-  justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.15,
-  border: 0, background: 'url(/tn/button-star.png) center / 100% 100% no-repeat',
-  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
-  fontSize: '12px', letterSpacing: '.1em', fontFamily: 'var(--font-body)',
-}
+// SEND A CARD on Profile is the GOLD RING (December 8 package, profile.html:
+// 56px tall, 13px text, 28px of padding). The star button is retired.
 
 // The big postmark with her wax-letter initial pressed in. The Dec 2 B/W
 // package's treatment (postmark-black-a.png, 214px strip, heart on the ring's
@@ -234,16 +226,10 @@ function CardSheet({ note, onClose }: { note: NoteThumb; onClose: () => void }) 
             <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center' }}>
               <button onClick={() => { if (!decoded) trackFeature('decode'); setDecoded((d) => !d) }} style={{
                 display: 'flex', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit',
-                filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25)) drop-shadow(0 6px 8px rgba(17,17,17,.12))',
               }}>
-                <span className="tn-pill" style={{
-                  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
-                  fontFamily: 'var(--font-body)',
-                  borderStyle: 'solid', borderColor: 'transparent',
-                  borderWidth: '0 24px 0 30px',
-                  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 24px 0 30px stretch',
-                  letterSpacing: '.08em',
-                }}>
+                {/* December 8: a button in the middle of a screen is the
+                    gold ring. */}
+                <span className={`tn-pill ${RING}`} style={{ ...ring(56, 15, 28), letterSpacing: '.08em' }}>
                   {decoded ? 'HIDE IT AGAIN 🤫' : 'DECODE THE SECRET'}
                 </span>
               </button>
@@ -365,13 +351,9 @@ export default function ProfilePage() {
     }
   }
 
-  // the paper fading out under the tab bar (B/W: cardstock #F5F0E3)
-  const bottomFade = (
-    <div aria-hidden style={{
-      position: 'fixed', left: 0, right: 0, bottom: 0, height: '132px', zIndex: 40, pointerEvents: 'none',
-      background: 'linear-gradient(rgba(245,240,227,0), rgba(245,240,227,.94) 42%, #F5F0E3)',
-    }} />
-  )
+  // December 8: the nav is a SOLID black tray now, so there is nothing to fade
+  // into — the old cardstock fade only showed as a haze band above it.
+  const bottomFade = null
 
   if (isMe) {
     return (
@@ -475,9 +457,8 @@ export default function ProfilePage() {
             <button onClick={() => navigate('/send')} style={{
               alignSelf: 'center', display: 'flex', border: 'none', background: 'none', padding: 0,
               cursor: 'pointer', fontFamily: 'inherit',
-              filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
             }}>
-              <span className="tn-pill" style={starSendACard}>SEND A CARD</span>
+              <span className={`tn-pill ${RING}`} style={ring(56, 13, 28)}>SEND A CARD</span>
             </button>
           </div>
 
@@ -593,7 +574,7 @@ export default function ProfilePage() {
           border: 'none', background: 'none', cursor: 'pointer', padding: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+          <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
         </button>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', paddingTop: '44px' }}>
@@ -618,14 +599,7 @@ export default function ProfilePage() {
                   opacity: requested || profile.connectionStatus === 'PENDING' ? 0.6 : 1,
                 }}
               >
-                <span className="tn-pill" style={{
-                  height: '46px', padding: '0 10px', fontSize: '13px', flexShrink: 0,
-                  fontFamily: 'var(--font-body)',
-                  borderStyle: 'solid', borderColor: 'transparent',
-                  borderWidth: '0 19px 0 21px',
-                  borderImage: 'url(/tn/button-iridescent-lilac.png) 0 69 0 74 fill / 0 19px 0 21px stretch',
-                  textTransform: 'uppercase', letterSpacing: '.12em',
-                }}>
+                <span className={`tn-pill ${RING}`} style={ring(46, 13, 22)}>
                   {requested || profile.connectionStatus === 'PENDING' ? 'Requested' : 'Add QT'}
                 </span>
               </button>

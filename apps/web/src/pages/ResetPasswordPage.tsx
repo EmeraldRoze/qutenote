@@ -36,11 +36,14 @@ const pillBtn: React.CSSProperties = {
   cursor: 'pointer', fontFamily: 'inherit', justifyContent: 'center',
   filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
 }
+// December 8: one button style at the bottom of a screen, the BLACK
+// keyboard button. The neon pill is retired.
 const pillNeonYellow: React.CSSProperties = {
-  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+  height: '56px', padding: '0 6px', fontSize: '15px', flexShrink: 0,
   borderStyle: 'solid', borderColor: 'transparent',
-  borderWidth: '0 24px 0 30px',
-  borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 24px 0 30px stretch',
+  borderWidth: '0 28px',
+  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
   textTransform: 'uppercase', letterSpacing: '.12em',
 }
 const h1Style: React.CSSProperties = {
@@ -58,7 +61,7 @@ function Shell({ children, bottom }: { children: React.ReactNode; bottom?: React
           display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px',
         }}>
           <button onClick={() => navigate('/login')} aria-label="Back" style={backBtn}>
-            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret.png" alt="" style={backCaret} />
           </button>
           <div />
           <div />

@@ -7,6 +7,7 @@ import TabBar from '../components/TabBar'
 import { inviteByText } from '../lib/inviteText'
 import { contactsAvailable, readContacts, matchContactsToMembers, type MatchedMember } from '../lib/contacts'
 import CountBadge from '../components/CountBadge'
+import { RING, ring, ringPicked } from '../lib/ring'
 
 // QTs tab, restyled to the BLACK AND WHITE era, Dec 2 evening (bwpkg2
 // q-ts.html): "Your QTs" headline with the yellow scrap, the invite box on
@@ -263,16 +264,9 @@ export default function ConnectionsPage() {
               <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
                 <button
                   onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
-                  style={{ display: 'flex', minHeight: '44px', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))' }}
+                  style={{ display: 'flex', minHeight: '44px', border: 0, background: 'none', padding: 0, cursor: 'pointer' }}
                 >
-                  <span style={{
-                    display: 'flex', alignItems: 'center', height: '50px', padding: '0 12px', boxSizing: 'border-box',
-                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 16px',
-                    borderImage: 'url(/tn/button-gem-clear-octagon.png) 42 fill / 16px stretch',
-                    color: '#111111', fontSize: '13px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
-                    fontFamily: 'var(--font-body)',
-                    textShadow: '0 0 2px #FFFFFF, 0 0 4px #FFFFFF, 0 0 8px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.75)',
-                  }}>INVITE</span>
+                  <span className={RING} style={ring(56, 13, 28)}>INVITE</span>
                 </button>
                 <button
                   onClick={syncContacts}
@@ -280,19 +274,13 @@ export default function ConnectionsPage() {
                   aria-label="Sync your contacts"
                   style={{
                     flex: 1, display: 'flex', justifyContent: 'center', border: 0, background: 'none', padding: 0,
-                    cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
+                    cursor: 'pointer',
                     opacity: syncState === 'syncing' ? 0.6 : 1,
                   }}
                 >
-                  {/* second choice wears white (Dec 2 button system) */}
-                  <span className="tn-pill" style={{
-                    height: '44px', padding: '0 6px', fontSize: '12px', flexShrink: 0,
-                    borderStyle: 'solid', borderColor: 'transparent',
-                    borderWidth: '0 22px',
-                    borderImage: 'url(/tn/button-white.png) 0 130 fill / 0 22px stretch',
-                    color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)',
-                    textTransform: 'uppercase', letterSpacing: '.12em', fontFamily: 'var(--font-body)',
-                  }}>{syncState === 'syncing' ? 'CHECKING…' : 'SYNC CONTACTS'}</span>
+                  {/* December 8: a button in the middle of a screen is the
+                      gold ring (home.html gives Sync contacts the ring). */}
+                  <span className={`tn-pill ${RING}`} style={ring(44, 12, 20)}>{syncState === 'syncing' ? 'CHECKING…' : 'SYNC CONTACTS'}</span>
                 </button>
               </div>
               <div style={{ height: '10px' }} />
@@ -305,16 +293,9 @@ export default function ConnectionsPage() {
                 </p>
                 <button
                   onClick={() => inviteByText(user?.displayName?.split(' ')[0]).catch(() => navigate('/invite'))}
-                  style={{ display: 'flex', flex: 'none', minHeight: '44px', border: 0, background: 'none', padding: 0, cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))' }}
+                  style={{ display: 'flex', flex: 'none', minHeight: '44px', border: 0, background: 'none', padding: 0, cursor: 'pointer' }}
                 >
-                  <span style={{
-                    display: 'flex', alignItems: 'center', height: '50px', padding: '0 12px', boxSizing: 'border-box',
-                    borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 16px',
-                    borderImage: 'url(/tn/button-gem-clear-octagon.png) 42 fill / 16px stretch',
-                    color: '#111111', fontSize: '13px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
-                    fontFamily: 'var(--font-body)',
-                    textShadow: '0 0 2px #FFFFFF, 0 0 4px #FFFFFF, 0 0 8px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.75)',
-                  }}>INVITE</span>
+                  <span className={RING} style={ring(56, 13, 28)}>INVITE</span>
                 </button>
               </div>
               <div style={{ height: '10px' }} />
@@ -545,9 +526,19 @@ export default function ConnectionsPage() {
               {user?.isPrivate ? 'Private: your sends stay off feeds.' : 'Public: your sends show on QT feeds. Messages are never shown.'}
             </div>
           </div>
-          <span style={{ display: 'flex', padding: '3px', borderRadius: '12px', border: '1.5px solid var(--outline)', background: 'var(--selected-fill)', flexShrink: 0 }}>
-            <button onClick={() => user?.isPrivate || togglePrivacy()} style={{ height: '32px', padding: '0 12px', border: 'none', borderRadius: '9px', background: user?.isPrivate ? 'var(--btn)' : 'transparent', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)', cursor: 'pointer' }}>Private</button>
-            <button onClick={() => user?.isPrivate && togglePrivacy()} style={{ height: '32px', padding: '0 12px', border: 'none', borderRadius: '9px', background: user?.isPrivate ? 'transparent' : 'var(--btn)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)', cursor: 'pointer' }}>Public</button>
+          {/* December 8 (privacy.html): a pick-one choice is a pair of gold
+              ring buttons, and the picked one fills neon yellow. */}
+          <span role="radiogroup" aria-label="Who sees your sends" style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+            <button role="radio" aria-checked={!!user?.isPrivate}
+              onClick={() => user?.isPrivate || togglePrivacy()}
+              style={{ border: 0, background: 'transparent', padding: 0, display: 'flex', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+              <span className={RING} style={ringPicked(!!user?.isPrivate, 40, 12, 16)}>Private</span>
+            </button>
+            <button role="radio" aria-checked={!user?.isPrivate}
+              onClick={() => user?.isPrivate && togglePrivacy()}
+              style={{ border: 0, background: 'transparent', padding: 0, display: 'flex', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+              <span className={RING} style={ringPicked(!user?.isPrivate, 40, 12, 16)}>Public</span>
+            </button>
           </span>
         </div>
       </div>

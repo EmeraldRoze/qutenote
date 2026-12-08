@@ -49,21 +49,24 @@ const logoMask: React.CSSProperties = {
   mask: 'url(/tn/logo-qutenote.png) center / contain no-repeat',
 }
 
-// Word-for-word from the design package's ticker tape
+// Word-for-word from the design package's ticker tape. December 8: the final
+// full stops are gone from every line (she took them out in welcome.html).
+// "You could text them. Or…" keeps its inner stop, and the two-sentence lines
+// keep theirs; only the one at the very end goes.
 const TICKER = [
-  'Put it in writing, babe.',
-  'Slide into their mailbox.',
-  'Make it weirdly personal.',
+  'Put it in writing, babe',
+  'Slide into their mailbox',
+  'Make it weirdly personal',
   'You could text them. Or…',
-  'Some things deserve paper.',
-  'Make someone’s whole day.',
-  'A little note goes a long way.',
-  'Bring back the butterflies.',
-  'From your heart to their mailbox.',
-  'Plot twist: it’s actual mail.',
-  'Yep, an actual postcard. In an actual mailbox.',
-  'Made with love. Sent by mail.',
-  'Little card. Big feels.',
+  'Some things deserve paper',
+  'Make someone’s whole day',
+  'A little note goes a long way',
+  'Bring back the butterflies',
+  'From your heart to their mailbox',
+  'Plot twist: it’s actual mail',
+  'Yep, an actual postcard. In an actual mailbox',
+  'Made with love. Sent by mail',
+  'Little card. Big feels',
 ]
 
 export default function WelcomePage() {

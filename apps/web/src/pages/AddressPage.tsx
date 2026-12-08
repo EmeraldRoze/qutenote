@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import AddressAutocomplete from '../components/AddressAutocomplete'
+import { RING, ring } from '../lib/ring'
 
 // Your address ("Where you at?") — Torn Paper v2, Dec 1 package
 // (screens/address-settings.html). The adobe house hangs over the top of the
@@ -104,7 +105,7 @@ export default function AddressPage() {
             cursor: 'pointer', color: '#111111', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }} />
           <div style={{ minWidth: '44px' }} />
@@ -218,12 +219,9 @@ export default function AddressPage() {
                       opacity: saving ? 0.6 : 1,
                       filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
                     }}>
-                      <span className="tn-pill" style={{
-                        height: '40px', padding: '0 10px', fontSize: '12px', flexShrink: 0,
-                        fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-                        borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 17px 0 21px',
-                        borderImage: 'url(/tn/button-neon-yellow.png) 0 70 0 88 fill / 0 17px 0 21px stretch',
-                      }}>USE THIS INSTEAD</span>
+                      {/* December 8: a button in the middle of a screen is
+                          the gold ring. */}
+                      <span className={`tn-pill ${RING}`} style={ring(40, 12, 20)}>USE THIS INSTEAD</span>
                     </button>
                   </div>
                 )}
@@ -265,10 +263,11 @@ export default function AddressPage() {
                 }}
               >
                 <span className="tn-pill" style={{
-                  height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
+                  height: '56px', padding: '0 6px', fontSize: '15px', flexShrink: 0,
                   fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-                  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px 0 29px',
-                  borderImage: 'url(/tn/button-glass-lilac.png) 0 69 0 84 fill / 0 24px 0 29px stretch',
+                  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px',
+                  borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
+                  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)',
                 }}>
                   {saving ? 'SAVING…' : 'SAVE ADDRESS'}
                 </span>

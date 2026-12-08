@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../lib/api'
-import { TornChip, TornSheet, Tape, InkButton, TAPE_BLUE, TAPE_YELLOW } from './SendFlow'
+import { TornChip, TornSheet, Tape, InkButton, RingButton, TAPE_BLUE, TAPE_YELLOW } from './SendFlow'
 import { feelSnap } from '../../lib/touchFeel'
 import { trackFeature } from '../../lib/analytics'
 
@@ -323,16 +323,22 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
         </div>
         )}
 
-        {/* City chips, each with how much is waiting there */}
+        {/* City chips, each with how much is waiting there. December 8: the
+            gold ring, and the chosen town wears the package's double rim
+            (cards.html: a cardstock gap then a black hairline). */}
         {!!shown.length && (
-          <div style={{ marginTop: '12px', display: 'flex', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none' }}>
-            {shown.map((c) => (
-              <TornChip key={c.city} h={40} fs={13} pad={14}
-                selected={!!selected && key(selected) === key(c.city)}
-                onClick={() => pick(c.city)}>
-                {c.city} · {countOf(c)}
-              </TornChip>
-            ))}
+          <div style={{ marginTop: '12px', display: 'flex', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', padding: '4px 2px' }}>
+            {shown.map((c) => {
+              const on = !!selected && key(selected) === key(c.city)
+              return (
+                <RingButton key={c.city} h={40} fs={12} pad={20}
+                  aria-pressed={on}
+                  pillStyle={on ? { boxShadow: '0 0 0 2px #F5F0E3, 0 0 0 3.5px #111111' } : undefined}
+                  onClick={() => pick(c.city)}>
+                  {c.city} · {countOf(c)}
+                </RingButton>
+              )
+            })}
           </div>
         )}
 
@@ -353,9 +359,9 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
           <InkButton chrome="black" h={44} fs={12} pad="0 14px" onClick={() => runSearch()}>FIND</InkButton>
         </div>
         <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'center' }}>
-          <InkButton chrome="white" h={44} fs={12} pad="0 16px" disabled={locating} onClick={useMyLocation}>
+          <RingButton h={44} fs={12} pad={20} disabled={locating} onClick={useMyLocation}>
             {locating ? 'FINDING YOU…' : 'USE MY LOCATION'}
-          </InkButton>
+          </RingButton>
         </div>
         {locateNote && (
           <p style={{ margin: '8px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{locateNote}</p>

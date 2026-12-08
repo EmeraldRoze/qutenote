@@ -107,7 +107,7 @@ export default function LoginPage() {
             (Emerald, Dec 3). The caret centers on the logo's midline. */}
         <header style={{ height: `calc(${HEADER_PAD} + 76px)`, boxSizing: 'border-box', paddingTop: `calc(${HEADER_PAD} + 26px)`, flex: 'none', position: 'relative' }}>
           <button onClick={() => navigate('/welcome')} aria-label="Back" style={{ ...backBtn, position: 'absolute', left: '-10px', top: `calc(${HEADER_PAD} + 21.5px)` }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={backCaret} />
+            <img src="/tn/back-caret.png" alt="" style={backCaret} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <DebossLogo width={164} />

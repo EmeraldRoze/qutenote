@@ -14,6 +14,7 @@ import { feelSnap } from '../lib/touchFeel'
 import QRCodeSheet from '../components/QRCodeSheet'
 import { PENDING_SCAN_KEY } from './CardScanPage'
 import QIcon from '../components/QIcon'
+import { RING, ring } from '../lib/ring'
 
 // Home tab, restyled to the BLACK AND WHITE era design (QuteNote-BlackAndWhite,
 // home.html): search pill up top, the Hi sheet (white torn paper) with the
@@ -27,64 +28,25 @@ const TAPE_BLUE = 'rgba(186,218,255,.95)'
 // The five pill finishes (December 1): each glossy button PNG is a 9-slice
 // with its own cap widths. Slice values copied EXACTLY from the package's
 // inline styles; border widths are per-height, also straight from the HTML.
-// Dec 2 evening: Home's carousel moved off these finishes (gem + white +
-// black below), but SendFlow still imports them, so they stay exported.
-export const PILL_ART = {
-  yellow: { img: '/tn/button-neon-yellow.png', slice: '0 70 0 88' },
-  glassLilac: { img: '/tn/button-glass-lilac.png', slice: '0 69 0 84' },
-  glassBlue: { img: '/tn/button-glass-blue.png', slice: '0 82 0 83' },
-  iridBlue: { img: '/tn/button-iridescent-blue.png', slice: '0 74 0 96' },
-  iridLilac: { img: '/tn/button-iridescent-lilac.png', slice: '0 69 0 74' },
-} as const
-export type PillFinish = keyof typeof PILL_ART
-
-// right/left cap widths — the order matches CSS border-width shorthand
-// (0 right 0 left), exactly as the package writes it
-export function pillStyle(finish: PillFinish, height: number, right: number, left: number, fontSize: number): React.CSSProperties {
-  const { img, slice } = PILL_ART[finish]
-  return {
-    height: `${height}px`, padding: '0 10px', fontSize: `${fontSize}px`, flexShrink: 0,
-    borderStyle: 'solid', borderColor: 'transparent',
-    borderWidth: `0 ${right}px 0 ${left}px`,
-    borderImage: `url(${img}) ${slice} fill / 0 ${right}px 0 ${left}px stretch`,
-    textTransform: 'uppercase', letterSpacing: '.12em', fontFamily: 'var(--font-body)',
-  }
-}
+// RETIRED finishes: the five chrome pills (neon yellow, glass blue, glass
+// lilac, iridescent blue, iridescent lilac) left the app with the December 2
+// black-and-white package, and the gems and the star left with December 8.
+// The whole app now wears exactly four button styles: the gold ring in the
+// middle of a screen, the black and white keyboard buttons at the bottom, and
+// the space bar for small quiet actions. The art files are still in
+// public/tn/ in case she wants one back.
 
 // The floating-paper shadow (Emerald, Dec 1): no outline, square corners, a
 // shadow that starts close and fades out gradually so the card pops off the
 // background instead of sitting in a gray band. Canonical value in :root.
 const FLOAT_SHADOW = 'var(--float-shadow)'
 
-// ── Dec 2 EVENING package buttons (home.html, values digit-for-digit) ──
-// The first free card's Send a card is the pastel lavender gem: black text
-// with a white glow so it reads on the stone.
-const GEM_LAVENDER: React.CSSProperties = {
-  flexShrink: 0, textTransform: 'uppercase',
-  color: '#111111', textShadow: '0 0 4px rgba(255,255,255,.95), 0 0 8px rgba(255,255,255,.8)',
-  height: '52px', padding: '0 10px', fontSize: '13px', letterSpacing: '.12em', whiteSpace: 'nowrap',
-  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 17px',
-  borderImage: 'url(/tn/button-gem-lavender.png) 0 46 fill / 0 17px stretch',
-  fontFamily: 'var(--font-body)',
-}
-// The clear octagon gem (recipe from q-ts.html, same as the QTs INVITE)
-const GEM_OCTAGON: React.CSSProperties = {
-  flexShrink: 0, textTransform: 'uppercase', display: 'flex', alignItems: 'center',
-  height: '50px', padding: '0 12px', boxSizing: 'border-box',
-  borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 16px',
-  borderImage: 'url(/tn/button-gem-clear-octagon.png) 42 fill / 16px stretch',
-  color: '#111111', fontSize: '13px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
-  fontFamily: 'var(--font-body)',
-  textShadow: '0 0 2px #FFFFFF, 0 0 4px #FFFFFF, 0 0 8px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.75)',
-}
-// Every top-card CTA is a gemstone now, a VARIETY of them (Emerald, Dec 3):
-// the lavender gem hue-shifted makes the other stones — black text and the
-// white glow don't rotate, so only the crystal changes colour.
-function gemStyle(gem: OfferCard['gem']): React.CSSProperties {
-  if (gem === 'octagon') return GEM_OCTAGON
-  if (typeof gem === 'number') return { ...GEM_LAVENDER, filter: `hue-rotate(${gem}deg) saturate(1.05)` }
-  return GEM_LAVENDER
-}
+// ── Dec 8 package buttons (home.html, values digit-for-digit) ──
+// GEMS AND THE STAR BUTTON ARE RETIRED. Every button in the middle of a
+// screen is now the GOLD RING: a gold outline turning slowly around a clear
+// middle, black text, only as wide as its text (lib/ring.ts + index.css).
+// The first free card's SEND A CARD takes the full-size ring; the rest of the
+// carousel takes the package's smaller one (40px tall, 12px text).
 // Every other carousel CTA is the white 9-slice (the second-choice button).
 // Nothing on this screen uses it since the Dec 2 black-and-white package, but
 // it is the recipe for the second-choice pill, so it is exported rather than
@@ -99,8 +61,11 @@ export function whitePill(fontSize: number): React.CSSProperties {
     fontFamily: 'var(--font-body)',
   }
 }
-// SYNC CONTACTS in the quiet box is the black button (the main action)
-const BLACK_PILL: React.CSSProperties = {
+// The black 9-slice keyboard button: the main action at the BOTTOM of a
+// screen. Nothing on Home wears it since December 8 (Sync contacts became a
+// gold ring), but it is the canonical recipe, so it is exported rather than
+// deleted — the project build refuses an unused local.
+export const BLACK_PILL: React.CSSProperties = {
   whiteSpace: 'nowrap', fontSize: '13px', flexShrink: 0, textTransform: 'uppercase', letterSpacing: '.12em',
   height: '48px', padding: '0 6px',
   borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 24px',
@@ -117,8 +82,6 @@ interface OfferCard {
   cake?: boolean
   grad: string
   tape: string
-  /* every top card wears a gemstone: 'lavender', 'octagon', or a hue shift */
-  gem?: 'lavender' | 'octagon' | number
   /* the package gives INVITE 14px; the rest sit at 12px */
   ctaSize?: number
   title: string
@@ -133,12 +96,12 @@ interface OfferCard {
 // Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  { key: 'first-card', art: '/tn/hands-heart-animated.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, gem: 'lavender', title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
-  { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, gem: 'octagon', ctaSize: 14, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
-  { key: 'alerts', art: '/tn/mailbox-letter-animated.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, gem: 95, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
-  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, gem: 165, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
-  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_BLUE, gem: 55, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
-  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, gem: 230, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-heart-animated.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, ctaSize: 14, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
+  { key: 'alerts', art: '/tn/mailbox-letter-animated.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
+  { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
+  { key: 'dates', cake: true, grad: 'linear-gradient(155deg, #BADAFF 0%, #AE8FD1 100%)', tape: TAPE_BLUE, title: 'Remember the important things', cta: 'ADD A DATE', onClick: (nav) => nav('/dates/add') },
+  { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
 function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
@@ -210,13 +173,14 @@ function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; 
               </p>
               {/* stopPropagation: the card is itself a tap target, so without
                   it the button's tap would fire the card's too (Emerald, Oct 25).
-                  The CTA is centered and only as wide as its text: the lavender
-                  gem on the first free card, the white button on the rest. */}
+                  The CTA is centered and only as wide as its text: the full
+                  gold ring on the first free card, the package's smaller ring
+                  on the rest. */}
               <button onClick={(e) => { e.stopPropagation(); c.onClick(navigate) }} style={{
                 display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
                 cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
               }}>
-                <span className="tn-pill" style={gemStyle(c.gem)}>{c.cta}</span>
+                <span className={`tn-pill ${RING}`} style={c.key === 'first-card' ? ring() : ring(40, c.ctaSize ?? 12, 20)}>{c.cta}</span>
               </button>
               {i > 0 && (
                 <button aria-label="Previous card" onClick={(e) => { e.stopPropagation(); scrollToCard(i - 1) }} style={{
@@ -560,9 +524,8 @@ export default function HomePage() {
                   }} style={{
                     display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
                     cursor: 'pointer', opacity: inviting ? 0.6 : 1,
-                    filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
                   }}>
-                    <span className="tn-pill" style={pillStyle('yellow', 44, 19, 23, 12)}>INVITE THEM BY TEXT</span>
+                    <span className={`tn-pill ${RING}`} style={ring(44, 12, 20)}>INVITE THEM BY TEXT</span>
                   </button>
                 </div>
               )}
@@ -637,7 +600,7 @@ export default function HomePage() {
                 alignSelf: 'center', display: 'flex', border: 0, background: 'none', padding: 0,
                 cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
               }}>
-                <span className="tn-pill" style={BLACK_PILL}>SYNC CONTACTS</span>
+                <span className={`tn-pill ${RING}`} style={ring()}>SYNC CONTACTS</span>
               </button>
             </div>
           </div>

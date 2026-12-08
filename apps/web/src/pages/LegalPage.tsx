@@ -63,7 +63,7 @@ function Shell({ kicker, title, longTitle, intro, children }: { kicker: string; 
             flex: 'none', width: '44px', height: '44px', marginLeft: '-10px', color: INK,
             display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </Link>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             {/* "Terms of service" is long, so it drops to 22px and refuses to

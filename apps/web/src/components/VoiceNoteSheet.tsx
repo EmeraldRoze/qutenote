@@ -40,23 +40,20 @@ async function blobToDataUrl(blob: Blob, mime: string): Promise<string> {
   return `data:${mime};base64,${raw.slice(raw.indexOf(',') + 1)}`
 }
 
-// The package's chrome pill button (Dec 1), local to this sheet (the sheet
+// The package's keyboard buttons (December 8, voice-note.html): START OVER on
+// the WHITE one, ADD TO CARD on the BLACK one. Local to this sheet (the sheet
 // lives in components/, so it keeps its own copy instead of reaching into
-// pages/). Two finishes appear here: the neon yellow pill for START OVER and
-// the clear blue glass pill for ADD TO CARD. The slice numbers come verbatim
-// from the package; every strip is 164px tall, so the border widths scale
-// from the slices (at h=56 they land on the package's exact 24/30 and 28/28).
+// pages/). Slice numbers verbatim from the package: black 160, white 130, and
+// on screen the border is half the button height.
 const SHEET_PILLS = {
-  neon: { img: '/tn/button-neon-yellow.png', r: 70, l: 88 },
-  glassBlue: { img: '/tn/button-glass-blue.png', r: 82, l: 83 },
+  neon: { img: '/tn/button-white.png', slice: 130, color: '#111111', textShadow: '0 1px 0 rgba(255,255,255,.6)' },
+  glassBlue: { img: '/tn/button-black.png', slice: 160, color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)' },
 }
 
 function SheetPill({ children, chrome = 'neon', disabled, onClick, ...rest }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { chrome?: keyof typeof SHEET_PILLS }) {
-  const { img, r, l } = SHEET_PILLS[chrome]
+  const { img, slice, color, textShadow } = SHEET_PILLS[chrome]
   const h = 56
-  const R = Math.round((r * h) / 164)
-  const L = Math.round((l * h) / 164)
   return (
     <button disabled={disabled} onClick={onClick} {...rest} style={{
       border: 0, padding: 0, background: 'transparent', display: 'flex', minHeight: '44px',
@@ -65,10 +62,11 @@ function SheetPill({ children, chrome = 'neon', disabled, onClick, ...rest }:
       opacity: disabled ? 0.45 : 1,
     }}>
       <span className="tn-pill" style={{
-        height: `${h}px`, padding: '0 10px', fontSize: '13px', flexShrink: 0,
+        height: `${h}px`, padding: '0 6px', fontSize: '13px', flexShrink: 0,
         fontFamily: 'var(--font-body)', textTransform: 'uppercase', letterSpacing: '.12em',
-        borderStyle: 'solid', borderColor: 'transparent', borderWidth: `0 ${R}px 0 ${L}px`,
-        borderImage: `url(${img}) 0 ${r} 0 ${l} fill / 0 ${R}px 0 ${L}px stretch`,
+        color, textShadow,
+        borderStyle: 'solid', borderColor: 'transparent', borderWidth: `0 ${h / 2}px`,
+        borderImage: `url(${img}) 0 ${slice} fill / 0 ${h / 2}px stretch`,
       }}>
         {children}
       </span>

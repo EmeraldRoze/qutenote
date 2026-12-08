@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api'
 import { uploadPhoto } from '../../lib/uploadPhoto'
 import { trackFeature, trackError, trackScreen } from '../../lib/analytics'
-import { Scrap, Tape, PillButton, BackCaret, TAPE_BLUE } from './SendFlow'
+import { Scrap, Tape, InkButton, BackCaret, TAPE_BLUE } from './SendFlow'
 
 // Making your photo into a painting, on its own screen (Emerald, Nov 19:
 // "it is weird that it all happens on this page... it needs to happen on its
@@ -313,15 +313,17 @@ export default function PaintPhotoPage({ photoUrl, uploadId, onDone, onBack, onP
           })}
         </div>
 
-        {/* The two ways out, side by side, only as wide as their words:
-            lilac glass to retake, iridescent blue to go write */}
+        {/* The two ways out, side by side, only as wide as their words.
+            December 8 (paint-photo.html): RETAKE on the white keyboard
+            button, WRITE ON IT on the black one. The glass finishes are
+            retired. */}
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'center', marginTop: '10px' }}>
-          <PillButton chrome="glassLilac" h={56} fs={13} disabled={swapping} onClick={() => fileRef.current?.click()}>
+          <InkButton chrome="white" h={56} fs={13} disabled={swapping} onClick={() => fileRef.current?.click()}>
             RETAKE
-          </PillButton>
-          <PillButton chrome="iridBlue" h={56} fs={13} disabled={saving || swapping || (busy && !painting)} onClick={next}>
+          </InkButton>
+          <InkButton chrome="black" h={56} fs={13} disabled={saving || swapping || (busy && !painting)} onClick={next}>
             {saving ? 'SAVING…' : 'WRITE ON IT'}
-          </PillButton>
+          </InkButton>
         </div>
       </div>
     </div>

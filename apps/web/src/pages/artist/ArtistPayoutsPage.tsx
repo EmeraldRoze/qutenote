@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { trackFunnel } from '../../lib/analytics'
+import { RING, ring } from '../../lib/ring'
 
 // Step 3 of 3: get paid with PayPal. Torn Paper round, December 1 revision:
 // structure, spacing and copy come from
@@ -14,7 +15,6 @@ const col: React.CSSProperties = {
   width: '100%', maxWidth: '480px', margin: '0 auto', padding: '0 16px 34px', boxSizing: 'border-box',
 }
 const sheetShadow = 'drop-shadow(0 6px 12px rgba(17,17,17,.10))'
-const pillShadow = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))'
 const chipShadow = 'drop-shadow(0 1px 1px rgba(17,17,17,.25))'
 
 export default function ArtistPayoutsPage() {
@@ -58,7 +58,7 @@ export default function ArtistPayoutsPage() {
             color: 'var(--ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <img src="/tn/back-caret-glass.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
+            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
           </button>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <span style={{ display: 'inline-flex', filter: chipShadow }}>
@@ -115,15 +115,12 @@ export default function ArtistPayoutsPage() {
             disabled={saving}
             style={{
               border: 0, background: 'transparent', padding: 0, display: 'flex', minHeight: '44px',
-              cursor: saving ? 'default' : 'pointer', fontFamily: 'inherit', filter: pillShadow, opacity: saving ? 0.7 : 1,
+              cursor: saving ? 'default' : 'pointer', fontFamily: 'inherit', opacity: saving ? 0.7 : 1,
             }}
           >
-            <span className="tn-pill" style={{
-              height: '56px', padding: '0 10px', fontSize: '15px', flexShrink: 0,
-              borderStyle: 'solid', borderColor: 'transparent', borderWidth: '0 28px 0 28px',
-              borderImage: 'url(/tn/button-glass-blue.png) 0 82 0 83 fill / 0 28px 0 28px stretch',
-              fontFamily: 'inherit', textTransform: 'uppercase', letterSpacing: '.12em',
-            }}>
+            {/* December 8 (artist-payout.html): the gold ring, 56px tall,
+                15px text. The glass pill is retired. */}
+            <span className={`tn-pill ${RING}`} style={ring(56, 15, 28)}>
               {saving ? 'SAVING…' : saved ? 'SAVED' : 'CONNECT PAYPAL'}
             </span>
           </button>
