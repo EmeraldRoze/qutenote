@@ -249,11 +249,10 @@ export default function ConnectionsPage() {
           Your <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>QTs</span>
         </h1>
 
-        {/* The invite box on the screen's one torn sheet (Dec 2 q-ts.html):
-            the bold line and INVITE as the clear octagon gem — black text
-            with the white glow, digits straight from the package. Until
-            contacts are synced once (native only), SYNC CONTACTS sits beside
-            INVITE — side by side, never stacked. */}
+        {/* The invite box on the screen's one torn sheet (December 8
+            q-ts.html): the bold line and INVITE as the GOLD RING, 56px tall.
+            Until contacts are synced once (native only), SYNC CONTACTS sits
+            beside INVITE — side by side, never stacked. */}
         <div style={{ position: 'relative', margin: '32px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 28px' }}>
           {needsSync ? (

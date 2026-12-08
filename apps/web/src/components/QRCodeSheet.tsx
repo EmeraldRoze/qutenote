@@ -4,7 +4,7 @@ import DragSheet from './DragSheet'
 
 // A real, scannable QR code for adding someone in person — shared by Home
 // and Profile so both "QR" entry points open the same sheet. Black and White,
-// Dec 2 evening (bwpkg2 add-in-person.html): the lavender star gem turns
+// Dec 2 evening (add-in-person.html): the lavender star gem turns
 // slowly clockwise in the header (stops under prefers-reduced-motion), the
 // code sits on a white polaroid held by a straight piece of baby blue tape,
 // with the handle underneath and COPY LINK INSTEAD on the white 9-slice
