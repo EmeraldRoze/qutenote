@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { gemHeart } from '../../lib/hearts'
 import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
@@ -129,7 +130,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           textTransform: 'none', letterSpacing: 0, fontWeight: 400,
         }}
       >
-        <img src={`/tn/heart-${(idx % 4) + 1}.png`} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+        <img src={gemHeart(idx)} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <b style={{ fontSize: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.displayName}</b>
           <span style={{ fontSize: '13px' }}>{subtitle}</span>

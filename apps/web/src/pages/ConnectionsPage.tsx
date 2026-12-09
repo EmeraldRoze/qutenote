@@ -8,6 +8,7 @@ import { inviteByText } from '../lib/inviteText'
 import { contactsAvailable, readContacts, matchContactsToMembers, type MatchedMember } from '../lib/contacts'
 import CountBadge from '../components/CountBadge'
 import { RING, ring, ringPicked } from '../lib/ring'
+import { gemHeart } from '../lib/hearts'
 
 // QTs tab, restyled to the BLACK AND WHITE era, Dec 2 evening (bwpkg2
 // q-ts.html): "Your QTs" headline with the yellow scrap, the invite box on
@@ -23,8 +24,6 @@ const label: React.CSSProperties = { fontSize: '13px', fontWeight: 700, letterSp
 
 // Black-and-white era (q-ts.html): every tape chip is baby blue now
 const TAPE_BLUE = 'rgba(186,218,255,.95)'
-// the 3D hearts rows lead with, cycled so the list sparkles like the mockup
-const HEARTS = ['/tn/heart-3.png', '/tn/heart-2.png', '/tn/heart-4.png', '/tn/heart-1.png']
 
 interface Connection {
   id: string
@@ -189,9 +188,10 @@ export default function ConnectionsPage() {
 
   const newResults = results.filter((r) => !connections.some((c) => c.id === r.id) && r.id !== user?.id)
 
-  // People rows lead with the 3D hearts, cycled like the mockup's list.
+  // People rows lead with a gemstone heart, cycled down the list exactly as
+  // her mockup draws it. Past six people the stones start over.
   function avatar(i = 0, size = 40) {
-    return <img src={HEARTS[i % HEARTS.length]} alt="" style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain', flexShrink: 0 }} />
+    return <img src={gemHeart(i)} alt="" style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain', flexShrink: 0 }} />
   }
 
   // December 1: small secondary actions wear the dotted outline pill (white
