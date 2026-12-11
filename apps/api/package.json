@@ -25,6 +25,7 @@
     "helmet": "^7.1.0",
     "jose": "^6.2.12",
     "jsonwebtoken": "^9.0.2",
+    "pdf-lib": "^1.17.1",
     "pdfkit": "^0.18.0",
     "qrcode": "^1.5.4",
     "resend": "^6.32.1",

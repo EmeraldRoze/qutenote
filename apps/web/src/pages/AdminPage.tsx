@@ -25,12 +25,13 @@ function downloadLaunchSheet(rows: LaunchSignup[]) {
 // in the address bar, the browser history and the logs of every machine in
 // between. Fetching it the ordinary way sends the login in a header where
 // nothing records it, and the file still lands in Downloads.
-async function downloadNotePdf(noteId: string): Promise<void> {
-  const res = await api.get(`/admin/notes/${noteId}/pdf`, { responseType: 'blob' })
+// kind 'card' = the 7 x 5 card from Ryan's template, centred on US Letter.
+async function downloadNotePdf(noteId: string, kind: 'pdf' | 'card-pdf' = 'pdf'): Promise<void> {
+  const res = await api.get(`/admin/notes/${noteId}/${kind}`, { responseType: 'blob' })
   const url = URL.createObjectURL(res.data as Blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `qutenote-${noteId.slice(0, 8)}.pdf`
+  a.download = `qutenote-${kind === 'card-pdf' ? 'card-' : ''}${noteId.slice(0, 8)}.pdf`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -220,6 +221,20 @@ export default function AdminPage() {
                 }}
               >
                 Download PDF
+              </button>
+              <button
+                onClick={() => {
+                  downloadNotePdf(note.id, 'card-pdf').catch(() =>
+                    alert("That card didn't come through. Try again."),
+                  )
+                }}
+                style={{
+                  padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
+                  border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
+                  background: '#111111', color: '#FFFFFF',
+                }}
+              >
+                Print card (7x5)
               </button>
               {note.status === 'PENDING' && (
                 <button

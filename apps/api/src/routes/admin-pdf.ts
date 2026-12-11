@@ -10,6 +10,7 @@ import path from 'path'
 import fs from 'fs'
 import { encodeSecret } from '../lib/secret'
 import { drawFlowerText, hasFlowerAssets } from '../lib/flower'
+import { buildCardPdf, hasCardTemplate } from '../lib/cardPrint'
 
 export const adminPdfRouter = Router()
 
@@ -252,4 +253,69 @@ adminPdfRouter.get('/notes/:id/pdf', async (req: AuthRequest, res) => {
   }
 
   doc.end()
+})
+
+// GET /admin/notes/:id/card-pdf — the 7 x 5 card on US Letter, built from
+// Ryan's template (lib/cardPrint.ts). ?robot=1 leaves the message panel blank
+// for the pen plotter. The QR is the note's own scanCode, so scanning the
+// printed card opens it in the app.
+adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
+  if (!hasCardTemplate()) return res.status(500).json({ error: 'Card template is missing on the server.' })
+  const note = await prisma.note.findUnique({
+    where: { id: req.params.id },
+    include: {
+      sender: { select: { username: true, displayName: true } },
+      cardDesign: true,
+      archivalPrint: { select: { title: true, year: true, creditLine: true } },
+    },
+  })
+  if (!note) return res.status(404).json({ error: 'Note not found.' })
+
+  const stored = await prisma.address.findUnique({ where: { userId: note.recipientId } })
+  let address: { street: string; cityState: string; zip: string } | null = null
+  if (stored) {
+    const a = decryptAddress(stored)
+    // The post office's cleaned-up version when Melissa gave us one, else what they typed.
+    const std = !!a.stdLine1
+    address = {
+      street: [std ? a.stdLine1 : a.line1, std ? a.stdLine2 : a.line2].filter(Boolean).join(', '),
+      cityState: `${std ? a.stdCity : a.city}, ${std ? a.stdState : a.state}`,
+      zip: (std ? a.stdZip : a.zip) ?? '',
+    }
+  }
+
+  // Same double check as /pdf: only ever fetch pictures from our own storage.
+  const candidate = note.cardImageUrl ?? note.cardDesign?.imageUrl
+  let artwork: Buffer | null = null
+  if (isOwnUploadUrl(candidate)) {
+    try { artwork = Buffer.from(await (await fetch(candidate!)).arrayBuffer()) } catch { artwork = null }
+  }
+
+  const info = note.archivalPrint
+    ? { filename: note.archivalPrint.title, date: note.archivalPrint.year ? String(note.archivalPrint.year) : '',
+        artist: note.archivalPrint.creditLine, edition: 'From the Archives' }
+    : note.cardDesign
+      ? { filename: note.cardDesign.title, date: String(note.cardDesign.createdAt.getFullYear()),
+          artist: note.cardDesign.artistName, edition: 'Open Edition' }
+      : {}
+
+  try {
+    const pdf = await buildCardPdf({
+      artwork,
+      messageText: note.noteText,
+      fontChoice: note.fontChoice as string,
+      robot: req.query.robot === '1',
+      info,
+      address,
+      username: note.sender.username ? `@${note.sender.username}` : note.sender.displayName,
+      qrUrl: note.scanCode ? `https://qutenote.com/c/${note.scanCode}` : null,
+      title: `QuteNote card ${note.id.slice(0, 8)}`,
+    })
+    res.setHeader('Content-Type', 'application/pdf')
+    res.setHeader('Content-Disposition', `attachment; filename="qutenote-card-${note.id.slice(0, 8)}.pdf"`)
+    res.send(pdf)
+  } catch (e) {
+    console.error('[card-pdf]', e)
+    res.status(500).json({ error: 'Could not build the card.' })
+  }
 })
