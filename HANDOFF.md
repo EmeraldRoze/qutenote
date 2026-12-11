@@ -840,3 +840,7 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 - QR now uses note.scanCode. The Python minted its own tokens into private/tokens.json, which the app never sees, so its QRs would all say "card not found".
 - Open for Emerald/Ryan: recipient name line left blank (their design), "#EDITION" label printed literally (their template), message is drawn as text in stand-in fonts (the Python expected a message.png the app doesn't make yet), own-photo cards have empty art info.
 - Local tsx scripts hang in the sandbox: run them with the sandbox off.
+
+## Dec 11 2026 late: Home Facebook-style (5df45dd) + fonts 1% (Qute Dev only, not shipped)
+- Home: hamburger (left, opens /settings) + wordmark; Hi sheet + status; "<Month>'s artists" story row (FeaturedStrip, from lib/cards ARTISTS, "Your photo" tile first, tap opens /send?card=<id>); Get-set stamps (StampRow) + offer carousel spread through the top third of the feed. Search and QR removed from Home (they remain on the QTs tab and Profile). Not seen on a phone by me: localhost browser needs a login.
+- Handwriting: her ruling "1% different, too distinct, illegible". Warp 0.018, tilt +-1.2, no stroke-end trims, Penjamin gap -0.06.
