@@ -136,7 +136,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
         setCities(rows)
         // Open on a town that actually has artists, since that is the tab
         // this starts on.
-        const first = rows.find((c) => c.artists > 0) ?? rows[0]
+        const first = rows.find((c) => c.artists > 0)
         if (first && !selected) setSelected(first.city)
       })
       .catch(() => setCities([]))
@@ -254,7 +254,6 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
 
   // No pins yet is NOT a reason to hide the section: the search box and the
   // dig request are the whole point when there is no coverage.
-  const hasPins = shown.some((c) => PINS[key(c.city)])
 
   return (
     <>
@@ -304,8 +303,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
         </div>
 
         {/* The decorative map, her silhouette and her stamp pins */}
-        {hasPins && (
-        <div style={{ marginTop: '16px', border: '1.5px solid var(--outline)' }}>
+        {/* Dec 11: always shown, no outline round it (her note). */}
+        <div style={{ marginTop: '16px' }}>
           <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width="100%" role="img"
             aria-label="Map of QuteNote cities. Tap a city to see its artists and archive prints."
             style={{ display: 'block' }}>
@@ -332,7 +331,6 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
             })}
           </svg>
         </div>
-        )}
 
         {/* City chips, each with how much is waiting there. December 8: the
             gold ring, and the chosen town wears the package's double rim
@@ -401,6 +399,13 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
           </div>
         )}
 
+        {/* Nothing at all on this tab yet: say so plainly (Dec 11) */}
+        {!shown.length && !missTown && (
+          <p style={{ margin: '16px 0 0', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>
+            {tab === 'artists' ? 'No artists yet' : 'No archive prints yet'}
+          </p>
+        )}
+
         {/* The selected town */}
         {selected && (
           <div style={{ marginTop: '20px' }}>
@@ -446,12 +451,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                         flex: 'none', width: '150px', padding: 0, border: 0, background: 'transparent',
                         cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-body)', color: 'var(--ink)',
                       }}>
-                      {/* Her rule, answer 14: the whole picture, mounted with
-                          a margin, never cropped. So the frame is padded and
-                          the image is contained inside it. */}
+                      {/* Her rule, answer 14: the whole picture, never cropped,
+                          so it is contained. Dec 11: no box round it. */}
                       <span style={{
-                        display: 'flex', width: '150px', height: '112px', boxSizing: 'border-box',
-                        padding: '8px', background: 'var(--card)', border: '1.5px solid var(--outline)',
+                        display: 'flex', width: '150px', height: '112px',
                         alignItems: 'center', justifyContent: 'center',
                       }}>
                         <img src={p.imageUrl ?? p.previewUrl} alt=""
@@ -482,7 +485,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
             )}
             {!loadingTown && tab === 'artists' && artists?.length === 0 && (
               <p style={{ margin: '8px 0 0', fontSize: '13px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>
-                No artists in {selected} yet.
+                No artists yet
               </p>
             )}
           </div>

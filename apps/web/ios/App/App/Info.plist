@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+		<key>NSLocationWhenInUseUsageDescription</key>
+	<string>QuteNote uses your location only when you tap Use my location, to find artists and archive prints near you.</string>
 		<key>NSCameraUsageDescription</key>
 	<string>QuteNote uses your camera when you want to snap a photo for the front of a card.</string>
 	<key>NSContactsUsageDescription</key>

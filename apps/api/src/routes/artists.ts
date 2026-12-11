@@ -1,6 +1,7 @@
 import { Router, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { requireAuth, AuthRequest } from '../middleware/auth'
+import { hideDemoArtistsFor, cityKey } from '../lib/demoArtists'
 import { ARTIST_EARNING_CENTS, monthKey } from '../lib/artistPay'
 import { FULL_PX, MIN_PX } from '../lib/printSpec'
 
@@ -190,10 +191,10 @@ artistsRouter.put('/me/paypal', requireAuth, async (req: AuthRequest, res: Respo
 // ─── Finding artists ─────────────────────────────────────────────────────────
 
 // GET /artists/cities — every city with at least one approved artist
-artistsRouter.get('/cities', requireAuth, async (_req: AuthRequest, res: Response) => {
+artistsRouter.get('/cities', requireAuth, async (req: AuthRequest, res: Response) => {
   const rows = await prisma.artistProfile.groupBy({
     by: ['city'],
-    where: { status: 'APPROVED' },
+    where: { status: 'APPROVED', ...(await hideDemoArtistsFor(req.userId)) },
     _count: { city: true },
     orderBy: { _count: { city: 'desc' } },
   })
@@ -204,21 +205,21 @@ artistsRouter.get('/cities', requireAuth, async (_req: AuthRequest, res: Respons
 // so "austin" and "Austin " both land)
 artistsRouter.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
   const city = String(req.query.city ?? '').trim()
-  const artists = await prisma.artistProfile.findMany({
-    where: {
-      status: 'APPROVED',
-      ...(city ? { city: { equals: city, mode: 'insensitive' as const } } : {}),
-    },
+  // Dec 11: matched loosely by town, so the map's "Santa Fe" finds an artist
+  // who typed "Santa Fe, NM" (it used to find nobody).
+  const all = await prisma.artistProfile.findMany({
+    where: { status: 'APPROVED', ...(await hideDemoArtistsFor(req.userId)) },
     select: { ...publicArtist, cards: { where: { status: 'APPROVED' }, select: { id: true, title: true, uploadId: true, sentCount: true } } },
-    take: 60,
+    take: 500,
   })
+  const artists = (city ? all.filter((a) => cityKey(a.city) === cityKey(city)) : all).slice(0, 60)
   return res.json({ data: artists })
 })
 
 // GET /artists/featured — this month's five, in her order
-artistsRouter.get('/featured', requireAuth, async (_req: AuthRequest, res: Response) => {
+artistsRouter.get('/featured', requireAuth, async (req: AuthRequest, res: Response) => {
   const artists = await prisma.artistProfile.findMany({
-    where: { status: 'APPROVED', featuredMonth: monthKey() },
+    where: { status: 'APPROVED', featuredMonth: monthKey(), ...(await hideDemoArtistsFor(req.userId)) },
     orderBy: { featuredOrder: 'asc' },
     select: { ...publicArtist, cards: { where: { status: 'APPROVED' }, select: { id: true, title: true, uploadId: true, sentCount: true } } },
     take: 5,

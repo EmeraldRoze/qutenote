@@ -2,6 +2,7 @@ import { Router, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { requireAdmin, requireAuth, AuthRequest } from '../middleware/auth'
 import { harvestPlace, reviewPrint, refreshPlaceStatus, placeSlug, tidyCity } from '../lib/archives/harvest'
+import { hideDemoArtistsFor, cityKey } from '../lib/demoArtists'
 import { allArchivalSettings, setSetting, getNumberSetting } from '../lib/archives/settings'
 
 // "From the Archives" — geolocated public-domain prints (Emerald, Dec 4 2026).
@@ -96,7 +97,7 @@ archivesRouter.get('/places/:slug', async (req, res: Response) => {
 // merged here by city rather than leaving the app to stitch two lists
 // together. Only LIVE archive places and APPROVED artists are counted, so a
 // town she has not finished curating never shows a pin.
-archivesRouter.get('/map', requireAuth, async (_req: AuthRequest, res: Response) => {
+archivesRouter.get('/map', requireAuth, async (req: AuthRequest, res: Response) => {
   type Row = { city: string; state: string | null; slug: string | null; lat: number | null; lon: number | null; artists: number; prints: number }
   const byKey = new Map<string, Row>()
 
@@ -104,8 +105,7 @@ archivesRouter.get('/map', requireAuth, async (_req: AuthRequest, res: Response)
   // archive place is plain "Santa Fe". Keyed literally, those became two
   // chips on the map for the same town. The state suffix is stripped, in
   // either spelling, before anything is matched.
-  const key = (city: string) =>
-    city.trim().toLowerCase().replace(/[,\s]+(al|ak|az|ar|ca|co|ct|de|dc|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy|pr)\.?$/, '').replace(/\s+/g, ' ').trim()
+  const key = cityKey
 
   // Archives first: these are the only rows that carry coordinates.
   try {
@@ -129,7 +129,7 @@ archivesRouter.get('/map', requireAuth, async (_req: AuthRequest, res: Response)
   try {
     const cities = await prisma.artistProfile.groupBy({
       by: ['city'],
-      where: { status: 'APPROVED' },
+      where: { status: 'APPROVED', ...(await hideDemoArtistsFor(req.userId)) },
       _count: { city: true },
     })
     for (const c of cities) {
