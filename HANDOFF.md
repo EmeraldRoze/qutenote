@@ -844,3 +844,7 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 ## Dec 11 2026 late: Home Facebook-style (5df45dd) + fonts 1% (Qute Dev only, not shipped)
 - Home: hamburger (left, opens /settings) + wordmark; Hi sheet + status; "<Month>'s artists" story row (FeaturedStrip, from lib/cards ARTISTS, "Your photo" tile first, tap opens /send?card=<id>); Get-set stamps (StampRow) + offer carousel spread through the top third of the feed. Search and QR removed from Home (they remain on the QTs tab and Profile). Not seen on a phone by me: localhost browser needs a login.
 - Handwriting: her ruling "1% different, too distinct, illegible". Warp 0.018, tilt +-1.2, no stroke-end trims, Penjamin gap -0.06.
+
+## Dec 11 2026 night: home round 3 (f36626b) + handwriting v3 (Qute Dev only)
+- Home: hamburger RIGHT; status on a narrow torn strip, her status emoji left, profile picture removed (her "coffee cup with the ring" read as the avatar, so confirm with her); status editor is a centered dialog (the DragSheet hid SET STATUS under the nav); camera.png on Your photo; B/W stamps two per row in the top third; offer polaroids each scattered at random (stable hash); hands still image.
+- Handwriting v3: gaussian 1.6 + fill specks + moving average + drop_stubs; versions = STYLES table (lean/width/tails/tilt) + low-frequency bend. Their site's real alternates only appear in overlapping doubles ("pp"), so they can't be cut out.
