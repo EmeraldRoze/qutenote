@@ -7,6 +7,8 @@ Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-11 
 - 6cad3bc Opening screen = her "Black and white: loading" (cream, torn band, BLACK postmark, lime wax); the iOS launch frame's purple stamp replaced. Her law: never the purple stamp again.
 - e005b42 Gems are BIRTHSTONES (lib/hearts.ts gemForMonth).
 - Dec 11: her full 12-stone sheet cut into public/tn/gem-heart-*.png (source in design/refs/birthstone-hearts-dec11.png). Her sheet's transparency carried a noisy coloured halo (alpha 1-63 junk); cut = alpha>=192 blobs, holes filled, 2px soft edge. December = BLUE TOPAZ (her pick, not turquoise). Stand-ins removed; every month has its own stone. Rose quartz still = no birthday.
+- Dec 11 MAP FIX (committed, ships with build 74): map drew nothing because (a) Santa Fe stuck at HARVESTING since a Dec 5 re-harvest died (16 sendable prints hidden); DB status reset to LIVE via refreshPlaceStatus on Dec 11 WITHOUT a FIREFLY (told her); harvest no longer demotes a LIVE town; (b) app pin lookup used literal city, artist typed "Santa Fe, NM"; (c) state-strip regex turned "Santa Fe" into "santa" on server AND app; now real state codes only. Live in Qute Dev for her to check.
+- Questions sent to her WITH PICTURES (Desktop: Q1-app-icon-brown-or-black.png, Q2-1873-church-print.png).
 - OPEN ASKS TO HER: (1) FIREFLY to ship these three; (2) brown rings on app icon / favicons / og-images, keep or go black?; (4) Dec 5 leftovers still unanswered: 1873 museum-mount print, BY CITY label.
 - Stray untracked "apps/web/ios/App/App/config 20.xml" (cap sync litter), harmless.
 
