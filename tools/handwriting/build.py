@@ -38,10 +38,10 @@ CHARS = list('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') +
 # making them too distinct and they're illegible." So the design moves are
 # now tiny (a hair of slant and width), and each version only breathes.
 HANDS = {
-    'penjamin':  dict(ref=7,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4, gap=-0.06, space=0.7),
-    'allwrite':  dict(ref=3,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4),
-    'doodledo':  dict(ref=10, slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4),
-    'wonky':     dict(ref=8,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4),
+    'penjamin':  dict(ref=7,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.03, variants=4, gap=-0.06, space=0.7),
+    'allwrite':  dict(ref=3,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.03, variants=4),
+    'doodledo':  dict(ref=10, slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.03, variants=4),
+    'wonky':     dict(ref=8,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.03, variants=4),
 }
 
 N8 = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
@@ -51,8 +51,15 @@ def load(ref, c):
     p = os.path.join(HERE, 'ref', str(ref), f'{ord(c):04x}.png')
     if not os.path.exists(p):
         return None
-    a = np.array(Image.open(p).convert('RGBA'))[..., 3]
-    return a > 110
+    a = np.array(Image.open(p).convert('RGBA'))[..., 3].astype(float)
+    # Dec 11: blur away the brush's notched edges first, or the centreline
+    # picks up every notch and the letter comes out wobbly.
+    from scipy.ndimage import gaussian_filter
+    m = gaussian_filter(a, 1.6) > 110
+    # and fill the little white specks the brush leaves INSIDE a stroke, or
+    # the centreline splits around them into broken dashes
+    from skimage.morphology import remove_small_holes
+    return remove_small_holes(m, max_size=80)
 
 
 def metrics(ref):
@@ -146,6 +153,34 @@ def rdp(pts, eps):
     return [pts[0], pts[-1]]
 
 
+def drop_stubs(lines):
+    """Throw away short side stubs that hug another stroke (notches along a
+    brush edge thin into them and show up as little dashes). A short mark
+    that stands apart, like the dot on an i, stays."""
+    def length(l):
+        return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(l, l[1:]))
+    keep = []
+    for i, l in enumerate(lines):
+        if length(l) < 0.3:
+            others = [p for j, o in enumerate(lines) if j != i and length(o) >= 0.3 for p in o]
+            if others and min(math.hypot(x - ox, y - oy) for x, y in l for ox, oy in others) < 0.2:
+                continue
+        keep.append(l)
+    return keep
+
+
+def smooth(pts, k):
+    """Moving average over 2k+1 points, ends pinned: irons out pixel steps."""
+    if len(pts) < 2 * k + 3:
+        return pts
+    out = [pts[0]]
+    for i in range(1, len(pts) - 1):
+        a, b = max(0, i - k), min(len(pts), i + k + 1)
+        out.append((sum(p[0] for p in pts[a:b]) / (b - a), sum(p[1] for p in pts[a:b]) / (b - a)))
+    out.append(pts[-1])
+    return out
+
+
 def chaikin(pts, n):
     for _ in range(n):
         if len(pts) < 3:
@@ -226,7 +261,9 @@ def base_glyph(mask, base, xh, h):
     # to units: x right, y up from baseline, x-height = 1
     lines = [[((c) / xh, (base - r) / xh) for r, c in l] for l in lines]
     lines = join_strokes(lines, tol=2.5 / xh)
-    lines = [rdp(l, 0.6 / xh) for l in lines]
+    lines = [smooth(l, 3) for l in lines]
+    lines = drop_stubs(lines)
+    lines = [rdp(l, 1.0 / xh) for l in lines]
     lines = [chaikin(l, h['soften']) for l in lines]
     if not lines:
         return None
@@ -249,28 +286,38 @@ def base_glyph(mask, base, xh, h):
     return lines
 
 
-def variant(lines, seed, h):
-    """One of the N versions: a smooth random bend + tilt + scale + stroke-end play."""
+# The four versions of every letter (Dec 11, her note: "the first P should
+# look a little different than the second P", but no wobble). Each version is
+# one smooth, whole-letter change (a lean, a width, a longer tail, a tilt),
+# plus a gentle low-frequency bend, never fine random squiggles.
+#            lean    width  tails  tilt(deg)
+STYLES = [(0.00,   1.00,  1.00,  0.0),
+          (0.09,   0.94,  1.00,  1.5),
+          (-0.06,  1.06,  1.12, -1.5),
+          (0.04,   1.00,  0.90,  3.0)]
+
+
+def variant(lines, seed, h, k=0):
+    """Version k of a letter: its STYLES change + a soft bend + a hair of randomness."""
     rng = random.Random(seed)
+    lean, wid, tails, tilt = STYLES[k % len(STYLES)]
     A = h['warp']
-    waves = [(rng.uniform(1.2, 3.2), rng.uniform(0, 6.3), rng.uniform(-1, 1) * A,
-              rng.uniform(1.2, 3.2), rng.uniform(0, 6.3), rng.uniform(-1, 1) * A) for _ in range(3)]
-    rot = math.radians(rng.uniform(-1.2, 1.2))
-    sx, sy = rng.uniform(0.98, 1.02), rng.uniform(0.98, 1.02)
-    shear = rng.uniform(-0.015, 0.015)   # each version leans a hair its own way
+    waves = [(rng.uniform(0.5, 1.0), rng.uniform(0, 6.3), rng.uniform(-1, 1) * A,
+              rng.uniform(0.5, 1.0), rng.uniform(0, 6.3), rng.uniform(-1, 1) * A) for _ in range(2)]
+    rot = math.radians(tilt + rng.uniform(-0.6, 0.6))
     cx = max(p[0] for l in lines for p in l) / 2
     out = []
     for l in lines:
         nl = []
         for x, y in l:
-            dx = sum(a * math.sin(fy * y + py) for fx, px, a, fy, py, b in waves)
+            # tails: ascenders above the x-height and descenders below the line
+            y1 = 1 + (y - 1) * tails if y > 1 else (y * tails if y < 0 else y)
+            dx = sum(a * math.sin(fy * y1 + py) for fx, px, a, fy, py, b in waves)
             dy = sum(b * math.sin(fx * x + px) for fx, px, a, fy, py, b in waves)
-            x2, y2 = (x - cx) * sx + dx + y * shear, y * sy + dy
+            x2, y2 = (x - cx) * wid + dx + y1 * lean, y1 + dy
             x3 = x2 * math.cos(rot) - y2 * math.sin(rot) + cx
             y3 = x2 * math.sin(rot) + y2 * math.cos(rot)
             nl.append((round(x3, 4), round(y3, 4)))
-        # (no stroke-end trimming any more: after simplifying, one dropped point
-        # could cut off a whole piece of the letter and make it illegible)
         out.append(nl)
     xs = [p[0] for l in out for p in l]
     x0 = min(xs)
@@ -296,7 +343,7 @@ def build(name):
         if not b:
             print('  empty', repr(c))
             continue
-        vs = [order(variant(b, zlib.crc32(f'{name}|{c}|{k}'.encode()), h)) for k in range(h['variants'])]
+        vs = [order(variant(b, zlib.crc32(f'{name}|{c}|{k}'.encode()), h, k)) for k in range(h['variants'])]
         ws = [round(max(p[0] for l in v for p in l), 4) for v in vs]
         glyphs[c] = {'adv': max(ws), 'advs': ws, 'variants': vs}
     os.makedirs(os.path.join(HERE, 'hands'), exist_ok=True)
