@@ -18,10 +18,20 @@ import { useEffect, useState } from 'react'
 const FRAMES = 10
 const PRESS_MS = 1580 // 700 + 8x110, i.e. her timings up to the stamped frame
 
-// Her composition, measured from her own finished postmark_heart_stamp.png so
-// the wax lands where she put it rather than where I guessed: centre at
-// 25.4% / 53.7% of the art, 31.8% of its width.
-const WAX = { left: 25.43, top: 53.66, width: 31.84 }
+// December 10: she asked for the lined paper off the opening screen and sent
+// the board with "Black and white: loading" on it. That screen is this one,
+// and the lines were the only ruled paper left anywhere in the app.
+//
+// Her layout, straight off that screen and measured on her 390-wide frame:
+// a plain cream ground with one soft highlight in the top left, and a torn
+// paper band 250px tall across the middle of the screen. The postmark sits
+// 300x182 at 45,16 inside the band and the wax 108 wide at 67,62. Everything
+// below is those numbers as percentages of the band, so her composition holds
+// at any phone width.
+const BAND = { w: 390, h: 250 }
+const MARK = { left: 45, top: 16, width: 300 }
+const WAX = { left: 67, top: 62, width: 108 }
+const pc = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`
 
 const SHOWN_KEY = 'qn_splash_shown'
 
@@ -54,10 +64,12 @@ export default function SplashScreen() {
       aria-hidden
       style={{
         position: 'fixed', inset: 0, zIndex: 200,
+        // No ruled lines and no paper texture on the ground any more: her
+        // cream, with one soft highlight washed in from the top left.
         backgroundColor: 'var(--paper)',
         backgroundImage:
-          'repeating-linear-gradient(transparent, transparent 35px, var(--cream-ruled) 35px, var(--cream-ruled) 36px), url(/brand/paper_texture.png)',
-        backgroundPosition: '0 env(safe-area-inset-top), 0 0',
+          'radial-gradient(ellipse 90% 60% at 30% 0%, rgba(255,255,255,.22), transparent 70%)',
+        backgroundBlendMode: 'screen',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         pointerEvents: 'none',
         opacity: state === 'out' ? 0 : 1,
@@ -77,27 +89,41 @@ export default function SplashScreen() {
         }
       `}</style>
 
-      <div style={{ position: 'relative', width: 'min(86vw, 360px)' }}>
-        {/* her postmark, exactly as she drew it */}
+      {/* The torn band, full width, sitting across the middle of the screen */}
+      <div
+        className="tn-sheet tn-a"
+        style={{
+          position: 'relative', width: '100%', aspectRatio: `${BAND.w} / ${BAND.h}`,
+          filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))',
+        }}
+      >
+        {/* Her postmark. The BLACK one from the black-and-white package, not
+            /brand/postmark_stamp_heartless.png, which is still the old brown
+            and is what this screen had been drawing. Checked pixel for pixel
+            against the art on her loading screen: identical. */}
         <img
-          src="/brand/postmark_stamp_heartless.png"
+          src="/tn/postmark-black-no-heart.png"
           alt=""
-          style={{ display: 'block', width: '100%', height: 'auto' }}
+          style={{
+            position: 'absolute',
+            left: pc(MARK.left, BAND.w), top: pc(MARK.top, BAND.h),
+            width: pc(MARK.width, BAND.w), height: 'auto',
+            filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))',
+          }}
         />
         {/* the wax, already in the ring, waiting to be stamped */}
         <div
           className="qn-press"
           style={{
             position: 'absolute',
-            left: `${WAX.left}%`,
-            top: `${WAX.top}%`,
-            width: `${WAX.width}%`,
+            left: pc(WAX.left, BAND.w), top: pc(WAX.top, BAND.h),
+            width: pc(WAX.width, BAND.w),
             aspectRatio: '224 / 204',
-            transform: 'translate(-50%, -50%)',
             backgroundImage: 'url(/brand/wax_press_strip.png)',
             backgroundSize: `${FRAMES * 100}% 100%`,
             backgroundRepeat: 'no-repeat',
             backgroundPositionX: '0%',
+            filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.28))',
           }}
         />
       </div>
