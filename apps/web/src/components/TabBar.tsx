@@ -84,8 +84,8 @@ export default function TabBar() {
       position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50,
       // Dec 11, her note: "too much space at the bottom of the nav bar". The
       // icons end at 71px; 116 left ~45px of empty black above the home
-      // strip. 84 keeps a 13px breath under them.
-      height: 'calc(84px + env(safe-area-inset-bottom))',
+      // strip. 84 kept a 13px breath; then "5% closer to the bottom" made it 78 (7px).
+      height: 'calc(78px + env(safe-area-inset-bottom))',
       boxSizing: 'border-box',
       // The gold rim is a 12px strip across the top of the black body.
       background: 'url(/tn/nav-rim-black.png) 0 0 / 100% 12px no-repeat, #1B1A15',
