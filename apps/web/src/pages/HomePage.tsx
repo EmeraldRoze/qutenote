@@ -389,7 +389,8 @@ export default function HomePage() {
               role="button" tabIndex={0}
               onClick={() => navigate(`/send?toName=${encodeURIComponent(n.connectionName.split(' ')[0])}`)}
               onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/send?toName=${encodeURIComponent(n.connectionName.split(' ')[0])}`) }}
-              style={{ cursor: 'pointer', padding: '22px 20px', background: 'var(--white)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, marginBottom: '18px' }}>
+              className="qn-torn"
+              style={{ cursor: 'pointer', padding: '22px 20px', marginBottom: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 {/* back at full size (Emerald, Dec 3: "go back to how you had
                     it"); the four cakes rotate, flavor one keeps her candles */}
@@ -491,7 +492,7 @@ export default function HomePage() {
              230x140 frame hangs out of its slot (overflow stays visible, and
              no CSS drop-shadow on this floating img: iOS paints a white box)
              — and SYNC CONTACTS on the black button (home.html). */
-          <div style={{ position: 'relative', padding: '20px 20px 22px', background: 'var(--card)', borderRadius: '14px', boxShadow: 'var(--float-shadow)' }}>
+          <div className="qn-torn" style={{ position: 'relative', padding: '20px 20px 22px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
               <span style={{ position: 'relative', display: 'block', width: '70px', height: '70px', flex: 'none' }}>
                 <img src="/tn/mailbox-letter-home-animated.png" alt="" style={{ position: 'absolute', right: 0, bottom: 0, width: '230px', height: '140px', maxWidth: 'none', pointerEvents: 'none', zIndex: 2 }} />
@@ -528,9 +529,9 @@ export default function HomePage() {
               role="button" tabIndex={0}
               onClick={() => navigate(`/send?toName=${encodeURIComponent(item.user?.displayName.split(' ')[0] ?? '')}`)}
               onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/send?toName=${encodeURIComponent(item.user?.displayName.split(' ')[0] ?? '')}`) }}
+              className="qn-torn"
               style={{
                 cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '14px',
-                background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
                 padding: '16px 18px', marginBottom: '18px',
               }}>
               <QEmoji name={item.emoji || 'thought-bubble'} size={44} style={{ height: 'auto', flex: 'none' }} />
@@ -548,9 +549,8 @@ export default function HomePage() {
 
             </div>
           ) : (
-            <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} style={{
+            <div data-crumb-private="your feed" key={`${item.kind}-${item.id}`} className="qn-torn" style={{
               display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW,
               padding: '16px 18px', marginBottom: '18px',
             }}>
               <img src="/tn/postcard-pearl.png" alt="" style={{ width: '58px', height: 'auto', flex: 'none' }} />

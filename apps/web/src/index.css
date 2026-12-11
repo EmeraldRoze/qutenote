@@ -409,3 +409,10 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
    (Emerald, Dec 11: most are vertical). Only the dark cover stays full-bleed. */
 .qn-rmc[data-open="true"] .rmc-frame{background:#F3F0E8}
 .qn-rmc[data-open="true"] .rmc-slide{object-fit:contain;object-position:50% 50%}
+
+/* Emerald, Dec 11: every box in the Home feed is rounded paper with a fine,
+   soft torn edge all the way round (no outline). The paper lives on ::before
+   so the shadow follows the torn edge and never touches the box's contents.
+   Art: tools/paper/torn_round.py -> /tn/torn-round-white.png (9-slice). */
+.qn-torn{position:relative;isolation:isolate;background:none!important;box-shadow:none!important;border-radius:0!important}
+.qn-torn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-width:24px;border-image:url(/tn/torn-round-white.png) 72 fill / 24px round;filter:drop-shadow(0 1px 1px rgba(17,17,17,.08)) drop-shadow(0 8px 12px rgba(17,17,17,.10)) drop-shadow(0 18px 28px rgba(17,17,17,.08))}
