@@ -10,7 +10,7 @@ import path from 'path'
 import fs from 'fs'
 import { encodeSecret } from '../lib/secret'
 import { drawFlowerText, hasFlowerAssets } from '../lib/flower'
-import { buildCardPdf, hasCardTemplate } from '../lib/cardPrint'
+import { buildCardPdf, hasCardTemplate, handFont } from '../lib/cardPrint'
 
 export const adminPdfRouter = Router()
 
@@ -165,8 +165,9 @@ adminPdfRouter.get('/notes/:id/pdf', async (req: AuthRequest, res) => {
       lineGap: 12,
     })
   } else {
-    const noteFont = isSecret || isFlower ? 'Helvetica-Oblique' : (FONT_MAP[note.fontChoice] ?? 'Helvetica')
-    doc.font(noteFont).fontSize(11).fillColor('#4A2424')
+    const hand = isSecret || isFlower ? null : handFont(doc, note.fontChoice)
+    const noteFont = hand ?? (isSecret || isFlower ? 'Helvetica-Oblique' : (FONT_MAP[note.fontChoice] ?? 'Helvetica'))
+    doc.font(noteFont).fontSize(hand ? 13 : 11).fillColor('#4A2424')
     doc.text(note.noteText, 28, 46, {
       width: midX - 56,
       lineGap: 10.5,

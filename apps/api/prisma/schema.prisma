@@ -355,12 +355,21 @@ enum OccasionType {
 
 enum FontChoice {
   YOUR_HANDWRITING
+  // Retired Dec 11 when her own named hands came in. Never remove these: notes
+  // already sent carry them, and a Postgres enum value cannot be dropped while
+  // any row still uses it.
   FRAUNCES
   SORA
   DM_MONO
   ROCK_SALT
   SECRET
   FLOWER
+  // Emerald's named hands (Dec 11): see apps/web/src/lib/pens.ts
+  PENJAMIN
+  ALL_WRITE
+  DOODLE_DO
+  PEN_PAL
+  WONKY
 }
 
 enum BadgeType {

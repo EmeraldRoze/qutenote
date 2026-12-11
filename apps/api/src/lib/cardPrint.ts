@@ -72,6 +72,29 @@ const FONT_MAP: Record<string, string> = {
   ROCK_SALT: 'Helvetica-Oblique',
 }
 
+// Emerald's named hands (Dec 11) print in their real handwriting: the same
+// fonts the app writes in, as TTF (pdfkit cannot draw WOFF2). They are drawn
+// at a smaller x-height than Helvetica, hence the 1.2x size. Pen Pal has no
+// file here yet, so it keeps a stand-in.
+const PEN_DIR = path.join(ASSETS, 'pens')
+const HAND_FONTS: Record<string, string> = {
+  PENJAMIN: 'QNPenjamin.ttf',
+  ALL_WRITE: 'QNAllWrite.ttf',
+  DOODLE_DO: 'QNDoodleDo.ttf',
+  WONKY: 'QNWonky.ttf',
+}
+FONT_MAP.PEN_PAL = 'Helvetica'
+
+// Registers the pen's real font when it shipped; null means use FONT_MAP.
+export function handFont(doc: PDFKit.PDFDocument, fontChoice: string): string | null {
+  const file = HAND_FONTS[fontChoice]
+  if (!file) return null
+  const full = path.join(PEN_DIR, file)
+  if (!fs.existsSync(full)) return null
+  doc.registerFont(fontChoice, full)
+  return fontChoice
+}
+
 export interface ArtInfo {
   filename?: string
   date?: string
@@ -146,6 +169,8 @@ function drawMessage(doc: PDFKit.PDFDocument, text: string, fontChoice: string) 
   }
   let body = text
   let font = FONT_MAP[fontChoice] ?? 'Helvetica-Oblique'
+  const hand = handFont(doc, fontChoice)
+  if (hand) font = hand
   if (fontChoice === 'SECRET' && fs.existsSync(SECRET_FONT)) {
     doc.registerFont('QuteNoteSecret', SECRET_FONT)
     font = 'QuteNoteSecret'
@@ -153,10 +178,12 @@ function drawMessage(doc: PDFKit.PDFDocument, text: string, fontChoice: string) 
   }
   doc.font(font)
   // Biggest size (up to 16 pt) at which the whole note fits the panel.
-  let size = 16
-  while (size > 7 && doc.fontSize(size).heightOfString(body, { width: w, lineGap: size * 0.45 }) > h) size -= 0.5
-  const th = doc.fontSize(size).heightOfString(body, { width: w, lineGap: size * 0.45 })
-  doc.fillColor('#111111').text(body, x0, top + Math.max(0, (h - th) / 2), { width: w, lineGap: size * 0.45 })
+  let size = hand ? 19 : 16
+  // The hands carry tall ascenders in their line box, so they need a tighter gap
+  const gap = (sz: number) => (hand ? -sz * 0.55 : sz * 0.45)
+  while (size > 7 && doc.fontSize(size).heightOfString(body, { width: w, lineGap: gap(size) }) > h) size -= 0.5
+  const th = doc.fontSize(size).heightOfString(body, { width: w, lineGap: gap(size) })
+  doc.fillColor('#111111').text(body, x0, top + Math.max(0, (h - th) / 2), { width: w, lineGap: gap(size) })
 }
 
 async function overlay(input: CardInput): Promise<Buffer> {

@@ -1085,7 +1085,7 @@ function placeCaretAtEnd(el: HTMLElement) {
 
 const NOTE_LIMIT = 450
 const PEN_PREVIEW_SIZE: Record<string, number> = {
-  [HANDWRITING_PEN.value]: 17, FRAUNCES: 19, SORA: 16, DM_MONO: 15, ROCK_SALT: 13, SECRET: 24,
+  [HANDWRITING_PEN.value]: 17, PENJAMIN: 22, ALL_WRITE: 22, DOODLE_DO: 22, PEN_PAL: 16, WONKY: 22, SECRET: 24,
 }
 
 /* ── The four prompt tabs (Dec 2 evening) ───────────────────────────

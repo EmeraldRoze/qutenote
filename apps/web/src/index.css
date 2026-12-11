@@ -75,6 +75,13 @@
   --font-handwriting: 'Anonymous Pro', monospace;
 }
 
+/* Emerald's named hands (Dec 11), drawn in tools/handwriting/tofont.py.
+   Each font cycles four versions of every letter (calt, on by default). */
+@font-face { font-family: 'QN Penjamin'; src: url('/fonts/pens/QNPenjamin.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'QN All Write'; src: url('/fonts/pens/QNAllWrite.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'QN Doodle Do'; src: url('/fonts/pens/QNDoodleDo.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'QN Wonky'; src: url('/fonts/pens/QNWonky.woff2') format('woff2'); font-display: swap; }
+
 /* Emerald's Secret Language — traced from her hand-drawn symbol alphabet */
 @font-face {
   font-family: 'QuteNoteSecret';
