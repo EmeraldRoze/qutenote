@@ -8,7 +8,7 @@ import { inviteByText } from '../lib/inviteText'
 import { contactsAvailable, readContacts, matchContactsToMembers, type MatchedMember } from '../lib/contacts'
 import CountBadge from '../components/CountBadge'
 import { RING, ring, ringPicked } from '../lib/ring'
-import { gemHeart } from '../lib/hearts'
+import { gemForMonth } from '../lib/hearts'
 
 // QTs tab, restyled to the BLACK AND WHITE era, Dec 2 evening (bwpkg2
 // q-ts.html): "Your QTs" headline with the yellow scrap, the invite box on
@@ -188,10 +188,11 @@ export default function ConnectionsPage() {
 
   const newResults = results.filter((r) => !connections.some((c) => c.id === r.id) && r.id !== user?.id)
 
-  // People rows lead with a gemstone heart, cycled down the list exactly as
-  // her mockup draws it. Past six people the stones start over.
-  function avatar(i = 0, size = 40) {
-    return <img src={gemHeart(i)} alt="" style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain', flexShrink: 0 }} />
+  // Every person wears their BIRTHSTONE (Emerald, Dec 10). The lists that
+  // have no birthday to go on — contact matches, search results, requests —
+  // pass nothing, and those people wear the rose quartz until we know.
+  function avatar(month?: number | null, size = 40) {
+    return <img src={gemForMonth(month)} alt="" style={{ width: `${size}px`, height: `${size}px`, objectFit: 'contain', flexShrink: 0 }} />
   }
 
   // December 1: small secondary actions wear the dotted outline pill (white
@@ -372,7 +373,7 @@ export default function ConnectionsPage() {
               <div data-crumb-private="contacts already on QuteNote" style={{ ...listCard, marginTop: '10px' }}>
                 {suggestedMatches.map((m, i) => (
                   <div key={m.id} style={row(i === suggestedMatches.length - 1)}>
-                    {avatar(i)}
+                    {avatar()}
                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{m.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>@{m.username}</span>
@@ -392,7 +393,7 @@ export default function ConnectionsPage() {
             <div data-crumb-private="search results" style={listCard}>
               {newResults.map((r, i) => (
                 <div key={r.id} style={row(i === newResults.length - 1)}>
-                  {avatar(i)}
+                  {avatar()}
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                     <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                     <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>@{r.username}</span>
@@ -415,7 +416,7 @@ export default function ConnectionsPage() {
               <div data-crumb-private="QT requests" style={listCard}>
                 {pendingRequests.map((r, i) => (
                   <div key={r.requestId} style={row(i === pendingRequests.length - 1)}>
-                    {avatar(i)}
+                    {avatar()}
                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
@@ -438,7 +439,7 @@ export default function ConnectionsPage() {
               <div data-crumb-private="requests you sent" style={listCard}>
                 {sentRequests.map((r, i) => (
                   <div key={r.requestId} style={row(i === sentRequests.length - 1)}>
-                    {avatar(i)}
+                    {avatar()}
                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700 }}>{r.displayName}</span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>@{r.username}</span>
@@ -485,7 +486,7 @@ export default function ConnectionsPage() {
                         textTransform: 'none', letterSpacing: 0, fontWeight: 400,
                       }}
                     >
-                      {avatar(i)}
+                      {avatar(bMonth)}
                       <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)' }}>{c.displayName}</span>
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)' }}>

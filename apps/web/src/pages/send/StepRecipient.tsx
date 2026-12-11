@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { gemHeart } from '../../lib/hearts'
+import { gemForMonth } from '../../lib/hearts'
 import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
@@ -110,7 +110,9 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
 
   // One row per person: heart sticker, name, dashed divider underneath;
   // the picked one sits on a wash of neon yellow with a check circle.
-  function row(c: Connection, subtitle: string, pill: string | undefined, last: boolean, idx: number) {
+  // Dec 10: the gem is the person's BIRTHSTONE, so pass their birth month.
+  // No date on file means no stone yet, and they wear the rose quartz.
+  function row(c: Connection, subtitle: string, pill: string | undefined, last: boolean, month?: number | null) {
     const isSelected = c.id === selectedId
     return (
       <button
@@ -130,7 +132,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           textTransform: 'none', letterSpacing: 0, fontWeight: 400,
         }}
       >
-        <img src={gemHeart(idx)} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+        <img src={gemForMonth(month)} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <b style={{ fontSize: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.displayName}</b>
           <span style={{ fontSize: '13px' }}>{subtitle}</span>
@@ -240,7 +242,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
                     <Tape bg={TAPE_BLUE} h={26} fs={11}>BIRTHDAYS COMING UP</Tape>
                     <div style={{ height: '6px' }} />
                     <div role="radiogroup" aria-label="Recipient" style={{ alignSelf: 'stretch' }}>
-                      {shown.upcoming.map(({ c, d, days }, i) => row(c, d ? `${MONTHS[d.month - 1]} ${d.day}` : `@${c.username}`, countdownLabel(days), i === shown.upcoming.length - 1, i))}
+                      {shown.upcoming.map(({ c, d, days }, i) => row(c, d ? `${MONTHS[d.month - 1]} ${d.day}` : `@${c.username}`, countdownLabel(days), i === shown.upcoming.length - 1, d?.month))}
                     </div>
                     {shown.rest.length > 0 && <div style={{ height: '14px' }} />}
                   </>
@@ -250,7 +252,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
                     <Tape bg={TAPE_BLUE} h={26} fs={11}>YOUR QTS</Tape>
                     <div style={{ height: '6px' }} />
                     <div role="radiogroup" aria-label="Recipient" style={{ alignSelf: 'stretch' }}>
-                      {shown.rest.map(({ c }, i) => row(c, `@${c.username}`, undefined, i === shown.rest.length - 1, shown.upcoming.length + i))}
+                      {shown.rest.map(({ c, d }, i) => row(c, `@${c.username}`, undefined, i === shown.rest.length - 1, d?.month))}
                     </div>
                   </>
                 )}
