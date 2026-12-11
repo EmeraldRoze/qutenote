@@ -401,3 +401,7 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 /* sideways scrollers with no visible bar (Home artist row, Dec 11) */
 .qn-noscrollbar{scrollbar-width:none}
 .qn-noscrollbar::-webkit-scrollbar{display:none}
+
+/* Reading Morph Card in the app's own type (Dec 11) */
+.qn-rmc.rmc-card{font-family:var(--font-body)}
+.qn-rmc .rmc-bl{font-weight:700;letter-spacing:.08em}

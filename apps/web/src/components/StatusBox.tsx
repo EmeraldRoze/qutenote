@@ -31,7 +31,15 @@ const SAVE_PILL: React.CSSProperties = {
   fontFamily: 'var(--font-body)', fontWeight: 700,
 }
 
-export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void }) {
+// look 'facebook' (Emerald, Dec 11): Home's composer row, laid out like
+// Facebook's: your round picture, a long rounded "What's on your mind" pill,
+// and the status emoji on the right where Facebook keeps its photo button.
+export default function StatusBox({ onPosted, look, avatarUrl, firstName }: {
+  onPosted?: (s: any) => void
+  look?: 'facebook'
+  avatarUrl?: string | null
+  firstName?: string
+}) {
   const [status, setStatus] = useState<Status | null>(null)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
@@ -78,9 +86,28 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
     display: 'flex', alignItems: 'center', gap: '10px',
   }
 
+  const fbRow = look === 'facebook' ? (
+    <div role="button" tabIndex={0} onClick={openEditor}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openEditor() }}
+      style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+      {avatarUrl
+        ? <img src={avatarUrl} alt="" style={{ width: '46px', height: '46px', borderRadius: '50%', objectFit: 'cover', flex: 'none', boxShadow: '0 0 0 1.5px #111111' }} />
+        : <span aria-hidden style={{ width: '46px', height: '46px', borderRadius: '50%', flex: 'none', background: '#EEFC4E', boxShadow: '0 0 0 1.5px #111111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '18px', color: '#111111' }}>{(firstName ?? '?').slice(0, 1).toUpperCase()}</span>}
+      <span style={{
+        flex: 1, minWidth: 0, height: '42px', borderRadius: '21px', border: '1.5px solid rgba(17,17,17,.18)', background: '#FFFFFF',
+        display: 'flex', alignItems: 'center', padding: '0 16px', boxSizing: 'border-box',
+        fontFamily: 'var(--font-body)', fontSize: '16px', color: status ? 'var(--ink)' : 'var(--ink-mid)',
+        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+      }}>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{status?.text ?? `What's on your mind${firstName ? `, ${firstName}` : ''}?`}</span>
+      </span>
+      <StatusArt name={status?.emoji ?? 'thought-bubble'} size={34} />
+    </div>
+  ) : null
+
   return (
     <>
-      <div
+      {fbRow ?? <div
         role="button"
         tabIndex={0}
         /* no aria-label: the spoken name is the words you can actually see,
@@ -104,7 +131,7 @@ export default function StatusBox({ onPosted }: { onPosted?: (s: any) => void })
             {status?.text ?? "What's going on this week?"}
           </span>
         </span>
-      </div>
+      </div>}
 
       {open && (
         <DragSheet onClose={() => setOpen(false)}>

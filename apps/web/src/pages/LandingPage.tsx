@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DebossLogo from '../components/DebossLogo'
 import { api } from '../lib/api'
 
 // QuteNote marketing homepage — faithful port of the Oct 2026 website redesign
@@ -127,7 +128,7 @@ export default function LandingPage() {
       <header style={{ position: 'relative', zIndex: 2, background: CREAM, borderBottom: `1px solid ${STONE}` }}>
         <div style={{ ...container, height: '76px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px' }}>
           <a href="#top" aria-label="QuteNote home" style={{ display: 'flex', alignItems: 'center' }}>
-            <img src="/site/logo-ink.png" alt="QuteNote" style={{ height: '30px', width: 'auto' }} />
+            <DebossLogo width={140} />
           </a>
           <nav className="qn-links-row" aria-label="Main" style={{ alignItems: 'center', gap: 'clamp(14px, 2.4vw, 32px)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <a href="#how" style={navLink}>How it works</a>
@@ -376,7 +377,7 @@ export default function LandingPage() {
       {/* ── Footer ── */}
       <footer style={{ background: CREAM, borderTop: `1px solid ${STONE}` }}>
         <div style={{ ...container, paddingTop: '40px', paddingBottom: '40px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px' }}>
-          <img src="/site/logo-ink.png" alt="QuteNote" style={{ height: '26px', width: 'auto' }} />
+          <DebossLogo width={122} />
           <nav aria-label="Footer" style={{ display: 'flex', flexWrap: 'wrap', gap: '24px' }}>
             <a href="#privacy" style={{ fontFamily: mono, fontSize: '14px', color: INK, textDecoration: 'none' }}>Privacy</a>
             <a href="#terms" style={{ fontFamily: mono, fontSize: '14px', color: INK, textDecoration: 'none' }}>Terms</a>

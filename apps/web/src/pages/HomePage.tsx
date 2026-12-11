@@ -13,8 +13,9 @@ import { feelSnap } from '../lib/touchFeel'
 import { PENDING_SCAN_KEY } from './CardScanPage'
 import QIcon from '../components/QIcon'
 import { RING, ring } from '../lib/ring'
-import { ARTISTS } from '../lib/cards'
-import Logo from '../components/Logo'
+import { ARTISTS, type Artist } from '../lib/cards'
+import ArtistCardSheet from '../components/ArtistCardSheet'
+import DebossLogo from '../components/DebossLogo'
 
 // Home tab, restyled to the BLACK AND WHITE era design (QuteNote-BlackAndWhite,
 // home.html): search pill up top, the Hi sheet (white torn paper) with the
@@ -224,9 +225,12 @@ const PANEL_PLAIN = '#FAF8F1'
 // Tapping a card opens Send with that card already picked.
 function FeaturedStrip() {
   const navigate = useNavigate()
-  const cards = useMemo(() => [...ARTISTS]
+  // One card per artist (Emerald, Dec 11); tapping it opens all of theirs.
+  const artists = useMemo(() => [...ARTISTS]
     .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
-    .flatMap((a) => a.cards.filter((c) => c.art && !c.placeholder).map((c) => ({ c, a }))), [])
+    .map((a) => ({ a, c: a.cards.find((c) => c.art && !c.placeholder) }))
+    .filter((x): x is { a: Artist; c: NonNullable<typeof x.c> } => !!x.c), [])
+  const [openArtist, setOpenArtist] = useState<Artist | null>(null)
   const W = 112, H = 190
   const tile: React.CSSProperties = {
     flex: 'none', width: `${W}px`, height: `${H}px`, borderRadius: '14px', overflow: 'hidden', position: 'relative',
@@ -248,8 +252,8 @@ function FeaturedStrip() {
           <span style={{ position: 'absolute', left: '50%', top: `${H - 73}px`, transform: 'translateX(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: '#EEFC4E', border: '3px solid #FAF8F1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', lineHeight: 1, color: '#111111', fontWeight: 700 }}>+</span>
           <span style={{ height: '56px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '10px', boxSizing: 'border-box', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', color: '#111111' }}>Your photo</span>
         </button>
-        {cards.map(({ c, a }) => (
-          <button key={c.id} onClick={() => navigate(`/send?card=${encodeURIComponent(c.id)}`)} aria-label={`${c.title} by ${a.name}`} style={{ ...tile, background: c.bg }}>
+        {artists.map(({ a, c }) => (
+          <button key={a.key} onClick={() => { feelSnap(); setOpenArtist(a) }} aria-label={`${a.name}'s cards`} style={{ ...tile, background: c.bg }}>
             <img src={c.art} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
             <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,.62) 100%)' }} />
             <span style={{ position: 'absolute', left: '8px', top: '8px', width: '34px', height: '34px', borderRadius: '50%', boxSizing: 'border-box', border: '3px solid #111111', outline: '2px solid #FAF8F1', background: a.avatar ?? '#E8E8E8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', color: '#111111' }}>
@@ -259,6 +263,7 @@ function FeaturedStrip() {
           </button>
         ))}
       </div>
+      {openArtist && <ArtistCardSheet artist={openArtist} onClose={() => setOpenArtist(null)} />}
     </div>
   )
 }
@@ -504,24 +509,15 @@ export default function HomePage() {
           }}>
             <svg aria-hidden width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#111111" strokeWidth="2.4" strokeLinecap="round"><path d="M2 2.5h22M2 10h22M2 17.5h22" /></svg>
           </button>
-          <Logo height={30} />
+          <DebossLogo width={140} />
         </div>
 
-        {/* The Hi sheet (B/W era, home.html): the white torn paper sheet,
-            full bleed, the name on a neon yellow scrap, and the status row
-            stitched in under a dashed line. zIndex: the filter makes this a
-            stacking context, so without it the status emoji picker would
-            hide under the polaroids below (the search dropdown at 40 in the
-            root context still floats above everything). */}
-        <div style={{ position: 'relative', zIndex: 30, margin: '22px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
-          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 26px' }}>
-            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '30px', lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
-              Hi, <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>{firstName}</span>.
-            </h1>
-            <div ref={statusBoxRef} style={{ marginTop: '12px' }}>
-              <StatusBox onPosted={(s) => setMyStatus(s)} />
-            </div>
-          </div>
+        {/* Facebook's composer row (Emerald, Dec 11): a full-width white band
+            under the top bar with your round picture, the "What's on your
+            mind" pill and the status emoji on the right. The greeting moved
+            into the pill. zIndex keeps the emoji picker above what follows. */}
+        <div ref={statusBoxRef} style={{ position: 'relative', zIndex: 30, margin: '10px -20px 0', padding: '12px 20px', background: '#FFFFFF', borderTop: '1px solid rgba(17,17,17,.08)', borderBottom: '1px solid rgba(17,17,17,.08)' }}>
+          <StatusBox look="facebook" avatarUrl={user?.avatarUrl ?? null} firstName={firstName} onPosted={(s) => setMyStatus(s)} />
         </div>
 
         {/* The offer carousel lives on Home forever (Emerald, Oct 18) —
