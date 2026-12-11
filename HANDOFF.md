@@ -5,8 +5,9 @@ Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-11 
 ## DEC 9-10 WORK — COMMITTED, NOT SHIPPED (needs her FIREFLY = push + build 74)
 - 5af82a3 Gemstone hearts on the QTs list and the send flow's "who is it for" list.
 - 6cad3bc Opening screen = her "Black and white: loading" (cream, torn band, BLACK postmark, lime wax); the iOS launch frame's purple stamp replaced. Her law: never the purple stamp again.
-- e005b42 Gems are BIRTHSTONES (lib/hearts.ts gemForMonth). She owes 7 gems: garnet, pearl, ruby, peridot, sapphire, opal/pink tourmaline, turquoise; until then nearest colour stands in.
-- OPEN ASKS TO HER: (1) FIREFLY to ship these three; (2) brown rings on app icon / favicons / og-images, keep or go black?; (3) the 7 gems; (4) Dec 5 leftovers still unanswered: 1873 museum-mount print, BY CITY label.
+- e005b42 Gems are BIRTHSTONES (lib/hearts.ts gemForMonth).
+- Dec 11: her full 12-stone sheet cut into public/tn/gem-heart-*.png (source in design/refs/birthstone-hearts-dec11.png). Her sheet's transparency carried a noisy coloured halo (alpha 1-63 junk); cut = alpha>=192 blobs, holes filled, 2px soft edge. December = BLUE TOPAZ (her pick, not turquoise). Stand-ins removed; every month has its own stone. Rose quartz still = no birthday.
+- OPEN ASKS TO HER: (1) FIREFLY to ship these three; (2) brown rings on app icon / favicons / og-images, keep or go black?; (4) Dec 5 leftovers still unanswered: 1873 museum-mount print, BY CITY label.
 - Stray untracked "apps/web/ios/App/App/config 20.xml" (cap sync litter), harmless.
 
 ## DECEMBER 8 PACKAGE — SHIPPED (her FIREFLY: "heres the app and website update please update everything")
