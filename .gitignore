@@ -14,3 +14,4 @@ apps/web/public/__preview.html
 apps/web/public/__audit.html
 tools/handwriting/.venv/
 tools/handwriting/ref/
+tools/handwriting/__pycache__/
