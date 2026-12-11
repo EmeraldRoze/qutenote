@@ -848,3 +848,9 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 ## Dec 11 2026 night: home round 3 (f36626b) + handwriting v3 (Qute Dev only)
 - Home: hamburger RIGHT; status on a narrow torn strip, her status emoji left, profile picture removed (her "coffee cup with the ring" read as the avatar, so confirm with her); status editor is a centered dialog (the DragSheet hid SET STATUS under the nav); camera.png on Your photo; B/W stamps two per row in the top third; offer polaroids each scattered at random (stable hash); hands still image.
 - Handwriting v3: gaussian 1.6 + fill specks + moving average + drop_stubs; versions = STYLES table (lean/width/tails/tilt) + low-frequency bend. Their site's real alternates only appear in overlapping doubles ("pp"), so they can't be cut out.
+
+## BUILD 74 SHIPPED Dec 11 2026 (her FIREFLY) — EVERYTHING LIVE
+- Pushed 657625b..8145534 (+ build bump). Web verified live (app bundle carries the new Home), /api/health 200. Card printer (/admin/notes/:id/card-pdf) live with it.
+- Build 74: Apple VALID, notes set, Public Beta group, externalBuildState IN_BETA_TESTING. Entitlements 3/3, no server.url, Geolocation in packageClassList.
+- LANDMINE: piping xcodebuild -exportArchive into `| head -5` SIGPIPEs the visible output, but the upload still finished ("Redundant Binary Upload" on the retry). Send export output to a log file, never to head.
+- Addresses re-checked: 7/7 GOOD.
