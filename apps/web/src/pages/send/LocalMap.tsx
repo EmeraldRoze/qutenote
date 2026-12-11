@@ -3,6 +3,10 @@ import { api } from '../../lib/api'
 import { TornChip, TornSheet, Tape, InkButton, RingButton, TAPE_BLUE, TAPE_YELLOW } from './SendFlow'
 import { feelSnap } from '../../lib/touchFeel'
 import { trackFeature } from '../../lib/analytics'
+// Static, never dynamic: lazy chunks can silently fail in the phone bundle.
+import { Capacitor } from '@capacitor/core'
+import { Geolocation } from '@capacitor/geolocation'
+import PrintViewer from './PrintViewer'
 
 /* ── The map at the bottom of Send a card ───────────────────────────
    Emerald's answer 13 was "build the map with BOTH", so one map carries
@@ -51,27 +55,25 @@ type Artist = {
   cards: { id: string; title: string; uploadId: string }[]
 }
 
-// Dec 11: her paper map (public/tn/us-map-paper.jpg, source in
-// design/refs/us-map-paper-dec11.png) replaces the hand-drawn silhouette.
-// Pins are placed at each town's real spot on HER picture, measured in its
-// own 1536x1024 pixels and scaled onto the 350-wide canvas. A city the map
-// has no pin for still gets a chip, it just has no dot. `side` moves the
-// name off the pin for the New Mexico cluster (Taos above, Santa Fe to the
-// right, Las Cruces below) so the three never overlap.
+// Dec 11: her paper map, CUT OUT of its paper (public/tn/us-map-cut.webp,
+// source design/refs/us-map-paper-dec11.png), so only the country sits on
+// the page. Each town is just a heart (her note: no names on the map, no
+// chips under it); tapping a heart opens what is there. Positions are
+// measured on her original 1536x1024 picture; the cutout starts at (24, 63)
+// and is 1480 wide, so that is subtracted and scaled onto the 350 canvas.
 const MAP_W = 350
-const MAP_H = (350 * 1024) / 1536
-const S = MAP_W / 1536
-type Side = 'below' | 'above' | 'right'
-const at = (x: number, y: number, w: number, side: Side = 'below') => ({ x: x * S, y: y * S, w, side })
-const PINS: Record<string, { x: number; y: number; w: number; side: Side }> = {
-  portland:      at(158, 194, 65.2),
-  'los angeles': at(170, 588, 84.4),
-  'santa fe':    at(506, 570, 65.2, 'right'),
-  taos:          at(515, 549, 44, 'above'),
-  'las cruces':  at(478, 675, 78),
-  austin:        at(706, 792, 52.4),
-  chicago:       at(1016, 374, 58.8),
-  brooklyn:      at(1393, 350, 65.2),
+const MAP_H = (350 * 741) / 1200
+const S = MAP_W / 1480
+const at = (x: number, y: number) => ({ x: (x - 24) * S, y: (y - 63) * S })
+const PINS: Record<string, { x: number; y: number }> = {
+  portland:      at(158, 194),
+  'los angeles': at(170, 588),
+  'santa fe':    at(506, 570),
+  taos:          at(515, 549),
+  'las cruces':  at(478, 675),
+  austin:        at(706, 792),
+  chicago:       at(1016, 374),
+  brooklyn:      at(1393, 350),
 }
 
 // Same rule as the server: artists type their own town, so "Santa Fe, NM"
@@ -128,6 +130,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
   const [locateNote, setLocateNote] = useState('')
 
   const seenRef = useRef(false)
+  // Dec 11: tapping a print opens it big (PrintViewer); null = closed
+  const [viewAt, setViewAt] = useState<number | null>(null)
 
   useEffect(() => {
     api.get('/archives/map')
@@ -211,36 +215,55 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
     }
   }
 
-  function useMyLocation() {
-    if (!navigator.geolocation) { setLocateNote('This phone will not share its location.'); return }
+  // Dec 11: on the phone this asks iOS itself (the Geolocation plugin), not
+  // the web page. The web page route only works from a secure origin, so in
+  // Qute Dev (served over plain http from the mini) it always said "Could
+  // not get your location". The website still uses the browser's own.
+  async function getCoords(): Promise<{ latitude: number; longitude: number }> {
+    if (Capacitor.isNativePlatform()) {
+      const perm = await Geolocation.requestPermissions({ permissions: ['location'] })
+      if (perm.location === 'denied') throw Object.assign(new Error('denied'), { code: 1 })
+      const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })
+      return pos.coords
+    }
+    if (!navigator.geolocation) throw new Error('none')
+    return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(
+      (p) => ok(p.coords), no, { timeout: 10000, maximumAge: 300000 }))
+  }
+
+  async function useMyLocation() {
     setLocating(true)
     setLocateNote('')
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating(false)
-        const withCoords = shown.filter((c) => c.lat != null && c.lon != null)
-        if (!withCoords.length) { setLocateNote('No towns on the map yet.'); return }
-        let best = withCoords[0]
-        let bestMiles = Infinity
-        for (const c of withCoords) {
-          const d = milesBetween(coords.latitude, coords.longitude, c.lat!, c.lon!)
-          if (d < bestMiles) { bestMiles = d; best = c }
-        }
-        trackFeature('map_used_location')
-        if (bestMiles > 250) {
-          // Nothing near them. Offer to dig their actual town instead of
-          // pretending the closest pin 900 miles away is "local".
-          setMissTown('my town')
-          setSelected(null)
-          setLocateNote(`Nothing near you yet. ${best.city} is the closest at about ${Math.round(bestMiles)} miles.`)
-          return
-        }
-        setLocateNote(`Closest to you: ${best.city}.`)
-        pick(best.city)
-      },
-      () => { setLocating(false); setLocateNote('Could not get your location.') },
-      { timeout: 8000, maximumAge: 300000 },
-    )
+    let coords: { latitude: number; longitude: number }
+    try {
+      coords = await getCoords()
+    } catch (e: any) {
+      setLocating(false)
+      setLocateNote(e?.code === 1 || /denied/i.test(String(e?.message))
+        ? 'Location is off for QuteNote. Turn it on in Settings, or type your town.'
+        : 'Could not get your location. Try typing your town.')
+      return
+    }
+    setLocating(false)
+    const withCoords = shown.filter((c) => c.lat != null && c.lon != null)
+    if (!withCoords.length) { setLocateNote('No towns on the map yet.'); return }
+    let best = withCoords[0]
+    let bestMiles = Infinity
+    for (const c of withCoords) {
+      const d = milesBetween(coords.latitude, coords.longitude, c.lat!, c.lon!)
+      if (d < bestMiles) { bestMiles = d; best = c }
+    }
+    trackFeature('map_used_location')
+    if (bestMiles > 250) {
+      // Nothing near them. Offer to dig their actual town instead of
+      // pretending the closest pin 900 miles away is "local".
+      setMissTown('my town')
+      setSelected(null)
+      setLocateNote(`Nothing near you yet. ${best.city} is the closest at about ${Math.round(bestMiles)} miles.`)
+      return
+    }
+    setLocateNote(`Closest to you: ${best.city}.`)
+    pick(best.city)
   }
 
   const row = useMemo(
@@ -308,48 +331,29 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
           <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width="100%" role="img"
             aria-label="Map of QuteNote cities. Tap a city to see its artists and archive prints."
             style={{ display: 'block' }}>
-            <image href="/tn/us-map-paper.jpg" x="0" y="0" width={MAP_W} height={MAP_H} preserveAspectRatio="xMidYMid slice" />
+            <image href="/tn/us-map-cut.webp" x="0" y="0" width={MAP_W} height={MAP_H} />
             {shown.map((c) => {
               const pin = PINS[key(c.city)]
               if (!pin) return null
               const on = !!selected && key(selected) === key(c.city)
               return (
                 <g key={c.city} role="button" tabIndex={0} style={{ cursor: 'pointer' }}
+                  aria-label={tab === 'artists' ? `${c.city}: ${c.artists} artists` : `${c.city}: ${c.prints} prints`}
+                  aria-pressed={on}
                   onClick={() => pick(c.city)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') pick(c.city) }}>
-                  <title>{tab === 'artists' ? `${c.city}: ${c.artists} artists` : `${c.city}: ${c.prints} prints`}</title>
-                  <image href="/tn/send-stamp-heart.png" x={pin.x - 9} y={pin.y - 8} width="18" height="16" />
-                  <rect x={pin.side === 'right' ? pin.x + 11 : pin.x - pin.w / 2}
-                    y={pin.side === 'above' ? pin.y - 28 : pin.side === 'right' ? pin.y - 8.5 : pin.y + 10}
-                    width={pin.w} height="17" rx="8.5"
-                    fill={on ? 'var(--ink)' : 'var(--card)'} stroke="var(--outline)" strokeWidth="1" />
-                  <text x={pin.side === 'right' ? pin.x + 11 + pin.w / 2 : pin.x}
-                    y={pin.side === 'above' ? pin.y - 16 : pin.side === 'right' ? pin.y + 3.5 : pin.y + 22} textAnchor="middle" fontFamily="var(--font-body)"
-                    fontSize="11" fontWeight="700" fill={on ? 'var(--card)' : 'var(--ink)'}>{c.city}</text>
+                  <title>{c.city}</title>
+                  {/* a bigger invisible finger target than the heart itself */}
+                  <circle cx={pin.x} cy={pin.y} r="14" fill="transparent" />
+                  <image href="/tn/send-stamp-heart.png"
+                    x={pin.x - (on ? 12 : 9)} y={pin.y - (on ? 11 : 8)}
+                    width={on ? 24 : 18} height={on ? 21 : 16}
+                    style={{ filter: on ? 'drop-shadow(0 2px 2px rgba(17,17,17,.45))' : 'drop-shadow(0 1px 1px rgba(17,17,17,.3))' }} />
                 </g>
               )
             })}
           </svg>
         </div>
-
-        {/* City chips, each with how much is waiting there. December 8: the
-            gold ring, and the chosen town wears the package's double rim
-            (cards.html: a cardstock gap then a black hairline). */}
-        {!!shown.length && (
-          <div style={{ marginTop: '12px', display: 'flex', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', padding: '4px 2px' }}>
-            {shown.map((c) => {
-              const on = !!selected && key(selected) === key(c.city)
-              return (
-                <RingButton key={c.city} h={40} fs={12} pad={20}
-                  aria-pressed={on}
-                  pillStyle={on ? { boxShadow: '0 0 0 2px #F5F0E3, 0 0 0 3.5px #111111' } : undefined}
-                  onClick={() => pick(c.city)}>
-                  {c.city} · {countOf(c)}
-                </RingButton>
-              )
-            })}
-          </div>
-        )}
 
         {/* Find any town: her answer 1, both halves */}
         <div style={{ marginTop: '14px', display: 'flex', gap: '8px', alignItems: 'stretch' }}>
@@ -443,10 +447,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                   {selected} as it was
                 </p>
                 <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: '4px' }}>
-                  {prints.map((p) => (
+                  {prints.map((p, i) => (
                     <button key={p.id}
-                      aria-label={`${p.title}${p.year ? `, ${p.year}` : ''}. Write on this one.`}
-                      onClick={() => onPickPrint(p)}
+                      aria-label={`${p.title}${p.year ? `, ${p.year}` : ''}. Open it big.`}
+                      onClick={() => setViewAt(i)}
                       style={{
                         flex: 'none', width: '150px', padding: 0, border: 0, background: 'transparent',
                         cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-body)', color: 'var(--ink)',
@@ -491,6 +495,11 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
           </div>
         )}
       </TornSheet>
+      {viewAt !== null && prints && prints.length > 0 && (
+        <PrintViewer prints={prints} start={Math.min(viewAt, prints.length - 1)} cropStyle={cropStyle}
+          onClose={() => setViewAt(null)}
+          onPick={(p) => { setViewAt(null); onPickPrint(p) }} />
+      )}
     </>
   )
 }
