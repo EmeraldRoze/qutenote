@@ -1,6 +1,13 @@
 # QuteNote — Handoff / Status Board
-Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-08 — the December 8 package (new nav + gold ring buttons). The nine handwriting pens are PAUSED on branch feature/nine-hands, at her word.
+Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-11 (Dec 9-10 work committed, awaiting ship) — the December 8 package (new nav + gold ring buttons). The nine handwriting pens are PAUSED on branch feature/nine-hands, at her word.
 
+
+## DEC 9-10 WORK — COMMITTED, NOT SHIPPED (needs her FIREFLY = push + build 74)
+- 5af82a3 Gemstone hearts on the QTs list and the send flow's "who is it for" list.
+- 6cad3bc Opening screen = her "Black and white: loading" (cream, torn band, BLACK postmark, lime wax); the iOS launch frame's purple stamp replaced. Her law: never the purple stamp again.
+- e005b42 Gems are BIRTHSTONES (lib/hearts.ts gemForMonth). She owes 7 gems: garnet, pearl, ruby, peridot, sapphire, opal/pink tourmaline, turquoise; until then nearest colour stands in.
+- OPEN ASKS TO HER: (1) FIREFLY to ship these three; (2) brown rings on app icon / favicons / og-images, keep or go black?; (3) the 7 gems; (4) Dec 5 leftovers still unanswered: 1873 museum-mount print, BY CITY label.
+- Stray untracked "apps/web/ios/App/App/config 20.xml" (cap sync litter), harmless.
 
 ## DECEMBER 8 PACKAGE — SHIPPED (her FIREFLY: "heres the app and website update please update everything")
 - SHIPPED: commits c7f7cd8 + f14db65. Web deploy 02ed2dfb ACTIVE and verified (/api/health 200, every new /tn/ asset 200, the site serving hands-heart-animated.png?v=4), then a83b619f for the build bump. BUILD 73 uploaded, Apple-assigned number verified 73, VALID, notes set, Public Beta attached, beta review passed: externalBuildState IN_BETA_TESTING. Addresses re-checked as part of the deploy: 7/7 GOOD.
