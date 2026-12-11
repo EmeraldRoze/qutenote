@@ -80,7 +80,13 @@ export async function harvestPlace(
   const cutoffYear = await getNumberSetting('archival.cutoffYear')
   const earliestYear = await getNumberSetting('archival.earliestYear')
 
-  await prisma.archivalPlace.update({ where: { id: placeId }, data: { status: 'HARVESTING' } })
+  // A town that is already LIVE stays LIVE while we dig for more. Dec 11: a
+  // Santa Fe re-harvest died mid-run, the finally below never ran, and the
+  // town sat at HARVESTING for six days with 16 sendable prints hidden and
+  // the whole map gone.
+  if (place.status !== 'LIVE') {
+    await prisma.archivalPlace.update({ where: { id: placeId }, data: { status: 'HARVESTING' } })
+  }
 
   let added = 0
   let found = 0

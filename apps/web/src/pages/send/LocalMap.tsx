@@ -67,7 +67,11 @@ const US_PATH =
   'L286 150 L262 160 L252 192 L236 176 L200 170 L170 186 L150 202 L134 182 L100 172 ' +
   'L70 162 L44 142 L28 112 Z'
 
-const key = (c: string) => c.trim().toLowerCase()
+// Same rule as the server: artists type their own town, so "Santa Fe, NM"
+// must still find the Santa Fe pin. Dec 11: it did not, and with no pin
+// matched the whole map hid itself.
+const key = (c: string) =>
+  c.trim().toLowerCase().replace(/[,\s]+(al|ak|az|ar|ca|co|ct|de|dc|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy|pr)\.?$/, '').replace(/\s+/g, ' ').trim()
 
 // A finished print has already had the black unexposed edge of the negative
 // cut off by the printer. Only the raw preview still carries it, so the crop

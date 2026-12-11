@@ -105,7 +105,7 @@ archivesRouter.get('/map', requireAuth, async (_req: AuthRequest, res: Response)
   // chips on the map for the same town. The state suffix is stripped, in
   // either spelling, before anything is matched.
   const key = (city: string) =>
-    city.trim().toLowerCase().replace(/[,\s]+[a-z]{2}\.?$/, '').replace(/\s+/g, ' ').trim()
+    city.trim().toLowerCase().replace(/[,\s]+(al|ak|az|ar|ca|co|ct|de|dc|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy|pr)\.?$/, '').replace(/\s+/g, ' ').trim()
 
   // Archives first: these are the only rows that carry coordinates.
   try {
