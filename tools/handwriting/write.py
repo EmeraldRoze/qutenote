@@ -31,7 +31,7 @@ def layout(hand, text, width=None, seed=1):
             wlen = sum(g[c]['adv'] + meta['gap'] for c in word if c in g)
             if width and x + wlen > width and x > 0.5:
                 y += meta['line'] * rng.uniform(0.96, 1.04); x = rng.uniform(-0.12, 0.12)
-            wob = rng.uniform(-0.05, 0.05)         # each word sits a touch up or down
+            wob = rng.uniform(-0.025, 0.025)         # each word sits a touch up or down
             for c in word:
                 if c not in g:
                     x += meta['space']; continue
@@ -39,8 +39,8 @@ def layout(hand, text, width=None, seed=1):
                 choices = [k for k in range(len(vs)) if k != last.get(c)] or [0]
                 k = rng.choice(choices); last[c] = k
                 # per-letter micro wobble on top of the variant
-                s = rng.uniform(0.97, 1.03); dy = rng.uniform(-0.035, 0.035) + wob + drift * x
-                rot = math.radians(rng.uniform(-1.5, 1.5))
+                s = rng.uniform(0.99, 1.01); dy = rng.uniform(-0.015, 0.015) + wob + drift * x
+                rot = math.radians(rng.uniform(-0.8, 0.8))
                 for st in vs[k]:
                     pts = []
                     for px, py in st:

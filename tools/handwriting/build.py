@@ -34,11 +34,14 @@ CHARS = list('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') +
 #   soften  extra smoothing passes (rounder, calmer curves)
 #   flick   how far the last stroke of a letter runs on, as a fraction of x-height
 #   warp    how much each variant is bent (fraction of x-height)
+# Dec 11 evening, Emerald: "make them one percent different ... you're
+# making them too distinct and they're illegible." So the design moves are
+# now tiny (a hair of slant and width), and each version only breathes.
 HANDS = {
-    'penjamin':  dict(ref=7,  slant=-0.04, wide=1.06, tall=0.96, soften=2, flick=0.10, warp=0.09, variants=4),
-    'allwrite':  dict(ref=3,  slant=0.10,  wide=1.10, tall=1.00, soften=1, flick=0.00, warp=0.08, variants=4),
-    'doodledo':  dict(ref=10, slant=-0.06, wide=0.94, tall=1.04, soften=3, flick=0.06, warp=0.085, variants=4),
-    'wonky':     dict(ref=8,  slant=0.05,  wide=1.00, tall=1.02, soften=1, flick=0.00, warp=0.11, variants=4),
+    'penjamin':  dict(ref=7,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4, gap=-0.06, space=0.7),
+    'allwrite':  dict(ref=3,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4),
+    'doodledo':  dict(ref=10, slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4),
+    'wonky':     dict(ref=8,  slant=0.015, wide=1.01, tall=1.00, soften=1, flick=0.0, warp=0.018, variants=4),
 }
 
 N8 = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
@@ -252,9 +255,9 @@ def variant(lines, seed, h):
     A = h['warp']
     waves = [(rng.uniform(1.2, 3.2), rng.uniform(0, 6.3), rng.uniform(-1, 1) * A,
               rng.uniform(1.2, 3.2), rng.uniform(0, 6.3), rng.uniform(-1, 1) * A) for _ in range(3)]
-    rot = math.radians(rng.uniform(-5, 5))
-    sx, sy = rng.uniform(0.88, 1.12), rng.uniform(0.92, 1.08)
-    shear = rng.uniform(-0.08, 0.08)   # each version leans its own way
+    rot = math.radians(rng.uniform(-1.2, 1.2))
+    sx, sy = rng.uniform(0.98, 1.02), rng.uniform(0.98, 1.02)
+    shear = rng.uniform(-0.015, 0.015)   # each version leans a hair its own way
     cx = max(p[0] for l in lines for p in l) / 2
     out = []
     for l in lines:
@@ -266,10 +269,8 @@ def variant(lines, seed, h):
             x3 = x2 * math.cos(rot) - y2 * math.sin(rot) + cx
             y3 = x2 * math.sin(rot) + y2 * math.cos(rot)
             nl.append((round(x3, 4), round(y3, 4)))
-        # stroke ends: a touch longer or shorter, like a real pen
-        if len(nl) >= 4:
-            if rng.random() < 0.5:
-                nl = nl[1:] if rng.random() < 0.5 else nl[:-1]
+        # (no stroke-end trimming any more: after simplifying, one dropped point
+        # could cut off a whole piece of the letter and make it illegible)
         out.append(nl)
     xs = [p[0] for l in out for p in l]
     x0 = min(xs)
@@ -300,7 +301,7 @@ def build(name):
         glyphs[c] = {'adv': max(ws), 'advs': ws, 'variants': vs}
     os.makedirs(os.path.join(HERE, 'hands'), exist_ok=True)
     meta = {'name': name, 'units': 'x-height = 1, baseline y = 0, y up', 'variants': h['variants'],
-            'space': 0.85, 'gap': 0.07, 'line': 3.4}
+            'space': h.get('space', 0.85), 'gap': h.get('gap', 0.07), 'line': 3.4}
     json.dump({'meta': meta, 'glyphs': glyphs}, open(os.path.join(HERE, 'hands', f'{name}.json'), 'w'))
     print(name, len(glyphs), 'characters x', h['variants'], 'variants')
 
