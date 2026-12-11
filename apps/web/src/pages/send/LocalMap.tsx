@@ -51,21 +51,28 @@ type Artist = {
   cards: { id: string; title: string; uploadId: string }[]
 }
 
-// Her six design cities, at the x/y she drew them at, on her 350x220 canvas.
-// A city the map has no pin for still gets a chip, it just has no dot.
-const PINS: Record<string, { x: number; y: number; w: number }> = {
-  portland:      { x: 62,  y: 57,  w: 65.2 },
-  'los angeles': { x: 58,  y: 137, w: 84.4 },
-  'santa fe':    { x: 128, y: 117, w: 65.2 },
-  austin:        { x: 168, y: 167, w: 52.4 },
-  chicago:       { x: 222, y: 71,  w: 58.8 },
-  brooklyn:      { x: 292, y: 69,  w: 65.2 },
+// Dec 11: her paper map (public/tn/us-map-paper.jpg, source in
+// design/refs/us-map-paper-dec11.png) replaces the hand-drawn silhouette.
+// Pins are placed at each town's real spot on HER picture, measured in its
+// own 1536x1024 pixels and scaled onto the 350-wide canvas. A city the map
+// has no pin for still gets a chip, it just has no dot. `side` moves the
+// name off the pin for the New Mexico cluster (Taos above, Santa Fe to the
+// right, Las Cruces below) so the three never overlap.
+const MAP_W = 350
+const MAP_H = (350 * 1024) / 1536
+const S = MAP_W / 1536
+type Side = 'below' | 'above' | 'right'
+const at = (x: number, y: number, w: number, side: Side = 'below') => ({ x: x * S, y: y * S, w, side })
+const PINS: Record<string, { x: number; y: number; w: number; side: Side }> = {
+  portland:      at(158, 194, 65.2),
+  'los angeles': at(170, 588, 84.4),
+  'santa fe':    at(506, 570, 65.2, 'right'),
+  taos:          at(515, 549, 44, 'above'),
+  'las cruces':  at(478, 675, 78),
+  austin:        at(706, 792, 52.4),
+  chicago:       at(1016, 374, 58.8),
+  brooklyn:      at(1393, 350, 65.2),
 }
-
-const US_PATH =
-  'M28 72 L58 42 L118 36 L198 40 L258 46 L300 40 L326 56 L322 82 L302 96 L306 122 ' +
-  'L286 150 L262 160 L252 192 L236 176 L200 170 L170 186 L150 202 L134 182 L100 172 ' +
-  'L70 162 L44 142 L28 112 Z'
 
 // Same rule as the server: artists type their own town, so "Santa Fe, NM"
 // must still find the Santa Fe pin. Dec 11: it did not, and with no pin
@@ -299,13 +306,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
         {/* The decorative map, her silhouette and her stamp pins */}
         {hasPins && (
         <div style={{ marginTop: '16px', border: '1.5px solid var(--outline)' }}>
-          <svg viewBox="0 0 350 220" width="100%" role="img"
+          <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width="100%" role="img"
             aria-label="Map of QuteNote cities. Tap a city to see its artists and archive prints."
             style={{ display: 'block' }}>
-            <rect width="350" height="220" fill="var(--paper)" />
-            <path d={US_PATH} fill="var(--card)" stroke="var(--outline)" strokeWidth="1.2" strokeLinejoin="round" />
-            <path d="M60 110 C110 95 160 125 210 105 S290 90 310 110" fill="none"
-              stroke="var(--divider)" strokeWidth="1" strokeDasharray="3 4" />
+            <image href="/tn/us-map-paper.jpg" x="0" y="0" width={MAP_W} height={MAP_H} preserveAspectRatio="xMidYMid slice" />
             {shown.map((c) => {
               const pin = PINS[key(c.city)]
               if (!pin) return null
@@ -316,9 +320,12 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') pick(c.city) }}>
                   <title>{tab === 'artists' ? `${c.city}: ${c.artists} artists` : `${c.city}: ${c.prints} prints`}</title>
                   <image href="/tn/send-stamp-heart.png" x={pin.x - 9} y={pin.y - 8} width="18" height="16" />
-                  <rect x={pin.x - pin.w / 2} y={pin.y + 10} width={pin.w} height="17" rx="8.5"
+                  <rect x={pin.side === 'right' ? pin.x + 11 : pin.x - pin.w / 2}
+                    y={pin.side === 'above' ? pin.y - 28 : pin.side === 'right' ? pin.y - 8.5 : pin.y + 10}
+                    width={pin.w} height="17" rx="8.5"
                     fill={on ? 'var(--ink)' : 'var(--card)'} stroke="var(--outline)" strokeWidth="1" />
-                  <text x={pin.x} y={pin.y + 22} textAnchor="middle" fontFamily="var(--font-body)"
+                  <text x={pin.side === 'right' ? pin.x + 11 + pin.w / 2 : pin.x}
+                    y={pin.side === 'above' ? pin.y - 16 : pin.side === 'right' ? pin.y + 3.5 : pin.y + 22} textAnchor="middle" fontFamily="var(--font-body)"
                     fontSize="11" fontWeight="700" fill={on ? 'var(--card)' : 'var(--ink)'}>{c.city}</text>
                 </g>
               )
