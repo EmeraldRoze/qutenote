@@ -82,7 +82,10 @@ export default function TabBar() {
   return (
     <nav aria-label="Tabs" className="qn-navbar" style={{
       position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50,
-      height: 'calc(116px + env(safe-area-inset-bottom))',
+      // Dec 11, her note: "too much space at the bottom of the nav bar". The
+      // icons end at 71px; 116 left ~45px of empty black above the home
+      // strip. 84 keeps a 13px breath under them.
+      height: 'calc(84px + env(safe-area-inset-bottom))',
       boxSizing: 'border-box',
       // The gold rim is a 12px strip across the top of the black body.
       background: 'url(/tn/nav-rim-black.png) 0 0 / 100% 12px no-repeat, #1B1A15',
