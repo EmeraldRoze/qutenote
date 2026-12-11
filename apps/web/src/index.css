@@ -405,3 +405,7 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 /* Reading Morph Card in the app's own type (Dec 11) */
 .qn-rmc.rmc-card{font-family:var(--font-body)}
 .qn-rmc .rmc-bl{font-weight:700;letter-spacing:.08em}
+/* Flipping through an artist's cards shows the WHOLE card, never cropped
+   (Emerald, Dec 11: most are vertical). Only the dark cover stays full-bleed. */
+.qn-rmc[data-open="true"] .rmc-frame{background:#F3F0E8}
+.qn-rmc[data-open="true"] .rmc-slide{object-fit:contain;object-position:50% 50%}

@@ -162,8 +162,8 @@ const PANEL_PLAIN = '#FAF8F1'
 function FeaturedStrip() {
   const navigate = useNavigate()
   // One card per artist (Emerald, Dec 11); tapping it opens all of theirs.
-  const artists = useMemo(() => [...ARTISTS]
-    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+  // in her order, straight from lib/cards (Anthony, Bobby, Ellis)
+  const artists = useMemo(() => ARTISTS
     .map((a) => ({ a, c: a.cards.find((c) => c.art && !c.placeholder) }))
     .filter((x): x is { a: Artist; c: NonNullable<typeof x.c> } => !!x.c), [])
   const [openArtist, setOpenArtist] = useState<Artist | null>(null)

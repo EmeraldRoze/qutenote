@@ -24,12 +24,14 @@ export interface Artist {
 }
 
 export const ARTISTS: Artist[] = [
+  // Emerald, Dec 11: Anthony Hurd first, then Bobby Beals, then Ellis Tolsma,
+  // on Home, in Send and everywhere else that lists the artists.
   {
-    key: 'ellis-tolsma', name: 'Ellis Tolsma', handle: '@ellis_tolsma', featured: true, avatar: '#E8E8E8',
+    key: 'anthonyhurd', name: 'Anthony Hurd', handle: '@anthonyhurd', avatar: '#E8734A',
     cards: [
-      { id: 'et-1', title: 'Insects', art: '/cards/ellis_tolsma/ellis_tolsma_1_insects.jpg', bg: '#CFCFCF' },
-      { id: 'et-2', title: 'Furby', art: '/cards/ellis_tolsma/ellis_tolsma_2_furby.jpg', bg: 'var(--neon-pink)' },
-      { id: 'et-3', title: 'Mermaid', art: '/cards/ellis_tolsma/ellis_tolsma_3_mermaid.jpg', bg: 'var(--lime)' },
+      { id: 'ah-1', title: 'Dancer', art: '/cards/anthonyhurd/anthonyhurd_1.jpg', bg: '#E8734A' },
+      { id: 'ah-2', title: 'Sundown', art: '/cards/anthonyhurd/anthonyhurd_2.jpg', bg: '#D98A3D' },
+      { id: 'ah-3', title: 'Sweethearts', art: '/cards/anthonyhurd/anthonyhurd_3.jpg', bg: '#E26A8D' },
     ],
   },
   {
@@ -41,11 +43,11 @@ export const ARTISTS: Artist[] = [
     ],
   },
   {
-    key: 'anthonyhurd', name: 'Anthony Hurd', handle: '@anthonyhurd', avatar: '#E8734A',
+    key: 'ellis-tolsma', name: 'Ellis Tolsma', handle: '@ellis_tolsma', featured: true, avatar: '#E8E8E8',
     cards: [
-      { id: 'ah-1', title: 'Dancer', art: '/cards/anthonyhurd/anthonyhurd_1.jpg', bg: '#E8734A' },
-      { id: 'ah-2', title: 'Sundown', art: '/cards/anthonyhurd/anthonyhurd_2.jpg', bg: '#D98A3D' },
-      { id: 'ah-3', title: 'Sweethearts', art: '/cards/anthonyhurd/anthonyhurd_3.jpg', bg: '#E26A8D' },
+      { id: 'et-1', title: 'Insects', art: '/cards/ellis_tolsma/ellis_tolsma_1_insects.jpg', bg: '#CFCFCF' },
+      { id: 'et-2', title: 'Furby', art: '/cards/ellis_tolsma/ellis_tolsma_2_furby.jpg', bg: 'var(--neon-pink)' },
+      { id: 'et-3', title: 'Mermaid', art: '/cards/ellis_tolsma/ellis_tolsma_3_mermaid.jpg', bg: 'var(--lime)' },
     ],
   },
   {

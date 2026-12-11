@@ -49,7 +49,7 @@ export default function ArtistCardSheet({ artist, onClose }: { artist: Artist; o
           resumeLabel="WRITE ON THIS ONE"
           onResume={(i) => navigate(`/send?card=${encodeURIComponent(cards[i]?.id ?? cards[0].id)}`)}
           width="min(380px, calc(100vw - 32px))"
-          height="min(560px, calc(100svh - 140px))"
+          height="min(640px, calc(100svh - 120px))"
         />
       </div>
     </div>,
