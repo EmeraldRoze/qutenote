@@ -833,3 +833,10 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 - Web deploys: DO builds from REPO ROOT; TypeScript strict; prisma generate before tsc (see MEMORY.md "learned the hard way")
 - Native build bakes VITE_API_BASE at build time — always set it for iOS builds or API calls hit capacitor://localhost/api and fail
 - google-auth.ts hardcodes production API_URL to https://qutenote.com/api (Google OAuth redirect URI) — do not change without updating Google console
+
+## Dec 11 2026: Ryan's docbuilder installed (commit e29946f, NOT deployed)
+- Ported docbuilder/cardbuilder.py to apps/api/src/lib/cardPrint.ts; route GET /admin/notes/:id/card-pdf (?robot=1 = blank message panel for the plotter); admin button "Print card (7x5)".
+- Template at apps/api/assets/card/TEMPLATE.pdf. Address font is Anonymous Pro TTF (pdfkit draws WOFF2 text INVISIBLE, landmine), not Andale Mono (Apple license).
+- QR now uses note.scanCode. The Python minted its own tokens into private/tokens.json, which the app never sees, so its QRs would all say "card not found".
+- Open for Emerald/Ryan: recipient name line left blank (their design), "#EDITION" label printed literally (their template), message is drawn as text in stand-in fonts (the Python expected a message.png the app doesn't make yet), own-photo cards have empty art info.
+- Local tsx scripts hang in the sandbox: run them with the sandbox off.
