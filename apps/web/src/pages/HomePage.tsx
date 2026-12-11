@@ -11,7 +11,6 @@ import { fetchHandwritingProgress } from '../lib/handwriting/api'
 import { remindersEnabled } from '../lib/push'
 import { feelSnap } from '../lib/touchFeel'
 import { PENDING_SCAN_KEY } from './CardScanPage'
-import QIcon from '../components/QIcon'
 import { RING, ring } from '../lib/ring'
 import { ARTISTS, type Artist } from '../lib/cards'
 import ArtistCardSheet from '../components/ArtistCardSheet'
@@ -97,7 +96,7 @@ interface OfferCard {
 // Invite + photo live forever; the others retire once done.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
-  { key: 'first-card', art: '/tn/hands-heart-animated.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
+  { key: 'first-card', art: '/tn/hands-heart.png', artW: 250, artH: 210, grad: 'linear-gradient(155deg, #EEFC4E 0%, #BADAFF 100%)', tape: TAPE_BLUE, title: 'Your first card is on us', cta: 'SEND A CARD', onClick: (nav) => nav('/send') },
   { key: 'invite', art: '/tn/emoji-bunny-friends.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #BADAFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, ctaSize: 14, title: 'Invite a friend. You both get a free card.', cta: 'INVITE', onClick: (nav) => nav('/invite') },
   { key: 'alerts', art: '/tn/mailbox-letter-animated.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #111111 0%, #AE8FD1 50%, #BADAFF 100%)', tape: TAPE_BLUE, title: 'Know when something is in the mail', cta: 'TURN ON ALERTS', onClick: (nav) => nav('/settings/notifications') },
   { key: 'handwriting', art: '/tn/pen-2.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #EEFC4E 0%, #FFFFFF 100%)', tape: TAPE_BLUE, title: 'Make it look like YOU wrote it', cta: 'TEACH YOUR HANDWRITING', onClick: (nav) => nav('/handwriting') },
@@ -105,103 +104,40 @@ const ALL_OFFER_CARDS: (OfferCard & { key: string })[] = [
   { key: 'photo', art: '/tn/camera.png', artW: 190, artH: 190, grad: 'linear-gradient(155deg, #FFFFFF 0%, #EEFC4E 100%)', tape: TAPE_BLUE, title: 'Got a good photo? Mail it.', cta: 'UPLOAD A PHOTO', onClick: (nav) => nav('/send') },
 ]
 
-function OfferCarousel({ hasSentCard, hasHandwriting }: { hasSentCard: boolean; hasHandwriting: boolean }) {
-  const navigate = useNavigate()
-  const trackRef = useRef<HTMLDivElement>(null)
-  // A done nudge stops nudging; invite + photo never retire.
-  const OFFER_CARDS = ALL_OFFER_CARDS.filter((c) => {
+// Which offer cards still apply (a done nudge stops nudging; invite + photo
+// never retire).
+function liveOffers(hasSentCard: boolean, hasHandwriting: boolean) {
+  return ALL_OFFER_CARDS.filter((c) => {
     if (c.key === 'first-card') return !hasSentCard
     if (c.key === 'alerts') return !remindersEnabled()
     if (c.key === 'handwriting') return !hasHandwriting
     return true
   })
+}
 
-  function scrollToCard(i: number) {
-    const el = trackRef.current
-    if (!el) return
-    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 16
-    el.scrollTo({ left: i * step, behavior: 'smooth' })
-  }
-
-  // the detent tick as a card snaps home (touch-feel round, Nov 29)
-  const snapIdxRef = useRef(0)
-  function onTrackScroll() {
-    const el = trackRef.current
-    if (!el) return
-    const step = (el.firstElementChild?.clientWidth ?? el.clientWidth) + 16
-    const i = Math.round(el.scrollLeft / step)
-    if (i !== snapIdxRef.current) { snapIdxRef.current = i; feelSnap() }
-  }
-
+// One offer card on its own (Emerald, Dec 11): the swipe carousel is gone and
+// each polaroid lands somewhere random in the feed instead.
+function OfferPolaroid({ c }: { c: OfferCard & { key: string } }) {
+  const navigate = useNavigate()
   return (
-    // bleeds to the screen edges so the next polaroid peeks in from the right
-    <div style={{ margin: '24px -20px -26px', padding: '0 20px', boxSizing: 'border-box' }}>
-      <div
-        ref={trackRef}
-        onScroll={onTrackScroll}
-        style={{
-          display: 'flex', gap: '16px', overflowX: 'auto',
-          scrollSnapType: 'x mandatory', scrollPadding: '0 20px', scrollbarWidth: 'none',
-        }}
-        /* a scrolling strip has to be reachable and arrow-key scrollable by
-           keyboard, not mouse-only (Emerald, Oct 30) */
-        tabIndex={0}
-        role="group"
-        aria-label="Things you can do"
-      >
-        {OFFER_CARDS.map((c, i) => (
-          /* Each card is a white polaroid held by a straight piece of tape;
-             the whole card is still the tap target (Emerald, Nov 2), and the
-             glossy pill CTA at the bottom is a real button besides. */
-          <div key={c.key} style={{ flex: '0 0 calc(100% - 32px)', boxSizing: 'border-box', scrollSnapAlign: 'start', padding: '14px 0 46px' }}>
-            <div className="tn-photo"
-              onClick={() => c.onClick(navigate)}
-              style={{
-                cursor: 'pointer', position: 'relative', height: '100%', boxSizing: 'border-box',
-                background: 'var(--card)', padding: '10px 10px 14px',
-                display: 'flex', flexDirection: 'column',
-              }}>
-              <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-50px', width: '100px', height: '22px', backgroundColor: c.tape }} />
-              <div style={{ height: '230px', background: c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {c.cake ? (
-                  <TwinklingCake size={170} />
-                ) : (
-                  <img className="tn-obj" src={c.art} alt="" style={{ width: `${c.artW}px`, height: `${c.artH}px`, objectFit: 'contain' }} />
-                )}
-              </div>
-              <p style={{ margin: '12px 2px 10px', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)' }}>
-                {c.title}
-              </p>
-              {/* stopPropagation: the card is itself a tap target, so without
-                  it the button's tap would fire the card's too (Emerald, Oct 25).
-                  The CTA is centered and only as wide as its text: the full
-                  gold ring on the first free card, the package's smaller ring
-                  on the rest. */}
-              <button onClick={(e) => { e.stopPropagation(); c.onClick(navigate) }} style={{
-                display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
-                cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
-              }}>
-                <span className={`tn-pill ${RING}`} style={c.key === 'first-card' ? ring() : ring(40, c.ctaSize ?? 12, 20)}>{c.cta}</span>
-              </button>
-              {i > 0 && (
-                <button aria-label="Previous card" onClick={(e) => { e.stopPropagation(); scrollToCard(i - 1) }} style={{
-                  position: 'absolute', left: '2px', top: '115px', transform: 'translateY(-50%)',
-                  background: 'none', border: 'none', cursor: 'pointer', padding: '8px', opacity: 0.45, color: 'var(--ink)',
-                }}>
-                  <QIcon name="chevron-left" size={18} />
-                </button>
-              )}
-              {i < OFFER_CARDS.length - 1 && (
-                <button aria-label="Next card" onClick={(e) => { e.stopPropagation(); scrollToCard(i + 1) }} style={{
-                  position: 'absolute', right: '2px', top: '115px', transform: 'translateY(-50%)',
-                  background: 'none', border: 'none', cursor: 'pointer', padding: '8px', opacity: 0.45, color: 'var(--ink)',
-                }}>
-                  <QIcon name="chevron-right" size={14} />
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+    <div style={{ padding: '14px 0 22px' }}>
+      <div className="tn-photo" onClick={() => c.onClick(navigate)} style={{
+        cursor: 'pointer', position: 'relative', boxSizing: 'border-box',
+        background: 'var(--card)', padding: '10px 10px 14px', display: 'flex', flexDirection: 'column',
+      }}>
+        <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-50px', width: '100px', height: '22px', backgroundColor: c.tape }} />
+        <div style={{ height: '230px', background: c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {c.cake ? <TwinklingCake size={170} /> : <img className="tn-obj" src={c.art} alt="" style={{ width: `${c.artW}px`, height: `${c.artH}px`, objectFit: 'contain' }} />}
+        </div>
+        <p style={{ margin: '12px 2px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)' }}>
+          {c.title}
+        </p>
+        <button onClick={(e) => { e.stopPropagation(); c.onClick(navigate) }} style={{
+          display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
+          cursor: 'pointer', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))',
+        }}>
+          <span className={`tn-pill ${RING}`} style={c.key === 'first-card' ? ring() : ring(40, c.ctaSize ?? 12, 20)}>{c.cta}</span>
+        </button>
       </div>
     </div>
   )
@@ -246,8 +182,8 @@ function FeaturedStrip() {
         margin: '0 -20px', padding: '4px 20px 14px', scrollPaddingLeft: '20px', WebkitOverflowScrolling: 'touch',
       }}>
         <button onClick={() => navigate('/send')} aria-label="Make a card from your photo" style={{ ...tile, display: 'flex', flexDirection: 'column' }}>
-          <span style={{ flex: 1, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <img src="/tn/postcard-pearl.png" alt="" style={{ width: '70%', height: 'auto' }} />
+          <span style={{ flex: 1, background: '#FAF8F1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <img src="/tn/camera.png" alt="" style={{ width: '78%', height: 'auto' }} />
           </span>
           <span style={{ position: 'absolute', left: '50%', top: `${H - 73}px`, transform: 'translateX(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: '#EEFC4E', border: '3px solid #FAF8F1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', lineHeight: 1, color: '#111111', fontWeight: 700 }}>+</span>
           <span style={{ height: '56px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '10px', boxSizing: 'border-box', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', color: '#111111' }}>Your photo</span>
@@ -268,39 +204,31 @@ function FeaturedStrip() {
   )
 }
 
-// One Get-set stamp as its own feed card (Emerald, Dec 11): the stamps are
-// mixed into the top third of the feed now instead of sitting in a grid.
-function StampRow({ task, done, total }: { task: SetupTask; done: number; total: number }) {
+// The black-and-white Get-set stamps, TWO across, dropped into the feed
+// (Emerald, Dec 11: "two different stamps wide ... more variation").
+function StampPair({ tasks, done, total }: { tasks: SetupTask[]; done: number; total: number }) {
   const navigate = useNavigate()
-  const LINES: Record<string, string> = {
-    address: 'Add your address so QTs can mail you back.',
-    friends: 'Find your QTs and see their birthdays and news.',
-    birthday: 'Add your birthday so your QTs remember it.',
-    status: 'Post a status so your QTs know what you are up to.',
-    handwriting: 'Turn your handwriting into a pen.',
-  }
   return (
-    <div role="button" tabIndex={0} aria-label={task.aria} onClick={() => task.onClick(navigate)}
-      onKeyDown={(e) => { if (e.key === 'Enter') task.onClick(navigate) }}
-      style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '16px', background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, padding: '14px 18px 14px 14px', marginBottom: '18px' }}>
-      <span className="qn-stamp qn-stamp-tight" style={{
-        width: '96px', height: '116px', flex: 'none', boxSizing: 'border-box', display: 'flex', '--qn-panel': '#FAF8F1',
-        filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 5px 8px rgba(17,17,17,.2))',
-      } as React.CSSProperties}>
-        <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '11px 11px 6px' }}>
-          <span style={{ flex: 1, overflow: 'hidden', background: task.panel, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <img src={task.art} alt="" style={{ width: '90%', height: '90%', objectFit: 'contain', display: 'block' }} />
-          </span>
-          <span style={{ height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '8px', letterSpacing: '.1em', color: '#111111', whiteSpace: 'nowrap' }}>{task.label}</span>
-        </span>
-      </span>
-      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-mid)' }}>Get set · {done} of {total} done</span>
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: '17px', lineHeight: '22px', color: 'var(--ink)' }}>{LINES[task.key] ?? task.aria}</span>
-        <span aria-hidden style={{ height: '6px', borderRadius: '3px', background: 'rgba(17,17,17,.12)' }}>
-          <span style={{ display: 'block', width: `${Math.round((done / total) * 100)}%`, height: '6px', borderRadius: '3px', background: '#EEFC4E', boxShadow: 'inset 0 0 0 1px rgba(17,17,17,.15)' }} />
-        </span>
-      </span>
+    <div style={{ margin: '4px 0 22px' }}>
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-mid)', marginBottom: '10px' }}>Get set · {done} of {total} done</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px', justifyItems: 'center' }}>
+        {tasks.map((t) => (
+          <button key={t.key} className="qn-stamp qn-stamp-tight" aria-label={t.aria} onClick={() => t.onClick(navigate)} style={{
+            width: '150px', height: '182px', boxSizing: 'border-box', padding: 0, border: 'none',
+            '--qn-panel': '#FAF8F1',
+            display: 'flex', color: '#111111', cursor: 'pointer', background: 'transparent',
+            fontFamily: 'var(--font-body)',
+            filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))',
+          } as React.CSSProperties}>
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '16px 16px 12px', gap: 0 }}>
+              <span style={{ flex: 1, position: 'relative', overflow: 'hidden', background: t.panel, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src={t.art} alt="" style={{ width: '92%', height: '92%', objectFit: 'contain', display: 'block', filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.35))' }} />
+              </span>
+              <span style={{ height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em', lineHeight: 1, color: '#111111', whiteSpace: 'nowrap', textTransform: 'uppercase' }}>{t.label}</span>
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -415,7 +343,7 @@ export default function HomePage() {
 
   // Birthdays live INSIDE the feed now (Emerald, Dec 3): the nearest one up
   // top, then another after every two QT items until they run out.
-  type FeedRow = { t: 'bday'; n: (typeof nudges)[number]; k: number } | { t: 'item'; i: FeedItem } | { t: 'stamp'; task: SetupTask } | { t: 'offer' }
+  type FeedRow = { t: 'bday'; n: (typeof nudges)[number]; k: number } | { t: 'item'; i: FeedItem } | { t: 'stamps'; tasks: SetupTask[] } | { t: 'offer'; c: OfferCard & { key: string } }
   const feedRows = useMemo<FeedRow[]>(() => {
     // The feed is dated (newest first, older as you scroll — the API's
     // order). Birthdays WITHIN A WEEK pin to the very top, nearest first,
@@ -428,19 +356,25 @@ export default function HomePage() {
       const pos = rows.length ? hash(String(n.id ?? k)) % (rows.length + 1) : 0
       rows.splice(pos, 0, { t: 'bday', n, k: nudges.indexOf(n) })
     })
-    // The Get-set stamps and the offer cards ride in the TOP THIRD of the
-    // feed, spread out (Emerald, Dec 11). The first one comes after the first
-    // QT post so the feed still opens on a person.
-    const extras: FeedRow[] = setupTasks.filter((t) => !t.done).map((task) => ({ t: 'stamp' as const, task }))
-    extras.splice(Math.min(1, extras.length), 0, { t: 'offer' })
-    const third = Math.max(extras.length, Math.ceil(rows.length / 3))
-    extras.forEach((x, k) => {
-      const at = Math.min(rows.length, Math.round(((k + 1) * third) / (extras.length + 1)) + k)
+    // Get-set stamps, two per row, ride in the TOP THIRD of the feed; the
+    // offer polaroids land at random spots anywhere (Emerald, Dec 11). Both
+    // use the stable hash so nothing jumps between refreshes. The first
+    // extra comes after the first QT post so the feed opens on a person.
+    const todo = setupTasks.filter((t) => !t.done)
+    const pairs: FeedRow[] = []
+    for (let i = 0; i < todo.length; i += 2) pairs.push({ t: 'stamps', tasks: todo.slice(i, i + 2) })
+    const third = Math.max(pairs.length, Math.ceil(rows.length / 3))
+    pairs.forEach((x, k) => {
+      const at = Math.min(rows.length, Math.max(1, Math.round(((k + 1) * third) / (pairs.length + 1)) + k))
       rows.splice(at, 0, x)
+    })
+    liveOffers(!!user?.notesUsed, hasHandwriting).forEach((c) => {
+      const at = rows.length ? 1 + (hash(c.key) % rows.length) : 0
+      rows.splice(at, 0, { t: 'offer', c })
     })
     return rows
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feed, nudges, hasAddress, friendCount, user?.birthday, myStatus, hasHandwriting])
+  }, [feed, nudges, hasAddress, friendCount, user?.birthday, user?.notesUsed, myStatus, hasHandwriting])
 
   // Week-of birthdays live in their own UPCOMING BDAYS section above the
   // feed, arriving 7 days out and holding the spot until the day (Dec 3)
@@ -502,26 +436,27 @@ export default function HomePage() {
         {/* Facebook-style top bar (Emerald, Dec 11): the hamburger on the
             left opens Settings, the wordmark beside it, nothing on the right.
             Finding a QT lives on the QTs tab; your QR code on your profile. */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', height: '46px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '46px' }}>
+          <DebossLogo width={140} />
+          {/* hamburger on the RIGHT now (Emerald, Dec 11) */}
           <button onClick={() => navigate('/settings')} aria-label="Menu and settings" style={{
-            width: '44px', height: '44px', margin: '0 0 0 -8px', border: 'none', background: 'transparent', padding: 0,
+            width: '44px', height: '44px', margin: '0 -8px 0 0', border: 'none', background: 'transparent', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#111111',
           }}>
             <svg aria-hidden width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#111111" strokeWidth="2.4" strokeLinecap="round"><path d="M2 2.5h22M2 10h22M2 17.5h22" /></svg>
           </button>
-          <DebossLogo width={140} />
         </div>
 
-        {/* Facebook's composer row (Emerald, Dec 11): a full-width white band
-            under the top bar with your round picture, the "What's on your
-            mind" pill and the status emoji on the right. The greeting moved
-            into the pill. zIndex keeps the emoji picker above what follows. */}
-        <div ref={statusBoxRef} style={{ position: 'relative', zIndex: 30, margin: '10px -20px 0', padding: '12px 20px', background: '#FFFFFF', borderTop: '1px solid rgba(17,17,17,.08)', borderBottom: '1px solid rgba(17,17,17,.08)' }}>
-          <StatusBox look="facebook" avatarUrl={user?.avatarUrl ?? null} firstName={firstName} onPosted={(s) => setMyStatus(s)} />
+        {/* The status on a NARROW strip of torn paper (Emerald, Dec 11: "like
+            what we had before, but more narrow"), laid out like Facebook's
+            composer: her status emoji on the left, then the pill. zIndex keeps
+            it above the artist row. */}
+        <div ref={statusBoxRef} style={{ position: 'relative', zIndex: 30, margin: '12px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
+          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '14px 40px' }}>
+            <StatusBox look="facebook" firstName={firstName} onPosted={(st) => setMyStatus(st)} />
+          </div>
         </div>
 
-        {/* The offer carousel lives on Home forever (Emerald, Oct 18) —
-            individual cards retire themselves once their thing is done. */}
         <FeaturedStrip />
 
         {/* Birthday cards render inside the From-your-QTs feed now (Dec 3) */}
@@ -579,13 +514,11 @@ export default function HomePage() {
             taps inside report what was tapped, not who (Emerald, Nov 18).
             Birthdays are mixed in; boxes wear slightly rounded corners and
             every status leads with its 3D emoji on the far left (Dec 3). */}
-        {feedRows.map((row, ri) => (
-          row.t === 'stamp' ? (
-            <StampRow key={`stamp-${row.task.key}`} task={row.task} done={setupTasks.filter((t) => t.done).length} total={setupTasks.length} />
+        {feedRows.map((row) => (
+          row.t === 'stamps' ? (
+            <StampPair key={`stamps-${row.tasks[0].key}`} tasks={row.tasks} done={setupTasks.filter((t) => t.done).length} total={setupTasks.length} />
           ) : row.t === 'offer' ? (
-            <div key={`offer-${ri}`} style={{ margin: '-8px 0 18px' }}>
-              <OfferCarousel hasSentCard={!!user?.notesUsed} hasHandwriting={hasHandwriting} />
-            </div>
+            <OfferPolaroid key={`offer-${row.c.key}`} c={row.c} />
           ) : row.t === 'bday' ? (
             renderBdayCard(row.n, row.k)
           ) : ((item) => (

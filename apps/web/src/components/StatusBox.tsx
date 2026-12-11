@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import QEmoji from './QEmoji'
-import DragSheet from './DragSheet'
+import { createPortal } from 'react-dom'
 import { STATUS_EMOJI } from './Happenings'
 
 // Your status (Emerald, Dec 3): the row on the Hi sheet is QUIET — just the
@@ -34,10 +34,9 @@ const SAVE_PILL: React.CSSProperties = {
 // look 'facebook' (Emerald, Dec 11): Home's composer row, laid out like
 // Facebook's: your round picture, a long rounded "What's on your mind" pill,
 // and the status emoji on the right where Facebook keeps its photo button.
-export default function StatusBox({ onPosted, look, avatarUrl, firstName }: {
+export default function StatusBox({ onPosted, look, firstName }: {
   onPosted?: (s: any) => void
   look?: 'facebook'
-  avatarUrl?: string | null
   firstName?: string
 }) {
   const [status, setStatus] = useState<Status | null>(null)
@@ -90,9 +89,8 @@ export default function StatusBox({ onPosted, look, avatarUrl, firstName }: {
     <div role="button" tabIndex={0} onClick={openEditor}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openEditor() }}
       style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
-      {avatarUrl
-        ? <img src={avatarUrl} alt="" style={{ width: '46px', height: '46px', borderRadius: '50%', objectFit: 'cover', flex: 'none', boxShadow: '0 0 0 1.5px #111111' }} />
-        : <span aria-hidden style={{ width: '46px', height: '46px', borderRadius: '50%', flex: 'none', background: '#EEFC4E', boxShadow: '0 0 0 1.5px #111111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '18px', color: '#111111' }}>{(firstName ?? '?').slice(0, 1).toUpperCase()}</span>}
+      {/* Dec 11: her status emoji leads on the left; the profile picture is gone */}
+      <StatusArt name={status?.emoji ?? 'thought-bubble'} size={40} />
       <span style={{
         flex: 1, minWidth: 0, height: '42px', borderRadius: '21px', border: '1.5px solid rgba(17,17,17,.18)', background: '#FFFFFF',
         display: 'flex', alignItems: 'center', padding: '0 16px', boxSizing: 'border-box',
@@ -101,7 +99,6 @@ export default function StatusBox({ onPosted, look, avatarUrl, firstName }: {
       }}>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{status?.text ?? `What's on your mind${firstName ? `, ${firstName}` : ''}?`}</span>
       </span>
-      <StatusArt name={status?.emoji ?? 'thought-bubble'} size={34} />
     </div>
   ) : null
 
@@ -133,9 +130,18 @@ export default function StatusBox({ onPosted, look, avatarUrl, firstName }: {
         </span>
       </div>}
 
-      {open && (
-        <DragSheet onClose={() => setOpen(false)}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+      {/* A centered card now, not a bottom drawer (Emerald, Dec 11: the
+          drawer slid under the nav bar and SET STATUS couldn't be tapped).
+          It sits in the upper middle so the keyboard never covers it. */}
+      {open && createPortal(
+        <div role="dialog" aria-modal="true" aria-label="Your status" onClick={() => setOpen(false)} style={{
+          position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(17,17,17,.45)',
+          display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+          padding: 'max(14vh, calc(env(safe-area-inset-top) + 24px)) 16px 16px',
+        }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontFamily: 'var(--font-body)', color: 'var(--ink)',
+            width: '100%', maxWidth: '420px', boxSizing: 'border-box', background: '#FFFFFF', borderRadius: '20px', padding: '20px 20px 22px',
+            boxShadow: '0 20px 50px rgba(17,17,17,.35)' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
               <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px' }}>Your status</span>
               <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>{text.length}/60</span>
@@ -149,7 +155,6 @@ export default function StatusBox({ onPosted, look, avatarUrl, firstName }: {
                 onChange={(e) => setText(e.target.value.slice(0, 60))}
                 onKeyDown={(e) => { if (e.key === 'Enter') save() }}
                 placeholder="What's going on this week?"
-                data-no-drag
                 style={{
                   flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
                   fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)',
@@ -184,7 +189,8 @@ export default function StatusBox({ onPosted, look, avatarUrl, firstName }: {
               <span className="tn-pill" style={SAVE_PILL}>{saving ? 'SETTING…' : 'SET STATUS'}</span>
             </button>
           </div>
-        </DragSheet>
+        </div>,
+        document.body,
       )}
     </>
   )
