@@ -451,10 +451,9 @@ export default function HomePage() {
             what we had before, but more narrow"), laid out like Facebook's
             composer: her status emoji on the left, then the pill. zIndex keeps
             it above the artist row. */}
-        <div ref={statusBoxRef} style={{ position: 'relative', zIndex: 30, margin: '12px -28px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
-          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '14px 40px' }}>
-            <StatusBox look="facebook" firstName={firstName} onPosted={(st) => setMyStatus(st)} />
-          </div>
+        {/* Emerald, Dec 11: no paper strip behind the status, it sits right on the page. */}
+        <div ref={statusBoxRef} style={{ position: 'relative', zIndex: 30, margin: '14px 0 0' }}>
+          <StatusBox look="facebook" firstName={firstName} onPosted={(st) => setMyStatus(st)} />
         </div>
 
         <FeaturedStrip />
