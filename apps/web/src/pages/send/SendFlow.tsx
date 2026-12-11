@@ -416,7 +416,12 @@ export default function SendFlow() {
   const { user } = useAuth()
   const [params] = useSearchParams()
   const [step, setStep] = useState<'card' | 'recipient' | 'write' | 'review' | 'sent'>('card')
-  const [note, setNote] = useState<Partial<NoteData>>({ occasionType: 'JUST_BECAUSE', fontChoice: DEFAULT_PEN, toneUsed: 'HEARTFELT' })
+  // ?card=<id>: a card tapped in Home's artist row arrives already picked (Dec 11)
+  const [note, setNote] = useState<Partial<NoteData>>(() => {
+    const card = new URLSearchParams(window.location.search).get('card')
+    const known = card && CARD_LOOKUP[card] ? card : undefined
+    return { occasionType: 'JUST_BECAUSE', fontChoice: DEFAULT_PEN, toneUsed: 'HEARTFELT', ...(known ? { cardDesignType: 'ARTIST' as const, cardDesignId: known } : {}) }
+  })
   const [sentNoteId, setSentNoteId] = useState<string | null>(null)
   const [skipRecipient, setSkipRecipient] = useState(false)
 

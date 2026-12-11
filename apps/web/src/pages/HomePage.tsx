@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import { inviteByText } from '../lib/inviteText'
 import QEmoji from '../components/QEmoji'
 import TabBar from '../components/TabBar'
 import StatusBox from '../components/StatusBox'
@@ -11,10 +10,11 @@ import { type MyStatus } from '../components/Happenings'
 import { fetchHandwritingProgress } from '../lib/handwriting/api'
 import { remindersEnabled } from '../lib/push'
 import { feelSnap } from '../lib/touchFeel'
-import QRCodeSheet from '../components/QRCodeSheet'
 import { PENDING_SCAN_KEY } from './CardScanPage'
 import QIcon from '../components/QIcon'
 import { RING, ring } from '../lib/ring'
+import { ARTISTS } from '../lib/cards'
+import Logo from '../components/Logo'
 
 // Home tab, restyled to the BLACK AND WHITE era design (QuteNote-BlackAndWhite,
 // home.html): search pill up top, the Hi sheet (white torn paper) with the
@@ -218,43 +218,84 @@ const PANEL_SUNBURST = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.or
 const PANEL_ZEBRA = 'url(/tn/zebra-print.png) calc(50% + 16px) 50% / 135% auto no-repeat'
 const PANEL_PLAIN = '#FAF8F1'
 
-// "Get set" (Dec 2 evening, home.html): a plain header with the count, the
-// neon yellow progress bar, then a 2x2 grid of perforated STAMP tiles — one
-// per task still to do (done ones leave the grid but keep counting).
-// Retires when all done.
-function SetupChecklist({ tasks }: { tasks: SetupTask[] }) {
+// This month's artists, Facebook-stories style (Emerald, Dec 11): a row of
+// tall rounded cards you swipe through, the artist's circle in the corner and
+// their name along the bottom. Your own photo leads, like "Create story".
+// Tapping a card opens Send with that card already picked.
+function FeaturedStrip() {
   const navigate = useNavigate()
-  const done = tasks.filter((t) => t.done).length
-  const total = tasks.length
-  if (done >= total) return null
-  const todo = tasks.filter((t) => !t.done)
+  const cards = useMemo(() => [...ARTISTS]
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+    .flatMap((a) => a.cards.filter((c) => c.art && !c.placeholder).map((c) => ({ c, a }))), [])
+  const W = 112, H = 190
+  const tile: React.CSSProperties = {
+    flex: 'none', width: `${W}px`, height: `${H}px`, borderRadius: '14px', overflow: 'hidden', position: 'relative',
+    border: 'none', padding: 0, cursor: 'pointer', scrollSnapAlign: 'start', boxShadow: FLOAT_SHADOW, background: '#FAF8F1',
+  }
   return (
-    <div style={{ marginTop: '26px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>Get set</h2>
-        <span style={{ fontSize: '14px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{done} of {total} done</span>
-      </div>
-      <div aria-hidden style={{ marginTop: '10px', height: '8px', borderRadius: '4px', background: 'rgba(17,17,17,.12)' }}>
-        <div style={{ width: `${Math.round((done / total) * 100)}%`, height: '8px', borderRadius: '4px', background: '#EEFC4E', boxShadow: 'inset 0 0 0 1px rgba(17,17,17,.15)' }} />
-      </div>
-      <div style={{ marginTop: '18px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '18px 12px', justifyItems: 'center' }}>
-        {todo.map((t) => (
-          <button key={t.key} className="qn-stamp qn-stamp-tight" aria-label={t.aria} onClick={() => t.onClick(navigate)} style={{
-            width: '150px', height: '182px', boxSizing: 'border-box', padding: 0, border: 'none',
-            '--qn-panel': '#FAF8F1',
-            display: 'flex', color: '#111111', cursor: 'pointer', background: 'transparent',
-            fontFamily: 'var(--font-body)',
-            filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))',
-          } as React.CSSProperties}>
-            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '16px 16px 12px', gap: 0 }}>
-              <span style={{ flex: 1, position: 'relative', overflow: 'hidden', background: t.panel, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src={t.art} alt="" style={{ width: '92%', height: '92%', objectFit: 'contain', display: 'block', filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.35))' }} />
-              </span>
-              <span style={{ height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em', lineHeight: 1, color: '#111111', whiteSpace: 'nowrap', textTransform: 'uppercase' }}>{t.label}</span>
+    <div style={{ marginTop: '22px' }}>
+      <h2 style={{ margin: '0 0 10px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>
+        {new Date().toLocaleString('en-US', { month: 'long' })}'s artists
+      </h2>
+      <div className="qn-noscrollbar" style={{
+        display: 'flex', gap: '10px', overflowX: 'auto', scrollSnapType: 'x mandatory',
+        margin: '0 -20px', padding: '4px 20px 14px', scrollPaddingLeft: '20px', WebkitOverflowScrolling: 'touch',
+      }}>
+        <button onClick={() => navigate('/send')} aria-label="Make a card from your photo" style={{ ...tile, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ flex: 1, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <img src="/tn/postcard-pearl.png" alt="" style={{ width: '70%', height: 'auto' }} />
+          </span>
+          <span style={{ position: 'absolute', left: '50%', top: `${H - 73}px`, transform: 'translateX(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: '#EEFC4E', border: '3px solid #FAF8F1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', lineHeight: 1, color: '#111111', fontWeight: 700 }}>+</span>
+          <span style={{ height: '56px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '10px', boxSizing: 'border-box', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', color: '#111111' }}>Your photo</span>
+        </button>
+        {cards.map(({ c, a }) => (
+          <button key={c.id} onClick={() => navigate(`/send?card=${encodeURIComponent(c.id)}`)} aria-label={`${c.title} by ${a.name}`} style={{ ...tile, background: c.bg }}>
+            <img src={c.art} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+            <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,.62) 100%)' }} />
+            <span style={{ position: 'absolute', left: '8px', top: '8px', width: '34px', height: '34px', borderRadius: '50%', boxSizing: 'border-box', border: '3px solid #111111', outline: '2px solid #FAF8F1', background: a.avatar ?? '#E8E8E8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', color: '#111111' }}>
+              {a.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
             </span>
+            <span style={{ position: 'absolute', left: '9px', right: '8px', bottom: '9px', textAlign: 'left', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', lineHeight: 1.15, color: '#FFFFFF' }}>{a.name}</span>
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+// One Get-set stamp as its own feed card (Emerald, Dec 11): the stamps are
+// mixed into the top third of the feed now instead of sitting in a grid.
+function StampRow({ task, done, total }: { task: SetupTask; done: number; total: number }) {
+  const navigate = useNavigate()
+  const LINES: Record<string, string> = {
+    address: 'Add your address so QTs can mail you back.',
+    friends: 'Find your QTs and see their birthdays and news.',
+    birthday: 'Add your birthday so your QTs remember it.',
+    status: 'Post a status so your QTs know what you are up to.',
+    handwriting: 'Turn your handwriting into a pen.',
+  }
+  return (
+    <div role="button" tabIndex={0} aria-label={task.aria} onClick={() => task.onClick(navigate)}
+      onKeyDown={(e) => { if (e.key === 'Enter') task.onClick(navigate) }}
+      style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '16px', background: 'var(--card)', borderRadius: '14px', boxShadow: FLOAT_SHADOW, padding: '14px 18px 14px 14px', marginBottom: '18px' }}>
+      <span className="qn-stamp qn-stamp-tight" style={{
+        width: '96px', height: '116px', flex: 'none', boxSizing: 'border-box', display: 'flex', '--qn-panel': '#FAF8F1',
+        filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 5px 8px rgba(17,17,17,.2))',
+      } as React.CSSProperties}>
+        <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '11px 11px 6px' }}>
+          <span style={{ flex: 1, overflow: 'hidden', background: task.panel, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <img src={task.art} alt="" style={{ width: '90%', height: '90%', objectFit: 'contain', display: 'block' }} />
+          </span>
+          <span style={{ height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '8px', letterSpacing: '.1em', color: '#111111', whiteSpace: 'nowrap' }}>{task.label}</span>
+        </span>
+      </span>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--ink-mid)' }}>Get set · {done} of {total} done</span>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '17px', lineHeight: '22px', color: 'var(--ink)' }}>{LINES[task.key] ?? task.aria}</span>
+        <span aria-hidden style={{ height: '6px', borderRadius: '3px', background: 'rgba(17,17,17,.12)' }}>
+          <span style={{ display: 'block', width: `${Math.round((done / total) * 100)}%`, height: '6px', borderRadius: '3px', background: '#EEFC4E', boxShadow: 'inset 0 0 0 1px rgba(17,17,17,.15)' }} />
+        </span>
+      </span>
     </div>
   )
 }
@@ -302,26 +343,6 @@ function daysUntil(month: number, day: number) {
 // Instagram-style people search on Home (Emerald, Oct 24): type a name and
 // matching QuteNote users populate underneath; if nobody matches, the panel
 // offers to text them an invite instead.
-interface FoundUser { id: string; username: string; displayName: string; avatarUrl: string | null }
-
-function useUserSearch(query: string) {
-  const [results, setResults] = useState<FoundUser[]>([])
-  const [searching, setSearching] = useState(false)
-  useEffect(() => {
-    const q = query.trim()
-    if (q.length < 2) { setResults([]); setSearching(false); return }
-    setSearching(true)
-    const t = setTimeout(() => {
-      api.get(`/users?q=${encodeURIComponent(q)}`)
-        .then((res) => setResults(res.data.data))
-        .catch(() => setResults([]))
-        .finally(() => setSearching(false))
-    }, 220)
-    return () => clearTimeout(t)
-  }, [query])
-  return { results, searching }
-}
-
 export default function HomePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -331,11 +352,7 @@ export default function HomePage() {
   const [hasAddress, setHasAddress] = useState<boolean | null>(null)
   const [friendCount, setFriendCount] = useState<number | null>(null)
   const [hasHandwriting, setHasHandwriting] = useState(false)
-  const [showQR, setShowQR] = useState(false)
-  const [inviting, setInviting] = useState(false)
   const [lastSeen] = useState(() => Number(localStorage.getItem('qn_feed_seen') ?? 0))
-  const [search, setSearch] = useState('')
-  const { results: foundUsers, searching } = useUserSearch(search)
   const statusBoxRef = useRef<HTMLDivElement>(null)
 
   // A card scanned before signing in waits here — open it now (1-hour window)
@@ -393,7 +410,7 @@ export default function HomePage() {
 
   // Birthdays live INSIDE the feed now (Emerald, Dec 3): the nearest one up
   // top, then another after every two QT items until they run out.
-  type FeedRow = { t: 'bday'; n: (typeof nudges)[number]; k: number } | { t: 'item'; i: FeedItem }
+  type FeedRow = { t: 'bday'; n: (typeof nudges)[number]; k: number } | { t: 'item'; i: FeedItem } | { t: 'stamp'; task: SetupTask } | { t: 'offer' }
   const feedRows = useMemo<FeedRow[]>(() => {
     // The feed is dated (newest first, older as you scroll — the API's
     // order). Birthdays WITHIN A WEEK pin to the very top, nearest first,
@@ -406,8 +423,19 @@ export default function HomePage() {
       const pos = rows.length ? hash(String(n.id ?? k)) % (rows.length + 1) : 0
       rows.splice(pos, 0, { t: 'bday', n, k: nudges.indexOf(n) })
     })
+    // The Get-set stamps and the offer cards ride in the TOP THIRD of the
+    // feed, spread out (Emerald, Dec 11). The first one comes after the first
+    // QT post so the feed still opens on a person.
+    const extras: FeedRow[] = setupTasks.filter((t) => !t.done).map((task) => ({ t: 'stamp' as const, task }))
+    extras.splice(Math.min(1, extras.length), 0, { t: 'offer' })
+    const third = Math.max(extras.length, Math.ceil(rows.length / 3))
+    extras.forEach((x, k) => {
+      const at = Math.min(rows.length, Math.round(((k + 1) * third) / (extras.length + 1)) + k)
+      rows.splice(at, 0, x)
+    })
     return rows
-  }, [feed, nudges])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feed, nudges, hasAddress, friendCount, user?.birthday, myStatus, hasHandwriting])
 
   // Week-of birthdays live in their own UPCOMING BDAYS section above the
   // feed, arriving 7 days out and holding the spot until the day (Dec 3)
@@ -460,77 +488,23 @@ export default function HomePage() {
     try { await api.post('/statuses/heart', { targetType, targetId: item.id }) } catch { /* refreshed on next load */ }
   }
 
-  // the design's floating white pill (search) shadow
-  const pillShadow = '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)'
 
   return (
     <div style={{ minHeight: '100vh', paddingBottom: '128px' }}>
 
       <div style={{ maxWidth: '480px', margin: '0 auto', padding: '12px 20px 0' }}>
 
-        {/* Search + QR row — the floating white pill from the design; the QR
-            button isn't in the HTML but its feature stays, dressed to match. */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
-          <label style={{ flex: 1, height: '46px', borderRadius: '23px', background: 'var(--card)', boxShadow: pillShadow, display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px' }}>
-            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && search.trim()) navigate(`/connections?q=${encodeURIComponent(search.trim())}`) }}
-              placeholder="Find a QT"
-              aria-label="Find a QT"
-              style={{ border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--ink)', width: '100%', height: '100%', minWidth: 0 }}
-            />
-          </label>
-          <button onClick={() => setShowQR(true)} aria-label="Your QR code" style={{
-            width: '46px', height: '46px', borderRadius: '50%', border: 'none', background: 'var(--card)', boxShadow: pillShadow,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)', cursor: 'pointer', flexShrink: 0,
+        {/* Facebook-style top bar (Emerald, Dec 11): the hamburger on the
+            left opens Settings, the wordmark beside it, nothing on the right.
+            Finding a QT lives on the QTs tab; your QR code on your profile. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', height: '46px' }}>
+          <button onClick={() => navigate('/settings')} aria-label="Menu and settings" style={{
+            width: '44px', height: '44px', margin: '0 0 0 -8px', border: 'none', background: 'transparent', padding: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#111111',
           }}>
-            <QIcon name="qr" size={22} />
+            <svg aria-hidden width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#111111" strokeWidth="2.4" strokeLinecap="round"><path d="M2 2.5h22M2 10h22M2 17.5h22" /></svg>
           </button>
-          {/* Matches drop in under the bar as you type */}
-          {search.trim().length >= 2 && (
-            <div style={{
-              position: 'absolute', left: 0, right: 0, top: 'calc(100% + 8px)', zIndex: 40,
-              background: 'var(--card)', boxShadow: FLOAT_SHADOW, overflow: 'hidden',
-            }}>
-              {foundUsers.length > 0 ? (
-                foundUsers.map((u, i) => (
-                  <button key={u.id} onClick={() => { setSearch(''); navigate(`/profile/${u.username}`) }} style={{
-                    display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px 14px',
-                    background: 'none', border: 0, borderTop: i === 0 ? 'none' : '1.5px dashed var(--outline)',
-                    cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-body)',
-                    textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-                  }}>
-                    {u.avatarUrl
-                      ? <img src={u.avatarUrl} alt="" style={{ width: '36px', height: '36px', borderRadius: '18px', objectFit: 'cover', flex: 'none' }} />
-                      : <img src="/tn/heart-3.png" alt="" style={{ width: '34px', height: '34px', objectFit: 'contain', flex: 'none' }} />}
-                    <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.displayName}</span>
-                      <span style={{ fontSize: '13px', color: 'var(--ink-mid)' }}>@{u.username}</span>
-                    </span>
-                  </button>
-                ))
-              ) : searching ? (
-                <p style={{ margin: 0, padding: '14px', fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-mid)' }}>Looking…</p>
-              ) : (
-                <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>
-                    No one on QuteNote by that name.
-                  </p>
-                  <button disabled={inviting} onClick={async () => {
-                    setInviting(true)
-                    try { await inviteByText() } finally { setInviting(false) }
-                  }} style={{
-                    display: 'flex', justifyContent: 'center', width: '100%', border: 0, background: 'none', padding: 0,
-                    cursor: 'pointer', opacity: inviting ? 0.6 : 1,
-                  }}>
-                    <span className={`tn-pill ${RING}`} style={ring(44, 12, 20)}>INVITE THEM BY TEXT</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+          <Logo height={30} />
         </div>
 
         {/* The Hi sheet (B/W era, home.html): the white torn paper sheet,
@@ -552,8 +526,7 @@ export default function HomePage() {
 
         {/* The offer carousel lives on Home forever (Emerald, Oct 18) —
             individual cards retire themselves once their thing is done. */}
-        <OfferCarousel hasSentCard={!!user?.notesUsed} hasHandwriting={hasHandwriting} />
-        <SetupChecklist tasks={setupTasks} />
+        <FeaturedStrip />
 
         {/* Birthday cards render inside the From-your-QTs feed now (Dec 3) */}
 
@@ -581,7 +554,7 @@ export default function HomePage() {
         {/* more breathing room between sections (December 1) */}
         <h2 style={{ margin: '34px 0 12px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>From your QTs</h2>
 
-        {feedRows.length === 0 && (
+        {feed.length === 0 && nudges.length === 0 && (
           /* The quiet box (Dec 2 evening): plain white paper floating on the
              soft shadow, the animated mailbox playing in a 70px slot — the
              letter flies in from the FAR LEFT edge of the screen, so the big
@@ -610,8 +583,14 @@ export default function HomePage() {
             taps inside report what was tapped, not who (Emerald, Nov 18).
             Birthdays are mixed in; boxes wear slightly rounded corners and
             every status leads with its 3D emoji on the far left (Dec 3). */}
-        {feedRows.map((row) => (
-          row.t === 'bday' ? (
+        {feedRows.map((row, ri) => (
+          row.t === 'stamp' ? (
+            <StampRow key={`stamp-${row.task.key}`} task={row.task} done={setupTasks.filter((t) => t.done).length} total={setupTasks.length} />
+          ) : row.t === 'offer' ? (
+            <div key={`offer-${ri}`} style={{ margin: '-8px 0 18px' }}>
+              <OfferCarousel hasSentCard={!!user?.notesUsed} hasHandwriting={hasHandwriting} />
+            </div>
+          ) : row.t === 'bday' ? (
             renderBdayCard(row.n, row.k)
           ) : ((item) => (
           item.kind === 'status' ? (
@@ -671,7 +650,7 @@ export default function HomePage() {
 
         {/* The end of the feed: a sign-off right on the cardstock, no box
             (Emerald, Dec 3). The wax heart sends a card to yourself. */}
-        {feedRows.length > 0 && (
+        {feed.length > 0 && (
           <div style={{ padding: '26px 0 10px', textAlign: 'center' }}>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', color: 'var(--ink)' }}>
               The End
@@ -696,7 +675,6 @@ export default function HomePage() {
         )}
       </div>
 
-      {showQR && user?.username && <QRCodeSheet username={user.username} onClose={() => setShowQR(false)} />}
 
       <TabBar />
     </div>

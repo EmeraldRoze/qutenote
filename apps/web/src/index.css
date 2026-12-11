@@ -397,3 +397,7 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
   .tn-photo, .qn-stamp { box-shadow: none; outline: 1.5px solid #111111; }
   .qn-navbar a, .qn-navbar button { opacity: 1 !important; }
 }
+
+/* sideways scrollers with no visible bar (Home artist row, Dec 11) */
+.qn-noscrollbar{scrollbar-width:none}
+.qn-noscrollbar::-webkit-scrollbar{display:none}
