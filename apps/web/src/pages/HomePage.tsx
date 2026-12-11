@@ -121,12 +121,13 @@ function OfferPolaroid({ c }: { c: OfferCard & { key: string } }) {
   const navigate = useNavigate()
   return (
     <div style={{ padding: '14px 0 22px' }}>
-      <div className="tn-photo" onClick={() => c.onClick(navigate)} style={{
+      {/* Dec 11: the same soft torn paper as every other box in the feed */}
+      <div className="qn-torn" onClick={() => c.onClick(navigate)} style={{
         cursor: 'pointer', position: 'relative', boxSizing: 'border-box',
-        background: 'var(--card)', padding: '10px 10px 14px', display: 'flex', flexDirection: 'column',
+        padding: '14px 14px 18px', display: 'flex', flexDirection: 'column',
       }}>
         <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-10px', left: '50%', marginLeft: '-50px', width: '100px', height: '22px', backgroundColor: c.tape }} />
-        <div style={{ height: '230px', background: c.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ height: '230px', background: c.grad, borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {c.cake ? <TwinklingCake size={170} /> : <img className="tn-obj" src={c.art} alt="" style={{ width: `${c.artW}px`, height: `${c.artH}px`, objectFit: 'contain' }} />}
         </div>
         <p style={{ margin: '12px 2px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '16px', lineHeight: 1.25, minHeight: '40px', color: 'var(--ink)' }}>
