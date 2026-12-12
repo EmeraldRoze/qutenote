@@ -6,9 +6,11 @@
 // or the press resolution is a one-line change instead of a hunt through copy
 // strings. The API's twin is apps/api/src/lib/printSpec.ts — keep them in sync.
 
-/** Finished card, inches. A 6x4 is what the USPS charges postcard rate for. */
-export const CARD_W_IN = 6
-export const CARD_H_IN = 4
+/** Finished card, inches: 6 x 8 since Dec 12 2026 (her call; was 6 x 4).
+ *  W is the long edge. Art is VERTICAL, so it is 6 wide by 8 tall. 6 x 8 is
+ *  past USPS postcard size; how it mails is still her open decision. */
+export const CARD_W_IN = 8
+export const CARD_H_IN = 6
 /** Bleed on every edge, inches. */
 export const BLEED_IN = 0.125
 /** What Ryan's template is built at. */
@@ -16,16 +18,16 @@ export const PRESS_DPI = 600
 /** The floor below which a file is refused outright. */
 export const MIN_DPI = 300
 
-export const FULL_W_IN = CARD_W_IN + BLEED_IN * 2   // 6.25
-export const FULL_H_IN = CARD_H_IN + BLEED_IN * 2   // 4.25
+export const FULL_W_IN = CARD_W_IN + BLEED_IN * 2   // 8.25
+export const FULL_H_IN = CARD_H_IN + BLEED_IN * 2   // 6.25
 
 /** Pixels needed to fill a full bled card at a given resolution. */
 export function pxForDpi(dpi: number): { w: number; h: number } {
   return { w: Math.round(FULL_W_IN * dpi), h: Math.round(FULL_H_IN * dpi) }
 }
 
-export const IDEAL_PX = pxForDpi(PRESS_DPI)   // 3750 x 2550
-export const MIN_PX = pxForDpi(MIN_DPI)       // 1875 x 1275
+export const IDEAL_PX = pxForDpi(PRESS_DPI)   // 4950 x 3750
+export const MIN_PX = pxForDpi(MIN_DPI)       // 2475 x 1875
 
 /**
  * The real resolution a file lands at once it covers the card, taking the

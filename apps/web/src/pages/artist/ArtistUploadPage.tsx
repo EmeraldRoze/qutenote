@@ -17,10 +17,10 @@ import { IDEAL_PX, MIN_PX } from '../../lib/printSpec'
 //
 // THE NUMBERS, AND WHY THEY ARE TWO (Emerald, Nov 9 2026, "raise the artist
 // minimum to whatever is feasible"). We print in-house now and Ryan's
-// InDesign template is built at 600 DPI. A 6x4 card with 0.125in bleed is
-// 6.25 x 4.25in, so:
-//   600 DPI = 3750 x 2550  — what we ask every artist for
-//   300 DPI = 1875 x 1275  — the hard floor, below this it prints as mush
+// InDesign template is built at 600 DPI. Cards are 6x8 since Dec 12 2026
+// (were 6x4); with 0.125in bleed that is 8.25 x 6.25in, so:
+//   600 DPI = 4950 x 3750  — what we ask every artist for
+//   300 DPI = 2475 x 1875  — the hard floor, below this it prints as mush
 // The old floor was 1800 x 1200, which is 288 DPI: under the professional
 // standard by a whisker.
 //

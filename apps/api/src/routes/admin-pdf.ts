@@ -24,9 +24,10 @@ export const adminPdfRouter = Router()
 // cannot accidentally arrive with no check on it at all.
 adminPdfRouter.use(requireAdmin)
 
-// 6x9 postcard in points (72 points per inch)
-const WIDTH = 6 * 72   // 432
-const HEIGHT = 4 * 72   // 288 (standard 6x4 postcard)
+// The card in points (72 points per inch): 8 x 6 since her Dec 12 2026
+// switch to 6 x 8 cards (was 6 x 4). Everything below is laid out off these.
+const WIDTH = 8 * 72   // 576
+const HEIGHT = 6 * 72   // 432
 
 // The built-in PDF fonts have no ♥ glyph (it printed as "&e"), so hearts are
 // drawn as a real vector path. (cx, cy) is the heart's center, h its height.
@@ -256,7 +257,7 @@ adminPdfRouter.get('/notes/:id/pdf', async (req: AuthRequest, res) => {
   doc.end()
 })
 
-// GET /admin/notes/:id/card-pdf — the 7 x 5 card on US Letter, built from
+// GET /admin/notes/:id/card-pdf — the 6 x 8 card on US Letter, built from
 // Ryan's template (lib/cardPrint.ts). ?robot=1 leaves the message panel blank
 // for the pen plotter. The QR is the note's own scanCode, so scanning the
 // printed card opens it in the app.

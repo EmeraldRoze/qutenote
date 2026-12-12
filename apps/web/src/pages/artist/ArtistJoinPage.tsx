@@ -201,7 +201,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
 interface Slot { url: string; width: number; height: number; title: string }
 
 const RULES: [string, string][] = [
-  ['Vertical 4 x 6', `, at least ${MIN_PX.h} x ${MIN_PX.w} px.`],
+  ['Vertical 6 x 8', `, at least ${MIN_PX.h} x ${MIN_PX.w} px.`],
   ['Original work only.', ' You made it.'],
   ['No AI-generated art.', ''],
 ]
@@ -315,7 +315,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         {slots.map((s, i) => (
           <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
-              <img src={s.url} alt="" style={{ display: 'block', width: '60px', height: '90px', objectFit: 'cover' }} />
+              <img src={s.url} alt="" style={{ display: 'block', width: '60px', height: '80px', objectFit: 'cover' }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <input value={s.title} maxLength={60} placeholder="Title (optional)" aria-label={`Title for card ${i + 1}`}

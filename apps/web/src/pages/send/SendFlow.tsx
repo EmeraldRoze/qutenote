@@ -884,7 +884,7 @@ function CardPicker({ note, update, onWrite }: {
             stats={[
               { value: String(shownCards.length), label: shownCards.length === 1 ? 'Card' : 'Cards' },
               { value: shownArtist.featured ? 'Yes' : 'New', label: 'Featured' },
-              { value: '7 x 5', label: 'Postcard' },
+              { value: '6 x 8', label: 'Card' },
             ]}
             resumeLabel="WRITE ON THIS ONE"
             onResume={(i) => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}
@@ -971,9 +971,9 @@ function CardPicker({ note, update, onWrite }: {
                     }}
                   >
                     {c.art ? (
-                      <img src={c.art} alt="" style={{ display: 'block', width: '100%', aspectRatio: '4 / 5', objectFit: 'cover' }} />
+                      <img src={c.art} alt="" style={{ display: 'block', width: '100%', aspectRatio: '3 / 4', objectFit: 'cover' }} />
                     ) : (
-                      <span style={{ display: 'block', width: '100%', aspectRatio: '4 / 5', background: c.bg ?? 'var(--selected-fill)' }} />
+                      <span style={{ display: 'block', width: '100%', aspectRatio: '3 / 4', background: c.bg ?? 'var(--selected-fill)' }} />
                     )}
                   </button>
                 ))}

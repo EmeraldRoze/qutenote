@@ -13,8 +13,8 @@ import { FULL_PX, MIN_PX } from '../lib/printSpec'
 export const artistsRouter = Router()
 
 // Print floor, raised from 1800x1200 on Nov 9 2026 when printing came
-// in-house. A 6x4 card with 0.125in bleed is 6.25 x 4.25in, so 1875 x 1275 is
-// a true 300dpi (the old numbers were 288dpi) and 3750 x 2550 is the 600dpi
+// in-house. A 6x8 card (Dec 12 2026; was 6x4) with 0.125in bleed is 8.25 x 6.25in, so 2475 x 1875 is
+// a true 300dpi and 4950 x 3750 is the 600dpi
 // Ryan's template is built at. Anything between the two is allowed and flagged
 // as lower resolution rather than refused, because iPad artists working in
 // Procreate are commonly capped at 300dpi by its layer limits.
@@ -261,7 +261,7 @@ artistsRouter.put('/me/cards', requireAuth, async (req: AuthRequest, res: Respon
     if (!c?.uploadId) return res.status(400).json({ error: 'Every card needs a picture.' })
     const w = Number(c.width ?? 0)
     const h = Number(c.height ?? 0)
-    // 4x6 at print resolution. Reject small files here with a friendly line.
+    // 6x8 at print resolution. Reject small files here with a friendly line.
     if (w && h && (Math.max(w, h) < MIN_W || Math.min(w, h) < MIN_H)) {
       return res.status(400).json({
         error: `"${c.title}" is too small to print (${w}x${h}). Cards need at least ${MIN_W} by ${MIN_H}, and ${IDEAL_W} by ${IDEAL_H} prints sharpest.`,

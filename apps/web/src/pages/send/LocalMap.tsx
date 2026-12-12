@@ -432,7 +432,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                         <button key={c.id} aria-label={`${c.title} by @${a.username}, write on it`}
                           onClick={() => onPickArtistCard(c.id)}
                           style={{ padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'block', width: '100%' }}>
-                          <img src={c.uploadId} alt="" style={{ display: 'block', width: '100%', aspectRatio: '4 / 5', objectFit: 'cover' }} />
+                          <img src={c.uploadId} alt="" style={{ display: 'block', width: '100%', aspectRatio: '3 / 4', objectFit: 'cover' }} />
                         </button>
                       ))}
                     </div>

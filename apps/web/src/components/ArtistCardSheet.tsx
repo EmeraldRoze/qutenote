@@ -44,7 +44,7 @@ export default function ArtistCardSheet({ artist, onClose }: { artist: Artist; o
           stats={[
             { value: String(cards.length), label: cards.length === 1 ? 'Card' : 'Cards' },
             { value: month, label: 'Featured' },
-            { value: '7 x 5', label: 'Postcard' },
+            { value: '6 x 8', label: 'Card' },
           ]}
           resumeLabel="WRITE ON THIS ONE"
           onResume={(i) => navigate(`/send?card=${encodeURIComponent(cards[i]?.id ?? cards[0].id)}`)}

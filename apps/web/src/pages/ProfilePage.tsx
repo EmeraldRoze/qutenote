@@ -430,7 +430,7 @@ export default function ProfilePage() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '2px' }}>
                   {notes.map((n, i) => (
                     <button key={n.id} aria-label={`${tab === 'sent' ? 'Sent' : 'Received'} card ${i + 1}, open`} onClick={() => setOpenCard(n)} style={{
-                      aspectRatio: '4 / 5', overflow: 'hidden', border: 'none', borderRadius: 0, padding: 0, cursor: 'pointer',
+                      aspectRatio: '3 / 4', overflow: 'hidden', border: 'none', borderRadius: 0, padding: 0, cursor: 'pointer',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       ...cardFace(n),
                     }}>

@@ -35,9 +35,10 @@ export type Medium = 'watercolour' | 'oil' | 'ink' | 'risograph'
 
 // What we hand the model. It paints at about this size whatever we send.
 const SEND_PX = 1024
-// What we keep. A 6x4 card at 300dpi needs 1875px, so this clears print with
-// room to spare without storing pointless upscaled pixels.
-const MAX_STORED_PX = 2048
+// What we keep. A 6x8 card (8.25in long edge with bleed) at 300dpi needs
+// 2475px, so this clears print without storing pointless upscaled pixels.
+// Was 2048 for the old 6x4 card (Dec 12 2026 size switch).
+const MAX_STORED_PX = 2560
 
 export const MEDIA: Medium[] = ['watercolour', 'oil', 'ink', 'risograph']
 
@@ -286,7 +287,7 @@ export async function paintUpload(uploadId: string, medium: Medium, userId: stri
 
   // JPEG, not PNG, and capped. The first version stored a 12MB PNG per
   // painting: slow to send to the phone and the likely cause of the oil
-  // failing with a network error. 2048 still clears the 1875px a 6x4 card
+  // failing with a network error. 2560 clears the 2475px a 6x8 card
   // needs for 300dpi, and the model never had more detail than that anyway.
   const stored = await sharp(registered)
     .resize(MAX_STORED_PX, MAX_STORED_PX, { fit: 'inside', withoutEnlargement: true })

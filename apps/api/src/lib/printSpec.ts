@@ -6,14 +6,14 @@
 // placement is not final yet, so the export's job is to hand him every element
 // at a known size in inches and let the template put it where it goes.
 
-export const CARD_W_IN = 6
-export const CARD_H_IN = 4
+export const CARD_W_IN = 8
+export const CARD_H_IN = 6
 export const BLEED_IN = 0.125
 export const PRESS_DPI = 600
 export const MIN_DPI = 300
 
-export const FULL_W_IN = CARD_W_IN + BLEED_IN * 2   // 6.25
-export const FULL_H_IN = CARD_H_IN + BLEED_IN * 2   // 4.25
+export const FULL_W_IN = CARD_W_IN + BLEED_IN * 2   // 8.25
+export const FULL_H_IN = CARD_H_IN + BLEED_IN * 2   // 6.25
 
 export function pxForDpi(dpi: number, inches: number): number {
   return Math.round(inches * dpi)

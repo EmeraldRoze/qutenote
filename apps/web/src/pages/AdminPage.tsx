@@ -25,7 +25,7 @@ function downloadLaunchSheet(rows: LaunchSignup[]) {
 // in the address bar, the browser history and the logs of every machine in
 // between. Fetching it the ordinary way sends the login in a header where
 // nothing records it, and the file still lands in Downloads.
-// kind 'card' = the 7 x 5 card from Ryan's template, centred on US Letter.
+// kind 'card' = the 6 x 8 card (8 x 6 in, landscape on the sheet) from Ryan's template, centred on US Letter.
 async function downloadNotePdf(noteId: string, kind: 'pdf' | 'card-pdf' = 'pdf'): Promise<void> {
   const res = await api.get(`/admin/notes/${noteId}/${kind}`, { responseType: 'blob' })
   const url = URL.createObjectURL(res.data as Blob)
@@ -234,7 +234,7 @@ export default function AdminPage() {
                   background: '#111111', color: '#FFFFFF',
                 }}
               >
-                Print card (7x5)
+                Print card (6x8)
               </button>
               {note.status === 'PENDING' && (
                 <button

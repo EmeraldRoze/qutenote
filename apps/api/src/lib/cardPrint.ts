@@ -1,4 +1,5 @@
-// The printed QuteNote card, 7 x 5 in, centred on a US Letter page.
+// The printed QuteNote card, 8 x 6 in (her Dec 12 2026 switch to 6 x 8; was
+// 7 x 5), centred on a US Letter page.
 //
 // A TypeScript port of Ryan's docbuilder/cardbuilder.py (Dec 11 2026). Same
 // template (assets/card/TEMPLATE.pdf, drawn at 6 x 4 and scaled up), same
@@ -34,7 +35,7 @@ const SECRET_FONT = path.join(ASSETS, 'QuteNoteSecret.otf')
 
 // ---- Geometry (points, 72 per inch) ---------------------------------------
 const LETTER_W = 612, LETTER_H = 792
-export const CARD_W = 504, CARD_H = 360
+export const CARD_W = 576, CARD_H = 432
 const MARGIN = 36
 const TPL_W = 432, TPL_H = 288
 const SX = CARD_W / TPL_W, SY = CARD_H / TPL_H
@@ -231,7 +232,7 @@ async function overlay(input: CardInput): Promise<Buffer> {
   return done
 }
 
-// Two US Letter pages (front, back), each with the 7 x 5 card exactly centred:
+// Two US Letter pages (front, back), each with the 8 x 6 card exactly centred:
 // 0.75 in from the sides, 3 in from top and bottom. Print at 100%.
 export async function buildCardPdf(input: CardInput): Promise<Buffer> {
   const tpl = await LibDoc.load(fs.readFileSync(TEMPLATE))
