@@ -60,7 +60,14 @@ export default function ArtistJoinPage() {
   }, [done, adding, preview, user, hasCards, navigate])
 
   if (preview === 'form') return <CardsStep existing={null} onDone={() => setDone(true)} />
-  if (preview === 'done' || done) return <SubmittedStep />
+  // Back from the thank-you letter returns to the form with their info, so
+  // they can fix anything (her Dec 12 note: it used to dead-end on the profile)
+  const backToForm = () => {
+    api.get('/artists/me').then((r) => setExisting(r.data.data ?? null)).catch(() => {}).finally(() => {
+      setDone(false); navigate('/artists/join?add=1', { replace: true }); window.scrollTo({ top: 0 })
+    })
+  }
+  if (preview === 'done' || done) return <SubmittedStep onBack={backToForm} />
   if (loading || (user && existing === undefined)) return <div style={frame}><p style={{ marginTop: '120px', textAlign: 'center' }}>Loading...</p></div>
   if (!user) return <AccountStep onLoggedIn={login} />
   return <CardsStep existing={existing} onDone={() => setDone(true)} />
@@ -251,7 +258,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
     setError('')
     if (!name.trim()) return setError('What name do you go by?')
     if (!city.trim()) return setError('Which city are you in?')
-    if (!slots.length) return setError('Add at least one card.')
+    if (!slots.length && !already) return setError('Add at least one card.')
     if (!rights) return setError('Please tick the box to confirm the work is yours.')
     setBusy(true)
     try {
@@ -261,7 +268,9 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
       })
       trackFunnel('artist', 'web-registration-sent')
       window.scrollTo({ top: 0 })
-      onDone()
+      // an info-only edit goes straight back to the profile; new cards get the letter
+      if (!slots.length) navigate('/artists/profile')
+      else onDone()
     } catch (err: any) {
       setError(err?.response?.data?.error ?? "That didn't send. Try again.")
       setBusy(false)
@@ -367,12 +376,12 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
 
 // ─── Step 3: submitted, her letter ───────────────────────────────────────────
 
-function SubmittedStep() {
+function SubmittedStep({ onBack }: { onBack: () => void }) {
   const navigate = useNavigate()
   const hand: React.CSSProperties = { margin: 0, fontFamily: "'Rock Salt', cursive", fontSize: '14px', lineHeight: '32px' }
   return (
     <div style={frame}>
-      <StepHeader step={3} onBack={() => navigate('/artists/profile')} />
+      <StepHeader step={3} onBack={onBack} />
       <h1 style={{ ...H1, fontSize: '28px', margin: '6px 0 30px' }}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Submitted</span>.</h1>
       {/* Her letter, word for word (Dec 12), in Rock Salt (her pick), written
           straight on a lined torn sheet (no second paper behind it) */}

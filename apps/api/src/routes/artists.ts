@@ -116,10 +116,11 @@ artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Respo
   if (rightsConfirmed !== true) return res.status(400).json({ error: 'Please confirm the work is yours.' })
 
   const list = Array.isArray(cards) ? cards : []
-  if (list.length < 1) return res.status(400).json({ error: 'Add at least one card.' })
   const existing = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
   // declined cards don't count against the six
   const kept = existing ? await prisma.artistCard.count({ where: { artistId: existing.id, status: { not: 'REJECTED' } } }) : 0
+  // an artist who already has cards may send just an info edit (no new cards)
+  if (list.length < 1 && kept < 1) return res.status(400).json({ error: 'Add at least one card.' })
   if (kept + list.length > WEB_MAX_CARDS) {
     return res.status(400).json({ error: `Up to ${WEB_MAX_CARDS} cards in all. You have room for ${Math.max(0, WEB_MAX_CARDS - kept)} more.` })
   }
@@ -172,7 +173,7 @@ artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Respo
 
   // in-app heads-up for the admins (not an email: her Dec 11 ruling is no emails)
   const admins = await prisma.user.findMany({ where: { isAdmin: true }, select: { id: true } })
-  for (const a of admins) {
+  if (made.length) for (const a of admins) {
     await prisma.notification.create({
       data: {
         userId: a.id,
@@ -294,6 +295,17 @@ artistsRouter.put('/me/cards', requireAuth, async (req: AuthRequest, res: Respon
 })
 
 // PUT /artists/me/paypal — where their money goes (paid by hand for now)
+// fix a typo in one of your own card titles (her Dec 12 pen-to-edit note)
+artistsRouter.patch('/me/cards/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 60) : null
+  if (title === null) return res.status(400).json({ error: 'Send a title.' })
+  const profile = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
+  if (!profile) return res.status(404).json({ error: 'No artist profile.' })
+  const r = await prisma.artistCard.updateMany({ where: { id: String(req.params.id), artistId: profile.id }, data: { title } })
+  if (!r.count) return res.status(404).json({ error: 'That card is not yours.' })
+  return res.json({ data: { id: req.params.id, title } })
+})
+
 artistsRouter.put('/me/paypal', requireAuth, async (req: AuthRequest, res: Response) => {
   const email = String(req.body?.paypalEmail ?? '').trim()
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: "That doesn't look like an email." })

@@ -82,8 +82,9 @@ export function Sheet({ tear, obj, objW = 78, lined, flat, children }: { tear: '
 export function BottomPill({ children, onClick, white, disabled, type = 'button' }: {
   children: React.ReactNode; onClick?: () => void; white?: boolean; disabled?: boolean; type?: 'button' | 'submit'
 }) {
+  // sits right under the last thing on the page (her Dec 12 note: no big gap above the button)
   return (
-    <div style={{ marginTop: 'auto', paddingTop: '28px', display: 'flex', justifyContent: 'center' }}>
+    <div style={{ paddingTop: '28px', display: 'flex', justifyContent: 'center' }}>
       <button type={type} onClick={onClick} disabled={disabled} style={{
         border: 0, padding: 0, background: 'transparent', cursor: disabled ? 'default' : 'pointer', display: 'flex', minHeight: '44px',
         fontFamily: 'inherit', opacity: disabled ? 0.6 : 1,
