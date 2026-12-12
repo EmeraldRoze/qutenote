@@ -863,7 +863,7 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
   "Image requirements" 1. 2. 3. on tan, gold ring Add card, autofill blue killed (.aw-input), no party face.
 - 6 x 8 EVERYWHERE (her "Everything"): printSpec web+api 8x6, cardPrint 8x6 on Letter (TEMPLATE.pdf still 6x4 stretched: Ryan should redraw),
   admin-pdf 576x432, 3:4 card tiles, painted photos 2560px. MAILING UNDECIDED (her answer): Lob size '4x6', postcard copy and back layout untouched.
-- Build 77 uploaded (6x8 tiles, mailbox, palette). Addresses 7/7 GOOD.
+- Build 77 VALID + IN_BETA_TESTING (6x8 tiles, mailbox, palette). Addresses 7/7 GOOD.
 - NOT VERIFIED: a local 8x6 test print (tsx stalled on iCloud-evicted node_modules). Pull a real card PDF from Admin "Print card (6x8)" to check.
 - LANDMINE: the repo sits in iCloud Documents; evicted node_modules files make local node/tsx crawl. Builds on DO are unaffected.
 
