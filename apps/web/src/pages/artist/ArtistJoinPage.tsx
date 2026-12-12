@@ -298,16 +298,20 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
             <input className="aw-input" style={linedInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} />
           </LinedField>
           <div style={{ height: '32px' }} />
-          {RULES.map(([b, rest], i) => (
-            <div key={i} style={{ display: 'flex', gap: '10px' }}>
-              <b style={{ fontSize: '13px', lineHeight: '32px', width: '18px', flex: 'none' }}>{i + 1}</b>
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: '32px' }}><b>{b}</b>{rest}</p>
-            </div>
-          ))}
-          <div style={{ height: '32px' }} />
-          <p style={{ margin: 0, fontSize: '11px', lineHeight: '32px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
-          <div style={{ height: '32px' }} />
         </div>
+      </Sheet>
+
+      {/* Below the tear: on the tan page (her Dec 12 note) */}
+      <div style={{ padding: '0 4px', marginTop: '36px' }}>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px' }}>Image requirements</h2>
+        <div style={{ height: '8px' }} />
+        {RULES.map(([b, rest], i) => (
+          <div key={i} style={{ display: 'flex', gap: '10px', padding: '5px 0' }}>
+            <b style={{ fontSize: '13px', lineHeight: 1.5, width: '20px', flex: 'none' }}>{i + 1}.</b>
+            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5 }}><b>{b}</b>{rest}</p>
+          </div>
+        ))}
+        <p style={{ margin: '22px 0 0', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
         {slots.map((s, i) => (
           <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
@@ -339,9 +343,9 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
           <p style={{ margin: '14px 0 0', fontSize: '13px' }}>That's all {MAX_CARDS}.</p>
         )}
         {notice && <p style={{ fontSize: '13px', margin: '10px 0 0' }}>{notice}</p>}
-      </Sheet>
+      </div>
 
-      <p style={{ margin: '28px 8px 0', fontSize: '13px', lineHeight: 1.55 }}><b>Print-ready files only.</b> JPG or PNG.</p>
+      <p style={{ margin: '28px 4px 0', fontSize: '13px', lineHeight: 1.55 }}><b>Print-ready files only.</b> JPG or PNG.</p>
       <div style={{ height: '24px' }} />
       <div className="tn-flat" style={{ padding: '14px 16px', background: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>
         <label style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.5, cursor: 'pointer' }}>
