@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { setArtistReturn, clearArtistReturn, clearSetupNext } from '../../lib/postAuthRoute'
 import { trackFunnel } from '../../lib/analytics'
 import { MIN_PX, IDEAL_PX } from '../../lib/printSpec'
-import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, StatusTag, MAX_CARDS, RULED } from './artistWebUi'
+import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, StatusTag, MAX_CARDS, RULED, MailboxFlight } from './artistWebUi'
 
 // Website Artist registration: qutenote.com/artists/join. Built to Emerald's
 // approved Dec 12 mockup (v5, design/refs/artist-application-dec11):
@@ -405,7 +405,7 @@ function SubmittedStep({ onBack }: { onBack: () => void }) {
       <h1 style={{ ...H1, fontSize: '28px', margin: '6px 0 30px' }}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Submitted</span>.</h1>
       {/* Her letter, word for word (Dec 12), in Rock Salt (her pick), written
           straight on a lined torn sheet (no second paper behind it) */}
-      <Sheet tear="c" obj="/tn/mailbox-letter-animated.png?v=2" objW={76} lined>
+      <Sheet tear="c" objW={76} objNode={<MailboxFlight width={76} />} lined>
         <p style={hand}>Thank you for letting us share your creativity with the world, one note at a time. We're so happy you're here at the very beginning of this adventure.</p>
         <p style={hand}>Here's to good art, mailbox surprises, and making the world feel a little more connected.</p>
         <p style={{ ...hand, textAlign: 'right' }}>So much love,<br />Team QuteNote</p>

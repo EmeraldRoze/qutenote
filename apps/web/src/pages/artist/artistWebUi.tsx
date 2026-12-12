@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 // Shared pieces for the website artist pages (Emerald's Dec 11-12 mockups,
 // built from her QuteNote-ArtistApplication and QuteNote-ArtistProfile packs:
 // design/refs/artist-application-dec11, design/refs/artist-profile-dec12).
@@ -62,7 +63,7 @@ export function Tape({ children, lime }: { children: React.ReactNode; lime?: boo
 // picture's whole rectangle and leaves a box with lines around it (her Dec 12
 // note on the palette); flat objects are cut tight to their edge instead.
 // bleed: the sheet runs past both screen edges, so its torn sides are off-screen (her Dec 12 profile note)
-export function Sheet({ tear, obj, objW = 78, lined, flat, bleed, children }: { tear: 'a' | 'b' | 'c'; obj?: string; objW?: number; lined?: boolean; flat?: boolean; bleed?: boolean; children: React.ReactNode }) {
+export function Sheet({ tear, obj, objW = 78, objNode, lined, flat, bleed, children }: { tear: 'a' | 'b' | 'c'; obj?: string; objW?: number; objNode?: React.ReactNode; lined?: boolean; flat?: boolean; bleed?: boolean; children: React.ReactNode }) {
   return (
     <div style={{ position: 'relative', marginTop: '18px' }}>
       <div style={{ position: 'relative', margin: bleed ? '0 calc(50% - 50vw - 16px)' : '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
@@ -75,6 +76,7 @@ export function Sheet({ tear, obj, objW = 78, lined, flat, bleed, children }: { 
         </div>
       </div>
       {obj && <img className={flat ? undefined : 'tn-obj'} src={obj} alt="" style={{ position: 'absolute', width: `${objW}px`, height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />}
+      {objNode && <div className={flat ? undefined : 'tn-obj'} style={{ position: 'absolute', width: `${objW}px`, zIndex: 3, right: '-6px', top: '-42px' }}>{objNode}</div>}
     </div>
   )
 }
@@ -106,4 +108,52 @@ export function StatusTag({ status }: { status: string }) {
   if (status === 'APPROVED') return <Tape lime>APPROVED</Tape>
   if (status === 'REJECTED') return <Tape lime={false}>NOT THIS TIME</Tape>
   return <Tape lime={false}>IN REVIEW</Tape>
+}
+
+// Her Dec 12 note on the Submitted letter: the mail flies in all the way from
+// the left edge of the screen. The mailbox art (mailbox-letter-animated.png)
+// is split in two: the mailbox frames (closed, open, then the envelope going
+// in and the flag going up) and the envelope cut out of frame 10, which flies
+// across the screen on its own and lands exactly where frame 10 had it.
+const MB_FRAMES = 7 // 0 closed, 1 open, 2..6 = original frames 11..15
+const MB_HOLD = [600, 350, 160, 160, 220, 250, 2600]
+const LETTER = { x: 3, y: 70, w: 89 } // the envelope's spot in the 200px art
+export function MailboxFlight({ width }: { width: number }) {
+  const box = useRef<HTMLDivElement>(null)
+  const letter = useRef<HTMLImageElement>(null)
+  const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const [f, setF] = useState(still ? MB_FRAMES - 1 : 0)
+  const [flying, setFlying] = useState(false)
+  const k = width / 200
+  useEffect(() => {
+    if (still) return
+    let t: number | undefined, anim: Animation | undefined, dead = false
+    const show = (i: number) => {
+      if (dead) return
+      setF(i)
+      if (i === 1) { t = window.setTimeout(fly, MB_HOLD[1]); return }
+      t = window.setTimeout(() => show(i === MB_FRAMES - 1 ? 0 : i + 1), MB_HOLD[i])
+    }
+    const fly = () => {
+      const el = letter.current, b = box.current
+      if (!el || !b || dead) return
+      setFlying(true)
+      // start fully off the left edge of the screen, whatever the screen width
+      const dx = -(b.getBoundingClientRect().left + (LETTER.x + LETTER.w) * k + 12)
+      anim = el.animate([
+        { transform: `translate(${dx}px, -34px) rotate(-14deg)` },
+        { transform: `translate(${dx * 0.45}px, -46px) rotate(-6deg)`, offset: 0.45 },
+        { transform: 'translate(0, 0) rotate(0deg)' },
+      ], { duration: 1150 * (import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('slow') || 1) : 1), easing: 'cubic-bezier(.25,.6,.35,1)' })
+      anim.onfinish = () => { setFlying(false); show(2) }
+    }
+    show(0)
+    return () => { dead = true; window.clearTimeout(t); anim?.cancel() }
+  }, [still, k])
+  return (
+    <div ref={box} style={{ position: 'relative', width: `${width}px`, height: `${width * 202 / 200}px` }}>
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/tn/mailflight/mailbox-frames.png)', backgroundSize: `${MB_FRAMES * 100}% 100%`, backgroundPosition: `${(f / (MB_FRAMES - 1)) * 100}% 0` }} />
+      <img ref={letter} src="/tn/mailflight/letter.png" alt="" style={{ position: 'absolute', left: `${LETTER.x * k}px`, top: `${LETTER.y * k}px`, width: `${LETTER.w * k}px`, height: 'auto', visibility: flying ? 'visible' : 'hidden' }} />
+    </div>
+  )
 }
