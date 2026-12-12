@@ -191,7 +191,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
           textDecoration: 'underline', cursor: 'pointer', color: '#111111', letterSpacing: 0,
         }}>{mode === 'new' ? 'LOG IN' : 'MAKE AN ACCOUNT'}</button>
       </p>
-      <BottomPill type="submit" disabled={busy}>{busy ? 'ONE SEC...' : mode === 'new' ? 'CREATE ACCOUNT' : 'LOG IN'}</BottomPill>
+      <BottomPill type="submit" disabled={busy} pinned>{busy ? 'ONE SEC...' : mode === 'new' ? 'CREATE ACCOUNT' : 'LOG IN'}</BottomPill>
     </form>
   )
 }
@@ -381,7 +381,7 @@ function SubmittedStep() {
         <p style={hand}>Here's to good art, mailbox surprises, and making the world feel a little more connected.</p>
         <p style={{ ...hand, textAlign: 'right' }}>So much love,<br />Team QuteNote</p>
       </Sheet>
-      <BottomPill onClick={() => navigate('/artists/profile')}>ARTIST PROFILE</BottomPill>
+      <BottomPill pinned onClick={() => navigate('/artists/profile')}>ARTIST PROFILE</BottomPill>
     </div>
   )
 }
