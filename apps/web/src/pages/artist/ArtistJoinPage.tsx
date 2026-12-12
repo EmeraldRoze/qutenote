@@ -208,7 +208,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
       <button type="button" onClick={apple} style={{
         width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', height: '50px', marginBottom: '12px',
         border: '1.5px solid #111111', borderRadius: '999px', background: '#111111', color: '#F5F0E3',
-        fontSize: '15px', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
+        fontSize: '15px', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
       }}>
         <img src="/tn/seal-apple.png" alt="" style={{ width: '30px', height: 'auto' }} />
         Continue with Apple
