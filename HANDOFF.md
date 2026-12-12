@@ -868,6 +868,11 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 - Build 77 VALID + IN_BETA_TESTING (6x8 tiles, mailbox, palette). Addresses 7/7 GOOD.
 - NOT VERIFIED: a local 8x6 test print (tsx stalled on iCloud-evicted node_modules). Pull a real card PDF from Admin "Print card (6x8)" to check.
 - LANDMINE: the repo sits in iCloud Documents; evicted node_modules files make local node/tsx crawl. Builds on DO are unaffected.
+- LIVE (db3dd3a, her FIREFLY): LOG OUT link at the bottom of /artists/profile (logs out, goes to the homepage).
+  Submitted letter: the envelope flies in from the LEFT EDGE OF THE SCREEN (her note). MailboxFlight in artistWebUi.tsx: mailbox frames
+  sprite (/tn/mailflight/mailbox-frames.png, original APNG frames 0,1,11-15) + envelope cut from frame 10 (letter.png) flown with WAAPI,
+  loops like the old APNG. DEV-only ?slow=8 slows the flight for checking. Headless virtual-time screenshots LIE about WAAPI motion; sample
+  getBoundingClientRect in real Chrome instead. Addresses 7/7 GOOD.
 
 ## ARTIST REGISTRATION SHIPPED Dec 12 2026 (her FIREFLY "push everything live including artist registration on website")
 - Built to her approved v5 mockup (design/refs/artist-application-dec11/web-flow-v5-mockup.png, NOT committed: 31MB refs left local):
