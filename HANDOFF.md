@@ -863,6 +863,7 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
   from /artists/me card status (REJECTED shows "NOT THIS TIME"), "+ ADD CARDS" -> /artists/join?add=1 only while < 6, no pay, no public-view button.
 - API POST /artists/register now ADDS cards (no longer deletes non-approved ones), 6 total excluding rejected; approved artist stays approved.
 - Apple seal HIDDEN on the website (APPLE_WEB_READY=false in ArtistJoinPage.tsx) until she creates the Services ID; flip to true then.
+- BUILD 76 VALID + IN_BETA_TESTING (Public Beta). Palette fix 62e5c33 (paint-palette-cut.png, no tn-obj filter: Safari drew a box) is web-only; app artist screen gets it next build.
 - Shipped: prisma db push (in sync), commit 807b796 pushed, DO deploy bed84e5d ACTIVE, live checks 200 (/artists/join, /artists/profile, /artists/, gallery API, register 401 when logged out), church 1873 trim RAN, addresses 7/7 GOOD.
 - LANDMINE: `npx cap copy ios` hung at 0% CPU AND rsync stalled: both blocked reading iCloud "X 2" duplicate files (dist/flower/e 2.png) that are not downloaded.
   Workaround: rsync -a --delete dist/ ios/App/App/public/ excluding cordova*.js, native-bridge.js, plugins, '* 2', '* 2.*'.
