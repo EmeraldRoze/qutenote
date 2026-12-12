@@ -273,7 +273,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
     <div style={frame}>
       <StepHeader step={2} onBack={existing?.cards?.length ? () => navigate('/artists/profile') : undefined} />
       <Sheet tear="b">
-        <h1 style={H1}>Artist <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Info</span></h1>
+        <h1 style={H1}>Artist Info</h1>
         {/* LINED PAPER (her Dec 12 note): one ruled line every 32px, edge to
             edge across the sheet. Every label, entry and rule sits on its own
             line, and City + State share one straight line. Everything inside
@@ -281,21 +281,21 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         <div style={LINED}>
           <div style={{ height: '32px' }} />
           <LinedField label="Artist name">
-            <input className="aw-input" style={linedInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="The name on your work" maxLength={80} />
+            <input className="aw-input" style={linedInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" maxLength={80} />
           </LinedField>
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '14px' }}>
             <LinedField label="City">
-              <input className="aw-input" style={linedInput} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe" autoComplete="address-level2" maxLength={80} />
+              <input className="aw-input" style={linedInput} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Your city" autoComplete="address-level2" maxLength={80} />
             </LinedField>
             <LinedField label="State">
-              <input className="aw-input" style={linedInput} value={state} onChange={(e) => setState(e.target.value)} placeholder="NM" autoComplete="address-level1" maxLength={40} />
+              <input className="aw-input" style={linedInput} value={state} onChange={(e) => setState(e.target.value)} placeholder="Your state" autoComplete="address-level1" maxLength={40} />
             </LinedField>
           </div>
           <LinedField label="Instagram">
-            <input className="aw-input" style={linedInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourname" autoCapitalize="none" maxLength={60} />
+            <input className="aw-input" style={linedInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="Your Instagram" autoCapitalize="none" maxLength={60} />
           </LinedField>
           <LinedField label="Website">
-            <input className="aw-input" style={linedInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} />
+            <input className="aw-input" style={linedInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="Your website" autoCapitalize="none" maxLength={300} />
           </LinedField>
           <div style={{ height: '32px' }} />
         </div>
@@ -431,7 +431,11 @@ const linedInput: React.CSSProperties = {
 function LinedField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label style={{ display: 'block' }}>
-      <span style={{ ...fieldLabel, display: 'block', height: '32px', lineHeight: '40px' }}>{label}</span>
+      {/* Her Dec 12 pick: each label on a yellow highlighter scrap, and the
+          entry line shows gray "Your ..." text that clears when they type. */}
+      <span style={{ display: 'block', height: '32px', paddingTop: '9px', boxSizing: 'border-box' }}>
+        <span className="tn-scrap" style={{ ...fieldLabel, backgroundColor: '#EEFC4E', padding: '1px 6px' }}>{label}</span>
+      </span>
       {children}
     </label>
   )
