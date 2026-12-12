@@ -4,8 +4,9 @@
 // points at it changes) for the photo alone, cut from the old file at
 // x 743..2234, y 826..2851, and sets the matching cropBox for the preview.
 //
-// PRODUCTION WRITE: run only on her FIREFLY. Run from apps/api with the .env loaded:
-//   set -a && source ../../.env && set +a && node ../../tools/archives/trim-church-1873.cjs
+// PRODUCTION WRITE: run only on her FIREFLY. RAN Dec 12 2026 (done, do not rerun).
+// Run from the REPO ROOT (prisma client lives in root node_modules):
+//   set -a && source .env && set +a && node tools/archives/trim-church-1873.cjs
 const fs = require('fs')
 const path = require('path')
 const { PrismaClient } = require(path.join(process.cwd(), 'node_modules/@prisma/client'))

@@ -855,6 +855,19 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 - LANDMINE: piping xcodebuild -exportArchive into `| head -5` SIGPIPEs the visible output, but the upload still finished ("Redundant Binary Upload" on the retry). Send export output to a log file, never to head.
 - Addresses re-checked: 7/7 GOOD.
 
+## ARTIST REGISTRATION SHIPPED Dec 12 2026 (her FIREFLY "push everything live including artist registration on website")
+- Built to her approved v5 mockup (design/refs/artist-application-dec11/web-flow-v5-mockup.png, NOT committed: 31MB refs left local):
+  step 1 account (no intro paragraph), step 2 headline "Artist Info" + rules above uploads + "Website" field, SIX-card max,
+  step 3 "Submitted." + her letter in Rock Salt written straight on a lined torn sheet (Sheet lined prop), ARTIST PROFILE button.
+- NEW /artists/profile (ArtistProfilePage.tsx): postmark-black-a, name, @handle, city; "Your art" on tan, APPROVED / IN REVIEW tags
+  from /artists/me card status (REJECTED shows "NOT THIS TIME"), "+ ADD CARDS" -> /artists/join?add=1 only while < 6, no pay, no public-view button.
+- API POST /artists/register now ADDS cards (no longer deletes non-approved ones), 6 total excluding rejected; approved artist stays approved.
+- Apple seal HIDDEN on the website (APPLE_WEB_READY=false in ArtistJoinPage.tsx) until she creates the Services ID; flip to true then.
+- Shipped: prisma db push (in sync), commit 807b796 pushed, DO deploy bed84e5d ACTIVE, live checks 200 (/artists/join, /artists/profile, /artists/, gallery API, register 401 when logged out), church 1873 trim RAN, addresses 7/7 GOOD.
+- LANDMINE: `npx cap copy ios` hung at 0% CPU AND rsync stalled: both blocked reading iCloud "X 2" duplicate files (dist/flower/e 2.png) that are not downloaded.
+  Workaround: rsync -a --delete dist/ ios/App/App/public/ excluding cordova*.js, native-bridge.js, plugins, '* 2', '* 2.*'.
+- LANDMINE: in zsh never name a loop variable `path` (it is tied to PATH; python3 vanished).
+
 ## BUILD 75 SHIPPED Dec 11 2026 (her FIREFLY "update all the edges in the feed... update the fonts with the names you have")
 - HER NAMED PENS LIVE: Penjamin, All Write, Doodle Do, Wonky (fonts drawn by tools/handwriting/tofont.py from hands/*.json: monoline outlines, 4 variants per character, calt cycles v0->v1->v2->v3 so doubles never match) + Pen Pal (Playpen Sans via the Google Fonts link). Secret + Flowers unchanged. Fraunces/Sora/DM Mono/Rock Salt RETIRED to LEGACY_PENS (old notes still render). Default pen PENJAMIN.
 - FontChoice enum: PENJAMIN ALL_WRITE DOODLE_DO PEN_PAL WONKY added on prod (db push, verified by reading the enum back) BEFORE the deploy.
