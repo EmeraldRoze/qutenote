@@ -214,7 +214,7 @@ export default function ArtistApplyPage() {
               </p>
             </div>
           </div>
-          <img className="tn-obj" src="/tn/paint-palette.png" alt="" style={{ position: 'absolute', width: '78px', height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />
+          <img src="/tn/paint-palette-cut.png" alt="" style={{ position: 'absolute', width: '78px', height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />
         </div>
 
         <div style={{ height: '40px', flex: 'none' }} />

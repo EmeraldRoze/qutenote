@@ -54,7 +54,10 @@ export function Tape({ children, lime }: { children: React.ReactNode; lime?: boo
 // lined: ruled lines printed right on the torn sheet, one every 32px, lined
 // up with text set at lineHeight 32px (her Dec 12 letter: "give the lined
 // paper the ripped edges", no second paper behind it)
-export function Sheet({ tear, obj, objW = 78, lined, children }: { tear: 'a' | 'b' | 'c'; obj: string; objW?: number; lined?: boolean; children: React.ReactNode }) {
+// flat: no CSS drop-shadow on the object. Safari draws that shadow on the
+// picture's whole rectangle and leaves a box with lines around it (her Dec 12
+// note on the palette); flat objects are cut tight to their edge instead.
+export function Sheet({ tear, obj, objW = 78, lined, flat, children }: { tear: 'a' | 'b' | 'c'; obj: string; objW?: number; lined?: boolean; flat?: boolean; children: React.ReactNode }) {
   return (
     <div style={{ position: 'relative', marginTop: '18px' }}>
       <div style={{ position: 'relative', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
@@ -66,7 +69,7 @@ export function Sheet({ tear, obj, objW = 78, lined, children }: { tear: 'a' | '
           <div style={{ position: 'relative' }}>{children}</div>
         </div>
       </div>
-      <img className="tn-obj" src={obj} alt="" style={{ position: 'absolute', width: `${objW}px`, height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />
+      <img className={flat ? undefined : 'tn-obj'} src={obj} alt="" style={{ position: 'absolute', width: `${objW}px`, height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />
     </div>
   )
 }

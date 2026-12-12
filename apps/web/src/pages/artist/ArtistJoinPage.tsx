@@ -148,7 +148,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
   return (
     <form onSubmit={submit} style={frame}>
       <StepHeader step={1} />
-      <Sheet tear="a" obj="/tn/paint-palette.png">
+      <Sheet tear="a" obj="/tn/paint-palette-cut.png" flat>
         <h1 style={H1}>Become a QuteNote <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>artist</span></h1>
         <div style={{ height: '22px' }} />
         <p style={{ margin: '0 0 10px', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textAlign: 'center' }}>
