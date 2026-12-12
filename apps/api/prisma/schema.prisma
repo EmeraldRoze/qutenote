@@ -85,6 +85,10 @@ model User {
 model Address {
   id               String  @id @default(uuid())
   userId           String  @unique
+  // The name the post office should read on line 1 (Emerald, Dec 11). Asked
+  // for in the address step of setup; scrambled like the rest. Null = fall
+  // back to the account's display name.
+  encryptedName    String?
   encryptedLine1   String
   encryptedLine2   String?
   encryptedCity    String

@@ -13,6 +13,7 @@ import { RING, ring } from '../lib/ring'
 // verification on POST /address.
 
 interface AddressData {
+  name?: string
   line1: string
   line2: string
   city: string
@@ -54,7 +55,7 @@ export default function AddressPage() {
     api.get('/address/me').then((res) => {
       if (res.data.data) {
         const a = res.data.data
-        setForm({ line1: a.line1, line2: a.line2 ?? '', city: a.city, state: a.state, zip: a.zip, country: a.country })
+        setForm({ name: a.name ?? '', line1: a.line1, line2: a.line2 ?? '', city: a.city, state: a.state, zip: a.zip, country: a.country })
         setIsVerified(!!a.isVerified)
         setVerifyStatus(a.verifyStatus ?? null)
         setVerifyReason(a.verifyReason ?? null)
@@ -90,8 +91,10 @@ export default function AddressPage() {
   // One tap: take the post office's spelling and re-check it straight away.
   async function acceptSuggestion() {
     if (!suggestion) return
-    setForm(suggestion)
-    await save(suggestion)
+    // the post office suggests a street, never a name: keep theirs
+    const next = { ...suggestion, name: form.name }
+    setForm(next)
+    await save(next)
   }
 
   return (
@@ -126,6 +129,12 @@ export default function AddressPage() {
                   </h1>
                   <div style={{ height: '8px', flex: 'none' }} />
 
+                  <label style={rowStyle}>
+                    <span style={labelStyle}>Name on your mail</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                      <input value={form.name ?? ''} placeholder="First and last name" onChange={(e) => setForm({ ...form, name: e.target.value })} name="name" autoComplete="name" style={fieldStyle} />
+                    </span>
+                  </label>
                   <label style={rowStyle}>
                     <span style={labelStyle}>Street address</span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>

@@ -54,7 +54,8 @@ const INFO_LINES: [keyof ArtInfo, Box, string, number][] = [
   ['date', tbox(253.1, 38.0, 276.4, 46.0), 'Helvetica-Oblique', 8],
   ['artist', tbox(253.1, 54.0, 276.6, 62.0), 'Helvetica-Bold', 8],
   ['artistHandle', tbox(253.1, 62.0, 276.6, 70.0), 'Helvetica', 8],
-  ['edition', tbox(253.1, 78.0, 278.1, 86.0), 'Helvetica-Oblique', 8],
+  // measured off the template's own #EDITION (it sits at 70-76, not 78-86)
+  ['edition', tbox(253.1, 69.0, 296.3, 77.5), 'Helvetica-Oblique', 8],
 ]
 const UNDERLINE = { line1: 143.2 * SY, line2: 164.8 * SY, line3: 186.4 * SY, line4: 208.0 * SY }
 const ADDR_X0 = 258 * SX, ADDR_X1 = 414 * SX
@@ -110,7 +111,7 @@ export interface CardInput {
   // robot: leave the message panel blank for the pen plotter
   robot?: boolean
   info: ArtInfo
-  address: { street: string; cityState: string; zip: string } | null
+  address: { name?: string | null; street: string; cityState: string; zip: string } | null
   username: string
   qrUrl: string | null
   title: string
@@ -208,12 +209,10 @@ async function overlay(input: CardInput): Promise<Buffer> {
     if (t) drawLine(doc, t, box, font, size, { maxWidth: CARD_W - MARGIN - box[0] })
   }
 
-  // Address: line 1 (recipient name) is left blank on purpose, as in the template.
-  const u1 = UNDERLINE.line1
-  whiteout(doc, [ADDR_X0 - 1, u1 - ADDR_CLEAR, ADDR_X1, u1 - 0.8])
+  // Address: line 1 is the recipient's name (Emerald, Dec 11).
   const lines: [string, number][] = input.address
-    ? [[input.address.street, UNDERLINE.line2], [input.address.cityState, UNDERLINE.line3], [input.address.zip, UNDERLINE.line4]]
-    : [['', UNDERLINE.line2], ['', UNDERLINE.line3], ['', UNDERLINE.line4]]
+    ? [[input.address.name ?? '', UNDERLINE.line1], [input.address.street, UNDERLINE.line2], [input.address.cityState, UNDERLINE.line3], [input.address.zip, UNDERLINE.line4]]
+    : [['', UNDERLINE.line1], ['', UNDERLINE.line2], ['', UNDERLINE.line3], ['', UNDERLINE.line4]]
   for (const [text, u] of lines) {
     whiteout(doc, [ADDR_X0 - 1, u - ADDR_CLEAR, ADDR_X1, u - 0.8])
     if (text) drawLine(doc, text, [ADDR_X0, u - ADDR_CLEAR, ADDR_X1, u], mono, ADDR_SIZE, { shrink: false, baselineOffset: 2 })

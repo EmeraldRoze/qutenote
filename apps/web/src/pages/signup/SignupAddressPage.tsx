@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { trackFunnel } from '../../lib/analytics'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
+import { useAuth } from '../../context/AuthContext'
 import { setSetupNext } from '../../lib/postAuthRoute'
 import AddressAutocomplete from '../../components/AddressAutocomplete'
 
@@ -62,7 +63,10 @@ const pillIridescentLilac: React.CSSProperties = {
 
 export default function SignupAddressPage() {
   const navigate = useNavigate()
-  const [form, setForm] = useState({ line1: '', line2: '', city: '', state: '', zip: '', country: 'US' })
+  const { user } = useAuth()
+  // The name the post office reads on line 1 of their cards (Emerald, Dec 11).
+  // Starts as their account name; Apple and Google sign-ups often hide it.
+  const [form, setForm] = useState({ name: user?.displayName ?? '', line1: '', line2: '', city: '', state: '', zip: '', country: 'US' })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -71,7 +75,7 @@ export default function SignupAddressPage() {
     api.get('/address/me').then((res) => {
       if (res.data.data) {
         const a = res.data.data
-        setForm({ line1: a.line1, line2: a.line2 ?? '', city: a.city, state: a.state, zip: a.zip, country: a.country })
+        setForm((f) => ({ name: a.name || f.name, line1: a.line1, line2: a.line2 ?? '', city: a.city, state: a.state, zip: a.zip, country: a.country }))
       }
     }).catch(() => {})
   }, [])
@@ -136,6 +140,17 @@ export default function SignupAddressPage() {
                     {error}
                   </div>
                 )}
+
+                <div style={fieldRow}>
+                  <label htmlFor="mailname" style={fieldTag}>Name on your mail</label>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
+                    <input
+                      id="mailname" placeholder="First and last name" name="name" autoComplete="name" required style={fieldInput}
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    />
+                  </span>
+                </div>
 
                 <div style={fieldRow}>
                   <label htmlFor="street" style={fieldTag}>Street address</label>

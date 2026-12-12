@@ -266,6 +266,7 @@ adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
     where: { id: req.params.id },
     include: {
       sender: { select: { username: true, displayName: true } },
+      recipient: { select: { displayName: true } },
       cardDesign: true,
       archivalPrint: { select: { title: true, year: true, creditLine: true } },
     },
@@ -273,12 +274,14 @@ adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
   if (!note) return res.status(404).json({ error: 'Note not found.' })
 
   const stored = await prisma.address.findUnique({ where: { userId: note.recipientId } })
-  let address: { street: string; cityState: string; zip: string } | null = null
+  let address: { name: string | null; street: string; cityState: string; zip: string } | null = null
   if (stored) {
     const a = decryptAddress(stored)
     // The post office's cleaned-up version when Melissa gave us one, else what they typed.
     const std = !!a.stdLine1
     address = {
+      // the name they gave for their mail, else their account name
+      name: a.name || note.recipient?.displayName || null,
       street: [std ? a.stdLine1 : a.line1, std ? a.stdLine2 : a.line2].filter(Boolean).join(', '),
       cityState: `${std ? a.stdCity : a.city}, ${std ? a.stdState : a.state}`,
       zip: (std ? a.stdZip : a.zip) ?? '',
@@ -297,7 +300,8 @@ adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
         artist: note.archivalPrint.creditLine, edition: 'From the Archives' }
     : note.cardDesign
       ? { filename: note.cardDesign.title, date: String(note.cardDesign.createdAt.getFullYear()),
-          artist: note.cardDesign.artistName, edition: 'Open Edition' }
+          // Emerald, Dec 11: no edition label unless the card really has one
+          artist: note.cardDesign.artistName }
       : {}
 
   try {

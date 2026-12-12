@@ -3,12 +3,14 @@ import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { requireAuth, AuthRequest } from '../middleware/auth'
 import { verifyAddress } from '../lib/verifyAddress'
-import { decryptAddress, encryptAddressParts, encryptStandardized } from '../lib/addressCrypto'
+import { decryptAddress, encryptAddressParts, encryptField, encryptStandardized } from '../lib/addressCrypto'
 
 export const addressRouter = Router()
 addressRouter.use(requireAuth)
 
 const addressSchema = z.object({
+  // the name on the mail; optional so older app builds keep working
+  name:    z.string().trim().max(120).optional(),
   line1:   z.string().min(1).max(200),
   line2:   z.string().max(200).optional(),
   city:    z.string().min(1).max(100),
@@ -73,6 +75,7 @@ addressRouter.get('/me', async (req: AuthRequest, res: Response) => {
   return res.json({
     data: {
       id:      address.id,
+      name:    plain.name,
       line1:   plain.line1,
       line2:   plain.line2,
       city:    plain.city,
@@ -93,7 +96,7 @@ addressRouter.post('/', async (req: AuthRequest, res: Response) => {
     return res.status(400).json({ error: parsed.error.errors[0].message })
   }
 
-  const { line1, line2, city, state, zip, country } = parsed.data
+  const { name, line1, line2, city, state, zip, country } = parsed.data
 
   // Check it with Melissa. This NEVER throws and never blocks the save: a
   // person must always be able to store the address they believe is theirs,
@@ -117,6 +120,8 @@ addressRouter.post('/', async (req: AuthRequest, res: Response) => {
   const written = {
     ...encryptAddressParts({ line1, line2, city, state, zip }),
     encryptedCountry: country,
+    // only touched when sent, so an older build saving an address never wipes it
+    ...(name !== undefined ? { encryptedName: name ? encryptField(name) : null } : {}),
     ...verifyFields,
   }
 
@@ -130,6 +135,7 @@ addressRouter.post('/', async (req: AuthRequest, res: Response) => {
   return res.json({
     data: {
       id:      address.id,
+      name:    name ?? null,
       line1,
       line2:   line2 ?? null,
       city,

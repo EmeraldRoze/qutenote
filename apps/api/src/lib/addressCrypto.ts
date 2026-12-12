@@ -132,6 +132,7 @@ export function encryptStandardized(s: { line1?: string | null; line2?: string |
 }
 
 type StoredAddress = {
+  encryptedName?: string | null
   encryptedLine1: string
   encryptedLine2: string | null
   encryptedCity: string
@@ -148,6 +149,7 @@ type StoredAddress = {
 /** Read a whole stored address back into plain text. */
 export function decryptAddress(a: StoredAddress) {
   return {
+    name: decryptField(a.encryptedName ?? null),
     line1: decryptField(a.encryptedLine1),
     line2: decryptField(a.encryptedLine2),
     city: decryptField(a.encryptedCity),
