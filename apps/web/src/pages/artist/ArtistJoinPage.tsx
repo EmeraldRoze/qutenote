@@ -274,30 +274,40 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
       <StepHeader step={2} onBack={existing?.cards?.length ? () => navigate('/artists/profile') : undefined} />
       <Sheet tear="b">
         <h1 style={H1}>Artist <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Info</span></h1>
-        <div style={{ height: '4px' }} />
-        <label style={fieldRow}><span style={fieldLabel}>Artist name</span>
-          <input className="aw-input" style={fieldInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="The name on your work" maxLength={80} /></label>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '14px' }}>
-          <label style={fieldRow}><span style={fieldLabel}>City</span>
-            <input className="aw-input" style={fieldInput} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe" autoComplete="address-level2" maxLength={80} /></label>
-          <label style={fieldRow}><span style={fieldLabel}>State</span>
-            <input className="aw-input" style={fieldInput} value={state} onChange={(e) => setState(e.target.value)} placeholder="NM" autoComplete="address-level1" maxLength={40} /></label>
-        </div>
-        <label style={fieldRow}><span style={fieldLabel}>Instagram</span>
-          <input className="aw-input" style={fieldInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourname" autoCapitalize="none" maxLength={60} /></label>
-        <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Website</span>
-          <input className="aw-input" style={fieldInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} /></label>
-
-        <div style={{ height: '14px' }} />
-        {RULES.map(([b, rest], i) => (
-          <div key={i} style={{ display: 'flex', gap: '10px', padding: '6px 0' }}>
-            <b style={{ fontSize: '13px', width: '18px', flex: 'none' }}>{i + 1}</b>
-            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45 }}><b>{b}</b>{rest}</p>
+        {/* LINED PAPER (her Dec 12 note): one ruled line every 32px, edge to
+            edge across the sheet. Every label, entry and rule sits on its own
+            line, and City + State share one straight line. Everything inside
+            keeps a 32px rhythm so the words never drift off the lines. */}
+        <div style={LINED}>
+          <div style={{ height: '32px' }} />
+          <LinedField label="Artist name">
+            <input className="aw-input" style={linedInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="The name on your work" maxLength={80} />
+          </LinedField>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '14px' }}>
+            <LinedField label="City">
+              <input className="aw-input" style={linedInput} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe" autoComplete="address-level2" maxLength={80} />
+            </LinedField>
+            <LinedField label="State">
+              <input className="aw-input" style={linedInput} value={state} onChange={(e) => setState(e.target.value)} placeholder="NM" autoComplete="address-level1" maxLength={40} />
+            </LinedField>
           </div>
-        ))}
-
-        <div style={{ height: '14px' }} />
-        <p style={{ margin: 0, fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
+          <LinedField label="Instagram">
+            <input className="aw-input" style={linedInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourname" autoCapitalize="none" maxLength={60} />
+          </LinedField>
+          <LinedField label="Website">
+            <input className="aw-input" style={linedInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} />
+          </LinedField>
+          <div style={{ height: '32px' }} />
+          {RULES.map(([b, rest], i) => (
+            <div key={i} style={{ display: 'flex', gap: '10px' }}>
+              <b style={{ fontSize: '13px', lineHeight: '32px', width: '18px', flex: 'none' }}>{i + 1}</b>
+              <p style={{ margin: 0, fontSize: '13px', lineHeight: '32px' }}><b>{b}</b>{rest}</p>
+            </div>
+          ))}
+          <div style={{ height: '32px' }} />
+          <p style={{ margin: 0, fontSize: '11px', lineHeight: '32px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
+          <div style={{ height: '32px' }} />
+        </div>
         {slots.map((s, i) => (
           <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
@@ -401,4 +411,24 @@ function readPrintFile(file: File): Promise<{ width: number; height: number; dat
     }
     reader.readAsDataURL(file)
   })
+}
+
+// ─── lined paper for the Artist Info sheet ───────────────────────────────────
+// Lines run the full width of the torn sheet (the sheet has 40px of padding,
+// so the block reaches back out over it), one every 32px.
+const LINED: React.CSSProperties = {
+  margin: '0 -40px', padding: '0 40px',
+  backgroundImage: 'repeating-linear-gradient(transparent, transparent 31px, #CFCFCF 31px, #CFCFCF 32px)',
+}
+const linedInput: React.CSSProperties = {
+  width: '100%', minWidth: 0, boxSizing: 'border-box', height: '32px', border: 0, outline: 'none', background: 'transparent',
+  padding: '6px 0 0', fontFamily: 'inherit', fontSize: '17px', lineHeight: '24px', color: '#111111',
+}
+function LinedField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label style={{ display: 'block' }}>
+      <span style={{ ...fieldLabel, display: 'block', height: '32px', lineHeight: '40px' }}>{label}</span>
+      {children}
+    </label>
+  )
 }
