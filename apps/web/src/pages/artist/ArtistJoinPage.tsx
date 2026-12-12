@@ -360,7 +360,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         </label>
       </div>
       {error && <p role="alert" style={{ color: '#B3261E', fontSize: '14px', margin: '16px 4px 0' }}>{error}</p>}
-      <BottomPill onClick={submit} disabled={busy || uploading}>{busy ? 'SENDING...' : 'SUBMIT FOR REVIEW'}</BottomPill>
+      <BottomPill onClick={submit} disabled={busy || uploading}>{busy ? 'SENDING...' : 'SUBMIT'}</BottomPill>
     </div>
   )
 }
