@@ -438,7 +438,9 @@ footer .fl{ height:30px; width:auto; display:block; }
   header.open .links{ display:flex; flex-direction:column; gap:0; position:absolute; left:0; right:0; top:100%; margin:0; padding:6px 24px 16px; background:url('../assets/tn/sheet-mid.jpg?bw2') repeat; box-shadow:0 14px 24px rgba(17,17,17,.14); }
   header.open .links a{ padding:13px 0; font-size:16px; border-bottom:1.5px dashed #111111; }
   header.open .links a:last-child{ border-bottom:none; }
-  .nav-cta{ padding:0 14px; letter-spacing:.08em; font-size:13px; }
+  /* the top-bar button hugs its words on one line, centred (her Dec 12 note) */
+  .nav-cta{ height:44px; padding:0 4px; white-space:nowrap; text-align:center; letter-spacing:.08em; text-indent:.08em; font-size:12px;
+    border-width:0 20px; border-image:url('../assets/tn/button-black.png') 0 160 fill / 0 20px stretch; }
   .hero-copy{ position:relative; z-index:3; transform:none; }
   .hero{ height:auto !important; }
   .hero-pin{ position:relative; top:0; height:auto; overflow:visible; display:block; padding:0; }

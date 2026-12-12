@@ -5,6 +5,10 @@
 /** Six cards per artist (her Dec 12 ruling; was five). The API enforces it too. */
 export const MAX_CARDS = 6
 
+/** Our ruled line: the same 1px line the notes are written on (her Dec 12
+ *  pick for the artist form, replacing the dotted rules). */
+export const RULED = '1px solid #CFCFCF'
+
 export const H1: React.CSSProperties = {
   margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px', lineHeight: 1.2, letterSpacing: '-0.01em',
 }
@@ -14,7 +18,7 @@ export const frame: React.CSSProperties = {
   fontFamily: 'var(--font-body)', color: '#111111', position: 'relative', isolation: 'isolate',
 }
 export const fieldRow: React.CSSProperties = {
-  display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0', borderBottom: '1.5px dashed #111111',
+  display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0', borderBottom: RULED,
 }
 export const fieldLabel: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase',
@@ -57,7 +61,7 @@ export function Tape({ children, lime }: { children: React.ReactNode; lime?: boo
 // flat: no CSS drop-shadow on the object. Safari draws that shadow on the
 // picture's whole rectangle and leaves a box with lines around it (her Dec 12
 // note on the palette); flat objects are cut tight to their edge instead.
-export function Sheet({ tear, obj, objW = 78, lined, flat, children }: { tear: 'a' | 'b' | 'c'; obj: string; objW?: number; lined?: boolean; flat?: boolean; children: React.ReactNode }) {
+export function Sheet({ tear, obj, objW = 78, lined, flat, children }: { tear: 'a' | 'b' | 'c'; obj?: string; objW?: number; lined?: boolean; flat?: boolean; children: React.ReactNode }) {
   return (
     <div style={{ position: 'relative', marginTop: '18px' }}>
       <div style={{ position: 'relative', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
@@ -69,7 +73,7 @@ export function Sheet({ tear, obj, objW = 78, lined, flat, children }: { tear: '
           <div style={{ position: 'relative' }}>{children}</div>
         </div>
       </div>
-      <img className={flat ? undefined : 'tn-obj'} src={obj} alt="" style={{ position: 'absolute', width: `${objW}px`, height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />
+      {obj && <img className={flat ? undefined : 'tn-obj'} src={obj} alt="" style={{ position: 'absolute', width: `${objW}px`, height: 'auto', zIndex: 3, right: '-6px', top: '-42px' }} />}
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { setArtistReturn, clearArtistReturn, clearSetupNext } from '../../lib/postAuthRoute'
 import { trackFunnel } from '../../lib/analytics'
 import { MIN_PX, IDEAL_PX } from '../../lib/printSpec'
-import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, MAX_CARDS } from './artistWebUi'
+import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, MAX_CARDS, RULED } from './artistWebUi'
 
 // Website Artist registration: qutenote.com/artists/join. Built to Emerald's
 // approved Dec 12 mockup (v5, design/refs/artist-application-dec11):
@@ -169,16 +169,16 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
           <span style={{ flex: 1, height: '1.5px', background: '#111111' }} />OR<span style={{ flex: 1, height: '1.5px', background: '#111111' }} />
         </div>
         <label style={fieldRow}><span style={fieldLabel}>{mode === 'new' ? 'Email' : 'Email or username'}</span>
-          <input style={fieldInput} type={mode === 'new' ? 'email' : 'text'} autoCapitalize="none" autoComplete="email" required
+          <input className="aw-input" style={fieldInput} type={mode === 'new' ? 'email' : 'text'} autoCapitalize="none" autoComplete="email" required
             placeholder="you@email.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         {mode === 'new' && (
           <label style={fieldRow}><span style={fieldLabel}>Username</span>
-            <input style={fieldInput} autoComplete="username" autoCapitalize="none" required minLength={2} maxLength={30} pattern="[a-z0-9_]+"
+            <input className="aw-input" style={fieldInput} autoComplete="username" autoCapitalize="none" required minLength={2} maxLength={30} pattern="[a-z0-9_]+"
               title="Lowercase letters, numbers and underscores" placeholder="yourname" value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} /></label>
         )}
         <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Password</span>
-          <input style={fieldInput} type="password" autoComplete={mode === 'new' ? 'new-password' : 'current-password'} required
+          <input className="aw-input" style={fieldInput} type="password" autoComplete={mode === 'new' ? 'new-password' : 'current-password'} required
             minLength={mode === 'new' ? 8 : 1} placeholder={mode === 'new' ? '8 or more characters' : ''} value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
       </Sheet>
@@ -272,25 +272,25 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
   return (
     <div style={frame}>
       <StepHeader step={2} onBack={existing?.cards?.length ? () => navigate('/artists/profile') : undefined} />
-      <Sheet tear="b" obj="/tn/emoji-party-face-animated.png" objW={74}>
+      <Sheet tear="b">
         <h1 style={H1}>Artist <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Info</span></h1>
         <div style={{ height: '4px' }} />
         <label style={fieldRow}><span style={fieldLabel}>Artist name</span>
-          <input style={fieldInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="The name on your work" maxLength={80} /></label>
+          <input className="aw-input" style={fieldInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="The name on your work" maxLength={80} /></label>
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '14px' }}>
           <label style={fieldRow}><span style={fieldLabel}>City</span>
-            <input style={fieldInput} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe" autoComplete="address-level2" maxLength={80} /></label>
+            <input className="aw-input" style={fieldInput} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe" autoComplete="address-level2" maxLength={80} /></label>
           <label style={fieldRow}><span style={fieldLabel}>State</span>
-            <input style={fieldInput} value={state} onChange={(e) => setState(e.target.value)} placeholder="NM" autoComplete="address-level1" maxLength={40} /></label>
+            <input className="aw-input" style={fieldInput} value={state} onChange={(e) => setState(e.target.value)} placeholder="NM" autoComplete="address-level1" maxLength={40} /></label>
         </div>
         <label style={fieldRow}><span style={fieldLabel}>Instagram</span>
-          <input style={fieldInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourname" autoCapitalize="none" maxLength={60} /></label>
+          <input className="aw-input" style={fieldInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourname" autoCapitalize="none" maxLength={60} /></label>
         <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Website</span>
-          <input style={fieldInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} /></label>
+          <input className="aw-input" style={fieldInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} /></label>
 
         <div style={{ height: '14px' }} />
         {RULES.map(([b, rest], i) => (
-          <div key={i} style={{ display: 'flex', gap: '10px', padding: '8px 0', borderTop: '1.5px dashed #111111', borderBottom: i === RULES.length - 1 ? '1.5px dashed #111111' : undefined }}>
+          <div key={i} style={{ display: 'flex', gap: '10px', padding: '6px 0' }}>
             <b style={{ fontSize: '13px', width: '18px', flex: 'none' }}>{i + 1}</b>
             <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45 }}><b>{b}</b>{rest}</p>
           </div>
@@ -299,7 +299,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         <div style={{ height: '14px' }} />
         <p style={{ margin: 0, fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
         {slots.map((s, i) => (
-          <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: '1.5px dashed #111111' }}>
+          <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
               <img src={s.url} alt="" style={{ display: 'block', width: '60px', height: '90px', objectFit: 'cover' }} />
             </div>
@@ -318,20 +318,20 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         ))}
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} style={{ display: 'none' }} />
         {slots.length < room ? (
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} style={{
-            width: '100%', marginTop: '14px', height: '76px', border: '2px dashed #111111', background: 'rgba(255,255,255,.6)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer',
-            fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#111111', letterSpacing: 0, textTransform: 'none',
-          }}>
-            {uploading ? 'Uploading...' : (<><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>{count ? 'Add another card' : 'Add your first card'}</>)}
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '18px' }}>
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} style={{ border: 0, padding: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}>
+              <span className="qn-wrap qn-gold" style={{ height: '46px', padding: '0 24px', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: '#111111', whiteSpace: 'nowrap' }}>
+                {uploading ? 'UPLOADING...' : count ? '+ ADD ANOTHER CARD' : '+ ADD YOUR FIRST CARD'}
+              </span>
+            </button>
+          </div>
         ) : (
           <p style={{ margin: '14px 0 0', fontSize: '13px' }}>That's all {MAX_CARDS}.</p>
         )}
         {notice && <p style={{ fontSize: '13px', margin: '10px 0 0' }}>{notice}</p>}
       </Sheet>
 
-      <p style={{ margin: '28px 8px 0', fontSize: '13px', lineHeight: 1.55 }}><b>Print-ready files only.</b> JPG or PNG. We look at every card by hand.</p>
+      <p style={{ margin: '28px 8px 0', fontSize: '13px', lineHeight: 1.55 }}><b>Print-ready files only.</b> JPG or PNG.</p>
       <div style={{ height: '24px' }} />
       <div className="tn-flat" style={{ padding: '14px 16px', background: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>
         <label style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.5, cursor: 'pointer' }}>

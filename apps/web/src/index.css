@@ -434,3 +434,7 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
   background:linear-gradient(to bottom, rgba(245,240,227,.78) 0%, rgba(245,240,227,.55) 60%, rgba(245,240,227,0) 100%);
   -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
 }
+
+/* Artist pages (her Dec 12 note): browser autofill must not paint blue bars
+   behind City / State. The background change is pushed out forever. */
+.aw-input:-webkit-autofill,.aw-input:-webkit-autofill:hover,.aw-input:-webkit-autofill:focus{-webkit-text-fill-color:#111111;transition:background-color 99999s ease-in-out 0s;box-shadow:0 0 0 1000px transparent inset}
