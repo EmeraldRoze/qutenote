@@ -854,3 +854,12 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 - Build 74: Apple VALID, notes set, Public Beta group, externalBuildState IN_BETA_TESTING. Entitlements 3/3, no server.url, Geolocation in packageClassList.
 - LANDMINE: piping xcodebuild -exportArchive into `| head -5` SIGPIPEs the visible output, but the upload still finished ("Redundant Binary Upload" on the retry). Send export output to a log file, never to head.
 - Addresses re-checked: 7/7 GOOD.
+
+## BUILD 75 SHIPPED Dec 11 2026 (her FIREFLY "update all the edges in the feed... update the fonts with the names you have")
+- HER NAMED PENS LIVE: Penjamin, All Write, Doodle Do, Wonky (fonts drawn by tools/handwriting/tofont.py from hands/*.json: monoline outlines, 4 variants per character, calt cycles v0->v1->v2->v3 so doubles never match) + Pen Pal (Playpen Sans via the Google Fonts link). Secret + Flowers unchanged. Fraunces/Sora/DM Mono/Rock Salt RETIRED to LEGACY_PENS (old notes still render). Default pen PENJAMIN.
+- FontChoice enum: PENJAMIN ALL_WRITE DOODLE_DO PEN_PAL WONKY added on prod (db push, verified by reading the enum back) BEFORE the deploy.
+- Card printer prints the four hands in their real TTFs (apps/api/assets/pens), 19pt start, tight negative lineGap (their line box is tall). Pen Pal prints in a Helvetica stand-in (no TTF bundled yet).
+- Feed: every box (status, birthday, sent, quiet, offer polaroids) on .qn-torn = /tn/torn-round-white.png 9-slice (tools/paper/torn_round.py, sines periodic in the tile so edges repeat seamlessly; paper on ::before so the drop-shadow follows the tear). Setup stamps keep their stamp edge. Status paper strip removed.
+- LANDMINE: the mockup's distance field had no zero border, so straight edges never tore. Pad the mask before distance_transform_edt.
+- shapely pip install hangs on this Mac (py3.14); tofont.py draws its own stroke outlines (overlapping clockwise contours, nonzero fill).
+- Build 75 VALID, Public Beta, beta review submitted. Web live, font 200, api 200, addresses 7/7 GOOD.
