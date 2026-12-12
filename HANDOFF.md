@@ -855,6 +855,18 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 - LANDMINE: piping xcodebuild -exportArchive into `| head -5` SIGPIPEs the visible output, but the upload still finished ("Redundant Binary Upload" on the retry). Send export output to a log file, never to head.
 - Addresses re-checked: 7/7 GOOD.
 
+## Dec 12 2026 LATE: homepage notes + artist form polish + CARDS ARE 6 x 8 (her FIREFLY "Firefly when you're done")
+- Website live (8efb47f): still hands, palette-cut beside Support/Artists, no cloud bubble/speaker, forever stamp lands where hands-card-2 was,
+  html cream/ink gradient (black footer to bottom), gem hearts (QTs + feed), no "Status:", ALL card posts "X sent a card to Y" + Venmo heart,
+  Jake/Luz restacked, mailbox APNG reordered (waitlist + app), top-bar Join waitlist hugs its words.
+- Artist join: Apple button ON (her Services ID club.cutenote.app.web verified via Apple authorize page), lined-paper Artist Info torn after Website,
+  "Image requirements" 1. 2. 3. on tan, gold ring Add card, autofill blue killed (.aw-input), no party face.
+- 6 x 8 EVERYWHERE (her "Everything"): printSpec web+api 8x6, cardPrint 8x6 on Letter (TEMPLATE.pdf still 6x4 stretched: Ryan should redraw),
+  admin-pdf 576x432, 3:4 card tiles, painted photos 2560px. MAILING UNDECIDED (her answer): Lob size '4x6', postcard copy and back layout untouched.
+- Build 77 uploaded (6x8 tiles, mailbox, palette). Addresses 7/7 GOOD.
+- NOT VERIFIED: a local 8x6 test print (tsx stalled on iCloud-evicted node_modules). Pull a real card PDF from Admin "Print card (6x8)" to check.
+- LANDMINE: the repo sits in iCloud Documents; evicted node_modules files make local node/tsx crawl. Builds on DO are unaffected.
+
 ## ARTIST REGISTRATION SHIPPED Dec 12 2026 (her FIREFLY "push everything live including artist registration on website")
 - Built to her approved v5 mockup (design/refs/artist-application-dec11/web-flow-v5-mockup.png, NOT committed: 31MB refs left local):
   step 1 account (no intro paragraph), step 2 headline "Artist Info" + rules above uploads + "Website" field, SIX-card max,
