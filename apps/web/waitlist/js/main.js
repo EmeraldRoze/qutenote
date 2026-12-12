@@ -131,3 +131,10 @@ document.querySelectorAll('form.signup').forEach(function (form) {
     form.replaceWith(msg);
   });
 });
+// Venmo-style hearts on the feed's card posts: tap to heart, tap again to undo
+document.querySelectorAll('.fd-like').forEach(function(b){
+  b.addEventListener('click', function(){
+    var n = b.querySelector('i'), on = b.classList.toggle('on');
+    n.textContent = String(+n.textContent + (on ? 1 : -1));
+  });
+});

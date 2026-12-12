@@ -23,8 +23,9 @@ const MAX_BYTES = 9.5 * 1024 * 1024 // the upload route's limit is 10mb
 
 // Sign in with Apple on the website needs the Services ID created in her
 // Apple account first (club.cutenote.app.web). Until she has, the Apple seal
-// stays hidden rather than failing in an artist's face. Flip to true then.
-const APPLE_WEB_READY = false
+// stays hidden rather than failing in an artist's face. ON since Dec 12 (she made
+// it; Apple's authorize page accepts the client id + return URL).
+const APPLE_WEB_READY = true
 
 export default function ArtistJoinPage() {
   const { user, loading, login } = useAuth()
@@ -361,7 +362,7 @@ function SubmittedStep() {
       <h1 style={{ ...H1, fontSize: '28px', margin: '6px 0 30px' }}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Submitted</span>.</h1>
       {/* Her letter, word for word (Dec 12), in Rock Salt (her pick), written
           straight on a lined torn sheet (no second paper behind it) */}
-      <Sheet tear="c" obj="/tn/mailbox-letter-animated.png" objW={76} lined>
+      <Sheet tear="c" obj="/tn/mailbox-letter-animated.png?v=2" objW={76} lined>
         <p style={hand}>Thank you for letting us share your creativity with the world, one note at a time. We're so happy you're here at the very beginning of this adventure.</p>
         <p style={hand}>Here's to good art, mailbox surprises, and making the world feel a little more connected.</p>
         <p style={{ ...hand, textAlign: 'right' }}>So much love,<br />Team QuteNote</p>
