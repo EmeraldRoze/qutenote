@@ -61,11 +61,12 @@ export function Tape({ children, lime }: { children: React.ReactNode; lime?: boo
 // flat: no CSS drop-shadow on the object. Safari draws that shadow on the
 // picture's whole rectangle and leaves a box with lines around it (her Dec 12
 // note on the palette); flat objects are cut tight to their edge instead.
-export function Sheet({ tear, obj, objW = 78, lined, flat, children }: { tear: 'a' | 'b' | 'c'; obj?: string; objW?: number; lined?: boolean; flat?: boolean; children: React.ReactNode }) {
+// bleed: the sheet runs past both screen edges, so its torn sides are off-screen (her Dec 12 profile note)
+export function Sheet({ tear, obj, objW = 78, lined, flat, bleed, children }: { tear: 'a' | 'b' | 'c'; obj?: string; objW?: number; lined?: boolean; flat?: boolean; bleed?: boolean; children: React.ReactNode }) {
   return (
     <div style={{ position: 'relative', marginTop: '18px' }}>
-      <div style={{ position: 'relative', margin: '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
-        <div className={`tn-sheet tn-${tear}`} style={{ position: 'relative', padding: '20px 40px 22px' }}>
+      <div style={{ position: 'relative', margin: bleed ? '0 calc(50% - 50vw - 16px)' : '0 -24px', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
+        <div className={`tn-sheet tn-${tear}`} style={{ position: 'relative', padding: bleed ? '20px calc(50vw - 50% + 40px) 22px' : '20px 40px 22px' }}>
           {lined && <div aria-hidden="true" style={{
             position: 'absolute', inset: 0, pointerEvents: 'none',
             backgroundImage: 'repeating-linear-gradient(transparent, transparent 31px, #CFCFCF 31px, #CFCFCF 32px)', backgroundPosition: '0 20px',

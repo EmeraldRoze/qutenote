@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { setArtistReturn, clearArtistReturn, clearSetupNext } from '../../lib/postAuthRoute'
 import { trackFunnel } from '../../lib/analytics'
 import { MIN_PX, IDEAL_PX } from '../../lib/printSpec'
-import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, MAX_CARDS, RULED } from './artistWebUi'
+import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, StatusTag, MAX_CARDS, RULED } from './artistWebUi'
 
 // Website Artist registration: qutenote.com/artists/join. Built to Emerald's
 // approved Dec 12 mockup (v5, design/refs/artist-application-dec11):
@@ -223,6 +223,9 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
   const [instagram, setInstagram] = useState(existing?.instagram ?? '')
   const [website, setWebsite] = useState(existing?.portfolioUrl ?? '')
   const [slots, setSlots] = useState<Slot[]>([])
+  // cards already sent: titles editable here, so EDIT YOUR INFO covers every change
+  const kept = ((existing?.cards ?? []) as any[]).filter((c) => c.status !== 'REJECTED')
+  const [titles, setTitles] = useState<Record<string, string>>(() => Object.fromEntries(kept.map((c) => [c.id, c.title ?? ''])))
   // starts unticked on purpose (her Nov 18 rule: a pre-ticked promise is worthless)
   const [rights, setRights] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -262,6 +265,10 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
     if (!rights) return setError('Please tick the box to confirm the work is yours.')
     setBusy(true)
     try {
+      for (const c of kept) {
+        const t = (titles[c.id] ?? '').trim()
+        if (t !== (c.title ?? '')) await api.patch(`/artists/me/cards/${c.id}`, { title: t })
+      }
       await api.post('/artists/register', {
         artistName: name, city, state, instagram, portfolioUrl: website, rightsConfirmed: true,
         cards: slots.map((c) => ({ uploadId: c.url, title: c.title, width: c.width, height: c.height })),
@@ -321,6 +328,19 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
           </div>
         ))}
         <p style={{ margin: '22px 0 0', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
+        {kept.map((c) => (
+          <div key={c.id} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
+            <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
+              <img src={c.uploadId} alt="" style={{ display: 'block', width: '60px', height: '80px', objectFit: 'cover' }} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <input value={titles[c.id] ?? ''} maxLength={60} placeholder="Title (optional)" aria-label="Card title"
+                onChange={(e) => setTitles((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                style={{ ...fieldInput, fontSize: '16px', fontWeight: 700, paddingBottom: '4px', borderBottom: '1.5px solid #111111' }} />
+              <div style={{ marginTop: '10px' }}><StatusTag status={c.status} /></div>
+            </div>
+          </div>
+        ))}
         {slots.map((s, i) => (
           <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
