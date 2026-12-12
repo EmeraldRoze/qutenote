@@ -76,7 +76,7 @@ export default function SecretKeyPage() {
 
         <div style={{ height: '26px', flex: 'none' }} />
         <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#111111' }}>
-          Cards written with the Secret pen use this alphabet. Decode by hand with the key below, or just reply in it and start a very qute conspiracy.
+          Cards written with the Inkognito 1 pen use this alphabet. Decode by hand with the key below, or just reply in it and start a very qute conspiracy.
         </p>
         <div style={{ height: '32px', flex: 'none' }} />
 
@@ -114,7 +114,7 @@ export default function SecretKeyPage() {
           The Flower Language
         </h2>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#111111', lineHeight: 1.5, margin: '8px 0 18px' }}>
-          Cards written with the Flowers 🌷 pen say it in blooms. Every letter is a flower, and a word gathers into one tied bouquet you read left to right.
+          Cards written with the Inkognito 2 pen say it in blooms. Every letter is a flower, and a word gathers into one tied bouquet you read left to right.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '8px 6px' }}>

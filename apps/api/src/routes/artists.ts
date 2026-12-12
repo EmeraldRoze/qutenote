@@ -98,6 +98,119 @@ artistsRouter.post('/apply', requireAuth, async (req: AuthRequest, res: Response
   return res.status(201).json({ data: profile })
 })
 
+// ─── Website artist registration (Emerald, Dec 11) ──────────────────────────
+// qutenote.com/artists/join collects work before the app is ready. Her
+// rulings: a light account (username, no birthday), artist name, city/state,
+// Instagram + portfolio, up to FIVE finished cards (title optional), one
+// rights checkbox. No bio, no phone, no ID photo, no emails. Lands PENDING in
+// the same admin review as app applications, cards IN_REVIEW alongside.
+const WEB_MAX_CARDS = 5
+
+// POST /artists/register
+artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Response) => {
+  const { artistName, city, state, portfolioUrl, instagram, rightsConfirmed, cards } = req.body ?? {}
+
+  if (typeof artistName !== 'string' || !artistName.trim()) return res.status(400).json({ error: 'What name do you go by?' })
+  if (typeof city !== 'string' || !city.trim()) return res.status(400).json({ error: 'Which city are you in?' })
+  if (rightsConfirmed !== true) return res.status(400).json({ error: 'Please confirm the work is yours.' })
+
+  const list = Array.isArray(cards) ? cards : []
+  if (list.length < 1) return res.status(400).json({ error: 'Add at least one card.' })
+  if (list.length > WEB_MAX_CARDS) return res.status(400).json({ error: `Up to ${WEB_MAX_CARDS} cards.` })
+
+  for (const c of list) {
+    if (!c?.uploadId || typeof c.uploadId !== 'string') return res.status(400).json({ error: 'Every card needs a picture.' })
+    const w = Number(c.width ?? 0)
+    const h = Number(c.height ?? 0)
+    if (w && h && (Math.max(w, h) < MIN_W || Math.min(w, h) < MIN_H)) {
+      return res.status(400).json({
+        error: `One card is too small to print (${w}x${h}). Cards need at least ${MIN_H} by ${MIN_W}, and ${IDEAL_H} by ${IDEAL_W} prints sharpest.`,
+      })
+    }
+  }
+  // the pictures must be this person's own uploads. Like the app's card
+  // upload, uploadId holds the upload's full URL; its last segment is the id.
+  const ids = list.map((c: any) => String(c.uploadId).split('/').pop() ?? '')
+  const owned = await prisma.upload.count({ where: { id: { in: ids }, userId: req.userId! } })
+  if (owned !== new Set(ids).size) return res.status(400).json({ error: 'One of those pictures is missing. Add it again.' })
+
+  const existing = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
+  if (existing && existing.status === 'APPROVED') return res.status(409).json({ error: "You're already a QuteNote artist." })
+
+  const data = {
+    artistName: artistName.trim().slice(0, 80),
+    city: city.trim().slice(0, 80),
+    state: typeof state === 'string' && state.trim() ? state.trim().slice(0, 40) : null,
+    bio: existing?.bio ?? '',
+    portfolioUrl: typeof portfolioUrl === 'string' && portfolioUrl.trim() ? portfolioUrl.trim().slice(0, 300) : null,
+    instagram: typeof instagram === 'string' && instagram.trim() ? instagram.trim().replace(/^@/, '').slice(0, 60) : null,
+    rightsConfirmed: true,
+    status: 'PENDING' as const,
+    appliedAt: new Date(),
+    reviewedAt: null,
+    reviewNote: null,
+  }
+  const profile = existing
+    ? await prisma.artistProfile.update({ where: { id: existing.id }, data })
+    : await prisma.artistProfile.create({ data: { ...data, userId: req.userId! } })
+
+  await prisma.artistCard.deleteMany({ where: { artistId: profile.id, status: { not: 'APPROVED' } } })
+  const made = await Promise.all(list.map((c: any) =>
+    prisma.artistCard.create({
+      data: {
+        artistId: profile.id,
+        title: typeof c.title === 'string' ? c.title.trim().slice(0, 60) : '',
+        uploadId: String(c.uploadId),
+        width: c.width ? Number(c.width) : null,
+        height: c.height ? Number(c.height) : null,
+        status: 'IN_REVIEW',
+      },
+    })
+  ))
+
+  // in-app heads-up for the admins (not an email: her Dec 11 ruling is no emails)
+  const admins = await prisma.user.findMany({ where: { isAdmin: true }, select: { id: true } })
+  for (const a of admins) {
+    await prisma.notification.create({
+      data: {
+        userId: a.id,
+        type: 'ARTIST_APPLICATION',
+        title: 'New artist from the website',
+        body: `${profile.artistName ?? 'Someone'} from ${profile.city} sent ${made.length} card${made.length === 1 ? '' : 's'}.`,
+      },
+    }).catch(() => {})
+  }
+
+  return res.status(201).json({ data: { ...profile, cards: made } })
+})
+
+// GET /artists/public/gallery — the website's Artist gallery. No sign-in.
+// Approved artists with their approved cards only; demo props never show.
+artistsRouter.get('/public/gallery', async (_req, res: Response) => {
+  const artists = await prisma.artistProfile.findMany({
+    where: { status: 'APPROVED', cards: { some: { status: 'APPROVED' } }, ...(await hideDemoArtistsFor(undefined)) },
+    orderBy: [{ featuredOrder: 'asc' }, { appliedAt: 'asc' }],
+    select: {
+      artistName: true, city: true, state: true, instagram: true, portfolioUrl: true,
+      user: { select: { username: true, displayName: true } },
+      cards: { where: { status: 'APPROVED' }, orderBy: { createdAt: 'asc' }, select: { id: true, title: true, uploadId: true } },
+    },
+    take: 200,
+  })
+  res.set('Cache-Control', 'public, max-age=300')
+  return res.json({
+    data: artists.map((a) => ({
+      name: a.artistName || a.user.displayName,
+      username: a.user.username,
+      city: a.city,
+      state: a.state,
+      instagram: a.instagram,
+      portfolioUrl: a.portfolioUrl,
+      cards: a.cards.map((c) => ({ id: c.id, title: c.title, image: c.uploadId })),
+    })),
+  })
+})
+
 // ─── The artist's own side ───────────────────────────────────────────────────
 
 // GET /artists/me — my application, my cards, my earnings

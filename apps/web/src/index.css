@@ -423,3 +423,14 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
    Art: tools/paper/torn_round.py -> /tn/torn-round-white.png (9-slice). */
 .qn-torn{position:relative;isolation:isolate;background:none!important;box-shadow:none!important;border-radius:0!important}
 .qn-torn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-width:24px;border-image:url(/tn/torn-round-white.png) 72 fill / 24px round;filter:drop-shadow(0 1px 1px rgba(17,17,17,.08)) drop-shadow(0 8px 12px rgba(17,17,17,.10)) drop-shadow(0 18px 28px rgba(17,17,17,.08))}
+
+/* Under the phone clock (Emerald, Dec 11): "it should just blur and lighten at
+   the top underneath the clock". A frosted, lightened band the height of the
+   status bar that fades out at its bottom edge, so there is no hard line. */
+.qn-clock-veil{
+  position:fixed; top:0; left:0; right:0; z-index:950; pointer-events:none;
+  height:calc(env(safe-area-inset-top) + 18px);
+  -webkit-backdrop-filter:blur(12px) saturate(.9); backdrop-filter:blur(12px) saturate(.9);
+  background:linear-gradient(to bottom, rgba(245,240,227,.78) 0%, rgba(245,240,227,.55) 60%, rgba(245,240,227,0) 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
+}

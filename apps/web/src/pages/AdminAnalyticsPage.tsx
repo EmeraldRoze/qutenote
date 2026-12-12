@@ -11,8 +11,8 @@ const SEND_STEPS = ['card', 'recipient', 'write', 'review', 'mailed']
 const SETUP_STEPS = ['account-created', 'address-saved', 'setup-complete']
 const ARTIST_STEPS = ['applied', 'cards-submitted', 'paypal-connected']
 const FEATURES = [
-  ['drafts', 'Drafts'], ['scheduling', 'Scheduling'], ['secret-pen', 'Secret 🤫 pen'],
-  ['flower-pen', 'Flowers 🌷 pen'], ['decode', 'Decode button'], ['handwriting-studio', 'Handwriting studio'],
+  ['drafts', 'Drafts'], ['scheduling', 'Scheduling'], ['secret-pen', 'Inkognito 1 pen'],
+  ['flower-pen', 'Inkognito 2 pen'], ['decode', 'Decode button'], ['handwriting-studio', 'Handwriting studio'],
   ['add-qt', 'Add QT'], ['extra-card', 'Extra card ($7.95)'],
   // the five that were tracked but never displayed (Emerald's spec, Dec 2)
   ['voice-note', 'Voice notes'], ['voice-listen', 'Playing a voice note'],

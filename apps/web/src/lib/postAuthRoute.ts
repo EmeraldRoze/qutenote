@@ -5,6 +5,9 @@ import { api } from './api'
 // birthday walks through those setup steps; everyone else goes Home.
 export async function postSocialAuthRoute(isNew: boolean, user?: { birthday?: string | null } | null): Promise<string> {
   if (isNew) return '/signup/handle'
+  // Website artist registration (Dec 11): artists skip address + birthday
+  const artist = getArtistReturn()
+  if (artist) return artist
   try {
     const r = await api.get('/address/me')
     if (!r.data.data) return '/signup/address'
@@ -34,4 +37,19 @@ export function getSetupNext(): string | null {
 }
 export function clearSetupNext() {
   try { sessionStorage.removeItem(SETUP_NEXT) } catch { /* private mode */ }
+}
+
+// Website artist registration (Emerald, Dec 11): someone who started signing
+// up from qutenote.com/artists/join goes back there after Google + picking a
+// username, skipping the address and birthday steps. localStorage, because
+// the Google round trip leaves the tab.
+const ARTIST_RETURN = 'qn_artist_return'
+export function setArtistReturn() {
+  try { localStorage.setItem(ARTIST_RETURN, '/artists/join') } catch { /* private mode */ }
+}
+export function getArtistReturn(): string | null {
+  try { return localStorage.getItem(ARTIST_RETURN) } catch { return null }
+}
+export function clearArtistReturn() {
+  try { localStorage.removeItem(ARTIST_RETURN) } catch { /* private mode */ }
 }

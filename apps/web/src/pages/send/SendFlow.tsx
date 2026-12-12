@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { PROMPTS, OCCASIONS } from '../../lib/prompts'
@@ -11,6 +11,7 @@ import { fetchHandwritingProgress } from '../../lib/handwriting/api'
 import { varyHandwrittenText, renderAltCounts } from '../../lib/handwriting/variants'
 import { useAuth } from '../../context/AuthContext'
 import TabBar from '../../components/TabBar'
+import ReadingMorphCard from '../../components/ui/reading-morph-card'
 import StepRecipient from './StepRecipient'
 import LocalMap from './LocalMap'
 import { askForAddressByText } from '../../lib/inviteText'
@@ -763,78 +764,44 @@ function CardPicker({ note, update, onWrite }: {
   update: (d: Partial<NoteData>) => void
   onWrite: () => void
 }) {
-  // Emerald, Oct 25: the panel holds the WHOLE library now — every artist's
-  // cards in one swipe, and the name underneath changes with the card.
-  const LIBRARY = useMemo(
-    () => ARTISTS.flatMap((a, ai) => a.cards.map((card) => ({ card, artist: a, artistIdx: ai }))),
-    [],
-  )
-  const [cardIdx, setCardIdx] = useState(0)
+  // Dec 11 (her yes): the morph card picker from Home replaces the old swipe
+  // panel here too. It shows one artist at a time; the artist list below
+  // switches which artist it shows, and WRITE ON THIS ONE picks the card
+  // that is showing and goes to writing.
+  const [artistIdx, setArtistIdx] = useState(() => {
+    const i = ARTISTS.findIndex((a) => a.cards.some((c) => c.id === note.cardDesignId))
+    return i < 0 ? 0 : i
+  })
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   // which stored photo the paint step should work from, and whether its
   // full screen is open
   const [photoUploadId, setPhotoUploadId] = useState<string | null>(null)
   const [painting, setPainting] = useState(false)
-  const panelRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const pickerRef = useRef<HTMLDivElement>(null)
 
-  // Emerald, Oct 25: your own photo rides at the FRONT of the same deck, so
-  // there is one panel, one swipe and one tap-to-write — no second button
-  // sitting under the first.
-  const DECK = useMemo(() => {
-    const mine = note.cardImageUrl
-      ? [{ card: { id: '__photo', title: 'Your photo', art: note.cardImageUrl, bg: 'var(--selected-fill)' }, artist: null as null, artistIdx: -1 }]
-      : []
-    return [...mine, ...LIBRARY]
-  }, [note.cardImageUrl, LIBRARY])
+  const shownArtist = ARTISTS[artistIdx] ?? ARTISTS[0]
+  const shownCards = shownArtist.cards.filter((c) => c.art && !c.placeholder)
 
-  const current = DECK[Math.min(cardIdx, DECK.length - 1)]
-
-  function selectIndex(i: number) {
-    const item = DECK[i]
-    if (!item) return
-    setCardIdx(i)
-    // Choosing from the deck always drops an archive pick (Dec 5), or the
+  function pickArtistCard(cardId: string) {
+    // Choosing an artist card always drops an archive pick (Dec 5), or the
     // print would still be the one that gets mailed.
-    if (item.artistIdx === -1) update({ cardDesignType: 'USER_UPLOAD', cardDesignId: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
-    else update({ cardDesignType: 'ARTIST', cardDesignId: item.card.id, cardImageUrl: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
+    update({ cardDesignType: 'ARTIST', cardDesignId: cardId, cardImageUrl: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
   }
 
-  function goToCard(i: number, smooth = true) {
-    const el = panelRef.current
-    if (!el || !DECK[i]) return
-    selectIndex(i)
-    el.scrollTo({ left: i * el.clientWidth, behavior: smooth ? 'smooth' : 'auto' })
-  }
-
-  // Tapping an artist below swipes the panel to the first card they made.
+  // Tapping an artist below brings their cards up in the picker.
   function selectArtist(i: number) {
-    const first = DECK.findIndex((x) => x.artistIdx === i)
-    if (first < 0) return
-    goToCard(first)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setArtistIdx(i)
+    feelSnap()
+    pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  function onPanelScroll() {
-    const el = panelRef.current
-    if (!el) return
-    const i = Math.round(el.scrollLeft / el.clientWidth)
-    // a card snapping home gets the detent tick — touch-feel round, Nov 29
-    if (i !== cardIdx && DECK[i]) { feelSnap(); selectIndex(i) }
-  }
-
-  // On load: pick up where the note left off, or select the first card.
+  // On load: if nothing is picked yet, the first artist's first card is.
   useEffect(() => {
-    const chosen = note.cardDesignId ? DECK.findIndex((x) => x.card.id === note.cardDesignId) : -1
-    if (chosen > 0) {
-      setCardIdx(chosen)
-      requestAnimationFrame(() => {
-        const el = panelRef.current
-        if (el) el.scrollTo({ left: chosen * el.clientWidth, behavior: 'auto' })
-      })
-    } else if (!note.cardDesignId && !note.cardImageUrl && !note.archivalPrintId) {
-      update({ cardDesignType: 'ARTIST', cardDesignId: DECK[0].card.id })
+    if (!note.cardDesignId && !note.cardImageUrl && !note.archivalPrintId) {
+      const first = ARTISTS[0]?.cards.find((c) => c.art && !c.placeholder) ?? ARTISTS[0]?.cards[0]
+      if (first) update({ cardDesignType: 'ARTIST', cardDesignId: first.id })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -853,8 +820,6 @@ function CardPicker({ note, update, onWrite }: {
       // having to find a separate button to do anything with it was a step
       // nobody asked for.
       setPainting(true)
-      setCardIdx(0)
-      requestAnimationFrame(() => panelRef.current?.scrollTo({ left: 0, behavior: 'smooth' }))
     } catch (err: any) {
       const detail = err?.response?.data?.error ?? err?.message ?? 'unknown'
       // Record it as well as show it (Emerald, Nov 18): a photo upload failed
@@ -905,55 +870,28 @@ function CardPicker({ note, update, onWrite }: {
 
   return (
     <>
-      {/* Featured swipe panel: each card sits in a white paper frame with a
-          piece of yellow tape holding it to the screen. Tap it to write. */}
-      <div style={{ marginTop: '16px', position: 'relative' }}>
-        <div
-          ref={panelRef}
-          onScroll={onPanelScroll}
-          /* keyboard users have to be able to reach and scroll the card deck
-             (WCAG 2.1.1) — Emerald, Oct 30 */
-          tabIndex={0}
-          role="group"
-          aria-label="Card designs, scroll sideways"
-          style={{ overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', display: 'flex' }}
-        >
-          {DECK.map(({ card: c, artist: a }, i) => (
-            <div key={c.id} style={{
-              flex: '0 0 100%', scrollSnapAlign: 'start', boxSizing: 'border-box',
-              display: 'flex', justifyContent: 'center', padding: '16px 0 10px',
-            }}>
-              <div className="tn-photo" style={{ width: '268px', background: 'var(--card)', position: 'relative' }}>
-                <button
-                  aria-label={a ? `${c.title} postcard by ${a.handle ?? a.name}, write on it` : 'Your photo on the postcard, write on it'}
-                  onClick={() => { selectIndex(i); onWrite() }}
-                  style={{
-                    position: 'relative', display: 'block', width: '100%', boxSizing: 'border-box', padding: '10px 10px 0',
-                    border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left',
-                    textTransform: 'none', letterSpacing: 0,
-                  }}
-                >
-                  <span aria-hidden className="tn-tape" style={{ position: 'absolute', top: '-9px', left: '50%', width: '104px', height: '20px', marginLeft: '-52px', backgroundColor: TAPE_BLUE, zIndex: 2 }} />
-                  {c.art ? (
-                    <img src={c.art} alt="" style={{ display: 'block', width: '100%', height: '340px', objectFit: 'cover' }} />
-                  ) : (
-                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '340px', background: c.bg }}>
-                      <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{c.title}</span>
-                    </span>
-                  )}
-                </button>
-                <p style={{ margin: 0, padding: '10px 14px 14px', fontSize: '14px', lineHeight: 1.4, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                  <b>{a ? (a.handle ?? a.name) : 'Your photo'}</b> · {a ? (a.featured ? 'Featured artist' : 'October artist') : 'Tap it to write on it'}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div aria-hidden style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '2px' }}>
-          {DECK.map((_, i) => (
-            <span key={i} style={{ width: i === cardIdx ? '18px' : '5px', height: '5px', background: i === cardIdx ? 'var(--ink)' : 'rgba(17,17,17,.25)', transition: 'width 0.2s' }} />
-          ))}
-        </div>
+      {/* The morph card picker (Dec 11): one artist's cards, big */}
+      <div ref={pickerRef} style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', scrollMarginTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
+        {shownCards.length > 0 && (
+          <ReadingMorphCard
+            key={shownArtist.key}
+            className="qn-rmc"
+            open
+            title={shownArtist.name}
+            author={shownArtist.handle ?? (shownArtist.featured ? 'Featured artist' : 'QuteNote artist')}
+            synopsis={`Use the arrows to look through ${shownArtist.name.split(' ')[0]}'s cards, then write on the one you love.`}
+            scenes={shownCards.map((c) => ({ src: c.art!, alt: `${c.title} by ${shownArtist.name}` }))}
+            stats={[
+              { value: String(shownCards.length), label: shownCards.length === 1 ? 'Card' : 'Cards' },
+              { value: shownArtist.featured ? 'Yes' : 'New', label: 'Featured' },
+              { value: '7 x 5', label: 'Postcard' },
+            ]}
+            resumeLabel="WRITE ON THIS ONE"
+            onResume={(i) => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}
+            width="min(360px, calc(100vw - 32px))"
+            height="min(600px, calc(100svh - 160px))"
+          />
+        )}
       </div>
 
       {/* Upload your own photo */}
@@ -971,6 +909,12 @@ function CardPicker({ note, update, onWrite }: {
           }}>
             {uploading ? 'Uploading…' : 'Your photo is on it. Tap to swap.'}
           </button>
+          {/* with the swipe deck gone (Dec 11), this is how you write on your photo */}
+          <button onClick={() => { update({ cardDesignType: 'USER_UPLOAD', cardDesignId: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined }); onWrite() }} style={{
+            flex: 'none', minHeight: '44px', padding: '0 14px', borderRadius: '999px', border: '1.5px solid #111111',
+            background: '#111111', color: '#F5F0E3', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px',
+            fontWeight: 700, letterSpacing: '.1em',
+          }}>WRITE ON IT</button>
         </div>
       ) : (
         <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
@@ -996,7 +940,7 @@ function CardPicker({ note, update, onWrite }: {
           5 artists, 3 cards each. New ones every month :)
         </p>
         {ARTISTS.map((a, i) => {
-          const active = i === current.artistIdx && !note.cardImageUrl
+          const active = i === artistIdx && !note.cardImageUrl
           return (
             <div key={a.key}>
               <p style={{ margin: '16px 0 10px', fontWeight: 700, fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>

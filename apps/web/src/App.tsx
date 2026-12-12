@@ -42,6 +42,7 @@ import SwipeBack from './components/SwipeBack'
 import { installPressFeel } from './lib/touchFeel'
 import ArtistUploadPage from './pages/artist/ArtistUploadPage'
 import ArtistPayoutsPage from './pages/artist/ArtistPayoutsPage'
+import ArtistJoinPage from './pages/artist/ArtistJoinPage'
 import AdminArtistsPage from './pages/admin/AdminArtistsPage'
 import AdminArtistDetailPage from './pages/admin/AdminArtistDetailPage'
 import AdminArchivesPage from './pages/admin/AdminArchivesPage'
@@ -100,6 +101,8 @@ function AppRoutes() {
       <Route path="/connections" element={<ProtectedRoute><ConnectionsPage /></ProtectedRoute>} />
       <Route path="/dates" element={<ProtectedRoute><ImportantDatesPage /></ProtectedRoute>} />
       <Route path="/secret-key" element={<ProtectedRoute><SecretKeyPage /></ProtectedRoute>} />
+      {/* Website Artist registration (Dec 11): open to anyone, signs you up inline */}
+      <Route path="/artists/join" element={<ArtistJoinPage />} />
       <Route path="/artist/apply" element={<ProtectedRoute><ArtistApplyPage /></ProtectedRoute>} />
       <Route path="/artist/sent" element={<ProtectedRoute><ArtistApplicationSentPage /></ProtectedRoute>} />
       <Route path="/artist/cards" element={<ProtectedRoute><ArtistUploadPage /></ProtectedRoute>} />
@@ -142,6 +145,10 @@ export default function App() {
         {/* the opening beat, once per launch (Emerald, Nov 2) */}
         <SplashScreen />
         <AppRoutes />
+        {/* Under the phone clock the page blurs and lightens instead of
+            cards sliding under the time (Emerald, Dec 11). Phone only: a
+            browser has no clock up there and env() is 0 anyway. */}
+        {isNativeApp && <div className="qn-clock-veil" aria-hidden="true" />}
       </AuthProvider>
     </BrowserRouter>
   )

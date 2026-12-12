@@ -863,3 +863,13 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
 - LANDMINE: the mockup's distance field had no zero border, so straight edges never tore. Pad the mask before distance_transform_edt.
 - shapely pip install hangs on this Mac (py3.14); tofont.py draws its own stroke outlines (overlapping clockwise contours, nonzero fill).
 - Build 75 VALID, Public Beta, beta review submitted. Web live, font 200, api 200, addresses 7/7 GOOD.
+
+## Dec 11 late: website Artist registration + her multiple-choice rulings (LOCAL, unshipped)
+Her rulings (asked one at a time, multiple choice, at her request): see memory project_qutenote_web_artist_registration.
+- qutenote.com/artists/join (React, public route, ArtistJoinPage.tsx): intro + 3 rules (vertical 4x6 print quality, original only, no AI), no pay mention. Light account inline: Google (localStorage qn_artist_return brings them back after Google + PickHandle, skipping address/birthday) or email+username+password. Apple on the WEB is NOT built: QuteNote's Apple sign-in is native-only (needs an Apple Services ID + return URL set up in her Apple account). Asked her.
+- Step 2: artist name, city/state, Instagram, portfolio, up to 5 cards (title optional), rights checkbox unticked. Files over 9.5mb re-saved as near-lossless JPEG at the same size (upload cap 10mb). No emails; thank-you screen. ?preview=form shows step 2 in DEV only.
+- API: POST /artists/register (PENDING profile, bio '', cards IN_REVIEW, owned-upload check, admin in-app notification); GET /artists/public/gallery (no auth, approved artists with approved cards, demo props hidden, 5 min cache). uploadId holds the upload URL (same as the app's card upload).
+- Website: "Artist registration" in top menu + footers (all 5 pages), "Artist gallery" in homepage footer, new waitlist/artists/index.html (static, fetches the gallery API), sitemap. Footer logo now CREAM (assets/tn/logo-qutenote-cream.png).
+- App: Pen Pal dropped (moved to LEGACY_PENS so old notes render); Secret/Flowers labels = Inkognito 1 / Inkognito 2 (values unchanged); clock veil (.qn-clock-veil, native only: blur + lighten under the status bar); Send screen swipe panel replaced by the morph card picker (artist list switches the artist; WRITE ON THIS ONE picks + writes; photo row gained WRITE ON IT).
+- Church 1873 (ArchivalPrint 47c5d354) TRIM TO PHOTO: tools/archives/trim-church-1873.cjs swaps the print file bytes in place (same upload id 592cd438) + width/height/cropBox. PROD WRITE: run on FIREFLY.
+- FIREFLY ship = push (web + API, no schema change this batch besides the earlier Address.encryptedName db push) + run trim script + build 76 (also carries the Apple ITMS-90683 fix and the name-on-card batch).

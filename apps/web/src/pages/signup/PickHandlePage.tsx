@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
-import { setSetupNext } from '../../lib/postAuthRoute'
+import { setSetupNext, getArtistReturn, clearSetupNext } from '../../lib/postAuthRoute'
 import { RING, ring } from '../../lib/ring'
 
 // Pick your handle — Black and White, Dec 2 evening (bwpkg2 handle.html).
@@ -91,6 +91,9 @@ export default function PickHandlePage() {
       // Await it, or the next screen greets them by the OLD name — her
       // "the one that is populating here at the top" (Nov 18 feedback).
       await refreshUser()
+      // came from the website's artist registration: straight back there
+      const artist = getArtistReturn()
+      if (artist) { clearSetupNext(); navigate(artist, { replace: true }); return }
       setSetupNext('/signup/address')
       navigate('/signup/address')
     } catch (err: any) {

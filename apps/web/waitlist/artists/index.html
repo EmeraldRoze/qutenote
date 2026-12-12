@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artist gallery · QuteNote</title>
+<meta name="description" content="The independent artists behind QuteNote postcards, and the cards they made.">
+<link rel="canonical" href="https://qutenote.com/artists/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Artist gallery · QuteNote">
+<meta property="og:description" content="The independent artists behind QuteNote postcards.">
+<meta property="og:url" content="https://qutenote.com/artists/">
+<meta property="og:image" content="https://qutenote.com/assets/og-image-wax-black.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon-wax-heart.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v6.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400&family=Anonymous+Pro:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/legal.css">
+<style>
+  /* Artist gallery (Emerald, Dec 11): approved artists and their approved
+     cards, read live from /api/artists/public/gallery. Wider than the legal
+     pages so the cards can sit side by side. */
+  .wrap.gallery{ max-width:1040px; }
+  .join{ font-family:var(--mono); font-weight:700; display:inline-block; margin:6px 0 8px; padding:14px 26px; background:#111111; color:#F5F0E3; border-radius:999px; text-decoration:none; letter-spacing:.12em; text-transform:uppercase; font-size:14px; }
+  .artist{ margin:44px 0 0; }
+  .artist h2{ margin:0; }
+  .artist .where{ margin:4px 0 14px; font-size:15px; }
+  .artist .where a{ color:inherit; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:18px; }
+  .cards figure{ margin:0; }
+  .cards img{ width:100%; aspect-ratio:2/3; object-fit:cover; display:block; background:#fff; border-radius:4px; box-shadow:0 8px 18px rgba(17,17,17,.16); }
+  .cards figcaption{ margin-top:8px; font-size:14px; font-family:var(--mono); }
+  .empty{ margin-top:40px; font-size:16px; }
+</style>
+</head>
+<body>
+<main class="wrap gallery">
+  <a class="back" href="/">&larr; QuteNote</a>
+  <p class="kicker">Made by hand, mailed for real</p>
+  <h1>Artist gallery</h1>
+  <p>Every QuteNote postcard has art on the front. These are the independent artists who make it.</p>
+  <a class="join" href="/artists/join">Artist registration</a>
+
+  <div id="gallery" aria-live="polite"><p class="empty">Loading the artists...</p></div>
+
+  <footer>
+    <a href="/artists/join">Artist registration</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+    <a href="/support">Support</a>
+    <a href="/accessibility">Accessibility</a>
+    <a href="mailto:hello@qutenote.com">hello@qutenote.com</a>
+  </footer>
+</main>
+<script>
+(function () {
+  var box = document.getElementById('gallery');
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    return e;
+  }
+  fetch('/api/artists/public/gallery').then(function (r) { return r.json(); }).then(function (j) {
+    var artists = (j && j.data) || [];
+    box.textContent = '';
+    if (!artists.length) {
+      box.appendChild(el('p', { 'class': 'empty' }, 'Our first artists are being chosen right now. Check back soon, or send us your work.'));
+      return;
+    }
+    artists.forEach(function (a) {
+      var s = el('section', { 'class': 'artist' });
+      s.appendChild(el('h2', null, a.name));
+      var where = el('p', { 'class': 'where' }, [a.city, a.state].filter(Boolean).join(', '));
+      if (a.instagram) {
+        where.appendChild(document.createTextNode(' · '));
+        where.appendChild(el('a', { href: 'https://instagram.com/' + encodeURIComponent(a.instagram), target: '_blank', rel: 'noopener' }, '@' + a.instagram));
+      }
+      s.appendChild(where);
+      var grid = el('div', { 'class': 'cards' });
+      a.cards.forEach(function (c) {
+        var f = el('figure');
+        f.appendChild(el('img', { src: c.image, alt: (c.title || 'Card') + ' by ' + a.name, loading: 'lazy' }));
+        if (c.title) f.appendChild(el('figcaption', null, c.title));
+        grid.appendChild(f);
+      });
+      s.appendChild(grid);
+      box.appendChild(s);
+    });
+  }).catch(function () {
+    box.textContent = '';
+    box.appendChild(el('p', { 'class': 'empty' }, "The gallery didn't load. Try again in a moment."));
+  });
+})();
+</script>
+<script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "fb1a8be49b0e44ceb5d6d3dd6f139fc2"}'></script>
+</body>
+</html>
