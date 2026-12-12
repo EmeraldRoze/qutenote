@@ -43,6 +43,7 @@ import { installPressFeel } from './lib/touchFeel'
 import ArtistUploadPage from './pages/artist/ArtistUploadPage'
 import ArtistPayoutsPage from './pages/artist/ArtistPayoutsPage'
 import ArtistJoinPage from './pages/artist/ArtistJoinPage'
+import ArtistProfilePage from './pages/artist/ArtistProfilePage'
 import AdminArtistsPage from './pages/admin/AdminArtistsPage'
 import AdminArtistDetailPage from './pages/admin/AdminArtistDetailPage'
 import AdminArchivesPage from './pages/admin/AdminArchivesPage'
@@ -103,6 +104,7 @@ function AppRoutes() {
       <Route path="/secret-key" element={<ProtectedRoute><SecretKeyPage /></ProtectedRoute>} />
       {/* Website Artist registration (Dec 11): open to anyone, signs you up inline */}
       <Route path="/artists/join" element={<ArtistJoinPage />} />
+      <Route path="/artists/profile" element={<ArtistProfilePage />} />
       <Route path="/artist/apply" element={<ProtectedRoute><ArtistApplyPage /></ProtectedRoute>} />
       <Route path="/artist/sent" element={<ProtectedRoute><ArtistApplicationSentPage /></ProtectedRoute>} />
       <Route path="/artist/cards" element={<ProtectedRoute><ArtistUploadPage /></ProtectedRoute>} />

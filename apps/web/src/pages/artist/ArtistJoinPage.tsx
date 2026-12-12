@@ -1,62 +1,43 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import { setArtistReturn, clearArtistReturn, clearSetupNext } from '../../lib/postAuthRoute'
 import { trackFunnel } from '../../lib/analytics'
 import { MIN_PX, IDEAL_PX } from '../../lib/printSpec'
-import DebossLogo from '../../components/DebossLogo'
+import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, MAX_CARDS } from './artistWebUi'
 
-// Website Artist registration (Emerald, Dec 11): qutenote.com/artists/join.
-// Collects artists' finished cards before the app is ready. Her rulings:
-//  - one page: a short intro and the rules, then the form
-//  - rules: vertical 4x6 at print quality, original work only, no AI art
-//  - pay is NOT mentioned
-//  - a light account inside the page: username required, no birthday;
-//    Google or email + password (Apple on the web needs its own Apple setup)
-//  - artist name, city/state, Instagram + portfolio; no bio, phone or ID
-//  - up to five cards, title optional, one rights checkbox
-//  - no emails: a thank-you screen only. Review is the existing admin screen.
+// Website Artist registration: qutenote.com/artists/join. Built to Emerald's
+// approved Dec 12 mockup (v5, design/refs/artist-application-dec11):
+//   1. Account: "Become a QuteNote artist", Apple/Google seals or email +
+//      username + password. No intro paragraph.
+//   2. About you + cards: artist name, city/state, Instagram, Website; the
+//      three rules sit right above the uploads; up to SIX cards, title
+//      optional; the no-AI rights checkbox (unticked to start).
+//   3. Submitted: her thank-you letter in Rock Salt on lined paper, then the
+//      ARTIST PROFILE button (/artists/profile).
+// ?add=1 opens step 2 to add more cards (the profile's ADD CARDS).
+// No emails, no mention of pay (her Dec 11 rulings).
 
-const MAX_CARDS = 5
 const MAX_BYTES = 9.5 * 1024 * 1024 // the upload route's limit is 10mb
 
-const col: React.CSSProperties = {
-  width: '100%', maxWidth: '560px', margin: '0 auto', padding: '0 16px 64px', boxSizing: 'border-box',
-}
-const sheetShadow = 'drop-shadow(0 6px 12px rgba(17,17,17,.10))'
-const pillShadow = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))'
-const fieldRow: React.CSSProperties = {
-  display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-  borderBottom: '1.5px dashed var(--outline)',
-}
-const fieldLabel: React.CSSProperties = {
-  fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--ink)',
-}
-const fieldInput: React.CSSProperties = {
-  border: 0, outline: 'none', background: 'transparent', padding: '2px 0',
-  fontFamily: 'inherit', fontSize: '17px', color: 'var(--ink)', width: '100%',
-}
-const h2: React.CSSProperties = {
-  margin: '0 0 6px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', lineHeight: 1.2,
-}
-const blackPill: React.CSSProperties = {
-  height: '54px', padding: '0 8px', fontSize: '15px', borderStyle: 'solid', borderColor: 'transparent',
-  borderWidth: '0 28px', borderImage: 'url(/tn/button-black.png) 0 160 fill / 0 28px stretch',
-  color: '#F5F0E3', textShadow: '0 1px 1px rgba(0,0,0,.7)', textTransform: 'uppercase', letterSpacing: '.12em',
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box',
-}
-
-interface Slot { url: string; width: number; height: number; title: string }
+// Sign in with Apple on the website needs the Services ID created in her
+// Apple account first (club.cutenote.app.web). Until she has, the Apple seal
+// stays hidden rather than failing in an artist's face. Flip to true then.
+const APPLE_WEB_READY = false
 
 export default function ArtistJoinPage() {
   const { user, loading, login } = useAuth()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const adding = params.get('add') === '1'
+  const preview = import.meta.env.DEV ? params.get('preview') : null
   const [existing, setExisting] = useState<any>(undefined)
   const [done, setDone] = useState(false)
 
   // landing back here after Google or the username step: this page is the
-  // destination now, so the "finish your setup" breadcrumbs are cleared
-  // (a tick later and cancelled on unmount: a brand-new Apple account signs in
+  // destination now, so the "finish your setup" breadcrumbs are cleared (a
+  // tick later and cancelled on unmount: a brand-new Apple account signs in
   // and leaves for the username step in the same moment, and must keep it)
   useEffect(() => {
     if (!user) return
@@ -71,62 +52,23 @@ export default function ArtistJoinPage() {
 
   useEffect(() => { document.title = 'Artist registration · QuteNote' }, [])
 
-  return (
-    <div style={{ minHeight: '100vh', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-      <div style={col}>
-        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 0 8px' }}>
-          <a href="/" aria-label="QuteNote home" style={{ display: 'block', textDecoration: 'none' }}><DebossLogo width={120} /></a>
-          <a href="/artists/" style={{ color: 'var(--ink)', fontSize: '13px', letterSpacing: '.12em', textTransform: 'uppercase', fontWeight: 700 }}>Artist gallery</a>
-        </header>
+  // someone who already sent cards lands on their profile, unless adding more
+  const hasCards = !!existing?.cards?.length
+  useEffect(() => {
+    if (!done && !adding && !preview && user && hasCards) navigate('/artists/profile', { replace: true })
+  }, [done, adding, preview, user, hasCards, navigate])
 
-        {/* The intro: who we are and the three rules (her picks) */}
-        <div style={{ position: 'relative', margin: '64px -24px 0', filter: sheetShadow }}>
-          <img className="tn-obj" src="/tn/paint-palette.png" alt="" style={{ position: 'absolute', width: '78px', height: 'auto', zIndex: 3, right: '10px', top: '-34px' }} />
-          <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '22px 40px 24px' }}>
-            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '32px', lineHeight: 1.15 }}>
-              Artist <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>registration</span>
-            </h1>
-            <p style={{ margin: '12px 0 0', fontSize: '16px', lineHeight: 1.55 }}>
-              QuteNote turns what people write on their phones into real postcards, printed and mailed. The front of every card is a piece of art, and we want it to be yours.
-            </p>
-            <p style={{ margin: '10px 0 0', fontSize: '16px', lineHeight: 1.55 }}>
-              Send us up to {MAX_CARDS} cards. We look at every one.
-            </p>
-            <ul style={{ margin: '14px 0 0', padding: '0 0 0 20px', fontSize: '15px', lineHeight: 1.7 }}>
-              <li><b>Vertical 4 x 6, print quality:</b> at least {MIN_PX.h} x {MIN_PX.w} pixels. {IDEAL_PX.h} x {IDEAL_PX.w} prints sharpest.</li>
-              <li><b>Original work only:</b> you made it and it's yours to share.</li>
-              <li><b>No AI-generated art.</b> Made by human hands.</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* local preview only (never in a real build): ?preview=form shows step 2 */}
-        {import.meta.env.DEV && new URLSearchParams(location.search).get('preview') === 'form' ? (
-          <ArtistForm existing={null} onDone={() => setDone(true)} />
-        ) : loading || (user && existing === undefined) ? (
-          <p style={{ marginTop: '40px', textAlign: 'center' }}>Loading...</p>
-        ) : done ? (
-          <ThankYou />
-        ) : !user ? (
-          <AccountStep onLoggedIn={login} />
-        ) : existing && existing.status === 'APPROVED' ? (
-          <Note title="You're already a QuteNote artist." body="Your cards live in the app. Thank you!" />
-        ) : existing && existing.status === 'PENDING' ? (
-          <Note title="We have your work." body="It's in review now. You can send a fresh set below, which replaces the cards waiting for review." extra={<ArtistForm existing={existing} onDone={() => setDone(true)} />} />
-        ) : (
-          <ArtistForm existing={existing} onDone={() => setDone(true)} />
-        )}
-      </div>
-    </div>
-  )
+  if (preview === 'form') return <CardsStep existing={null} onDone={() => setDone(true)} />
+  if (preview === 'done' || done) return <SubmittedStep />
+  if (loading || (user && existing === undefined)) return <div style={frame}><p style={{ marginTop: '120px', textAlign: 'center' }}>Loading...</p></div>
+  if (!user) return <AccountStep onLoggedIn={login} />
+  return <CardsStep existing={existing} onDone={() => setDone(true)} />
 }
-
 
 // ─── Sign in with Apple on the website (Dec 11) ──────────────────────────────
 // Apple's own script, loaded only on this page, in popup mode: the token comes
 // straight back to the page, then goes to the same /auth/apple the iPhone
-// uses. Needs the Services ID (club.cutenote.app.web) set up in her Apple
-// account with qutenote.com and the return URL below.
+// uses (the API accepts the web Services ID as an audience).
 const APPLE_WEB_CLIENT_ID = 'club.cutenote.app.web'
 const APPLE_RETURN_URL = 'https://qutenote.com/artists/join'
 let appleScript: Promise<any> | null = null
@@ -153,10 +95,20 @@ async function appleWebSignIn(): Promise<{ token: string; user: any; isNew: bool
   return res.data.data
 }
 
-// ─── Step 1: the light account ───────────────────────────────────────────────
+const sealBtn: React.CSSProperties = {
+  width: '64px', height: '64px', border: 0, padding: 0, background: 'transparent', cursor: 'pointer',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+}
+
+// ─── Step 1: the account ─────────────────────────────────────────────────────
 
 function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) => void }) {
   const navigate = useNavigate()
+  const [mode, setMode] = useState<'new' | 'login'>('new')
+  const [form, setForm] = useState({ email: '', password: '', username: '' })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
   async function apple() {
     setError('')
     try {
@@ -176,11 +128,6 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
       setError(err?.response?.data?.error ?? `Apple sign-in didn't go through (${msg || 'unknown error'}). Try again.`)
     }
   }
-  const [mode, setMode] = useState<'new' | 'login'>('new')
-  const [form, setForm] = useState({ email: '', password: '', username: '', displayName: '' })
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value })
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -188,7 +135,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
     setBusy(true)
     try {
       const res = mode === 'new'
-        ? await api.post('/auth/register', { ...form, displayName: form.displayName || form.username })
+        ? await api.post('/auth/register', { ...form, displayName: form.username })
         : await api.post('/auth/login', { identifier: form.email, password: form.password })
       trackFunnel('artist', mode === 'new' ? 'web-account-created' : 'web-logged-in')
       onLoggedIn(res.data.data.token, res.data.data.user)
@@ -199,94 +146,89 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
   }
 
   return (
-    <section style={{ marginTop: '40px' }}>
-      <h2 style={h2}>{mode === 'new' ? 'First, make your account' : 'Welcome back'}</h2>
-      <p style={{ margin: '0 0 14px', fontSize: '15px' }}>
-        {mode === 'new' ? 'So your cards stay yours. It takes a minute.' : 'Log in to send your cards.'}
-      </p>
-
-      <button type="button" onClick={apple} style={{
-        width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', height: '50px', marginBottom: '12px',
-        border: '1.5px solid #111111', borderRadius: '999px', background: '#111111', color: '#F5F0E3',
-        fontSize: '15px', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
-      }}>
-        <img src="/tn/seal-apple.png" alt="" style={{ width: '30px', height: 'auto' }} />
-        Continue with Apple
-      </button>
-      <a
-        href="/api/auth/google"
-        onClick={() => setArtistReturn()}
-        style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', height: '50px',
-          border: '1.5px solid #111111', borderRadius: '999px', background: '#FFFFFF', color: '#111111',
-          textDecoration: 'none', fontSize: '15px', fontWeight: 600,
-        }}
-      >
-        <img src="/tn/seal-google.png" alt="" style={{ width: '30px', height: 'auto' }} />
-        Continue with Google
-      </a>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '18px 0 4px', fontSize: '12px', letterSpacing: '.14em', textTransform: 'uppercase' }}>
-        <span style={{ flex: 1, height: '1.5px', background: '#111111' }} />or with email<span style={{ flex: 1, height: '1.5px', background: '#111111' }} />
-      </div>
-
-      <form onSubmit={submit}>
+    <form onSubmit={submit} style={frame}>
+      <StepHeader step={1} />
+      <Sheet tear="a" obj="/tn/paint-palette.png">
+        <h1 style={H1}>Become a QuteNote <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>artist</span></h1>
+        <div style={{ height: '22px' }} />
+        <p style={{ margin: '0 0 10px', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textAlign: 'center' }}>
+          {mode === 'new' ? 'MAKE YOUR ACCOUNT' : 'WELCOME BACK'}
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '18px', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }}>
+          {APPLE_WEB_READY && (
+            <button type="button" aria-label="Continue with Apple" onClick={apple} style={sealBtn}>
+              <img src="/tn/seal-apple.png" alt="" style={{ width: '64px', height: 'auto' }} />
+            </button>
+          )}
+          <a href="/api/auth/google" aria-label="Continue with Google" onClick={() => setArtistReturn()} style={sealBtn}>
+            <img src="/tn/seal-google.png" alt="" style={{ width: '64px', height: 'auto' }} />
+          </a>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '12px 0 0', fontSize: '11px', letterSpacing: '.14em' }}>
+          <span style={{ flex: 1, height: '1.5px', background: '#111111' }} />OR<span style={{ flex: 1, height: '1.5px', background: '#111111' }} />
+        </div>
         <label style={fieldRow}><span style={fieldLabel}>{mode === 'new' ? 'Email' : 'Email or username'}</span>
-          <input style={fieldInput} type={mode === 'new' ? 'email' : 'text'} autoCapitalize="none" autoComplete="email" required value={form.email} onChange={set('email')} /></label>
+          <input style={fieldInput} type={mode === 'new' ? 'email' : 'text'} autoCapitalize="none" autoComplete="email" required
+            placeholder="you@email.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         {mode === 'new' && (
           <label style={fieldRow}><span style={fieldLabel}>Username</span>
-            <input style={fieldInput} autoComplete="username" autoCapitalize="none" required minLength={2} maxLength={30} pattern="[a-z0-9_]+" title="Lowercase letters, numbers and underscores" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} /></label>
+            <input style={fieldInput} autoComplete="username" autoCapitalize="none" required minLength={2} maxLength={30} pattern="[a-z0-9_]+"
+              title="Lowercase letters, numbers and underscores" placeholder="yourname" value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} /></label>
         )}
-        <label style={fieldRow}><span style={fieldLabel}>Password</span>
-          <input style={fieldInput} type="password" autoComplete={mode === 'new' ? 'new-password' : 'current-password'} required minLength={mode === 'new' ? 8 : 1} value={form.password} onChange={set('password')} /></label>
+        <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Password</span>
+          <input style={fieldInput} type="password" autoComplete={mode === 'new' ? 'new-password' : 'current-password'} required
+            minLength={mode === 'new' ? 8 : 1} placeholder={mode === 'new' ? '8 or more characters' : ''} value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
+      </Sheet>
 
-        {error && <p role="alert" style={{ color: '#B3261E', fontSize: '14px', margin: '12px 0 0' }}>{error}</p>}
-
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '22px' }}>
-          <button type="submit" disabled={busy} style={{ border: 0, padding: 0, background: 'transparent', cursor: 'pointer', filter: pillShadow, fontFamily: 'inherit' }}>
-            <span style={blackPill}>{busy ? 'One sec...' : mode === 'new' ? 'Create account' : 'Log in'}</span>
-          </button>
-        </div>
-      </form>
-
-      <p style={{ textAlign: 'center', fontSize: '14px', marginTop: '18px' }}>
+      {error && <p role="alert" style={{ color: '#B3261E', fontSize: '14px', margin: '16px 4px 0' }}>{error}</p>}
+      <p style={{ margin: '22px 0 0', textAlign: 'center', fontSize: '13px' }}>
         {mode === 'new' ? 'Already on QuteNote? ' : 'New here? '}
-        <button type="button" onClick={() => { setMode(mode === 'new' ? 'login' : 'new'); setError('') }}
-          style={{ border: 0, background: 'none', padding: 0, textDecoration: 'underline', fontSize: '14px', cursor: 'pointer', color: 'var(--ink)', fontFamily: 'inherit' }}>
-          {mode === 'new' ? 'Log in' : 'Make an account'}
-        </button>
+        <button type="button" onClick={() => { setMode(mode === 'new' ? 'login' : 'new'); setError('') }} style={{
+          border: 0, background: 'none', padding: 0, fontFamily: 'inherit', fontSize: '13px', fontWeight: 700,
+          textDecoration: 'underline', cursor: 'pointer', color: '#111111', letterSpacing: 0,
+        }}>{mode === 'new' ? 'LOG IN' : 'MAKE AN ACCOUNT'}</button>
       </p>
-    </section>
+      <BottomPill type="submit" disabled={busy}>{busy ? 'ONE SEC...' : mode === 'new' ? 'CREATE ACCOUNT' : 'LOG IN'}</BottomPill>
+    </form>
   )
 }
 
-// ─── Step 2: the artist + their cards ────────────────────────────────────────
+// ─── Step 2: about you + the cards ───────────────────────────────────────────
 
-function ArtistForm({ existing, onDone }: { existing: any; onDone: () => void }) {
+interface Slot { url: string; width: number; height: number; title: string }
+
+const RULES: [string, string][] = [
+  ['Vertical 4 x 6', `, at least ${MIN_PX.h} x ${MIN_PX.w} px.`],
+  ['Original work only.', ' You made it.'],
+  ['No AI-generated art.', ''],
+]
+
+function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) {
+  const navigate = useNavigate()
+  const already = (existing?.cards ?? []).filter((c: any) => c.status !== 'REJECTED').length
+  const room = Math.max(0, MAX_CARDS - already)
   const [name, setName] = useState(existing?.artistName ?? '')
   const [city, setCity] = useState(existing?.city ?? '')
   const [state, setState] = useState(existing?.state ?? '')
   const [instagram, setInstagram] = useState(existing?.instagram ?? '')
-  const [portfolio, setPortfolio] = useState(existing?.portfolioUrl ?? '')
-  const [slots, setSlots] = useState<(Slot | null)[]>(Array(MAX_CARDS).fill(null))
+  const [website, setWebsite] = useState(existing?.portfolioUrl ?? '')
+  const [slots, setSlots] = useState<Slot[]>([])
   // starts unticked on purpose (her Nov 18 rule: a pre-ticked promise is worthless)
   const [rights, setRights] = useState(false)
-  const [uploadingAt, setUploadingAt] = useState<number | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
-  const slotRef = useRef(0)
-
-  function pick(i: number) { slotRef.current = i; fileRef.current?.click() }
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    const at = slotRef.current
     setError(''); setNotice('')
-    setUploadingAt(at)
+    setUploading(true)
     try {
       const { width, height, dataUrl } = await readPrintFile(file)
       if (Math.max(width, height) < MIN_PX.w || Math.min(width, height) < MIN_PX.h) {
@@ -296,30 +238,28 @@ function ArtistForm({ existing, onDone }: { existing: any; onDone: () => void })
       if (width > height) setNotice('That one is sideways. Cards are vertical, so we may turn it upright.')
       else if (Math.max(width, height) < IDEAL_PX.w) setNotice(`That one is ${width} x ${height}. It will print fine; ${IDEAL_PX.h} x ${IDEAL_PX.w} prints sharper.`)
       const r = await api.post('/uploads', { dataUrl })
-      const url = r.data.data.url as string
-      setSlots((prev) => { const next = [...prev]; next[at] = { url, width, height, title: prev[at]?.title ?? '' }; return next })
+      setSlots((prev) => [...prev, { url: r.data.data.url as string, width, height, title: '' }])
     } catch (err: any) {
       setError(err?.response?.data?.error ?? `That file didn't go through (${err?.message ?? 'unknown'}).`)
     } finally {
-      setUploadingAt(null)
+      setUploading(false)
     }
   }
 
   async function submit() {
     setError('')
-    const ready = slots.filter(Boolean) as Slot[]
     if (!name.trim()) return setError('What name do you go by?')
     if (!city.trim()) return setError('Which city are you in?')
-    if (!ready.length) return setError('Add at least one card.')
+    if (!slots.length) return setError('Add at least one card.')
     if (!rights) return setError('Please tick the box to confirm the work is yours.')
     setBusy(true)
     try {
       await api.post('/artists/register', {
-        artistName: name, city, state, instagram, portfolioUrl: portfolio, rightsConfirmed: true,
-        cards: ready.map((c) => ({ uploadId: c.url, title: c.title, width: c.width, height: c.height })),
+        artistName: name, city, state, instagram, portfolioUrl: website, rightsConfirmed: true,
+        cards: slots.map((c) => ({ uploadId: c.url, title: c.title, width: c.width, height: c.height })),
       })
       trackFunnel('artist', 'web-registration-sent')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0 })
       onDone()
     } catch (err: any) {
       setError(err?.response?.data?.error ?? "That didn't send. Try again.")
@@ -327,83 +267,107 @@ function ArtistForm({ existing, onDone }: { existing: any; onDone: () => void })
     }
   }
 
+  const count = already + slots.length
   return (
-    <section style={{ marginTop: '40px' }}>
-      <h2 style={h2}>About you</h2>
-      <label style={fieldRow}><span style={fieldLabel}>Artist name</span>
-        <input style={fieldInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="The name on your work" maxLength={80} /></label>
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
-        <label style={fieldRow}><span style={fieldLabel}>City</span>
-          <input style={fieldInput} value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" maxLength={80} /></label>
-        <label style={fieldRow}><span style={fieldLabel}>State</span>
-          <input style={fieldInput} value={state} onChange={(e) => setState(e.target.value)} autoComplete="address-level1" maxLength={40} /></label>
-      </div>
-      <label style={fieldRow}><span style={fieldLabel}>Instagram</span>
-        <input style={fieldInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourname" autoCapitalize="none" maxLength={60} /></label>
-      <label style={fieldRow}><span style={fieldLabel}>Portfolio link</span>
-        <input style={fieldInput} type="url" value={portfolio} onChange={(e) => setPortfolio(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} /></label>
+    <div style={frame}>
+      <StepHeader step={2} onBack={existing?.cards?.length ? () => navigate('/artists/profile') : undefined} />
+      <Sheet tear="b" obj="/tn/emoji-party-face-animated.png" objW={74}>
+        <h1 style={H1}>Artist <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Info</span></h1>
+        <div style={{ height: '4px' }} />
+        <label style={fieldRow}><span style={fieldLabel}>Artist name</span>
+          <input style={fieldInput} value={name} onChange={(e) => setName(e.target.value)} placeholder="The name on your work" maxLength={80} /></label>
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '14px' }}>
+          <label style={fieldRow}><span style={fieldLabel}>City</span>
+            <input style={fieldInput} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Santa Fe" autoComplete="address-level2" maxLength={80} /></label>
+          <label style={fieldRow}><span style={fieldLabel}>State</span>
+            <input style={fieldInput} value={state} onChange={(e) => setState(e.target.value)} placeholder="NM" autoComplete="address-level1" maxLength={40} /></label>
+        </div>
+        <label style={fieldRow}><span style={fieldLabel}>Instagram</span>
+          <input style={fieldInput} value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourname" autoCapitalize="none" maxLength={60} /></label>
+        <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Website</span>
+          <input style={fieldInput} type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" autoCapitalize="none" maxLength={300} /></label>
 
-      <h2 style={{ ...h2, marginTop: '36px' }}>Your cards</h2>
-      <p style={{ margin: '0 0 14px', fontSize: '15px' }}>Up to {MAX_CARDS}. Titles are optional.</p>
-      <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} style={{ display: 'none' }} />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px' }}>
-        {slots.map((s, i) => (
-          <div key={i}>
-            <button type="button" onClick={() => pick(i)} aria-label={s ? `Replace card ${i + 1}` : `Add card ${i + 1}`} style={{
-              width: '100%', aspectRatio: '2 / 3', border: s ? 0 : '1.5px dashed #111111', borderRadius: '6px',
-              background: s ? `#FFFFFF url(${s.url}) center / cover no-repeat` : 'rgba(255,255,255,.6)',
-              boxShadow: s ? '0 6px 14px rgba(17,17,17,.16)' : 'none',
-              cursor: 'pointer', fontFamily: 'inherit', fontSize: '14px', color: 'var(--ink)',
-            }}>
-              {uploadingAt === i ? 'Uploading...' : s ? '' : `+ Card ${i + 1}`}
-            </button>
-            {s && (
-              <input value={s.title} maxLength={60} placeholder="Title (optional)"
-                onChange={(e) => setSlots((prev) => { const n = [...prev]; n[i] = { ...s, title: e.target.value }; return n })}
-                style={{ ...fieldInput, fontSize: '14px', borderBottom: '1.5px dashed var(--outline)', marginTop: '6px' }} />
-            )}
+        <div style={{ height: '14px' }} />
+        {RULES.map(([b, rest], i) => (
+          <div key={i} style={{ display: 'flex', gap: '10px', padding: '8px 0', borderTop: '1.5px dashed #111111', borderBottom: i === RULES.length - 1 ? '1.5px dashed #111111' : undefined }}>
+            <b style={{ fontSize: '13px', width: '18px', flex: 'none' }}>{i + 1}</b>
+            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45 }}><b>{b}</b>{rest}</p>
           </div>
         ))}
+
+        <div style={{ height: '14px' }} />
+        <p style={{ margin: 0, fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
+        {slots.map((s, i) => (
+          <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: '1.5px dashed #111111' }}>
+            <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
+              <img src={s.url} alt="" style={{ display: 'block', width: '60px', height: '90px', objectFit: 'cover' }} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <input value={s.title} maxLength={60} placeholder="Title (optional)" aria-label={`Title for card ${i + 1}`}
+                onChange={(e) => setSlots((prev) => prev.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
+                style={{ ...fieldInput, fontSize: '16px', fontWeight: 700, paddingBottom: '4px', borderBottom: '1.5px solid #111111' }} />
+              <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <Tape lime={false}>UPLOADED</Tape>
+                <button type="button" onClick={() => setSlots((prev) => prev.filter((_, j) => j !== i))} style={{
+                  border: 0, background: 'none', padding: 0, fontFamily: 'inherit', fontSize: '12px', textDecoration: 'underline', cursor: 'pointer', color: '#111111', letterSpacing: 0,
+                }}>Remove</button>
+              </div>
+            </div>
+          </div>
+        ))}
+        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} style={{ display: 'none' }} />
+        {slots.length < room ? (
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} style={{
+            width: '100%', marginTop: '14px', height: '76px', border: '2px dashed #111111', background: 'rgba(255,255,255,.6)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer',
+            fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#111111', letterSpacing: 0, textTransform: 'none',
+          }}>
+            {uploading ? 'Uploading...' : (<><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>{count ? 'Add another card' : 'Add your first card'}</>)}
+          </button>
+        ) : (
+          <p style={{ margin: '14px 0 0', fontSize: '13px' }}>That's all {MAX_CARDS}.</p>
+        )}
+        {notice && <p style={{ fontSize: '13px', margin: '10px 0 0' }}>{notice}</p>}
+      </Sheet>
+
+      <p style={{ margin: '28px 8px 0', fontSize: '13px', lineHeight: 1.55 }}><b>Print-ready files only.</b> JPG or PNG. We look at every card by hand.</p>
+      <div style={{ height: '24px' }} />
+      <div className="tn-flat" style={{ padding: '14px 16px', background: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>
+        <label style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.5, cursor: 'pointer' }}>
+          <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
+          <span aria-hidden="true" style={{
+            width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid #111111',
+            background: rights ? '#EEFC4E' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            {rights && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+          </span>
+          <span>I made these myself, they aren't AI-generated, and QuteNote may print them on cards.</span>
+        </label>
       </div>
-      {notice && <p style={{ fontSize: '14px', margin: '12px 0 0' }}>{notice}</p>}
-
-      <label style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginTop: '28px', fontSize: '15px', lineHeight: 1.5, cursor: 'pointer' }}>
-        <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ width: '20px', height: '20px', marginTop: '2px', accentColor: '#111111', flex: 'none' }} />
-        <span>I made this work myself, it isn't AI-generated, and QuteNote may print it on cards.</span>
-      </label>
-
-      {error && <p role="alert" style={{ color: '#B3261E', fontSize: '14px', margin: '16px 0 0' }}>{error}</p>}
-
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '28px' }}>
-        <button type="button" onClick={submit} disabled={busy || uploadingAt !== null} style={{ border: 0, padding: 0, background: 'transparent', cursor: 'pointer', filter: pillShadow, fontFamily: 'inherit' }}>
-          <span style={blackPill}>{busy ? 'Sending...' : 'Send my cards'}</span>
-        </button>
-      </div>
-    </section>
+      {error && <p role="alert" style={{ color: '#B3261E', fontSize: '14px', margin: '16px 4px 0' }}>{error}</p>}
+      <BottomPill onClick={submit} disabled={busy || uploading}>{busy ? 'SENDING...' : 'SUBMIT FOR REVIEW'}</BottomPill>
+    </div>
   )
 }
 
-function ThankYou() {
-  return (
-    <section style={{ marginTop: '48px', textAlign: 'center' }}>
-      <img src="/tn/postmark-black.png" alt="" style={{ width: '220px', maxWidth: '70%', height: 'auto' }} />
-      <h2 style={{ ...h2, fontSize: '28px', marginTop: '18px' }}>Thank you. We got your cards.</h2>
-      <p style={{ fontSize: '16px', lineHeight: 1.55, margin: '8px auto 0', maxWidth: '420px' }}>
-        We look at every card by hand. Once yours are approved, they'll show up in the Artist gallery and in the app.
-      </p>
-      <p style={{ marginTop: '24px' }}><a href="/" style={{ color: 'var(--ink)' }}>Back to QuteNote</a></p>
-    </section>
-  )
-}
+// ─── Step 3: submitted, her letter ───────────────────────────────────────────
 
-function Note({ title, body, extra }: { title: string; body: string; extra?: React.ReactNode }) {
+function SubmittedStep() {
+  const navigate = useNavigate()
+  const hand: React.CSSProperties = { margin: 0, fontFamily: "'Rock Salt', cursive", fontSize: '14px', lineHeight: '32px' }
   return (
-    <section style={{ marginTop: '40px' }}>
-      <div className="tn-flat" style={{ padding: '14px 16px', boxShadow: '5px 5px 0 #111111', fontSize: '15px', lineHeight: 1.5 }}>
-        <b>{title}</b> {body}
-      </div>
-      {extra}
-    </section>
+    <div style={frame}>
+      <StepHeader step={3} onBack={() => navigate('/artists/profile')} />
+      <h1 style={{ ...H1, fontSize: '28px', margin: '6px 0 30px' }}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Submitted</span>.</h1>
+      {/* Her letter, word for word (Dec 12), in Rock Salt (her pick), written
+          straight on a lined torn sheet (no second paper behind it) */}
+      <Sheet tear="c" obj="/tn/mailbox-letter-animated.png" objW={76} lined>
+        <p style={hand}>Thank you for letting us share your creativity with the world, one note at a time. We're so happy you're here at the very beginning of this adventure.</p>
+        <p style={hand}>Here's to good art, mailbox surprises, and making the world feel a little more connected.</p>
+        <p style={{ ...hand, textAlign: 'right' }}>So much love,<br />Team QuteNote</p>
+      </Sheet>
+      <BottomPill onClick={() => navigate('/artists/profile')}>ARTIST PROFILE</BottomPill>
+    </div>
   )
 }
 

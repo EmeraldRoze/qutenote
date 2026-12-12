@@ -101,10 +101,11 @@ artistsRouter.post('/apply', requireAuth, async (req: AuthRequest, res: Response
 // ─── Website artist registration (Emerald, Dec 11) ──────────────────────────
 // qutenote.com/artists/join collects work before the app is ready. Her
 // rulings: a light account (username, no birthday), artist name, city/state,
-// Instagram + portfolio, up to FIVE finished cards (title optional), one
-// rights checkbox. No bio, no phone, no ID photo, no emails. Lands PENDING in
+// Instagram + website, up to SIX finished cards (title optional; was five,
+// her Dec 12 ruling), one rights checkbox. Cards ADD to the ones already
+// there (the Artist profile's ADD CARDS), never replace them. No bio, no phone, no ID photo, no emails. Lands PENDING in
 // the same admin review as app applications, cards IN_REVIEW alongside.
-const WEB_MAX_CARDS = 5
+const WEB_MAX_CARDS = 6
 
 // POST /artists/register
 artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Response) => {
@@ -116,7 +117,12 @@ artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Respo
 
   const list = Array.isArray(cards) ? cards : []
   if (list.length < 1) return res.status(400).json({ error: 'Add at least one card.' })
-  if (list.length > WEB_MAX_CARDS) return res.status(400).json({ error: `Up to ${WEB_MAX_CARDS} cards.` })
+  const existing = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
+  // declined cards don't count against the six
+  const kept = existing ? await prisma.artistCard.count({ where: { artistId: existing.id, status: { not: 'REJECTED' } } }) : 0
+  if (kept + list.length > WEB_MAX_CARDS) {
+    return res.status(400).json({ error: `Up to ${WEB_MAX_CARDS} cards in all. You have room for ${Math.max(0, WEB_MAX_CARDS - kept)} more.` })
+  }
 
   for (const c of list) {
     if (!c?.uploadId || typeof c.uploadId !== 'string') return res.status(400).json({ error: 'Every card needs a picture.' })
@@ -134,9 +140,7 @@ artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Respo
   const owned = await prisma.upload.count({ where: { id: { in: ids }, userId: req.userId! } })
   if (owned !== new Set(ids).size) return res.status(400).json({ error: 'One of those pictures is missing. Add it again.' })
 
-  const existing = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
-  if (existing && existing.status === 'APPROVED') return res.status(409).json({ error: "You're already a QuteNote artist." })
-
+  // an approved artist adding cards stays approved; anyone else is (back) in review
   const data = {
     artistName: artistName.trim().slice(0, 80),
     city: city.trim().slice(0, 80),
@@ -145,16 +149,14 @@ artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Respo
     portfolioUrl: typeof portfolioUrl === 'string' && portfolioUrl.trim() ? portfolioUrl.trim().slice(0, 300) : null,
     instagram: typeof instagram === 'string' && instagram.trim() ? instagram.trim().replace(/^@/, '').slice(0, 60) : null,
     rightsConfirmed: true,
-    status: 'PENDING' as const,
-    appliedAt: new Date(),
-    reviewedAt: null,
-    reviewNote: null,
+    ...(existing?.status === 'APPROVED'
+      ? {}
+      : { status: 'PENDING' as const, appliedAt: new Date(), reviewedAt: null, reviewNote: null }),
   }
   const profile = existing
     ? await prisma.artistProfile.update({ where: { id: existing.id }, data })
     : await prisma.artistProfile.create({ data: { ...data, userId: req.userId! } })
 
-  await prisma.artistCard.deleteMany({ where: { artistId: profile.id, status: { not: 'APPROVED' } } })
   const made = await Promise.all(list.map((c: any) =>
     prisma.artistCard.create({
       data: {
