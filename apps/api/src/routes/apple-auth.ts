@@ -11,7 +11,10 @@ const appleJWKS = createRemoteJWKSet(new URL('https://appleid.apple.com/auth/key
 const APPLE_BUNDLE_ID = process.env.APPLE_BUNDLE_ID ?? 'club.cutenote.app'
 // The sideloaded live-reload dev copy carries its own bundle id; Apple mints
 // its tokens for that audience, so accept both (same team, same app).
-const APPLE_AUDIENCES = [APPLE_BUNDLE_ID, `${APPLE_BUNDLE_ID}.dev`]
+// The website's Sign in with Apple (Dec 11, artist registration) runs under a
+// Services ID, and Apple mints web tokens for THAT id, so it is accepted too.
+export const APPLE_WEB_SERVICE_ID = process.env.APPLE_WEB_SERVICE_ID ?? `${APPLE_BUNDLE_ID}.web`
+const APPLE_AUDIENCES = [APPLE_BUNDLE_ID, `${APPLE_BUNDLE_ID}.dev`, APPLE_WEB_SERVICE_ID]
 
 // birthday MUST be in here (Emerald, Nov 18). Leaving it out did three
 // things, none of them obvious:

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import { setArtistReturn, clearArtistReturn, clearSetupNext } from '../../lib/postAuthRoute'
@@ -55,7 +56,13 @@ export default function ArtistJoinPage() {
 
   // landing back here after Google or the username step: this page is the
   // destination now, so the "finish your setup" breadcrumbs are cleared
-  useEffect(() => { if (user) { clearArtistReturn(); clearSetupNext() } }, [user])
+  // (a tick later and cancelled on unmount: a brand-new Apple account signs in
+  // and leaves for the username step in the same moment, and must keep it)
+  useEffect(() => {
+    if (!user) return
+    const t = setTimeout(() => { clearArtistReturn(); clearSetupNext() }, 0)
+    return () => clearTimeout(t)
+  }, [user])
 
   useEffect(() => {
     if (!user) { setExisting(undefined); return }
@@ -114,9 +121,61 @@ export default function ArtistJoinPage() {
   )
 }
 
+
+// ─── Sign in with Apple on the website (Dec 11) ──────────────────────────────
+// Apple's own script, loaded only on this page, in popup mode: the token comes
+// straight back to the page, then goes to the same /auth/apple the iPhone
+// uses. Needs the Services ID (club.cutenote.app.web) set up in her Apple
+// account with qutenote.com and the return URL below.
+const APPLE_WEB_CLIENT_ID = 'club.cutenote.app.web'
+const APPLE_RETURN_URL = 'https://qutenote.com/artists/join'
+let appleScript: Promise<any> | null = null
+function loadAppleJs(): Promise<any> {
+  if ((window as any).AppleID) return Promise.resolve((window as any).AppleID)
+  appleScript ??= new Promise((resolve, reject) => {
+    const el = document.createElement('script')
+    el.src = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js'
+    el.onload = () => resolve((window as any).AppleID)
+    el.onerror = () => { appleScript = null; reject(new Error("Apple's sign-in didn't load")) }
+    document.head.appendChild(el)
+  })
+  return appleScript
+}
+async function appleWebSignIn(): Promise<{ token: string; user: any; isNew: boolean }> {
+  const AppleID = await loadAppleJs()
+  AppleID.auth.init({ clientId: APPLE_WEB_CLIENT_ID, scope: 'name email', redirectURI: APPLE_RETURN_URL, usePopup: true })
+  const r = await AppleID.auth.signIn()
+  const idToken = r?.authorization?.id_token
+  if (!idToken) throw new Error('Apple did not return a sign-in token')
+  const n = r?.user?.name
+  const fullName = n ? [n.firstName, n.lastName].filter(Boolean).join(' ') : ''
+  const res = await api.post('/auth/apple', { identityToken: idToken, fullName })
+  return res.data.data
+}
+
 // ─── Step 1: the light account ───────────────────────────────────────────────
 
 function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) => void }) {
+  const navigate = useNavigate()
+  async function apple() {
+    setError('')
+    try {
+      const data = await appleWebSignIn()
+      trackFunnel('artist', 'web-apple')
+      if (data.isNew) {
+        // brand-new Apple accounts pick a username first, then come back here
+        setArtistReturn()
+        onLoggedIn(data.token, data.user)
+        navigate('/signup/handle', { replace: true, state: { provider: 'Apple' } })
+      } else {
+        onLoggedIn(data.token, data.user)
+      }
+    } catch (err: any) {
+      const msg = String(err?.error ?? err?.message ?? '')
+      if (/popup_closed|user_cancelled/i.test(msg)) return
+      setError(err?.response?.data?.error ?? `Apple sign-in didn't go through (${msg || 'unknown error'}). Try again.`)
+    }
+  }
   const [mode, setMode] = useState<'new' | 'login'>('new')
   const [form, setForm] = useState({ email: '', password: '', username: '', displayName: '' })
   const [error, setError] = useState('')
@@ -146,6 +205,14 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
         {mode === 'new' ? 'So your cards stay yours. It takes a minute.' : 'Log in to send your cards.'}
       </p>
 
+      <button type="button" onClick={apple} style={{
+        width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', height: '50px', marginBottom: '12px',
+        border: '1.5px solid #111111', borderRadius: '999px', background: '#111111', color: '#F5F0E3',
+        fontSize: '15px', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
+      }}>
+        <img src="/tn/seal-apple.png" alt="" style={{ width: '30px', height: 'auto' }} />
+        Continue with Apple
+      </button>
       <a
         href="/api/auth/google"
         onClick={() => setArtistReturn()}
