@@ -79,21 +79,13 @@ export function Sheet({ tear, obj, objW = 78, lined, flat, children }: { tear: '
 }
 
 /** Black (or white) keyboard button pinned to the bottom of the screen. */
-// pinned: her Dec 12 law, buttons never sit below the fold on a short screen.
-// The pill rides the bottom of the phone screen until the page ends, so it is
-// always in view without scrolling. Long forms (Artist Info) leave it unpinned.
-export function BottomPill({ children, onClick, white, disabled, type = 'button', pinned }: {
-  children: React.ReactNode; onClick?: () => void; white?: boolean; disabled?: boolean; type?: 'button' | 'submit'; pinned?: boolean
+export function BottomPill({ children, onClick, white, disabled, type = 'button' }: {
+  children: React.ReactNode; onClick?: () => void; white?: boolean; disabled?: boolean; type?: 'button' | 'submit'
 }) {
-  // (fixed, not sticky: the page's overflow clip stops sticky from holding)
-  const wrap: React.CSSProperties = pinned
-    ? { position: 'fixed', left: 0, right: 0, bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: 20, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }
-    : { marginTop: 'auto', paddingTop: '28px', display: 'flex', justifyContent: 'center' }
   return (
-    <>{pinned && <div aria-hidden="true" style={{ marginTop: 'auto', flex: 'none', height: '96px' }} />}
-    <div style={wrap}>
+    <div style={{ marginTop: 'auto', paddingTop: '28px', display: 'flex', justifyContent: 'center' }}>
       <button type={type} onClick={onClick} disabled={disabled} style={{
-        border: 0, padding: 0, background: 'transparent', cursor: disabled ? 'default' : 'pointer', display: 'flex', minHeight: '44px', pointerEvents: 'auto',
+        border: 0, padding: 0, background: 'transparent', cursor: disabled ? 'default' : 'pointer', display: 'flex', minHeight: '44px',
         fontFamily: 'inherit', opacity: disabled ? 0.6 : 1,
         filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shadow(0 6px 8px rgba(17,17,17,.14))',
       }}>
@@ -104,7 +96,7 @@ export function BottomPill({ children, onClick, white, disabled, type = 'button'
           color: white ? '#111111' : '#F5F0E3', textShadow: white ? '0 1px 0 rgba(255,255,255,.6)' : '0 1px 1px rgba(0,0,0,.7)',
         }}>{children}</span>
       </button>
-    </div></>
+    </div>
   )
 }
 
