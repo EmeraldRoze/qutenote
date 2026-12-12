@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
-import { frame, StatusTag, StepHeader, MAX_CARDS } from './artistWebUi'
+import { frame, StatusTag, StepHeader, MAX_CARDS, Sheet } from './artistWebUi'
 
 // Website Artist profile: qutenote.com/artists/profile. Emerald's approved
 // Dec 12 mockup (v5) from her QuteNote-ArtistProfile pack:
@@ -40,6 +40,8 @@ export default function ArtistProfilePage() {
   return (
     <div style={frame}>
       <StepHeader />
+      {/* her Dec 12 note: the top half sits on a torn white sheet, torn between your info and Your art */}
+      <Sheet tear="b">
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
         <img src="/tn/postmark-black-a.png" alt="" style={{ width: '250px', height: 'auto', marginTop: '-20px' }} />
         {/* her pen art (never a drawn pencil) opens the form to fix a typo */}
@@ -51,8 +53,8 @@ export default function ArtistProfilePage() {
         {place && <p style={{ margin: '4px 0 0', fontSize: '14px', fontWeight: 700 }}>{place}</p>}
 
       </div>
-
-      <div style={{ padding: '0 4px', marginTop: '44px' }}>
+      </Sheet>
+      <div style={{ padding: '0 4px', marginTop: '36px' }}>
         <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px' }}>Your art</h2>
         <p style={{ margin: '8px 0 4px', fontSize: '13px', lineHeight: 1.55 }}>
           Upload up to {MAX_CARDS} cards. Each one says <b>APPROVED</b> once we've looked it over, and we choose 3 to feature.
