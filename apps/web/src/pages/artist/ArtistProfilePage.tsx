@@ -13,7 +13,7 @@ import { frame, StatusTag, StepHeader, MAX_CARDS, Sheet } from './artistWebUi'
 // No earnings or payouts (her "don't mention pay yet" ruling).
 
 export default function ArtistProfilePage() {
-  const { user, loading } = useAuth()
+  const { user, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   // local-only look at the page with sample cards (never in the live site)
@@ -81,6 +81,13 @@ export default function ArtistProfilePage() {
           </div>
         )}
         <p style={{ margin: '10px 0 0', textAlign: 'center', fontSize: '12px' }}>{counted} of {MAX_CARDS} uploaded</p>
+        {/* her Dec 12 ask: a way to log out, quiet underlined link at the bottom like EDIT YOUR INFO */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '28px' }}>
+          <button type="button" onClick={() => { logout(); window.location.href = '/' }} style={{
+            border: 0, background: 'none', padding: '8px 4px', fontFamily: 'inherit', fontSize: '12px', fontWeight: 700,
+            letterSpacing: '.12em', textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer', color: '#111111',
+          }}>LOG OUT</button>
+        </div>
       </div>
     </div>
   )
