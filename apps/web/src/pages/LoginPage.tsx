@@ -114,26 +114,7 @@ export default function LoginPage() {
             <DebossLogo width={164} />
           </div>
         </header>
-        {/* the heart: on the blue background in the upper right corner, its
-            middle on the SAME horizontal line as the logo's middle (Emerald,
-            Dec 1). The header centers its content in the space left under
-            HEADER_PAD, so that midline is HEADER_PAD/2 + 54px — a fixed top
-            lands differently per phone because the safe area changes the
-            logo's position. Its shadow is BAKED INTO the png — a CSS
-            drop-shadow rasterized as an opaque white box on her iPhone
-            (WKWebView filter glitch). 36px shadow pad: 74px wide = 64px heart. */}
-        {/* HER golden glass hand waves hello (Emerald, Dec 3): the chrome
-            wave-lines hold still while the hand itself rocks at the wrist.
-            Two registered layers from the same art; no CSS filters on
-            floating imgs (WKWebView white-box). */}
-        <span aria-hidden="true" style={{
-          position: 'absolute', zIndex: 5, right: '10px',
-          top: `calc(${HEADER_PAD} + 43.5px)`,
-          transform: 'translateY(-50%)', width: '94px', height: '94px', display: 'block',
-        }}>
-          {/* lines wave WITH the hand (Emerald, Dec 3) — one piece, rocking */}
-          <img className="qn-wave" src="/tn/hand-gold-full.png" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
-        </span>
+        {/* Dec 13: her note, the waving hand in the top right corner is gone */}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
           {/* the middle flexes (and quietly scrolls if a tiny screen ever

@@ -50,10 +50,11 @@ interface NoteItem {
 }
 
 const statusColors: Record<string, string> = {
-  PENDING: 'var(--blush)',
-  PRINTED: '#BADAFF',
-  SENT: '#EEFC4E',
-  FAILED: 'var(--error-pale)',
+  // her Dec 13 note: Admin is tan, black and paper white only
+  PENDING: '#FFFFFF',
+  PRINTED: '#F5F0E3',
+  SENT: '#111111',
+  FAILED: '#FFFFFF',
 }
 
 export default function AdminPage() {
@@ -95,11 +96,11 @@ export default function AdminPage() {
   if (!user?.isAdmin) return null
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--paper)' }}>
       {/* Nav */}
       <nav style={{
         background: 'var(--white)',
-        borderBottom: '1px solid var(--lavender-pale)',
+        borderBottom: '1.5px solid #111111',
         padding: '14px 20px',
         display: 'flex',
         alignItems: 'center',
@@ -138,8 +139,8 @@ export default function AdminPage() {
               style={{
                 padding: '8px 16px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
                 border: filter === s ? '2px solid #111111' : '1.5px solid var(--border-default)',
-                background: filter === s ? '#BADAFF' : 'var(--white)',
-                color: filter === s ? '#111111' : 'var(--ink-muted)',
+                background: filter === s ? '#111111' : 'var(--white)',
+                color: filter === s ? '#FFFFFF' : 'var(--ink-muted)',
                 cursor: 'pointer', fontFamily: 'var(--font-body)',
               }}
             >
@@ -180,8 +181,8 @@ export default function AdminPage() {
               </div>
               <span style={{
                 padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 600,
-                background: statusColors[note.status] ?? 'var(--lavender-pale)',
-                color: '#111111', border: '1.5px solid #111111',
+                background: statusColors[note.status] ?? '#FFFFFF',
+                color: note.status === 'SENT' ? '#FFFFFF' : '#111111', border: '1.5px solid #111111',
               }}>
                 {note.status}
               </span>
@@ -192,7 +193,7 @@ export default function AdminPage() {
               fontSize: '14px', color: 'var(--ink)', lineHeight: '1.5',
               fontFamily: 'var(--font-handwriting)',
               padding: '12px 16px',
-              background: 'var(--cream)',
+              background: 'var(--paper)',
               borderRadius: '12px',
               marginBottom: '12px',
             }}>
@@ -243,7 +244,7 @@ export default function AdminPage() {
                   style={{
                     padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
                     border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                    background: '#BADAFF', color: '#111111',
+                    background: '#FFFFFF', color: '#111111',
                     opacity: updating === note.id ? 0.6 : 1,
                   }}
                 >
@@ -257,7 +258,7 @@ export default function AdminPage() {
                   style={{
                     padding: '8px 20px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
                     border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
-                    background: '#EEFC4E', color: '#111111',
+                    background: '#111111', color: '#FFFFFF',
                     opacity: updating === note.id ? 0.6 : 1,
                   }}
                 >
@@ -293,7 +294,7 @@ export default function AdminPage() {
               disabled={!signups.length}
               style={{
                 padding: '10px 18px', borderRadius: '20px', fontSize: '13px', fontWeight: 700,
-                border: '2px solid #111111', background: '#BADAFF', color: '#111111',
+                border: '2px solid #111111', background: '#111111', color: '#FFFFFF',
                 cursor: signups.length ? 'pointer' : 'default', fontFamily: 'var(--font-body)',
                 opacity: signups.length ? 1 : 0.5,
               }}

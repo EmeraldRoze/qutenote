@@ -71,8 +71,8 @@ export default function AdminAnalyticsPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--ink)' }}>
                 <span>{s}</span><strong>{who.length}</strong>
               </div>
-              <div style={{ height: '10px', borderRadius: '5px', background: '#EFEFEF', overflow: 'hidden' }}>
-                <div style={{ width: `${(who.length / max) * 100}%`, height: '100%', background: '#EEFC4E' }} />
+              <div style={{ height: '10px', borderRadius: '5px', background: '#F5F0E3', overflow: 'hidden' }}>
+                <div style={{ width: `${(who.length / max) * 100}%`, height: '100%', background: '#111111' }} />
               </div>
               {who.length > 0 && <div style={small}>{who.join(', ')}</div>}
             </div>
@@ -93,7 +93,7 @@ export default function AdminAnalyticsPage() {
             <button key={d} onClick={() => setDays(d)} style={{
               height: '32px', padding: '0 12px', borderRadius: '16px', cursor: 'pointer',
               border: `${days === d ? '2px' : '1.5px'} solid #111111`,
-              background: days === d ? '#BADAFF' : '#FFFFFF', color: '#111111',
+              background: days === d ? '#111111' : '#FFFFFF', color: days === d ? '#FFFFFF' : '#111111',
               fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
             }}>{d}d</button>
           ))}
@@ -107,7 +107,7 @@ export default function AdminAnalyticsPage() {
         <p style={small}>Every Sunday morning this report lands in Emerald&rsquo;s inbox. This is the exact text, built fresh.</p>
         <button onClick={() => setShowWeekly((s) => !s)} style={{
           marginTop: '8px', height: '32px', padding: '0 14px', borderRadius: '16px', cursor: 'pointer',
-          border: '1.5px solid #111111', background: showWeekly ? '#BADAFF' : '#EEFC4E', color: '#111111',
+          border: '1.5px solid #111111', background: showWeekly ? '#FFFFFF' : '#111111', color: showWeekly ? '#111111' : '#FFFFFF',
           fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
         }}>{showWeekly ? 'Hide it' : 'Read this week’s'}</button>
         {showWeekly && (

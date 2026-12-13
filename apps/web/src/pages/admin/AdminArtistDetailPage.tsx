@@ -14,9 +14,11 @@ const panel: React.CSSProperties = {
   background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
   padding: '16px', marginBottom: '14px', boxShadow: 'var(--shadow-card)',
 }
+// Dec 13: Admin is tan, black and paper white. Anything that was a colour fill is now black.
 const btn = (fill: string): React.CSSProperties => ({
+  border: '1.5px solid #111111',
   height: '48px', padding: '0 24px', borderRadius: '24px', 
-  background: fill, color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '14px',
+  background: fill === 'var(--card)' ? '#FFFFFF' : '#111111', color: fill === 'var(--card)' ? '#111111' : '#FFFFFF', fontFamily: 'var(--font-body)', fontSize: '14px',
   fontWeight: 700, letterSpacing: '0.08em', textIndent: '0.08em', cursor: 'pointer',
 })
 const rowLabel: React.CSSProperties = { fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, color: 'var(--ink)' }
@@ -81,7 +83,7 @@ export default function AdminArtistDetailPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                 <span style={{
                   fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', padding: '4px 10px',
-                  borderRadius: '10px', background: a.status === 'APPROVED' ? 'var(--highlight)' : a.status === 'DECLINED' ? 'var(--error-pale)' : 'var(--light-blush)',
+                  borderRadius: '10px', border: '1.5px solid #111111', background: a.status === 'APPROVED' ? '#111111' : '#FFFFFF', color: a.status === 'APPROVED' ? '#FFFFFF' : '#111111',
                 }}>{a.status}</span>
                 <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px' }}>
                   applied {new Date(a.appliedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}

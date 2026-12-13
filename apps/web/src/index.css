@@ -251,8 +251,8 @@ body {
 @keyframes qnRing{to{--qnA:360deg}}
 .qn-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:52px;padding:0 28px;border-radius:999px;background:transparent;color:#111111;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .qn-wrap::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:qnRing 4s linear infinite}
-/* her Dec 13 note: make the gold glow 50% more obvious: wider ring, deeper-to-brighter golds, turns 1.5x faster */
-.qn-gold::before{padding:5px;background:conic-gradient(from var(--qnA),#A8761C,#C9962E,#F0CC6E,#FFF0B8,#F0CC6E,#C9962E,#A8761C);animation-duration:2.7s}
+/* her Dec 13 notes: gold glow 50% more obvious (wider ring, deeper-to-brighter golds), then the gleam slowed 30% (2.7s -> 3.9s) */
+.qn-gold::before{padding:5px;background:conic-gradient(from var(--qnA),#A8761C,#C9962E,#F0CC6E,#FFF0B8,#F0CC6E,#C9962E,#A8761C);animation-duration:3.9s}
 @media (prefers-reduced-motion: reduce){.qn-wrap::before{animation:none}}
 /* The picked one of a pick-one pair fills neon yellow. */
 .qn-wrap.qn-on{background:#EEFC4E}

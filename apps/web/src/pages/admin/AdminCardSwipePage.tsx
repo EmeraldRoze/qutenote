@@ -101,6 +101,13 @@ export default function AdminCardSwipePage() {
     setBusy(false)
   }
 
+  function skip() {
+    if (deck.length < 2) return
+    hapticTap()
+    setDeck((d) => [...d.slice(1), d[0]])
+    setDrag({ x: 0, y: 0, active: false })
+  }
+
   function cancelReject() {
     setAsking(false)
     setError('')
@@ -176,7 +183,7 @@ export default function AdminCardSwipePage() {
             {verdict && (
               <div style={{
                 position: 'absolute', top: '18px', left: verdict === 'APPROVE' ? '18px' : 'auto', right: verdict === 'NOPE' ? '18px' : 'auto', zIndex: 3,
-                border: `3px solid ${verdict === 'APPROVE' ? '#1d7a3d' : '#a3242b'}`, color: verdict === 'APPROVE' ? '#1d7a3d' : '#a3242b',
+                border: '3px solid #111111', color: '#111111',
                 borderRadius: '10px', padding: '4px 10px', fontFamily: 'var(--font-body)', fontWeight: 800, letterSpacing: '0.1em', fontSize: '16px',
                 transform: `rotate(${verdict === 'APPROVE' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
               }}>{verdict}</div>
@@ -211,8 +218,8 @@ export default function AdminCardSwipePage() {
                   display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '44px', padding: '0', border: 0,
                   background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: '15px', color: 'var(--ink)', textAlign: 'left',
                 }}>
-                  <span style={{ width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid var(--ink)', background: on ? '#EEFC4E' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {on && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                  <span style={{ width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid var(--ink)', background: on ? '#111111' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {on && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                   </span>
                   {label}
                 </button>
@@ -253,6 +260,8 @@ export default function AdminCardSwipePage() {
       {top && !asking && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button onClick={startReject} style={pill(false)}>REJECT</button>
+          {/* her Dec 13 ask: SKIP for a card he isn't ready to judge; it goes to the back of the deck */}
+          <button onClick={skip} disabled={deck.length < 2} style={{ ...pill(false), maxWidth: '96px', opacity: deck.length < 2 ? 0.4 : 1 }}>SKIP</button>
           <button onClick={approve} disabled={busy} style={pill(true)}>APPROVE</button>
         </div>
       )}

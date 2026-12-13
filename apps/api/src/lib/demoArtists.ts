@@ -13,7 +13,8 @@ export async function hideDemoArtistsFor(userId?: string) {
     const me = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } })
     if (me?.username && DEMO_ARTIST_USERNAMES.includes(me.username)) return {}
   }
-  return { user: { username: { notIn: DEMO_ARTIST_USERNAMES } } }
+  // Dec 13: the ten swipe-test artists (qt.demo+ emails) never show to the public either
+  return { user: { username: { notIn: DEMO_ARTIST_USERNAMES }, NOT: { email: { startsWith: 'qt.demo+' } } } }
 }
 
 // Artists type their own town ("Santa Fe, NM"); places and pins say "Santa

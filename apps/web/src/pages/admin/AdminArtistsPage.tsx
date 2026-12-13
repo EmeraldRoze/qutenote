@@ -15,9 +15,11 @@ const card: React.CSSProperties = {
   background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px',
   padding: '14px', marginBottom: '12px', boxShadow: 'var(--shadow-card)',
 }
+// Dec 13: Admin is tan, black and paper white. Anything that was a colour fill is now black.
 const btn = (fill: string): React.CSSProperties => ({
+  border: '1.5px solid #111111',
   height: '40px', padding: '0 18px', borderRadius: '20px', 
-  background: fill, color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px',
+  background: fill === 'var(--card)' ? '#FFFFFF' : '#111111', color: fill === 'var(--card)' ? '#111111' : '#FFFFFF', fontFamily: 'var(--font-body)', fontSize: '13px',
   fontWeight: 700, letterSpacing: '0.08em', textIndent: '0.08em', cursor: 'pointer',
 })
 
@@ -106,8 +108,8 @@ export default function AdminArtistsPage() {
             <button key={f} onClick={() => setFilter(f)} style={{
               height: '34px', padding: '0 14px', borderRadius: '17px', cursor: 'pointer',
               border: '1.5px solid var(--outline)',
-              background: filter === f ? 'var(--btn)' : 'var(--card)',
-              color: 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
+              background: filter === f ? '#111111' : 'var(--card)', color: filter === f ? '#FFFFFF' : 'var(--ink)',
+              fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
               letterSpacing: '0.08em', textIndent: '0.08em',
             }}>{f}</button>
           ))}
@@ -153,7 +155,7 @@ export default function AdminArtistsPage() {
               ) : (
                 <span style={{
                   fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', padding: '4px 10px', borderRadius: '10px',
-                  background: a.status === 'APPROVED' ? 'var(--highlight)' : 'var(--error-pale)',
+                  border: '1.5px solid #111111', background: a.status === 'APPROVED' ? '#111111' : '#FFFFFF', color: a.status === 'APPROVED' ? '#FFFFFF' : '#111111',
                 }}>{a.status}</span>
               )}
               <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-body)', fontSize: '12px' }}>Open ›</span>
@@ -183,7 +185,7 @@ export default function AdminArtistsPage() {
               {isLowRes(c.width, c.height) && (
                 <span style={{
                   display: 'inline-block', marginTop: '4px', borderRadius: '8px', padding: '2px 8px',
-                  background: 'var(--error-pale)', color: 'var(--error)',
+                  background: '#FFFFFF', color: 'var(--error)',
                   fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
                 }}>
                   Below 600 dpi

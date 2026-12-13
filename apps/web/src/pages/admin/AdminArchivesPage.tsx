@@ -495,8 +495,8 @@ export default function AdminArchivesPage() {
               <div style={{
                 position: 'absolute', top: '18px', left: verdict === 'KEEP' ? '18px' : 'auto',
                 right: verdict === 'NOPE' ? '18px' : 'auto', zIndex: 3,
-                border: `3px solid ${verdict === 'KEEP' ? '#1d7a3d' : '#a3242b'}`,
-                color: verdict === 'KEEP' ? '#1d7a3d' : '#a3242b',
+                border: '3px solid #111111',
+                color: '#111111',
                 borderRadius: '10px', padding: '4px 10px', fontFamily: 'var(--font-body)',
                 fontWeight: 800, letterSpacing: '0.1em', fontSize: '16px',
                 transform: `rotate(${verdict === 'KEEP' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
