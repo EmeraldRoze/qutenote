@@ -421,7 +421,9 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
 
       <p style={{ margin: '28px 4px 0', fontSize: '13px', lineHeight: 1.55 }}><b>Print-ready files only.</b> JPG or PNG.</p>
       <div style={{ height: '24px' }} />
-      <div className="tn-flat" style={{ padding: '14px 16px', background: '#FFFFFF', boxShadow: '5px 5px 0 #111111' }}>
+      {/* her Dec 13 note: the promise box is a realistic postage stamp (perforated edge, inner frame) */}
+      <div className="qn-stamp" style={{ padding: '16px 18px', '--qn-panel': '#FFFFFF',
+        filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))' } as React.CSSProperties}>
         <label style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.5, cursor: 'pointer' }}>
           <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} style={{ position: 'absolute', opacity: 0, width: '1px', height: '1px' }} />
           <span aria-hidden="true" style={{
@@ -448,11 +450,12 @@ function SubmittedStep({ onBack }: { onBack: () => void }) {
     <div style={frame}>
       <StepHeader step={3} onBack={onBack} />
       <h1 style={{ ...H1, fontSize: '28px', margin: '6px 0 30px' }}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Submitted</span>.</h1>
-      {/* Her letter, word for word (Dec 12), in Rock Salt (her pick), written
+      {/* Her letter, word for word (Dec 13 rewrite), in Rock Salt (her pick), written
           straight on a lined torn sheet (no second paper behind it) */}
       <Sheet tear="c" objW={76} objNode={<MailboxFlight width={76} />} lined>
-        <p style={hand}>Thank you for letting us share your creativity with the world, one note at a time. We're so happy you're here at the very beginning of this adventure.</p>
-        <p style={hand}>Here's to good art, mailbox surprises, and making the world feel a little more connected.</p>
+        <p style={hand}>Thanks for being here at the very beginning of this adventure. We are very grateful to show your work. QuteNote is a small team with a big dream, and having talented artists like you be part of it makes it all the more special.</p>
+        <p style={hand}>As soon as the app launches, you'll be the first to know.</p>
+        <p style={hand}>Here's to good art, more love to your mailbox, and making the world feel a little more connected.</p>
         <p style={{ ...hand, textAlign: 'right' }}>So much love,<br />Team QuteNote</p>
       </Sheet>
       <BottomPill onClick={() => navigate('/artists/profile')}>ARTIST PROFILE</BottomPill>
