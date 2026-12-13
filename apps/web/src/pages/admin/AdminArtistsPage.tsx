@@ -139,7 +139,7 @@ export default function AdminArtistsPage() {
               <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
                 {a.sampleUploadIds.map((u: string) => (
                   <a key={u} href={u} target="_blank" rel="noreferrer" style={{ display: 'block' }}>
-                    <img src={u} alt="" style={{ width: '72px', height: '96px', objectFit: 'cover', borderRadius: '8px', border: '1.5px solid var(--outline)' }} />
+                    <img src={u} alt="" style={{ maxWidth: '96px', maxHeight: '96px', borderRadius: '8px', border: '1.5px solid var(--outline)' }} />
                   </a>
                 ))}
               </div>
@@ -167,7 +167,7 @@ export default function AdminArtistsPage() {
         {!loading && !cards.length && <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginBottom: '20px' }}>Nothing waiting.</p>}
         {cards.map((c) => (
           <div key={c.id} style={{ ...card, display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <img src={c.uploadId} alt="" style={{ width: '72px', height: '96px', objectFit: 'cover', borderRadius: '8px', border: '1.5px solid var(--outline)', flex: 'none' }} />
+            <img src={c.uploadId} alt="" style={{ maxWidth: '96px', maxHeight: '96px', borderRadius: '8px', border: '1.5px solid var(--outline)', flex: 'none' }} />
             <span style={{ flex: 1, minWidth: 0 }}>
               <strong style={{ display: 'block', fontFamily: 'var(--font-body)', fontSize: '15px' }}>{c.title}</strong>
               <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px' }}>

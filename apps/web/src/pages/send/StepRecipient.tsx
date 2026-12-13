@@ -166,7 +166,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           has a home, dressed as a quiet dashed box) */}
       <div style={{ marginTop: '32px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '8px 12px 8px 8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
         {cardThumb ? (
-          <img src={cardThumb} alt="" className="tn-photo" style={{ width: '40px', height: '56px', objectFit: 'cover', flex: 'none' }} />
+          <img src={cardThumb} alt="" className="tn-photo" style={{ maxWidth: '56px', maxHeight: '56px', flex: 'none' }} />
         ) : (
           <span className="tn-photo" style={{ width: '40px', height: '56px', background: design?.bg ?? 'var(--selected-fill)', flex: 'none' }} />
         )}

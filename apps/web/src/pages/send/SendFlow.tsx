@@ -22,6 +22,7 @@ import { trackFunnel, trackFeature, trackError } from '../../lib/analytics'
 import { encodeSecret } from '../../lib/secret'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
 import { RING, ring } from '../../lib/ring'
+import CardArt from '../../components/CardArt'
 
 // The four-step send flow, repainted to the BLACK AND WHITE era (her
 // QuteNote-BlackAndWhite package, December 2 — evening update): warm
@@ -901,7 +902,7 @@ function CardPicker({ note, update, onWrite }: {
           marginTop: '32px', width: '100%', boxSizing: 'border-box', borderRadius: '14px', border: DASHED,
           background: 'var(--card)', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px',
         }}>
-          <img src={note.cardImageUrl} alt="" style={{ width: '48px', height: '64px', objectFit: 'cover', flex: 'none' }} className="tn-photo" />
+          <img src={note.cardImageUrl} alt="" style={{ maxWidth: '64px', maxHeight: '64px', flex: 'none' }} className="tn-photo" />
           <button onClick={() => fileRef.current?.click()} style={{
             flex: 1, minHeight: '44px', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer',
             fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
@@ -971,7 +972,7 @@ function CardPicker({ note, update, onWrite }: {
                     }}
                   >
                     {c.art ? (
-                      <img src={c.art} alt="" style={{ display: 'block', width: '100%', aspectRatio: '3 / 4', objectFit: 'cover' }} />
+                      <CardArt src={c.art} />
                     ) : (
                       <span style={{ display: 'block', width: '100%', aspectRatio: '3 / 4', background: c.bg ?? 'var(--selected-fill)' }} />
                     )}

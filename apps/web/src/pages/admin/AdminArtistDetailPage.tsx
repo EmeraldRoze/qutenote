@@ -132,7 +132,7 @@ export default function AdminArtistDetailPage() {
                 <div style={{ ...rowLabel, marginBottom: '10px' }}>Their cards</div>
                 {a.cards.map((c: any) => (
                   <div key={c.id} style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '10px' }}>
-                    <img src={c.uploadId} alt="" style={{ width: '60px', height: '80px', objectFit: 'cover', borderRadius: '8px', border: '1.5px solid var(--outline)' }} />
+                    <img src={c.uploadId} alt="" style={{ maxWidth: '80px', maxHeight: '80px', borderRadius: '8px', border: '1.5px solid var(--outline)' }} />
                     <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}>
                       <strong>{c.title}</strong><br />{c.status} · {c.width ?? '?'} × {c.height ?? '?'} · sent {c.sentCount}
                     </span>

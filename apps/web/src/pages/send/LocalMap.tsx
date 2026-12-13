@@ -7,6 +7,7 @@ import { trackFeature } from '../../lib/analytics'
 import { Capacitor } from '@capacitor/core'
 import { Geolocation } from '@capacitor/geolocation'
 import PrintViewer from './PrintViewer'
+import CardArt from '../../components/CardArt'
 
 /* ── The map at the bottom of Send a card ───────────────────────────
    Emerald's answer 13 was "build the map with BOTH", so one map carries
@@ -432,7 +433,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                         <button key={c.id} aria-label={`${c.title} by @${a.username}, write on it`}
                           onClick={() => onPickArtistCard(c.id)}
                           style={{ padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'block', width: '100%' }}>
-                          <img src={c.uploadId} alt="" style={{ display: 'block', width: '100%', aspectRatio: '3 / 4', objectFit: 'cover' }} />
+                          <CardArt src={c.uploadId} />
                         </button>
                       ))}
                     </div>
