@@ -873,6 +873,12 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
   sprite (/tn/mailflight/mailbox-frames.png, original APNG frames 0,1,11-15) + envelope cut from frame 10 (letter.png) flown with WAAPI,
   loops like the old APNG. DEV-only ?slow=8 slows the flight for checking. Headless virtual-time screenshots LIE about WAAPI motion; sample
   getBoundingClientRect in real Chrome instead. Addresses 7/7 GOOD.
+- LIVE Dec 13 (ade0625, her FIREFLY): artist forgot-password loop (LOG IN > Forgot password? > email link with &from=artist > reset page LOG IN
+  returns to /artists/join?login=1); 409 on register explains one account works for app + artists; login for Google/Apple-only accounts
+  (no passwordHash) says which button to tap (app login too). Image rule 1 = "Vertical 6 x 8 or horizontal 8 x 6", sideways notice gone,
+  thumbnails keep their shape, no white border. BOBBY BEALS = FULL ADMIN (her pick over an approver-only role; admin is all-or-nothing,
+  read from the DB per request). He joined the app with Google, no password: he logs in on the artist page with the Google button.
+  OPEN: app card pickers use 3:4 tiles, so horizontal cards crop there (needs a phone build). Addresses 7/7 GOOD.
 
 ## ARTIST REGISTRATION SHIPPED Dec 12 2026 (her FIREFLY "push everything live including artist registration on website")
 - Built to her approved v5 mockup (design/refs/artist-application-dec11/web-flow-v5-mockup.png, NOT committed: 31MB refs left local):
