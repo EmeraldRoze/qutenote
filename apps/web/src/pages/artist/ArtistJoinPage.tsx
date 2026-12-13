@@ -175,7 +175,8 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
     <form onSubmit={submit} style={frame}>
       <StepHeader step={1} />
       <Sheet tear="a" obj="/tn/paint-palette-cut.png" flat>
-        <h1 style={H1}>Become a QuteNote <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>artist</span></h1>
+        {/* her Dec 13 note: "Become a" on one line, "QuteNote artist" on the next */}
+        <h1 style={H1}>Become a<br />QuteNote <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>artist</span></h1>
         <div style={{ height: '22px' }} />
         <p style={{ margin: '0 0 10px', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textAlign: 'center' }}>
           {mode === 'new' ? 'MAKE YOUR ACCOUNT' : mode === 'login' ? 'WELCOME BACK' : 'RESET YOUR PASSWORD'}
