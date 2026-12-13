@@ -45,8 +45,10 @@ export default function TabBar() {
   // left: the package's percentage minus half the icon's width.
   const tabs: { label: string; path: string; icon: string; left: string }[] = [
     { label: 'Home', path: '/home', icon: '/tn/nav-icon-home.png', left: 'calc(12.5% - 27px)' },
-    { label: 'QTs', path: '/connections', icon: '/tn/nav-icon-qts.png', left: 'calc(30.5% - 27px)' },
-    { label: 'Dates', path: '/dates', icon: '/tn/nav-icon-dates.png', left: 'calc(69.5% - 27px)' },
+    // her Dec 13 nav: Calendar moves next to Home; QTs becomes the bell (all
+    // notifications), right of the stamp. Friends now live on Profile.
+    { label: 'Dates', path: '/dates', icon: '/tn/nav-icon-dates.png', left: 'calc(30.5% - 27px)' },
+    { label: 'Notifications', path: '/notifications', icon: '/tn/nav-icon-bell.png', left: 'calc(69.5% - 27px)' },
     { label: 'Profile', path: `/profile/${user?.username ?? ''}`, icon: '/tn/nav-icon-profile.png', left: 'calc(87.5% - 27px)' },
   ]
 
@@ -72,7 +74,7 @@ export default function TabBar() {
           borderRadius: '50%', WebkitTapHighlightColor: 'transparent',
         }}>
         <img src={t.icon} alt="" style={{ display: 'block', width: '100%', height: 'auto', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.35))' }} />
-        {t.label === 'QTs' && (
+        {t.label === 'Notifications' && (
           <CountBadge count={unread} label="unread notifications" style={{ top: '-2px', left: '-4px' }} />
         )}
       </button>

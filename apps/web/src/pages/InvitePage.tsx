@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { inviteByText } from '../lib/inviteText'
+import { RING, ring } from '../lib/ring'
+import { contactsAvailable } from '../lib/contacts'
 
 // "Invite friends" — Black and White, Dec 2 evening (bwpkg2 invite.html). The
 // animated rose-gold present hangs over the header, the tally sits in two
@@ -115,6 +117,12 @@ export default function InvitePage() {
         <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, textAlign: 'center', color: '#111111' }}>
           They each get one too. No catch.
         </p>
+        {/* Dec 13: ADD FRIENDS on Profile lands here, so syncing contacts lives here too (her pick: "Both") */}
+        {contactsAvailable && (
+          <button onClick={() => navigate('/connections?sync=1')} style={{ display: 'flex', justifyContent: 'center', margin: '18px auto 0', border: 0, background: 'none', padding: 0, cursor: 'pointer' }}>
+            <span className={`tn-pill ${RING}`} style={ring(44, 12, 20)}>SYNC CONTACTS</span>
+          </button>
+        )}
         <div style={{ height: '32px', flex: 'none' }} />
 
         {/* The tally: two flat boxes side by side */}

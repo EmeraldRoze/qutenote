@@ -1,0 +1,65 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../lib/api'
+import { gemForMonth } from '../lib/hearts'
+
+// Friends on Profile (Emerald, Dec 13): QTs left the nav bar, so your people
+// live here, Facebook style: a row you scroll sideways, "See all" for the
+// whole list. Everyone wears their birthstone heart; under the name, the
+// birthday countdown. Soonest birthday first.
+interface Friend { id: string; username: string; displayName: string; birthdayMonth?: number | null; birthdayDay?: number | null }
+
+function daysUntil(month: number, day: number): number {
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  let next = new Date(now.getFullYear(), month - 1, day)
+  if (next < today) next = new Date(now.getFullYear() + 1, month - 1, day)
+  return Math.round((+next - +today) / 86400000)
+}
+function countdown(f: Friend): string {
+  if (!f.birthdayMonth || !f.birthdayDay) return 'No bday yet'
+  const d = daysUntil(f.birthdayMonth, f.birthdayDay)
+  return d === 0 ? 'Bday today!' : d === 1 ? 'Bday tomorrow' : `Bday in ${d} days`
+}
+
+export default function FriendsRow() {
+  const navigate = useNavigate()
+  const [friends, setFriends] = useState<Friend[] | null>(null)
+  useEffect(() => {
+    api.get('/connections').then((r) => setFriends(r.data.data ?? [])).catch(() => setFriends([]))
+  }, [])
+  if (!friends) return null
+  const sorted = [...friends].sort((a, b) =>
+    (a.birthdayMonth && a.birthdayDay ? daysUntil(a.birthdayMonth, a.birthdayDay) : 999) -
+    (b.birthdayMonth && b.birthdayDay ? daysUntil(b.birthdayMonth, b.birthdayDay) : 999))
+
+  return (
+    <section aria-label="Your friends" style={{ marginTop: '30px' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '12px' }}>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>
+          Friends{friends.length ? ` (${friends.length})` : ''}
+        </h2>
+        <button onClick={() => navigate('/connections')} style={{
+          border: 0, background: 'none', padding: '6px 0', cursor: 'pointer', fontFamily: 'var(--font-body)',
+          fontSize: '14px', fontWeight: 700, color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: '3px',
+        }}>See all</button>
+      </div>
+      {sorted.length === 0 ? (
+        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>No friends yet. Tap ADD FRIENDS to find your people.</p>
+      ) : (
+        <div style={{ display: 'flex', gap: '14px', overflowX: 'auto', margin: '0 -16px', padding: '0 16px 6px', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+          {sorted.map((f) => (
+            <button key={f.id} onClick={() => navigate(`/profile/${f.username}`)} style={{
+              flex: 'none', width: '84px', border: 0, background: 'none', padding: 0, cursor: 'pointer',
+              display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', scrollSnapAlign: 'start',
+            }}>
+              <img src={gemForMonth(f.birthdayMonth)} alt="" style={{ width: '72px', height: '72px', objectFit: 'contain', display: 'block' }} />
+              <b style={{ marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: '17px', color: 'var(--ink)', overflowWrap: 'anywhere' }}>{f.displayName}</b>
+              <span style={{ marginTop: '2px', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: '16px', color: 'var(--ink-mid)' }}>{countdown(f)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
+import FriendsRow from '../components/FriendsRow'
 import { waxLetterSrc } from '../lib/wax'
 import QEmoji from '../components/QEmoji'
 import TabBar from '../components/TabBar'
@@ -13,7 +14,6 @@ import { encodeSecret, SECRET_FONT_FAMILY } from '../lib/secret'
 import FlowerText from '../components/FlowerText'
 import { trackFeature } from '../lib/analytics'
 import QIcon from '../components/QIcon'
-import CountBadge from '../components/CountBadge'
 import { RING, ring } from '../lib/ring'
 
 // Profile tab — Black & White, Dec 2 (QuteNote-BlackAndWhite/screens/
@@ -270,17 +270,6 @@ export default function ProfilePage() {
   const [showQR, setShowQR] = useState(false)
   const [showAllStamps, setShowAllStamps] = useState(false)
 
-  // the number on the bell: notifications she has not checked (Emerald, Oct 29)
-  const [unread, setUnread] = useState(0)
-  useEffect(() => {
-    let alive = true
-    const load = () => api.get('/notifications/unread-count')
-      .then((r) => { if (alive) setUnread(r.data.data.count ?? 0) })
-      .catch(() => {})
-    load()
-    window.addEventListener('qn-notifications-read', load)
-    return () => { alive = false; window.removeEventListener('qn-notifications-read', load) }
-  }, [])
   const [openCard, setOpenCard] = useState<NoteThumb | null>(null)
 
   useEffect(() => {
@@ -370,14 +359,7 @@ export default function ProfilePage() {
             <button onClick={() => setShowQR(true)} aria-label="Show my QR code" style={circleBtn}>
               <QIcon name="qr" size={22} />
             </button>
-            {/* the bell is the list of what happened; the switches moved to
-                Settings (Emerald, Oct 29) */}
-            <span style={{ position: 'relative', display: 'flex' }}>
-              <button onClick={() => navigate('/notifications')} aria-label="Notifications" style={circleBtn}>
-                <img src="/tn/bell.png" alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', display: 'block' }} />
-              </button>
-              <CountBadge count={unread} label="unread notifications" style={{ top: '-4px', right: '-5px' }} />
-            </span>
+            {/* Dec 13: the bell moved to the nav bar (her pick: one bell only) */}
             <button onClick={() => navigate('/settings')} aria-label="Settings" style={circleBtn}>
               <QIcon name="gear" size={24} />
             </button>
@@ -396,6 +378,9 @@ export default function ProfilePage() {
             <PillLabel onClick={() => navigate('/invite')} icon="/tn/emoji-bunny-friends.png" iconStyle={{ width: '24px', height: '34px', margin: '-6px 0' }}>ADD FRIENDS</PillLabel>
             <PillLabel onClick={() => navigate('/handwriting')} icon="/tn/pen-1.png" iconStyle={{ width: '22px', height: '22px' }}>HANDWRITING</PillLabel>
           </div>
+
+          {/* Dec 13: friends moved here from the QTs tab, after ADD FRIENDS / HANDWRITING */}
+          <FriendsRow />
 
           {/* Sent / Received as solid manila folder tabs over the photo grid
               (v2: cream front, darker manila behind — slate folders out) */}

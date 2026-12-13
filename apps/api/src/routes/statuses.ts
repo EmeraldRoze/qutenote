@@ -33,6 +33,16 @@ statusesRouter.post('/', async (req: AuthRequest, res: Response) => {
       notifyUser(f.followerId, 'friendStatusUpdate', `${poster?.displayName}`, result.data.text),
     ),
   )
+  // Dec 13: friend updates also land in the bell tab, not only as a push
+  if (followers.length) {
+    await prisma.notification.createMany({
+      data: followers.map((f) => ({
+        userId: f.followerId, type: 'FRIEND_STATUS' as const,
+        title: `${poster?.displayName ?? 'A QT'} has an update`,
+        body: `${result.data.emoji ? result.data.emoji + ' ' : ''}${result.data.text}`.slice(0, 280),
+      })),
+    }).catch(() => {})
+  }
 
   return res.status(201).json({ data: status })
 })
