@@ -125,6 +125,14 @@ authRouter.post('/login', authLimiter, async (req: Request, res: Response) => {
   const hash = user?.passwordHash ?? '$2b$12$invalidhashpadding000000000000000000000000000000000000'
   const valid = await bcrypt.compare(password, hash)
 
+  // Accounts made with Google or Apple in the app have no password (Bobby, Dec 13):
+  // point them at the right button instead of a dead "invalid password"
+  if (user && !user.passwordHash) {
+    const via = await prisma.user.findUnique({ where: { id: user.id }, select: { googleId: true, appleId: true } })
+    const how = via?.googleId ? 'Google' : via?.appleId ? 'Apple' : null
+    if (how) return res.status(401).json({ error: `This account signs in with ${how}. Tap the ${how} button to log in, or use Forgot password to make a password.` })
+  }
+
   if (!user || !valid) {
     return res.status(401).json({ error: 'Invalid email or password.' })
   }
@@ -155,6 +163,8 @@ authRouter.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
 
 const forgotSchema = z.object({
   email: z.string().email(),
+  // 'artist' = asked from qutenote.com/artists/join; the link brings them back there
+  from: z.enum(['artist']).optional(),
 })
 
 authRouter.post('/forgot-password', authLimiter, async (req: Request, res: Response) => {
@@ -179,7 +189,7 @@ authRouter.post('/forgot-password', authLimiter, async (req: Request, res: Respo
     data: { userId: user.id, token, expiresAt },
   })
 
-  const resetUrl = `${WEB_URL}/reset-password?token=${token}`
+  const resetUrl = `${WEB_URL}/reset-password?token=${token}${result.data.from === 'artist' ? '&from=artist' : ''}`
 
   const { sent, error: mailErr } = await sendEmail({
     to: user.email,

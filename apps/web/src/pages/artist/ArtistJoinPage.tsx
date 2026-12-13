@@ -112,10 +112,14 @@ const sealBtn: React.CSSProperties = {
 
 function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) => void }) {
   const navigate = useNavigate()
-  const [mode, setMode] = useState<'new' | 'login'>('new')
+  // ?login=1: back from a password reset, straight to LOG IN
+  const [mode, setMode] = useState<'new' | 'login' | 'forgot'>(() => { const q = new URLSearchParams(window.location.search).get('login'); return q === 'forgot' ? 'forgot' : q ? 'login' : 'new' })
   const [form, setForm] = useState({ email: '', password: '', username: '' })
   const [error, setError] = useState('')
+  const [taken, setTaken] = useState(false)
+  const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
+  const swap = (m: 'new' | 'login' | 'forgot') => { setMode(m); setError(''); setTaken(false); setSent(false) }
 
   async function apple() {
     setError('')
@@ -140,7 +144,19 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
+    setTaken(false)
     setBusy(true)
+    if (mode === 'forgot') {
+      // her Dec 13 ask: a forgot-password loop for artists; the email link comes back here
+      try {
+        await api.post('/auth/forgot-password', { email: form.email.trim(), from: 'artist' })
+        setSent(true)
+      } catch (err: any) {
+        setError(err.response?.data?.error ?? 'Something went wrong. Try again.')
+      }
+      setBusy(false)
+      return
+    }
     try {
       const res = mode === 'new'
         ? await api.post('/auth/register', { ...form, displayName: form.username })
@@ -149,6 +165,8 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
       onLoggedIn(res.data.data.token, res.data.data.user)
     } catch (err: any) {
       setError(err.response?.data?.error ?? 'Something went wrong. Try again.')
+      // already on the app (Bobby, Dec 13): one account works for both, so send them to log in
+      if (mode === 'new' && err.response?.status === 409) setTaken(true)
       setBusy(false)
     }
   }
@@ -160,8 +178,9 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
         <h1 style={H1}>Become a QuteNote <span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>artist</span></h1>
         <div style={{ height: '22px' }} />
         <p style={{ margin: '0 0 10px', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textAlign: 'center' }}>
-          {mode === 'new' ? 'MAKE YOUR ACCOUNT' : 'WELCOME BACK'}
+          {mode === 'new' ? 'MAKE YOUR ACCOUNT' : mode === 'login' ? 'WELCOME BACK' : 'RESET YOUR PASSWORD'}
         </p>
+        {mode !== 'forgot' && <>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '18px', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }}>
           {APPLE_WEB_READY && (
             <button type="button" aria-label="Continue with Apple" onClick={apple} style={sealBtn}>
@@ -175,8 +194,14 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '12px 0 0', fontSize: '11px', letterSpacing: '.14em' }}>
           <span style={{ flex: 1, height: '1.5px', background: '#111111' }} />OR<span style={{ flex: 1, height: '1.5px', background: '#111111' }} />
         </div>
-        <label style={fieldRow}><span style={fieldLabel}>{mode === 'new' ? 'Email' : 'Email or username'}</span>
-          <input className="aw-input" style={fieldInput} type={mode === 'new' ? 'email' : 'text'} autoCapitalize="none" autoComplete="email" required
+        </>}
+        {mode === 'forgot' && (
+          <p style={{ margin: '4px 0 6px', fontSize: '13px', lineHeight: 1.55, textAlign: 'center' }}>
+            {sent ? 'Check your email. We sent a link to make a new password. It works for one hour.' : "Type the email on your QuteNote account and we'll send you a link."}
+          </p>
+        )}
+        <label style={mode === 'forgot' ? { ...fieldRow, borderBottom: 0 } : fieldRow}><span style={fieldLabel}>{mode === 'login' ? 'Email or username' : 'Email'}</span>
+          <input className="aw-input" style={fieldInput} type={mode === 'login' ? 'text' : 'email'} autoCapitalize="none" autoComplete="email" required
             placeholder="you@email.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         {mode === 'new' && (
           <label style={fieldRow}><span style={fieldLabel}>Username</span>
@@ -184,23 +209,39 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
               title="Lowercase letters, numbers and underscores" placeholder="yourname" value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} /></label>
         )}
-        <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Password</span>
+        {mode !== 'forgot' && <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Password</span>
           <input className="aw-input" style={fieldInput} type="password" autoComplete={mode === 'new' ? 'new-password' : 'current-password'} required
             minLength={mode === 'new' ? 8 : 1} placeholder={mode === 'new' ? '8 or more characters' : ''} value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
+            onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>}
+        {mode === 'login' && (
+          <div style={{ textAlign: 'right' }}>
+            <button type="button" onClick={() => swap('forgot')} style={linkBtn}>Forgot password?</button>
+          </div>
+        )}
       </Sheet>
 
       {error && <p role="alert" style={{ color: '#B3261E', fontSize: '14px', margin: '16px 4px 0' }}>{error}</p>}
+      {taken && (
+        <p style={{ fontSize: '13px', lineHeight: 1.55, margin: '8px 4px 0' }}>
+          Already on the QuteNote app? Your app account works here too, with the same username. Tap <b>LOG IN</b> below,
+          or tap the Google or Apple button if that's how you joined the app.
+        </p>
+      )}
       <p style={{ margin: '22px 0 0', textAlign: 'center', fontSize: '13px' }}>
-        {mode === 'new' ? 'Already on QuteNote? ' : 'New here? '}
-        <button type="button" onClick={() => { setMode(mode === 'new' ? 'login' : 'new'); setError('') }} style={{
-          border: 0, background: 'none', padding: 0, fontFamily: 'inherit', fontSize: '13px', fontWeight: 700,
-          textDecoration: 'underline', cursor: 'pointer', color: '#111111', letterSpacing: 0,
-        }}>{mode === 'new' ? 'LOG IN' : 'MAKE AN ACCOUNT'}</button>
+        {mode === 'new' ? 'Already on QuteNote? ' : mode === 'login' ? 'New here? ' : 'Remembered it? '}
+        <button type="button" onClick={() => swap(mode === 'login' ? 'new' : 'login')} style={{ ...linkBtn, fontWeight: 700 }}>
+          {mode === 'login' ? 'MAKE AN ACCOUNT' : 'LOG IN'}</button>
       </p>
-      <BottomPill type="submit" disabled={busy}>{busy ? 'ONE SEC...' : mode === 'new' ? 'CREATE ACCOUNT' : 'LOG IN'}</BottomPill>
+      {!(mode === 'forgot' && sent) && (
+        <BottomPill type="submit" disabled={busy}>{busy ? 'ONE SEC...' : mode === 'new' ? 'CREATE ACCOUNT' : mode === 'login' ? 'LOG IN' : 'SEND RESET LINK'}</BottomPill>
+      )}
     </form>
   )
+}
+
+const linkBtn: React.CSSProperties = {
+  border: 0, background: 'none', padding: '6px 0', fontFamily: 'inherit', fontSize: '13px',
+  textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer', color: '#111111', letterSpacing: 0,
 }
 
 // ─── Step 2: about you + the cards ───────────────────────────────────────────

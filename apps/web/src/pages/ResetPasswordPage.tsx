@@ -93,6 +93,8 @@ function Shell({ children, bottom }: { children: React.ReactNode; bottom?: React
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') ?? ''
+  // asked from the artist page (Dec 13): LOG IN goes back there, not to the app login
+  const loginTo = searchParams.get('from') === 'artist' ? '/artists/join?login=1' : '/login'
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [done, setDone] = useState(false)
@@ -141,7 +143,7 @@ export default function ResetPasswordPage() {
       <Shell
         bottom={
           <div style={{ marginTop: 'auto', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <Link to="/login" style={{ ...pillBtn, textDecoration: 'none', color: 'var(--ink)' }}>
+            <Link to={loginTo} style={{ ...pillBtn, textDecoration: 'none', color: 'var(--ink)' }}>
               <span className="tn-pill" style={pillNeonYellow}>LOG IN</span>
             </Link>
           </div>
