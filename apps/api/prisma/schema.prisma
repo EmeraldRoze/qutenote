@@ -567,6 +567,9 @@ model ArtistCard {
   sentCount  Int              @default(0)
   createdAt  DateTime         @default(now())
   reviewedAt DateTime?
+  // why a card came back (her Dec 13 swipe review): LOW_RES, DIMENSIONS, NOT_FIT, GUIDELINES, OTHER
+  rejectReasons String[] @default([])
+  rejectNote    String?
 
   @@index([artistId])
   @@index([status])

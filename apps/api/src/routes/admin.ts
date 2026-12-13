@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { prisma } from '../lib/prisma'
 import { requireAdmin } from '../middleware/auth'
+import { sendEmail } from '../lib/mail'
 import type { AuthRequest } from '../middleware/auth'
 
 export const adminRouter = Router()
@@ -136,12 +137,28 @@ adminRouter.get('/artists/cards', async (req: AuthRequest, res) => {
   return res.json({ data: rows })
 })
 
-// POST /admin/artists/cards/:id/decision  { approve: true|false }
+// POST /admin/artists/cards/:id/decision
+//   { approve: true }                                  -> APPROVED, happy email
+//   { approve: false, reasons: [...], note?: string }  -> REJECTED, reasons email
+//   { reset: true }                                    -> back to IN_REVIEW (Undo)
+// Her Dec 13 swipe review. Emails go out 45 seconds after the decision, and only
+// if the card still has that decision then, so Undo really takes it back.
+const REASONS = ['LOW_RES', 'DIMENSIONS', 'NOT_FIT', 'GUIDELINES', 'OTHER'] as const
 adminRouter.post('/artists/cards/:id/decision', async (req: AuthRequest, res) => {
+  const id = String(req.params.id)
+  if (req.body?.reset === true) {
+    const card = await prisma.artistCard.update({ where: { id }, data: { status: 'IN_REVIEW', reviewedAt: null, rejectReasons: [], rejectNote: null } })
+    return res.json({ data: card })
+  }
   const approve = req.body?.approve === true
+  const reasons: string[] = approve ? [] : (Array.isArray(req.body?.reasons) ? req.body.reasons.map(String).filter((r: string) => (REASONS as readonly string[]).includes(r)) : [])
+  const note = approve ? null : (typeof req.body?.note === 'string' && req.body.note.trim() ? req.body.note.trim().slice(0, 500) : null)
+  if (!approve && !reasons.length) return res.status(400).json({ error: 'Pick at least one reason.' })
+  if (reasons.includes('OTHER') && !note) return res.status(400).json({ error: 'Write a note for "Something else".' })
+  const reviewedAt = new Date()
   const card = await prisma.artistCard.update({
-    where: { id: String(req.params.id) },
-    data: { status: approve ? 'APPROVED' : 'REJECTED', reviewedAt: new Date() },
+    where: { id },
+    data: { status: approve ? 'APPROVED' : 'REJECTED', reviewedAt, rejectReasons: reasons, rejectNote: note },
     include: { artist: true },
   })
   if (approve) {
@@ -154,8 +171,44 @@ adminRouter.post('/artists/cards/:id/decision', async (req: AuthRequest, res) =>
       },
     }).catch(() => {})
   }
+  setTimeout(() => { mailCardDecision(id, reviewedAt).catch((e) => console.error('[artist-mail]', e?.message ?? e)) }, 45_000)
   return res.json({ data: card })
 })
+
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+async function mailCardDecision(id: string, reviewedAt: Date) {
+  const card = await prisma.artistCard.findUnique({ where: { id }, include: { artist: { include: { user: { select: { email: true, displayName: true } } } } } })
+  // undone or decided again since: this email is stale, skip it
+  if (!card || card.status === 'IN_REVIEW' || card.reviewedAt?.getTime() !== reviewedAt.getTime()) return
+  const to = card.artist.user.email
+  if (!to || to.startsWith('qt.demo+')) return // demo cast accounts never get mail
+  const first = esc(((card.artist.artistName || card.artist.user.displayName || '').trim().split(/\s+/)[0]) || 'there')
+  const title = esc(card.title || 'your card')
+  const P = 'font-size:15px;line-height:1.6;margin:0 0 16px;'
+  const wrap = (body: string) => `<div style="font-family:'Courier New',monospace;max-width:480px;margin:0 auto;padding:40px 24px;background:#F5F0E3;color:#111111;">${body}</div>`
+  const sign = (love: boolean) => `<p style="${P}margin-top:24px;">${love ? 'So much love,<br>' : ''}Team QuteNote</p>`
+  let subject: string, html: string
+  if (card.status === 'APPROVED') {
+    subject = `"${card.title}" is approved!`
+    html = wrap(`<p style="${P}">Hi ${first},</p><p style="${P}">Great news: "${title}" is approved and ready for QuteNote. Thank you for being part of this from the very beginning. As soon as the app launches, you'll be the first to know.</p>${sign(true)}`)
+  } else if (card.rejectReasons.includes('GUIDELINES')) {
+    subject = `About your card "${card.title}"`
+    html = wrap(`<p style="${P}">Hi ${first},</p><p style="${P}">Thank you for sharing "${title}" with us. After a look, it doesn't fit QuteNote's community guidelines, so we won't be printing it.</p><p style="${P}">Questions? Just reply to this email.</p>${sign(false)}`)
+  } else if (card.rejectReasons.includes('NOT_FIT')) {
+    // her Dec 13 add: "Not a fit" gets a kind note, not the fix-it list
+    subject = `About your card "${card.title}"`
+    html = wrap(`<p style="${P}">Hi ${first},</p><p style="${P}">Thank you for sharing "${title}" with us. It isn't quite the right fit for QuteNote right now, but we'd love to see more of your work. Feel free to upload another card from your artist profile.</p><a href="https://qutenote.com/artists/profile" style="display:inline-block;padding:14px 30px;background:#111111;border-radius:28px;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:0.1em;">UPLOAD ANOTHER</a>${sign(true)}`)
+  } else {
+    const lines: string[] = []
+    if (card.rejectReasons.includes('LOW_RES')) lines.push('The resolution is too low to print sharp at 6 x 8. Upload a file at least 1875 x 2475 px.')
+    if (card.rejectReasons.includes('DIMENSIONS')) lines.push("The shape isn't right. Cards are vertical 6 x 8 or horizontal 8 x 6.")
+    if (card.rejectNote) lines.push(esc(card.rejectNote))
+    subject = `About your card "${card.title}"`
+    html = wrap(`<p style="${P}">Hi ${first},</p><p style="${P}">Thank you for sharing "${title}" with us. We'd love to potentially showcase your work on QuteNote, but this one can't go to print just yet:</p><ul style="${P}padding-left:20px;">${lines.map((l) => `<li style="margin:0 0 8px;">${l}</li>`).join('')}</ul><p style="${P}">Fix it up and upload it again from your artist profile. We can't wait to see it.</p><a href="https://qutenote.com/artists/profile" style="display:inline-block;padding:14px 30px;background:#111111;border-radius:28px;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:0.1em;">UPLOAD AGAIN</a>${sign(true)}`)
+  }
+  const r = await sendEmail({ to, subject, html })
+  if (!r.sent) console.error(`[artist-mail] could not email card ${id} (${r.error})`)
+}
 
 // POST /admin/artists/featured  { month: "2026-11", artistIds: [...] }
 // The five she features this month, in the order she lists them.

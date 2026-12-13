@@ -1,0 +1,270 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../../lib/api'
+import QIcon from '../../components/QIcon'
+import { dpiOnCard, isTooSmall as isLowRes } from '../../lib/printSpec'
+import { hapticTap, hapticSuccess } from '../../lib/touchFeel'
+
+// Tinder view for artist cards (her Dec 13 ask, for Bobby). Swipe right =
+// APPROVED. Swipe left = a little menu of reasons (her picks: Low resolution,
+// Wrong dimensions, Community guidelines, Something else + a note), then SEND.
+// The artist gets an email either way (her three approved drafts, sent by the
+// API 45 seconds later, so UNDO really takes a decision back).
+
+const col: React.CSSProperties = { width: '100%', maxWidth: '520px', margin: '0 auto', padding: '0 20px', boxSizing: 'border-box' }
+const SWIPE_DISTANCE = 90
+const REASONS: [string, string][] = [
+  ['LOW_RES', 'Low resolution'],
+  ['DIMENSIONS', 'Wrong dimensions'],
+  ['NOT_FIT', 'Not a fit'],
+  ['GUIDELINES', 'Community guidelines'],
+  ['OTHER', 'Something else'],
+]
+const pill = (dark: boolean): React.CSSProperties => ({
+  height: '52px', flex: 1, maxWidth: '170px', borderRadius: '26px', cursor: 'pointer',
+  border: `2px solid ${dark ? 'var(--ink)' : 'var(--outline)'}`, background: dark ? 'var(--ink)' : 'transparent',
+  color: dark ? 'var(--paper)' : 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 800, letterSpacing: '0.1em',
+})
+
+export default function AdminCardSwipePage() {
+  const navigate = useNavigate()
+  const [deck, setDeck] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [history, setHistory] = useState<{ card: any; approve: boolean }[]>([])
+  const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
+  const start = useRef({ x: 0, y: 0 })
+  // the reason menu, open while a left swipe waits for its reasons
+  const [asking, setAsking] = useState(false)
+  const [picked, setPicked] = useState<string[]>([])
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    // ?card=ID: REJECT from the list lands here with that card on top and the reason menu open
+    const want = new URLSearchParams(window.location.search).get('card')
+    if (import.meta.env.DEV && want === 'preview') { setDeck(PREVIEW); setLoading(false); if (new URLSearchParams(window.location.search).get('ask')) { setPicked(['LOW_RES']); setAsking(true); setDrag({ x: -140, y: 0, active: false }) } return }
+    api.get('/admin/artists/cards?status=IN_REVIEW')
+      .then((r) => {
+        const rows = [...(r.data.data ?? [])].reverse() // oldest first
+        const i = want ? rows.findIndex((c: any) => c.id === want) : -1
+        if (i > 0) rows.unshift(rows.splice(i, 1)[0])
+        setDeck(rows)
+        if (i >= 0) { setPicked(isLowRes(rows[0].width, rows[0].height) ? ['LOW_RES'] : []); setAsking(true); setDrag({ x: -140, y: 0, active: false }) }
+      })
+      .catch((e) => setError(e?.response?.status === 403 ? 'This account is not an admin.' : "Couldn't load the cards."))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const top = deck[0]
+
+  async function approve() {
+    if (!top || busy) return
+    setBusy(true)
+    try {
+      await api.post(`/admin/artists/cards/${top.id}/decision`, { approve: true })
+      hapticSuccess()
+      setHistory((h) => [{ card: top, approve: true }, ...h])
+      setDeck((d) => d.slice(1))
+      setError('')
+    } catch (e: any) {
+      setError(e?.response?.data?.error ?? "That didn't save. Try again.")
+    }
+    setDrag({ x: 0, y: 0, active: false })
+    setBusy(false)
+  }
+
+  function startReject() {
+    if (!top) return
+    hapticTap()
+    setPicked(isLowRes(top.width, top.height) ? ['LOW_RES'] : [])
+    setNote('')
+    setAsking(true)
+    setDrag({ x: -140, y: 0, active: false })
+  }
+
+  async function sendReject() {
+    if (!top || busy) return
+    if (!picked.length) return setError('Pick at least one reason.')
+    if (picked.includes('OTHER') && !note.trim()) return setError('Write a short note for "Something else".')
+    setBusy(true)
+    try {
+      await api.post(`/admin/artists/cards/${top.id}/decision`, { approve: false, reasons: picked, note: note.trim() || undefined })
+      setHistory((h) => [{ card: top, approve: false }, ...h])
+      setDeck((d) => d.slice(1))
+      setAsking(false)
+      setError('')
+    } catch (e: any) {
+      setError(e?.response?.data?.error ?? "That didn't save. Try again.")
+    }
+    setDrag({ x: 0, y: 0, active: false })
+    setBusy(false)
+  }
+
+  function cancelReject() {
+    setAsking(false)
+    setError('')
+    setDrag({ x: 0, y: 0, active: false })
+  }
+
+  async function undo() {
+    const last = history[0]
+    if (!last || busy) return
+    setBusy(true)
+    try {
+      await api.post(`/admin/artists/cards/${last.card.id}/decision`, { reset: true })
+      hapticTap()
+      setHistory((h) => h.slice(1))
+      setDeck((d) => [last.card, ...d])
+      setAsking(false)
+    } catch {
+      setError("Couldn't undo that one. Try again.")
+    }
+    setBusy(false)
+  }
+
+  function onDown(e: React.PointerEvent) {
+    if (!top || asking) return
+    start.current = { x: e.clientX, y: e.clientY }
+    setDrag({ x: 0, y: 0, active: true })
+  }
+  function onMove(e: React.PointerEvent) {
+    if (!drag.active) return
+    setDrag({ x: e.clientX - start.current.x, y: e.clientY - start.current.y, active: true })
+  }
+  function onUp() {
+    if (!drag.active) return
+    if (drag.x > SWIPE_DISTANCE) approve()
+    else if (drag.x < -SWIPE_DISTANCE) startReject()
+    else setDrag({ x: 0, y: 0, active: false })
+  }
+
+  const lean = Math.max(-1, Math.min(1, drag.x / 160))
+  const verdict = asking ? 'NOPE' : drag.x > 40 ? 'APPROVE' : drag.x < -40 ? 'NOPE' : null
+  const dpi = top ? dpiOnCard(top.width, top.height) : 0
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '40px' }}>
+      <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
+        <button onClick={() => navigate(-1)} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 0', cursor: 'pointer' }}>
+          <QIcon name="chevron-left" size={22} />
+        </button>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: '6px 0 2px' }}>Card review</h1>
+        <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
+          {loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject.` : 'All caught up. No cards waiting.'}
+        </p>
+      </div>
+
+      <div style={{ position: 'relative', height: 'min(62vh, 560px)', margin: '0 auto 16px', maxWidth: '520px' }}>
+        {deck[1] && (
+          <div style={{
+            position: 'absolute', inset: '0 20px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
+            transform: 'scale(0.955) translateY(12px)', opacity: 0.6,
+          }} />
+        )}
+        {top && (
+          <div
+            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+            style={{
+              position: 'absolute', inset: '0 20px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
+              boxShadow: 'var(--shadow-card)', overflow: 'hidden', touchAction: 'pan-y', display: 'flex', flexDirection: 'column',
+              userSelect: 'none', cursor: asking ? 'default' : 'grab',
+              transform: `translate(${drag.x}px, ${drag.y * 0.25}px) rotate(${lean * 7}deg)`,
+              transition: drag.active ? 'none' : 'transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1)',
+            }}
+          >
+            {verdict && (
+              <div style={{
+                position: 'absolute', top: '18px', left: verdict === 'APPROVE' ? '18px' : 'auto', right: verdict === 'NOPE' ? '18px' : 'auto', zIndex: 3,
+                border: `3px solid ${verdict === 'APPROVE' ? '#1d7a3d' : '#a3242b'}`, color: verdict === 'APPROVE' ? '#1d7a3d' : '#a3242b',
+                borderRadius: '10px', padding: '4px 10px', fontFamily: 'var(--font-body)', fontWeight: 800, letterSpacing: '0.1em', fontSize: '16px',
+                transform: `rotate(${verdict === 'APPROVE' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
+              }}>{verdict}</div>
+            )}
+            <div style={{ flex: 1, minHeight: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px' }}>
+              <img src={top.uploadId} alt={top.title} draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
+            </div>
+            <div style={{ flex: 'none', padding: '12px 16px 16px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
+              <div style={{ fontSize: '15px', fontWeight: 700 }}>{top.title || 'Untitled'}</div>
+              <div style={{ fontSize: '12px', marginTop: '4px' }}>
+                {top.artist?.artistName || top.artist?.user?.displayName}{top.artist?.user?.username ? ` · @${top.artist.user.username}` : ''}
+              </div>
+              <div style={{ fontSize: '12px', marginTop: '4px', color: isLowRes(top.width, top.height) ? '#a3242b' : 'inherit' }}>
+                {top.width && top.height ? `${top.width} x ${top.height} px · ${top.width > top.height ? 'horizontal' : 'vertical'} · ${dpi} dpi at 6 x 8${isLowRes(top.width, top.height) ? ' (below the artist minimum)' : ''}` : 'Size unknown'}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {error && <p role="alert" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{error}</p>}
+
+      {/* the reason menu: why it got rejected, so the artist knows what to fix */}
+      {asking && top && (
+        <div style={{ ...col, marginBottom: '16px' }}>
+          <div style={{ background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px', padding: '14px 16px', fontFamily: 'var(--font-body)' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.1em' }}>WHY? (TAP ALL THAT APPLY)</p>
+            {REASONS.map(([key, label]) => {
+              const on = picked.includes(key)
+              return (
+                <button key={key} type="button" onClick={() => setPicked((p) => on ? p.filter((k) => k !== key) : [...p, key])} style={{
+                  display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '44px', padding: '0', border: 0,
+                  background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: '15px', color: 'var(--ink)', textAlign: 'left',
+                }}>
+                  <span style={{ width: '22px', height: '22px', flex: 'none', borderRadius: '4px', border: '1.5px solid var(--ink)', background: on ? '#EEFC4E' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {on && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                  </span>
+                  {label}
+                </button>
+              )
+            })}
+            {(picked.includes('OTHER') || note) && (
+              <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3}
+                placeholder="What should the artist know? This goes in their email."
+                style={{ width: '100%', boxSizing: 'border-box', marginTop: '6px', padding: '10px', border: '1.5px solid var(--outline)', borderRadius: '10px', fontFamily: 'inherit', fontSize: '14px', background: '#FFFFFF', color: 'var(--ink)' }} />
+            )}
+            <p style={{ margin: '8px 0 0', fontSize: '12px', lineHeight: 1.5 }}>
+              {picked.includes('GUIDELINES')
+                ? 'They get the short community guidelines email.'
+                : picked.includes('NOT_FIT')
+                ? 'They get the kind "not quite the right fit" email with an UPLOAD ANOTHER button.'
+                : 'They get the "we\'d love to showcase your work" email with these reasons and an UPLOAD AGAIN button.'}
+            </p>
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '14px' }}>
+              <button type="button" onClick={cancelReject} style={pill(false)}>CANCEL</button>
+              <button type="button" onClick={sendReject} disabled={busy} style={{ ...pill(true), opacity: busy ? 0.6 : 1 }}>{busy ? 'ONE SEC...' : 'REJECT + SEND'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {history.length > 0 && !asking && (
+        <div style={{ ...col, display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
+          <button onClick={undo} disabled={busy} style={{
+            height: '38px', padding: '0 18px', borderRadius: '19px', cursor: 'pointer', opacity: busy ? 0.5 : 1,
+            border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
+            fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
+          }}>
+            &#8617; Undo {history[0].approve ? 'approve' : 'reject'}: {(history[0].card.title || 'Untitled').slice(0, 26)}
+          </button>
+        </div>
+      )}
+
+      {top && !asking && (
+        <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
+          <button onClick={startReject} style={pill(false)}>REJECT</button>
+          <button onClick={approve} disabled={busy} style={pill(true)}>APPROVE</button>
+        </div>
+      )}
+      <p style={{ ...col, fontFamily: 'var(--font-body)', fontSize: '11px', lineHeight: 1.5, marginTop: '18px', opacity: 0.75 }}>
+        The artist's email goes out about a minute after each decision, so Undo right away means no email.
+      </p>
+    </div>
+  )
+}
+
+// local-only sample deck (?card=preview), never in the live site
+const PREVIEW = [
+  { id: 'p1', title: 'Dancing in the desert', uploadId: '/brand/wax/A.png', width: 2400, height: 3200, artist: { artistName: 'Anthony Hurd', user: { username: 'anthonyhurd' } } },
+  { id: 'p2', title: 'Car', uploadId: '/brand/wax/B.png', width: 900, height: 1200, artist: { artistName: 'Emerald', user: { username: 'emeraldroze' } } },
+]

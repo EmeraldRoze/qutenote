@@ -164,6 +164,10 @@ export default function AdminArtistsPage() {
         <h2 className="on-paper" style={{ margin: '24px 0 10px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px' }}>
           Cards waiting {cards.length ? `(${cards.length})` : ''}
         </h2>
+        {/* her Dec 13 ask: Tinder view for going through cards one by one */}
+        {cards.length > 0 && (
+          <button onClick={() => navigate('/admin/artists/swipe')} style={{ ...btn('var(--ink)'), color: 'var(--paper)', marginBottom: '12px', width: '100%' }}>TINDER VIEW</button>
+        )}
         {!loading && !cards.length && <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginBottom: '20px' }}>Nothing waiting.</p>}
         {cards.map((c) => (
           <div key={c.id} style={{ ...card, display: 'flex', gap: '12px', alignItems: 'center' }}>
@@ -188,7 +192,8 @@ export default function AdminArtistsPage() {
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <button onClick={() => decideCard(c.id, true)} style={btn('var(--highlight)')}>APPROVE</button>
-              <button onClick={() => decideCard(c.id, false)} style={btn('var(--card)')}>REJECT</button>
+              {/* rejecting needs a reason (the artist gets an email), so it opens the reason menu in Tinder view */}
+              <button onClick={() => navigate(`/admin/artists/swipe?card=${c.id}`)} style={btn('var(--card)')}>REJECT</button>
             </span>
           </div>
         ))}
