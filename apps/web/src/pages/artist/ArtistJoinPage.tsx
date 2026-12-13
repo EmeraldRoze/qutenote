@@ -249,7 +249,8 @@ const linkBtn: React.CSSProperties = {
 interface Slot { url: string; width: number; height: number; title: string }
 
 const RULES: [string, string][] = [
-  ['Vertical 6 x 8', `, at least ${MIN_PX.h} x ${MIN_PX.w} px.`],
+  // her Dec 13 ask: horizontal cards are welcome too
+  ['Vertical 6 x 8 or horizontal 8 x 6', `, at least ${MIN_PX.h} x ${MIN_PX.w} px.`],
   ['Original work only.', ' You made it.'],
   ['No AI-generated art.', ''],
 ]
@@ -287,8 +288,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         setError(`That file is ${width} x ${height}, too small to print. Cards need at least ${MIN_PX.h} x ${MIN_PX.w}.`)
         return
       }
-      if (width > height) setNotice('That one is sideways. Cards are vertical, so we may turn it upright.')
-      else if (Math.max(width, height) < IDEAL_PX.w) setNotice(`That one is ${width} x ${height}. It will print fine; ${IDEAL_PX.h} x ${IDEAL_PX.w} prints sharper.`)
+      if (Math.max(width, height) < IDEAL_PX.w) setNotice(`That one is ${width} x ${height}. It will print fine; ${IDEAL_PX.h} x ${IDEAL_PX.w} prints sharper.`)
       const r = await api.post('/uploads', { dataUrl })
       setSlots((prev) => [...prev, { url: r.data.data.url as string, width, height, title: '' }])
     } catch (err: any) {
@@ -372,7 +372,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         {kept.map((c) => (
           <div key={c.id} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
-              <img src={c.uploadId} alt="" style={{ display: 'block', width: '60px', height: '80px', objectFit: 'cover' }} />
+              <img src={c.uploadId} alt="" style={{ display: 'block', maxWidth: '80px', maxHeight: '80px' }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <input value={titles[c.id] ?? ''} maxLength={60} placeholder="Title (optional)" aria-label="Card title"
@@ -385,7 +385,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         {slots.map((s, i) => (
           <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
-              <img src={s.url} alt="" style={{ display: 'block', width: '60px', height: '80px', objectFit: 'cover' }} />
+              <img src={s.url} alt="" style={{ display: 'block', maxWidth: '80px', maxHeight: '80px' }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <input value={s.title} maxLength={60} placeholder="Title (optional)" aria-label={`Title for card ${i + 1}`}

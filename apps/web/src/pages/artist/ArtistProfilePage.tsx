@@ -65,7 +65,7 @@ export default function ArtistProfilePage() {
         {cards.map((c, i) => (
           <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 0', borderBottom: i === cards.length - 1 ? 0 : '1.5px dashed #111111' }}>
             <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '5px' }}>
-              <img src={c.uploadId} alt="" style={{ display: 'block', width: '54px', height: '72px', objectFit: 'cover' }} />
+              <img src={c.uploadId} alt="" style={{ display: 'block', maxWidth: '72px', maxHeight: '72px' }} />
             </div>
             <span style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
               <b style={{ fontSize: '15px' }}>{c.title || 'Untitled'}</b>
