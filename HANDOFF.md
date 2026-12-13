@@ -922,3 +922,14 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Church 1873 (ArchivalPrint 47c5d354) TRIM TO PHOTO: tools/archives/trim-church-1873.cjs swaps the print file bytes in place (same upload id 592cd438) + width/height/cropBox. PROD WRITE: run on FIREFLY.
 - FIREFLY ship = push (web + API, no schema change this batch besides the earlier Address.encryptedName db push) + run trim script + build 76 (also carries the Apple ITMS-90683 fix and the name-on-card batch).
 - UPDATE: she chose "Set up Apple on the website". Built (95a0b5e): Apple JS popup on /artists/join, client id club.cutenote.app.web, return URL https://qutenote.com/artists/join; API accepts that audience (APPLE_WEB_SERVICE_ID env overrides). WAITING ON HER: create the Services ID in developer.apple.com (Identifiers > + > Services IDs > club.cutenote.app.web > Sign in with Apple > Configure: primary App ID club.cutenote.app, domain qutenote.com, return URL https://qutenote.com/artists/join). Until then the Apple button errors; Google + email work.
+
+## Dec 13 (later) — UNSHIPPED, waiting on FIREFLY (commits f6340b9, 1144fb0, 68e41c4 + nav commit)
+- Home paper shadow baked into torn-round-white-shadow.png (iPhone Safari banding fix).
+- Login hand removed; gold ring 4.5s with 25 cosine-eased stops (smoother).
+- Card review SKIP; Admin palette = tan/black/white only; Usability -> Pulse, Artist review -> Curate; Back to Home = qn-stamp.
+- Artist emails: torn edges (4 hosted PNGs in public/tn/email, MUST deploy web before the API mails them).
+- Nav: Home, Dates, SEND, Notifications (nav-icon-bell.png, drawn on her disc), Profile. QTs tab gone; /connections reached via Profile "See all".
+- Bell page: friend requests (accept/decline), birthdays <=14 days with SEND A CARD, then the feed. New enum FRIEND_STATUS (db push BEFORE deploy) written on every status post.
+- Profile: bell circle removed; FriendsRow after ADD FRIENDS/HANDWRITING. Invite page has SYNC CONTACTS (native only).
+- 10 demo artists: scripts/seed-demo-artists.mjs <dir> (art from tools/paper/demo_artist_cards.py); --reset puts them back IN_REVIEW. Hidden from public via hideDemoArtistsFor qt.demo+ filter.
+- Ship order: db push -> push main -> wait deploy -> seed demo artists -> addresses recheck -> build 79.
