@@ -207,7 +207,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
         {mode === 'new' && (
           <label style={fieldRow}><span style={fieldLabel}>Username</span>
             <input className="aw-input" style={fieldInput} autoComplete="username" autoCapitalize="none" required minLength={2} maxLength={30} pattern="[a-z0-9_]+"
-              title="Lowercase letters, numbers and underscores" placeholder="yourname" value={form.username}
+              title="Lowercase letters, numbers and underscores" placeholder="your name" value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} /></label>
         )}
         {/* her Dec 13 note: every line in the ruled-paper gray, and a line under Password too so it's written on a line */}
