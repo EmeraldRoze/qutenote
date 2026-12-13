@@ -329,8 +329,8 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
   const count = already + slots.length
   return (
     <div style={frame}>
-      {/* her Dec 13 note: Back on step 2 goes to the login page, not the website (it signs them out so LOG IN shows) */}
-      <StepHeader step={2} onBack={existing?.cards?.length ? () => navigate('/artists/profile') : () => { logout(); navigate('/artists/join?login=1', { replace: true }); window.scrollTo({ top: 0 }) }} />
+      {/* her Dec 13 note: Back on step 2 goes to step 1 (her screenshot: the Make your account page), not the website; it signs them out so step 1 shows */}
+      <StepHeader step={2} onBack={existing?.cards?.length ? () => navigate('/artists/profile') : () => { logout(); navigate('/artists/join', { replace: true }); window.scrollTo({ top: 0 }) }} />
       <Sheet tear="b">
         <h1 style={H1}>Artist Info</h1>
         {/* LINED PAPER (her Dec 12 note): one ruled line every 32px, edge to
