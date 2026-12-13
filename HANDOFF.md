@@ -879,6 +879,15 @@ Source of truth: ~/Downloads/QuteNote iOS Design Guide.docx (extracted text in s
   thumbnails keep their shape, no white border. BOBBY BEALS = FULL ADMIN (her pick over an approver-only role; admin is all-or-nothing,
   read from the DB per request). He joined the app with Google, no password: he logs in on the artist page with the Google button.
   OPEN: app card pickers use 3:4 tiles, so horizontal cards crop there (needs a phone build). Addresses 7/7 GOOD.
+- LIVE Dec 13 PM (her FIREFLY, through 644a540 + build 78): ADMIN TINDER VIEW /admin/artists/swipe (AdminCardSwipePage): right = APPROVED,
+  left = reason menu LOW_RES / DIMENSIONS / NOT_FIT / GUIDELINES / OTHER(+required note) -> REJECT + SEND; Undo resets to IN_REVIEW.
+  ArtistCard.rejectReasons String[] + rejectNote (db pushed BEFORE the deploy). List REJECT opens the menu (?card=ID); API 400s a reject with no reason.
+  ARTIST EMAILS (her approved drafts): approved / fixable list + UPLOAD AGAIN / not-a-fit + UPLOAD ANOTHER / guidelines short. Sent 45s after the
+  decision only if unchanged (setTimeout in-process: a redeploy inside 45s drops that email). qt.demo+ never mailed. Her rule: show a rendered
+  test of every email (scratchpad emails.cjs runs the real mailCardDecision source). Also: Apple on website /login + /signup (lib/appleWeb.ts,
+  shared with artist page), promise box = .qn-stamp, letter rewrite ("more quteness in your mailbox"), step 1 gray lines + line under Password
+  + two-line title + "your name", step 2 Back -> step 1 (logs out), gold ring 50% stronger (5px, wider golds, 2.7s), CardArt.tsx (pickers/map
+  take the picture's shape), Maya feed card option A (.fd-big). Mailing decided: 6x8 bare + letter postage (back layout NOT redesigned yet).
 
 ## ARTIST REGISTRATION SHIPPED Dec 12 2026 (her FIREFLY "push everything live including artist registration on website")
 - Built to her approved v5 mockup (design/refs/artist-application-dec11/web-flow-v5-mockup.png, NOT committed: 31MB refs left local):
