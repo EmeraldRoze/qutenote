@@ -192,7 +192,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
           </a>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', margin: '12px 0 0', fontSize: '11px', letterSpacing: '.14em' }}>
-          <span style={{ flex: 1, height: '1.5px', background: '#111111' }} />OR<span style={{ flex: 1, height: '1.5px', background: '#111111' }} />
+          <span style={{ flex: 1, height: '1px', background: '#CFCFCF' }} />OR<span style={{ flex: 1, height: '1px', background: '#CFCFCF' }} />
         </div>
         </>}
         {mode === 'forgot' && (
@@ -200,7 +200,7 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
             {sent ? 'Check your email. We sent a link to make a new password. It works for one hour.' : "Type the email on your QuteNote account and we'll send you a link."}
           </p>
         )}
-        <label style={mode === 'forgot' ? { ...fieldRow, borderBottom: 0 } : fieldRow}><span style={fieldLabel}>{mode === 'login' ? 'Email or username' : 'Email'}</span>
+        <label style={fieldRow}><span style={fieldLabel}>{mode === 'login' ? 'Email or username' : 'Email'}</span>
           <input className="aw-input" style={fieldInput} type={mode === 'login' ? 'text' : 'email'} autoCapitalize="none" autoComplete="email" required
             placeholder="you@email.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         {mode === 'new' && (
@@ -209,7 +209,8 @@ function AccountStep({ onLoggedIn }: { onLoggedIn: (token: string, user: any) =>
               title="Lowercase letters, numbers and underscores" placeholder="yourname" value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} /></label>
         )}
-        {mode !== 'forgot' && <label style={{ ...fieldRow, borderBottom: 0 }}><span style={fieldLabel}>Password</span>
+        {/* her Dec 13 note: every line in the ruled-paper gray, and a line under Password too so it's written on a line */}
+        {mode !== 'forgot' && <label style={fieldRow}><span style={fieldLabel}>Password</span>
           <input className="aw-input" style={fieldInput} type="password" autoComplete={mode === 'new' ? 'new-password' : 'current-password'} required
             minLength={mode === 'new' ? 8 : 1} placeholder={mode === 'new' ? '8 or more characters' : ''} value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>}
