@@ -371,7 +371,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         <p style={{ margin: '22px 0 0', fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>YOUR CARDS · {count} OF {MAX_CARDS}</p>
         {kept.map((c) => (
           <div key={c.id} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
-            <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
+            <div className="tn-photo" style={{ flex: 'none' }}>
               <img src={c.uploadId} alt="" style={{ display: 'block', maxWidth: '80px', maxHeight: '80px' }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -384,7 +384,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         ))}
         {slots.map((s, i) => (
           <div key={s.url} style={{ display: 'flex', gap: '16px', alignItems: 'center', padding: '12px 0', borderBottom: RULED }}>
-            <div className="tn-photo" style={{ flex: 'none', background: '#fff', padding: '6px' }}>
+            <div className="tn-photo" style={{ flex: 'none' }}>
               <img src={s.url} alt="" style={{ display: 'block', maxWidth: '80px', maxHeight: '80px' }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
