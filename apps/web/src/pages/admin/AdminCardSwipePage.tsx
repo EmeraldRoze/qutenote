@@ -43,7 +43,7 @@ export default function AdminCardSwipePage() {
   useEffect(() => {
     // ?card=ID: REJECT from the list lands here with that card on top and the reason menu open
     const want = new URLSearchParams(window.location.search).get('card')
-    if (import.meta.env.DEV && want === 'preview') { setDeck(PREVIEW); setLoading(false); if (new URLSearchParams(window.location.search).get('ask')) { setPicked(['LOW_RES']); setAsking(true); setDrag({ x: -140, y: 0, active: false }) } return }
+    if (import.meta.env.DEV && want === 'preview') { setDeck(PREVIEW); setLoading(false); const ask = new URLSearchParams(window.location.search).get('ask'); if (ask) { setPicked(ask === 'other' ? ['OTHER'] : ['LOW_RES']); setAsking(true); setDrag({ x: -140, y: 0, active: false }) } return }
     api.get('/admin/artists/cards?status=IN_REVIEW')
       .then((r) => {
         const rows = [...(r.data.data ?? [])].reverse() // oldest first
