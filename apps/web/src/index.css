@@ -251,8 +251,8 @@ body {
 @keyframes qnRing{to{--qnA:360deg}}
 .qn-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:52px;padding:0 28px;border-radius:999px;background:transparent;color:#111111;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
 .qn-wrap::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:qnRing 4s linear infinite}
-/* her Dec 13 notes: gold glow 50% more obvious (wider ring, deeper-to-brighter golds), then the gleam slowed 30% (2.7s -> 3.9s) */
-.qn-gold::before{padding:5px;background:conic-gradient(from var(--qnA),#A8761C,#C9962E,#F0CC6E,#FFF0B8,#F0CC6E,#C9962E,#A8761C);animation-duration:3.9s}
+/* her Dec 13 notes: gold glow 50% more obvious (wider ring, deeper-to-brighter golds), then the gleam slowed 30% (2.7s -> 3.9s), then smoother (25 cosine-eased stops, no visible bands) and 15% slower (4.5s) */
+.qn-gold::before{padding:5px;background:conic-gradient(from var(--qnA),#A8761C 0.0%,#A8761C 4.2%,#A9781E 8.3%,#AC7C23 12.5%,#B1832D 16.7%,#BA8F3C 20.8%,#C59E4F 25.0%,#D1B066 29.2%,#DFC37E 33.3%,#ECD595 37.5%,#F6E3A8 41.7%,#FDEDB4 45.8%,#FFF0B8 50.0%,#FDEDB4 54.2%,#F6E3A8 58.3%,#ECD595 62.5%,#DFC37E 66.7%,#D1B066 70.8%,#C59E4F 75.0%,#BA8F3C 79.2%,#B1832D 83.3%,#AC7C23 87.5%,#A9781E 91.7%,#A8761C 95.8%,#A8761C 100.0%);animation-duration:4.5s}
 @media (prefers-reduced-motion: reduce){.qn-wrap::before{animation:none}}
 /* The picked one of a pick-one pair fills neon yellow. */
 .qn-wrap.qn-on{background:#EEFC4E}

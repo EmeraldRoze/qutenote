@@ -113,18 +113,20 @@ export default function AdminPage() {
         marginTop: '10px', height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
         border: '2px solid #111111', background: '#FFFFFF', color: '#111111',
         fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
-      }}>USABILITY DASHBOARD →</button>
+      }}>PULSE →</button>
       {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
       <button onClick={() => (window.location.href = '/admin/artists')} style={{
         marginTop: '10px', marginLeft: '8px', height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
         border: '2px solid #111111', background: '#FFFFFF', color: '#111111',
         fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
-      }}>ARTIST REVIEW →</button>
+      }}>CURATE →</button>
+        {/* her Dec 13 note: Back to Home is our realistic perforated stamp */}
         <button
+          className="qn-stamp"
           onClick={() => navigate('/home')}
-          style={{ fontSize: '13px', color: 'var(--ink-muted)', background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ '--qn-panel': '#FFFFFF', padding: '6px 12px', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '0.12em', color: '#111111', whiteSpace: 'nowrap' } as React.CSSProperties}
         >
-          Back to Home
+          BACK TO HOME
         </button>
       </nav>
 

@@ -92,7 +92,7 @@ export default function AdminArtistsPage() {
           }}>
             <QIcon name="chevron-left" size={18} />
           </button>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px' }}>Artist review</h1>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px' }}>Curate</h1>
         </div>
       </header>
 

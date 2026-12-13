@@ -183,7 +183,7 @@ export default function SettingsPage() {
             {/* Admins only: the artist review desk, in the app (Emerald, Oct 26) */}
             {user?.isAdmin && (
               <button className="qn-row" style={rowStyle} onClick={() => navigate('/admin/artists')}>
-                <span style={rowLabel}>Artist review</span>
+                <span style={rowLabel}>Curate</span>
                 <span style={rowEnd}>
                   <span style={rowValue}>Admin</span>
                   {chevron}

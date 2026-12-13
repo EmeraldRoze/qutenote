@@ -87,7 +87,7 @@ export default function AdminAnalyticsPage() {
     <div style={{ minHeight: '100vh', maxWidth: '560px', margin: '0 auto', padding: '20px 20px 60px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <button onClick={() => navigate(-1)} aria-label="Back" style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#CFCFCF', border: 'none', cursor: 'pointer', color: '#111111' }}>←</button>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', color: 'var(--ink)' }}>Usability</h1>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', color: 'var(--ink)' }}>Pulse</h1>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px' }}>
           {[7, 30].map((d) => (
             <button key={d} onClick={() => setDays(d)} style={{

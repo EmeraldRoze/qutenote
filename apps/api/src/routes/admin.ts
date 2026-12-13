@@ -185,7 +185,10 @@ async function mailCardDecision(id: string, reviewedAt: Date) {
   const first = esc(((card.artist.artistName || card.artist.user.displayName || '').trim().split(/\s+/)[0]) || 'there')
   const title = esc(card.title || 'your card')
   const P = 'font-size:15px;line-height:1.6;margin:0 0 16px;'
-  const wrap = (body: string) => `<div style="font-family:'Courier New',monospace;max-width:480px;margin:0 auto;padding:40px 24px;background:#F5F0E3;color:#111111;">${body}</div>`
+  // her Dec 13 note: torn edges all the way round the cream paper. Email can't clip, so the tear
+  // is four hosted pictures around a 480px table (tools/paper/email_torn_edges.py).
+  const T = 'https://qutenote.com/tn/email/torn-'
+  const wrap = (body: string) => `<table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" align="center" style="width:480px;max-width:100%;margin:0 auto;border-collapse:collapse;"><tr><td colspan="3" style="padding:0;line-height:0;font-size:0;"><img src="${T}top.png" width="480" height="12" alt="" style="display:block;width:100%;height:12px;border:0;"></td></tr><tr><td width="12" style="width:12px;padding:0;background:url(${T}left.png) repeat-y;background-size:12px 120px;"></td><td style="font-family:'Courier New',monospace;padding:28px 12px;background:#F5F0E3;color:#111111;">${body}</td><td width="12" style="width:12px;padding:0;background:url(${T}right.png) repeat-y;background-size:12px 120px;"></td></tr><tr><td colspan="3" style="padding:0;line-height:0;font-size:0;"><img src="${T}bottom.png" width="480" height="12" alt="" style="display:block;width:100%;height:12px;border:0;"></td></tr></table>`
   const sign = (love: boolean) => `<p style="${P}margin-top:24px;">${love ? 'So much love,<br>' : ''}Team QuteNote</p>`
   let subject: string, html: string
   if (card.status === 'APPROVED') {
