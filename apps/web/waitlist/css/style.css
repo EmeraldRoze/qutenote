@@ -232,6 +232,12 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .fd-like i{ font-style:normal; font-size:8.5px; font-weight:700; }
 .fd-like.on svg{ fill:#111111; transform:scale(1.2); }
 /* Jake's birthday: SEND A CARD on neon tape under a full-width headline */
+/* Maya's birthday card, her Dec 13 pick (option A): big cake, TOMORROW scrap, headline, SEND A CARD below */
+.fd-big{ align-items:center; gap:12px; padding:12px; }
+.fd-big img{ width:46px; }
+.fd-big b{ font-size:12.5px; line-height:1.25; }
+.fd-big .fd-tom{ display:inline-block; background:#EEFC4E; font-size:7.5px; font-weight:700; letter-spacing:.1em; padding:2px 6px; margin-bottom:4px; transform:rotate(-2deg); }
+.fd-big .fd-chip{ margin-top:8px; display:inline-block; }
 .fd-neon{ width:fit-content; margin-top:7px; padding:4px 12px; background:#EEFC4E; font-size:7.5px; font-weight:700; letter-spacing:.09em; }
 /* Luz: the SAY HI sticker sits under the headline */
 .fd-sticker{ display:inline-block; margin:7px 0 0; transform:rotate(-3deg); box-shadow:0 1px 3px rgba(17,17,17,.2); }
