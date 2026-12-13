@@ -8,6 +8,7 @@ import DebossLogo from '../components/DebossLogo'
 import { useSteadyKeyboard } from '../lib/useSteadyKeyboard'
 import { isNativeApp } from '../lib/native'
 import { appleSignIn, openGoogleSignIn } from '../lib/nativeAuth'
+import { appleWebSignIn } from '../lib/appleWeb'
 
 // Log in — Torn Paper v2 (Dec 1 2026, screens/login.html). Yellow glass
 // caret and small logo up top with the heart level with them, one full-bleed
@@ -161,14 +162,14 @@ export default function LoginPage() {
                 <div style={{ height: '16px', flex: 'none' }} />
 
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '18px' }}>
-                  {isNativeApp && (
+                  {/* Apple on the website too (her Dec 13 note: the website login only showed Google) */ (
                     <button
                       type="button"
                       aria-label="Log in with Apple"
                       onClick={async () => {
                         setError('')
                         try {
-                          const data = await appleSignIn()
+                          const data = isNativeApp ? await appleSignIn() : await appleWebSignIn()
                           const isNew = (data as any).isNew === true
                           if (isNew) setSetupNext('/signup/handle')
                           login(data.token, data.user)
@@ -178,7 +179,7 @@ export default function LoginPage() {
                         } catch (err: any) {
                           const code = String(err?.code ?? '')
                           const message = String(err?.message ?? '')
-                          const canceled = code === '1001' || /cancel/i.test(message)
+                          const canceled = code === '1001' || /cancel|popup_closed|user_cancelled/i.test(message + ' ' + String(err?.error ?? ''))
                           // Backing out of the Apple sheet was a silent no-op, so it left no
                           // trace at all. Seven dismissals and no account IS the finding.
                           if (canceled) { trackDismissed('backed out of the Apple sign-in sheet'); return }
