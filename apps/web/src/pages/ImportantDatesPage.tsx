@@ -372,7 +372,7 @@ export default function ImportantDatesPage() {
       <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 16px' }}>
 
         {/* Reminders — the screen's one torn sheet, full bleed both sides (v2) */}
-        <div style={{ position: 'relative', margin: '6px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
+        <div style={{ position: 'relative', margin: '32px -24px 0' /* Dec 13: 32px under the title like every other page (was 6px, the tear sat on the title) */, filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
           <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '8px 40px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0' }}>
               <span style={{ display: 'flex', flexDirection: 'column' }}>
