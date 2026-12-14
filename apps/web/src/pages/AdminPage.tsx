@@ -97,9 +97,9 @@ export default function AdminPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)' }}>
-      {/* Nav (her Dec 14 notes): black caret home + QuteAdmin on the left, Pulse and Curate top right, Tinder View under */}
+      {/* Nav (her Dec 14 notes): black caret home + QuteAdmin on the left, the buttons top right */}
       <nav style={{ background: 'var(--white)', borderBottom: '1.5px solid #111111', padding: '14px 20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
             <button onClick={() => navigate('/home')} aria-label="Back to home" style={{
               flex: 'none', width: '44px', height: '44px', marginLeft: '-14px', border: 'none', background: 'transparent', cursor: 'pointer',
@@ -111,14 +111,17 @@ export default function AdminPage() {
               QuteAdmin
             </h1>
           </div>
-          <div style={{ display: 'flex', gap: '6px', flex: 'none' }}>
-            <button onClick={() => (window.location.href = '/admin/analytics')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
-            {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
-            <button onClick={() => (window.location.href = '/admin/artists')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>CURATE</button>
+          {/* her Dec 14 note: Tinder View in the top right corner, Pulse and Curate under it */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flex: 'none' }}>
+            {/* the Tinder card review right from her Admin page, same as Bobby's (Dec 13) */}
+            <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#111111', color: '#FFFFFF' }}>TINDER VIEW</button>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button onClick={() => (window.location.href = '/admin/analytics')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
+              {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
+              <button onClick={() => (window.location.href = '/admin/artists')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>CURATE</button>
+            </div>
           </div>
         </div>
-        {/* her Dec 13 ask: the Tinder card review right from her Admin page, same as Bobby's */}
-        <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', marginTop: '12px', background: '#111111', color: '#FFFFFF' }}>TINDER VIEW</button>
       </nav>
 
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 20px' }}>
