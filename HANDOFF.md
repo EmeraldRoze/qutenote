@@ -933,3 +933,12 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Profile: bell circle removed; FriendsRow after ADD FRIENDS/HANDWRITING. Invite page has SYNC CONTACTS (native only).
 - 10 demo artists: scripts/seed-demo-artists.mjs <dir> (art from tools/paper/demo_artist_cards.py); --reset puts them back IN_REVIEW. Hidden from public via hideDemoArtistsFor qt.demo+ filter.
 - Ship order: db push -> push main -> wait deploy -> seed demo artists -> addresses recheck -> build 79.
+
+## Dec 13 (evening) — SHIPPED as web bbd3c1f + build 80 (IN_BETA_TESTING)
+- Gold ring = still gold + one small light dash travelling an SVG pill path (data-URI background on .qn-gold::before, SMIL animate, 4.5s).
+- Card review: reasons are a centered fixed pop-up; pinch/double-tap zoom (touchAction none on the card); deck grouped by artist with "N of their cards waiting".
+- Demo artists now have 36 IN_REVIEW cards total (seed --more <dir> with list.tsv). --reset puts all back IN_REVIEW.
+- Letter: "first to know" removed from the web letter only (her call: approval email keeps it); blank ruled line between paragraphs.
+- Requirements list: Print-ready files only is #2.
+- Dates + Profile folder tabs: box-shadow instead of drop-shadow filter (iPhone ghost rows). LANDMINE: never put filter: drop-shadow on a container whose content changes size.
+- Friends row: hearts 61px, no number, names always two lines (first / rest). Profile pills: no shadow. Notifications dividers 1px #CFCFCF.
