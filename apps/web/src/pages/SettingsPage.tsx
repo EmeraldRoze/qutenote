@@ -190,6 +190,16 @@ export default function SettingsPage() {
                 </span>
               </button>
             )}
+            {/* Dec 13: the Tinder card review, one tap from Settings too */}
+            {user?.isAdmin && (
+              <button className="qn-row" style={rowStyle} onClick={() => navigate('/admin/artists/swipe')}>
+                <span style={rowLabel}>Tinder view</span>
+                <span style={rowEnd}>
+                  <span style={rowValue}>Admin</span>
+                  {chevron}
+                </span>
+              </button>
+            )}
 
             <a href="mailto:hello@qutenote.com" style={{ ...rowStyle, borderBottom: 'none' }}>
               <span style={rowLabel}>Get help</span>

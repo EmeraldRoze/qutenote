@@ -113,13 +113,19 @@ export default function AdminPage() {
         marginTop: '10px', height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
         border: '2px solid #111111', background: '#FFFFFF', color: '#111111',
         fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
-      }}>PULSE →</button>
+      }}>PULSE</button>
       {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
       <button onClick={() => (window.location.href = '/admin/artists')} style={{
         marginTop: '10px', marginLeft: '8px', height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
         border: '2px solid #111111', background: '#FFFFFF', color: '#111111',
         fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
-      }}>CURATE →</button>
+      }}>CURATE</button>
+      {/* her Dec 13 ask: the Tinder card review right from her Admin page, same as Bobby's */}
+      <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{
+        marginTop: '10px', marginLeft: '8px', height: '40px', padding: '0 16px', borderRadius: '20px', cursor: 'pointer',
+        border: '2px solid #111111', background: '#111111', color: '#FFFFFF',
+        fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px',
+      }}>TINDER VIEW</button>
         {/* her Dec 13 note: Back to Home is our realistic perforated stamp */}
         <button
           className="qn-stamp"
