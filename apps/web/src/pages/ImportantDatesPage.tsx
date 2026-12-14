@@ -450,7 +450,7 @@ export default function ImportantDatesPage() {
           <>
           {/* Calendar | List, folder tabs (Emerald, Oct 27) — solid manila now
               (v2): cream front folder, darker manila behind, slate folders out */}
-          <div style={{ marginTop: '32px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
+          <div style={{ marginTop: '32px' /* Dec 13: live drop-shadow filter left ghost rows on iPhone when the folder changed size; plain box-shadows now */ }}>
           <div role="tablist" aria-label="Calendar or list" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
             {([['calendar', 'CALENDAR'], ['list', 'LIST']] as const).map(([key, text]) => {
               const on = view === key
@@ -459,13 +459,13 @@ export default function ImportantDatesPage() {
                   border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
                   letterSpacing: '.16em', color: on ? 'var(--ink)' : '#FFFFFF', padding: '0 16px', minWidth: '44px',
                   height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
-                  backgroundColor: on ? 'var(--cream)' : '#111111',
+                  backgroundColor: on ? 'var(--cream)' : '#111111', boxShadow: '0 -1px 3px rgba(17,17,17,.14)',
                 }}>{text}</button>
               )
             })}
           </div>
 
-          <div style={{ backgroundColor: 'var(--cream)', borderRadius: '0 12px 12px 12px', padding: '14px' }}>
+          <div style={{ backgroundColor: 'var(--cream)', borderRadius: '0 12px 12px 12px', position: 'relative', boxShadow: '0 2px 2px rgba(17,17,17,.18), 0 12px 18px rgba(17,17,17,.2)', padding: '14px' }}>
             {view === 'calendar' ? (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>

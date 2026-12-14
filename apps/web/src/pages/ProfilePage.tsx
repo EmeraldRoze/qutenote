@@ -384,7 +384,7 @@ export default function ProfilePage() {
 
           {/* Sent / Received as solid manila folder tabs over the photo grid
               (v2: cream front, darker manila behind — slate folders out) */}
-          <div style={{ marginTop: '32px', filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.18)) drop-shadow(0 12px 18px rgba(17,17,17,.2))' }}>
+          <div style={{ marginTop: '32px' /* Dec 13: live drop-shadow filter left ghost rows on iPhone when the folder changed size; plain box-shadows now */ }}>
             <div role="tablist" aria-label="Your cards" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px' }}>
               {([['sent', 'SENT'], ['received', 'RECEIVED']] as const).map(([key, text]) => {
                 const on = tab === key
@@ -398,7 +398,7 @@ export default function ProfilePage() {
                       border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700,
                       letterSpacing: '.16em', color: on ? '#111111' : '#FFFFFF', padding: '0 16px', minWidth: '44px',
                       height: on ? '44px' : '38px', borderRadius: '9px 9px 0 0',
-                      backgroundColor: on ? '#FFFFFF' : '#111111',
+                      backgroundColor: on ? '#FFFFFF' : '#111111', boxShadow: '0 -1px 3px rgba(17,17,17,.14)',
                     }}
                   >
                     {text}
@@ -406,7 +406,7 @@ export default function ProfilePage() {
                 )
               })}
             </div>
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '0 12px 12px 12px', overflow: 'hidden' }}>
+            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '0 12px 12px 12px', position: 'relative', boxShadow: '0 2px 2px rgba(17,17,17,.18), 0 12px 18px rgba(17,17,17,.2)', overflow: 'hidden' }}>
               {notes.length === 0 ? (
                 <p style={{ margin: 0, padding: '14px 16px', fontFamily: 'var(--font-body)', fontSize: '13px', textAlign: 'center', color: 'var(--ink)' }}>
                   {tab === 'sent' ? 'None sent yet.' : 'None received yet.'}
