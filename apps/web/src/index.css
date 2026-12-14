@@ -425,7 +425,10 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 .qn-torn{position:relative;isolation:isolate;background:none!important;box-shadow:none!important;border-radius:0!important}
 /* Dec 13: the shadow is BAKED into the art (tools/paper/torn_round_shadow.py). The live
    drop-shadow filter made iPhone Safari paint the background in bands ("glitching"). */
-.qn-torn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-width:48px 66px 84px 66px;border-image:url(/tn/torn-round-white-shadow.png) 144 198 252 198 fill / 48px 66px 84px 66px / 24px 42px 60px 42px round}
+/* Dec 13 (b): the shadow room is made by GROWING the ::before, not border-image-outset. With
+   outset, a short card (shorter than the 132px of top+bottom slices) got its slices squeezed
+   while the outset did not shrink, so the paper spilled past the card and two cards merged. */
+.qn-torn::before{content:'';position:absolute;inset:-24px -42px -60px -42px;z-index:-1;pointer-events:none;border-style:solid;border-width:48px 66px 84px 66px;border-image:url(/tn/torn-round-white-shadow.png) 144 198 252 198 fill / 48px 66px 84px 66px round}
 
 /* Under the phone clock (Emerald, Dec 11): "it should just blur and lighten at
    the top underneath the clock". A frosted, lightened band the height of the
