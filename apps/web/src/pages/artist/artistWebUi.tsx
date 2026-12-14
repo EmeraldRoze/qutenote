@@ -81,6 +81,24 @@ export function Sheet({ tear, obj, objW = 78, objNode, lined, flat, bleed, child
   )
 }
 
+/** Her standard torn white sheet (/tn/torn-paper-sheet-white.png) for pages too long to stretch it over
+ *  (Dec 13, the Artist Partner Agreement). The sheet is cut in three: its torn top and bottom stay at their
+ *  real size, and the middle band repeats (every other copy flipped, so there's no seam) instead of
+ *  stretching into streaks. The three pieces are cut straight from her file, nothing redrawn. */
+export function LongSheet({ children }: { children: React.ReactNode }) {
+  const piece: React.CSSProperties = { display: 'block', width: '100%', height: 'auto', flex: 'none' }
+  return (
+    <div style={{ position: 'relative', margin: '18px -24px 0' }}>
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', pointerEvents: 'none' }}>
+        <img src="/tn/torn-paper-long-top.webp" alt="" style={piece} />
+        <div style={{ flex: 1, backgroundImage: 'url(/tn/torn-paper-long-middle.webp)', backgroundSize: '100% auto', backgroundRepeat: 'repeat-y', backgroundPosition: '0 0' }} />
+        <img src="/tn/torn-paper-long-bottom.webp" alt="" style={piece} />
+      </div>
+      <div style={{ position: 'relative', padding: '28px 40px 32px' }}>{children}</div>
+    </div>
+  )
+}
+
 /** Black (or white) keyboard button pinned to the bottom of the screen. */
 export function BottomPill({ children, onClick, white, disabled, type = 'button' }: {
   children: React.ReactNode; onClick?: () => void; white?: boolean; disabled?: boolean; type?: 'button' | 'submit'
