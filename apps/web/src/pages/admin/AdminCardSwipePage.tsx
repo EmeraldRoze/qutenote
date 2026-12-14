@@ -311,7 +311,7 @@ export default function AdminCardSwipePage() {
           </button>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: 0 }}>Card review</h1>
         </div>
-        {/* her Dec 14 pick (option A): one switch, Artists | Archives; same REJECT / SKIP / APPROVE buttons on both */}
+        {/* her Dec 14 pick (option A): one switch, Artists | Archives; same NOPE / SKIP / APPROVE buttons on both (REJECT renamed NOPE, her Dec 14 note) */}
         <div role="tablist" style={{ display: 'flex', margin: '12px 0 12px', border: '2px solid #111111', borderRadius: '999px', overflow: 'hidden' }}>
           {([['artists', `ARTISTS (${loading ? '…' : deck.length})`], ['archives', `ARCHIVES (${aremaining === null ? '…' : aremaining})`]] as const).map(([k, label]) => (
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} style={{
@@ -322,8 +322,8 @@ export default function AdminCardSwipePage() {
         </div>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
           {arch
-            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No prints waiting.')
-            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No cards waiting.')}
+            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting. Swipe right to approve, left for nope. Pinch to zoom.` : 'All caught up. No prints waiting.')
+            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left for nope. Pinch to zoom.` : 'All caught up. No cards waiting.')}
         </p>
       </div>
 
@@ -425,7 +425,7 @@ export default function AdminCardSwipePage() {
             </p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '14px' }}>
               <button type="button" onClick={cancelReject} style={pill(false)}>CANCEL</button>
-              <button type="button" onClick={sendReject} disabled={busy} style={{ ...pill(true), opacity: busy ? 0.6 : 1 }}>{busy ? 'ONE SEC...' : 'REJECT + SEND'}</button>
+              <button type="button" onClick={sendReject} disabled={busy} style={{ ...pill(true), opacity: busy ? 0.6 : 1 }}>{busy ? 'ONE SEC...' : 'NOPE + SEND'}</button>
             </div>
             {error && <p role="alert" style={{ margin: '10px 0 0', color: '#a3242b', fontSize: '13px', textAlign: 'center' }}>{error}</p>}
           </div>
@@ -439,7 +439,7 @@ export default function AdminCardSwipePage() {
             border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
             fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
           }}>
-            &#8617; Undo {ahistory[0].approve ? 'approve' : 'reject'}: {(ahistory[0].card.title || 'Untitled').slice(0, 26)}
+            &#8617; Undo {ahistory[0].approve ? 'approve' : 'nope'}: {(ahistory[0].card.title || 'Untitled').slice(0, 26)}
           </button>
         </div>
       )}
@@ -451,21 +451,21 @@ export default function AdminCardSwipePage() {
             border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
             fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
           }}>
-            &#8617; Undo {history[0].approve ? 'approve' : 'reject'}: {(history[0].card.title || 'Untitled').slice(0, 26)}
+            &#8617; Undo {history[0].approve ? 'approve' : 'nope'}: {(history[0].card.title || 'Untitled').slice(0, 26)}
           </button>
         </div>
       )}
 
       {top && arch && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
-          <button onClick={() => decideArchive(false)} style={pill(false)}>REJECT</button>
+          <button onClick={() => decideArchive(false)} style={pill(false)}>NOPE</button>
           <button onClick={skipArchive} disabled={adeck.length < 2} style={{ ...pill(false), maxWidth: '96px', opacity: adeck.length < 2 ? 0.4 : 1 }}>SKIP</button>
           <button onClick={() => decideArchive(true)} style={pill(true)}>APPROVE</button>
         </div>
       )}
       {top && !arch && !asking && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
-          <button onClick={startReject} style={pill(false)}>REJECT</button>
+          <button onClick={startReject} style={pill(false)}>NOPE</button>
           {/* her Dec 13 ask: SKIP for a card he isn't ready to judge; it goes to the back of the deck */}
           <button onClick={skip} disabled={deck.length < 2} style={{ ...pill(false), maxWidth: '96px', opacity: deck.length < 2 ? 0.4 : 1 }}>SKIP</button>
           <button onClick={approve} disabled={busy} style={pill(true)}>APPROVE</button>
