@@ -599,17 +599,20 @@ export default function ImportantDatesPage() {
             art as the Add a date screen. */}
         <div style={{ ...shadowBox, marginTop: '32px', padding: '20px 20px 22px' }}>
           <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>QUICK ADD</p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '12px' }}>
-            {DATE_TYPES.filter((t) => t.key !== 'Other').map((t) => (
+          {/* her Dec 13 note: the same 4-wide picture blocks as the Add a date screen (art over the
+              name), all eight types, so it matches the next screen exactly */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '4px', marginTop: '12px' }}>
+            {DATE_TYPES.map((t) => (
               <button key={t.key} onClick={() => navigate('/dates/add?type=' + encodeURIComponent(t.key))} style={{
-                display: 'inline-flex', alignItems: 'center', gap: '6px',
-                border: '1.5px dashed var(--outline)', borderRadius: '22px', background: 'var(--card)',
-                minHeight: '44px', padding: '0 14px 0 10px', cursor: 'pointer',
-                fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
-                textTransform: 'none', letterSpacing: 0, whiteSpace: 'nowrap',
+                padding: '10px 4px', borderRadius: '12px', border: 0, background: 'transparent',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
+                fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, color: 'var(--ink)',
+                cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
               }}>
-                <img src={t.art} alt="" style={{ width: '24px', height: '24px', objectFit: 'contain', flex: 'none' }} />
-                + {t.key === 'Birthday' ? 'Birthday' : t.chip}
+                <img src={t.art} alt="" style={t.big
+                  ? { width: '52px', height: '52px', margin: '-6px', objectFit: 'contain', flex: 'none' }
+                  : { width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+                {t.chip}
               </button>
             ))}
           </div>
