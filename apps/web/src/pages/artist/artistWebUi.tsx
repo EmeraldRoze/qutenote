@@ -30,7 +30,7 @@ export const fieldInput: React.CSSProperties = {
 }
 
 /** Back caret + the blue STEP tape (her header). */
-const TAPE_DROP = 44
+const TAPE_DROP = 37
 export function StepHeader({ step, onBack }: { step?: number; onBack?: () => void }) {
   return (
     <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', position: 'relative', zIndex: 4, display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px' }}>
@@ -93,7 +93,7 @@ export function Sheet({ tear, obj, objW = 78, objNode, lined, flat, bleed, child
 export function LongSheet({ children }: { children: React.ReactNode }) {
   const piece: React.CSSProperties = { display: 'block', width: '100%', height: 'auto', flex: 'none' }
   return (
-    <div style={{ position: 'relative', margin: '18px -24px 0' }}>
+    <div style={{ position: 'relative', margin: '7px -24px 0' }}>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', pointerEvents: 'none' }}>
         <img src="/tn/torn-paper-long-top.webp" alt="" style={piece} />
         <div style={{ flex: 1, backgroundImage: 'url(/tn/torn-paper-long-middle.webp)', backgroundSize: '100% auto', backgroundRepeat: 'repeat-y', backgroundPosition: '0 0' }} />
