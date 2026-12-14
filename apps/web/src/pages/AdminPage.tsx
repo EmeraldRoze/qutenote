@@ -98,28 +98,26 @@ export default function AdminPage() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)' }}>
       {/* Nav (her Dec 14 notes): black caret home + QuteAdmin on the left, the buttons top right */}
-      <nav style={{ background: 'var(--white)', borderBottom: '1.5px solid #111111', padding: '14px 20px' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
+      <nav style={{ background: 'var(--white)', borderBottom: '1.5px solid #111111', padding: '14px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
             <button onClick={() => navigate('/home')} aria-label="Back to home" style={{
-              flex: 'none', width: '44px', height: '44px', marginLeft: '-14px', border: 'none', background: 'transparent', cursor: 'pointer',
+              flex: 'none', width: '36px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
             </button>
-            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 300, color: 'var(--lavender-deep)', whiteSpace: 'nowrap' }}>
+            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '21px', fontWeight: 300, color: 'var(--lavender-deep)', whiteSpace: 'nowrap' }}>
               QuteAdmin
             </h1>
           </div>
-          {/* her Dec 14 note: Tinder View, words stacked, in the top right corner; Pulse and Curate under it */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flex: 'none' }}>
+          {/* her Dec 14 notes: all the buttons on the top line, Tinder View small with its words stacked, in the corner */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flex: 'none' }}>
+            <button onClick={() => (window.location.href = '/admin/analytics')} style={{ height: '34px', padding: '0 9px', borderRadius: '17px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
+            {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
+            <button onClick={() => (window.location.href = '/admin/artists')} style={{ height: '34px', padding: '0 9px', borderRadius: '17px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>CURATE</button>
             {/* the Tinder card review right from her Admin page, same as Bobby's (Dec 13) */}
-            <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ padding: '9px 18px', borderRadius: '999px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em', lineHeight: 1.35, textAlign: 'center', background: '#111111', color: '#FFFFFF' }}>TINDER<br />VIEW</button>
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <button onClick={() => (window.location.href = '/admin/analytics')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
-              {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
-              <button onClick={() => (window.location.href = '/admin/artists')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>CURATE</button>
-            </div>
+            <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ padding: '3px 10px', borderRadius: '999px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '9px', letterSpacing: '.1em', lineHeight: 1.3, textAlign: 'center', background: '#111111', color: '#FFFFFF' }}>TINDER<br />VIEW</button>
           </div>
         </div>
       </nav>
