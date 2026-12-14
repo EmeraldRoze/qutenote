@@ -942,3 +942,11 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Requirements list: Print-ready files only is #2.
 - Dates + Profile folder tabs: box-shadow instead of drop-shadow filter (iPhone ghost rows). LANDMINE: never put filter: drop-shadow on a container whose content changes size.
 - Friends row: hearts 61px, no number, names always two lines (first / rest). Profile pills: no shadow. Notifications dividers 1px #CFCFCF.
+
+## Dec 13 late: Artist Partner Agreement (committed 866a89c, NOT deployed)
+- Her PDF (~/Downloads/QuteNote Artist Partner Agreement.pdf) is now step 3 of /artists/join. Words live ONLY in apps/api/src/lib/artistAgreement.ts (AGREEMENT_VERSION 2026-12-13; bump on any word change = everyone re-signs).
+- Her rulings: sign right before submit; agreement changed from "three images" to "up to six" (lawyer to OK); QuteNote countersigns automatically on first APPROVED card (Emerald Cohen, CEO), via the delayed card-decision mail so Undo still works; existing real artists asked on /artists/profile (?sign=1) and their cards can't be approved until signed (409 in Tinder view); qt.demo+ exempt.
+- New: ArtistAgreement table, ArtistCard.fileName/year/restrictions (needs `prisma db push` BEFORE deploy), Resend attachments in lib/mail.ts, GET /artists/agreement, POST /artists/agreement/sign, GET /artists/agreement/pdf, GET /admin/artists/:id/agreement/pdf.
+- Landmine: `import { Default, SomeType }` of a TYPE breaks Vite at runtime (blank page) while tsc passes. Use `import type`.
+- Debossed PDF logo made with the DebossLogo recipe in PIL: apps/api/assets/agreement/logo-qutenote.png.
+- Quick Add (Important dates) also committed, not shipped.
