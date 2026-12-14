@@ -428,8 +428,8 @@ function SubmittedStep({ onBack }: { onBack: () => void }) {
           straight on a lined torn sheet (no second paper behind it) */}
       <Sheet tear="c" objW={76} objNode={<MailboxFlight width={76} />} lined>
         <p style={hand}>Thanks for being here at the very beginning of this adventure. We are very grateful to show your work. QuteNote is a small team with a big dream, and having talented artists like you be part of it makes it all the more special.</p>
-        <p style={hand}>As soon as the app launches, you'll be the first to know.</p>
-        <p style={hand}>Here's to good art, more quteness in your mailbox, and making the world feel a little more connected.</p>
+        {/* Dec 13: "first to know" line removed; one blank ruled line between the two paragraphs */}
+        <p style={{ ...hand, marginTop: '32px' }}>Here's to good art, more quteness in your mailbox, and making the world feel a little more connected.</p>
         <p style={{ ...hand, textAlign: 'right' }}>So much love,<br />Team QuteNote</p>
       </Sheet>
       <BottomPill onClick={() => navigate('/artists/profile')}>ARTIST PROFILE</BottomPill>

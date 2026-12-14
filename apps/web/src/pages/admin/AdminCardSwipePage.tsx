@@ -39,6 +39,14 @@ export default function AdminCardSwipePage() {
   const [picked, setPicked] = useState<string[]>([])
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  // pinch to zoom into the piece (her Dec 13 ask). Two fingers zoom; once
+  // zoomed, one finger moves around the art instead of swiping; double-tap resets.
+  const [zoom, setZoom] = useState({ s: 1, x: 0, y: 0 })
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ d: number; s: number; x: number; y: number; mx: number; my: number } | null>(null)
+  const pan = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
+  const lastTap = useRef(0)
+  const moved = useRef(false)
 
   useEffect(() => {
     // ?card=ID: REJECT from the list lands here with that card on top and the reason menu open
@@ -47,6 +55,11 @@ export default function AdminCardSwipePage() {
     api.get('/admin/artists/cards?status=IN_REVIEW')
       .then((r) => {
         const rows = [...(r.data.data ?? [])].reverse() // oldest first
+        // each artist sends several cards: keep an artist's cards together (artist who
+        // submitted first goes first), oldest card first inside each artist
+        const firstSeen = new Map<string, number>()
+        rows.forEach((c: any, k: number) => { if (!firstSeen.has(c.artistId)) firstSeen.set(c.artistId, k) })
+        rows.sort((a: any, b: any) => (firstSeen.get(a.artistId)! - firstSeen.get(b.artistId)!) || (+new Date(a.createdAt) - +new Date(b.createdAt)))
         const i = want ? rows.findIndex((c: any) => c.id === want) : -1
         if (i > 0) rows.unshift(rows.splice(i, 1)[0])
         setDeck(rows)
@@ -57,6 +70,9 @@ export default function AdminCardSwipePage() {
   }, [])
 
   const top = deck[0]
+  useEffect(() => { setZoom({ s: 1, x: 0, y: 0 }) }, [top?.id])
+  // each artist sends several cards: how many of THIS artist's are waiting, and which one this is
+  const sameArtist = top ? deck.filter((c) => (c.artistId ?? c.artist?.id) === (top.artistId ?? top.artist?.id)) : []
 
   async function approve() {
     if (!top || busy) return
@@ -130,16 +146,57 @@ export default function AdminCardSwipePage() {
     setBusy(false)
   }
 
+  const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
   function onDown(e: React.PointerEvent) {
     if (!top || asking) return
+    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    moved.current = false
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()]
+      pinch.current = { d: dist(a, b), s: zoom.s, x: zoom.x, y: zoom.y, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }
+      pan.current = null
+      setDrag({ x: 0, y: 0, active: false })
+      return
+    }
+    if (zoom.s > 1.02) { pan.current = { x: e.clientX, y: e.clientY, ox: zoom.x, oy: zoom.y }; return }
     start.current = { x: e.clientX, y: e.clientY }
     setDrag({ x: 0, y: 0, active: true })
   }
   function onMove(e: React.PointerEvent) {
+    if (!pointers.current.has(e.pointerId)) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinch.current && pointers.current.size >= 2) {
+      const [a, b] = [...pointers.current.values()]
+      const p = pinch.current
+      const sc = Math.max(1, Math.min(5, p.s * dist(a, b) / p.d))
+      setZoom({ s: sc, x: p.x + ((a.x + b.x) / 2 - p.mx), y: p.y + ((a.y + b.y) / 2 - p.my) })
+      moved.current = true
+      return
+    }
+    if (pan.current) {
+      const dx = e.clientX - pan.current.x, dy = e.clientY - pan.current.y
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved.current = true
+      setZoom((z) => ({ ...z, x: pan.current!.ox + dx, y: pan.current!.oy + dy }))
+      return
+    }
     if (!drag.active) return
+    if (Math.abs(e.clientX - start.current.x) > 4) moved.current = true
     setDrag({ x: e.clientX - start.current.x, y: e.clientY - start.current.y, active: true })
   }
-  function onUp() {
+  function onUp(e: React.PointerEvent) {
+    pointers.current.delete(e.pointerId)
+    if (pinch.current) {
+      if (pointers.current.size < 2) { pinch.current = null; setZoom((z) => (z.s < 1.05 ? { s: 1, x: 0, y: 0 } : z)) }
+      return
+    }
+    // double-tap: zoom in to 2.5x, or back out
+    if (!moved.current) {
+      const now = Date.now()
+      if (now - lastTap.current < 300) { setZoom((z) => (z.s > 1.02 ? { s: 1, x: 0, y: 0 } : { s: 2.5, x: 0, y: 0 })); lastTap.current = 0; pan.current = null; setDrag({ x: 0, y: 0, active: false }); return }
+      lastTap.current = now
+    }
+    if (pan.current) { pan.current = null; return }
     if (!drag.active) return
     if (drag.x > SWIPE_DISTANCE) approve()
     else if (drag.x < -SWIPE_DISTANCE) startReject()
@@ -158,7 +215,7 @@ export default function AdminCardSwipePage() {
         </button>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: '6px 0 2px' }}>Card review</h1>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
-          {loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject.` : 'All caught up. No cards waiting.'}
+          {loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No cards waiting.'}
         </p>
       </div>
 
@@ -174,7 +231,7 @@ export default function AdminCardSwipePage() {
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
             style={{
               position: 'absolute', inset: '0 20px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
-              boxShadow: 'var(--shadow-card)', overflow: 'hidden', touchAction: 'pan-y', display: 'flex', flexDirection: 'column',
+              boxShadow: 'var(--shadow-card)', overflow: 'hidden', touchAction: 'none', display: 'flex', flexDirection: 'column',
               userSelect: 'none', cursor: asking ? 'default' : 'grab',
               transform: `translate(${drag.x}px, ${drag.y * 0.25}px) rotate(${lean * 7}deg)`,
               transition: drag.active ? 'none' : 'transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1)',
@@ -188,13 +245,17 @@ export default function AdminCardSwipePage() {
                 transform: `rotate(${verdict === 'APPROVE' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
               }}>{verdict}</div>
             )}
-            <div style={{ flex: 1, minHeight: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px' }}>
-              <img src={top.uploadId} alt={top.title} draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
+            <div style={{ flex: 1, minHeight: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px', overflow: 'hidden', position: 'relative' }}>
+              <img src={top.uploadId} alt={top.title} draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none', transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})`, transition: pinch.current || pan.current ? 'none' : 'transform 180ms ease-out', transformOrigin: 'center' }} />
+              {zoom.s > 1.02 && (
+                <button onPointerDown={(e) => e.stopPropagation()} onClick={() => setZoom({ s: 1, x: 0, y: 0 })} style={{ position: 'absolute', right: '10px', bottom: '10px', height: '30px', padding: '0 12px', borderRadius: '15px', border: '1.5px solid #111111', background: '#FFFFFF', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', cursor: 'pointer' }}>RESET ZOOM</button>
+              )}
             </div>
             <div style={{ flex: 'none', padding: '12px 16px 16px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
               <div style={{ fontSize: '15px', fontWeight: 700 }}>{top.title || 'Untitled'}</div>
               <div style={{ fontSize: '12px', marginTop: '4px' }}>
                 {top.artist?.artistName || top.artist?.user?.displayName}{top.artist?.user?.username ? ` · @${top.artist.user.username}` : ''}
+                {sameArtist.length > 1 ? ` · ${sameArtist.length} of their cards waiting` : ''}
               </div>
               <div style={{ fontSize: '12px', marginTop: '4px', color: isLowRes(top.width, top.height) ? '#a3242b' : 'inherit' }}>
                 {top.width && top.height ? `${top.width} x ${top.height} px · ${top.width > top.height ? 'horizontal' : 'vertical'} · ${dpi} dpi at 6 x 8${isLowRes(top.width, top.height) ? ' (below the artist minimum)' : ''}` : 'Size unknown'}
@@ -204,12 +265,14 @@ export default function AdminCardSwipePage() {
         )}
       </div>
 
-      {error && <p role="alert" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{error}</p>}
+      {error && !asking && <p role="alert" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{error}</p>}
 
       {/* the reason menu: why it got rejected, so the artist knows what to fix */}
+      {/* her Dec 13 note: the reasons pop up in the CENTER of the screen, everything above the fold */}
       {asking && top && (
-        <div style={{ ...col, marginBottom: '16px' }}>
-          <div style={{ background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px', padding: '14px 16px', fontFamily: 'var(--font-body)' }}>
+        <div role="dialog" aria-modal="true" aria-label="Why reject this card" style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(17,17,17,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', boxSizing: 'border-box' }}>
+          <div style={{ width: '100%', maxWidth: '420px', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', boxSizing: 'border-box', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px', padding: '14px 16px', fontFamily: 'var(--font-body)', boxShadow: '0 18px 40px rgba(17,17,17,.25)' }}>
+            <p style={{ margin: '0 0 2px', fontSize: '14px', fontWeight: 700 }}>{top.title || 'Untitled'}</p>
             <p style={{ margin: '0 0 8px', fontSize: '12px', fontWeight: 800, letterSpacing: '0.1em' }}>WHY? (TAP ALL THAT APPLY)</p>
             {REASONS.map(([key, label]) => {
               const on = picked.includes(key)
@@ -241,6 +304,7 @@ export default function AdminCardSwipePage() {
               <button type="button" onClick={cancelReject} style={pill(false)}>CANCEL</button>
               <button type="button" onClick={sendReject} disabled={busy} style={{ ...pill(true), opacity: busy ? 0.6 : 1 }}>{busy ? 'ONE SEC...' : 'REJECT + SEND'}</button>
             </div>
+            {error && <p role="alert" style={{ margin: '10px 0 0', color: '#a3242b', fontSize: '13px', textAlign: 'center' }}>{error}</p>}
           </div>
         </div>
       )}
