@@ -231,6 +231,11 @@ export default function ImportantDatesPage() {
   }, [])
 
   useEffect(() => {
+    // dev preview only (/dev/dates): a few sample dates so the calendar shows
+    if (import.meta.env.DEV && window.location.pathname === '/dev/dates') {
+      setDates([7, 13, 18, 24, 29].map((day, i) => ({ id: 's' + i, connectionName: ['Mom', 'Ava', 'Leo', 'Sam', 'June'][i]!, label: 'Birthday', month: 12, day, year: null, reminderDaysBefore: 7 })))
+      setLoading(false); return
+    }
     api.get('/important-dates')
       .then((res) => setDates(res.data.data))
       .finally(() => setLoading(false))
