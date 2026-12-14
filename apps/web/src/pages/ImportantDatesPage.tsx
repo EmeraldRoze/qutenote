@@ -12,13 +12,14 @@ import QIcon from '../components/QIcon'
 import { App as CapApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import { RING, ring } from '../lib/ring'
+import { TYPES as DATE_TYPES } from './AddDatePage'
 
 // Dates tab — Black and White, Dec 2 evening (bwpkg2 screens/dates.html):
 // scrap-highlight title, Reminders on the screen's one full-bleed torn sheet,
 // the taped photo card for the empty state with the black 9-slice
 // + ADD A DATE pill, manila folder tabs for Calendar | List, and the white
 // rounded card with Pull birthdays from contacts + Sync Google Calendar.
-// Quick add chips are gone (Dec 2 package).
+// Quick add chips came back Dec 13 (her note), under the calendar.
 
 interface ImportantDate {
   id: string
@@ -592,6 +593,27 @@ export default function ImportantDatesPage() {
           </div>
           </>
         )}
+
+        {/* QUICK ADD is back (her Dec 13 note), right under the calendar/list: one tap per
+            date type straight into Add a date with the type already picked. Same types and
+            art as the Add a date screen. */}
+        <div style={{ ...shadowBox, marginTop: '32px', padding: '20px 20px 22px' }}>
+          <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>QUICK ADD</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '12px' }}>
+            {DATE_TYPES.filter((t) => t.key !== 'Other').map((t) => (
+              <button key={t.key} onClick={() => navigate('/dates/add?type=' + encodeURIComponent(t.key))} style={{
+                display: 'inline-flex', alignItems: 'center', gap: '6px',
+                border: '1.5px dashed var(--outline)', borderRadius: '22px', background: 'var(--card)',
+                minHeight: '44px', padding: '0 14px 0 10px', cursor: 'pointer',
+                fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
+                textTransform: 'none', letterSpacing: 0, whiteSpace: 'nowrap',
+              }}>
+                <img src={t.art} alt="" style={{ width: '24px', height: '24px', objectFit: 'contain', flex: 'none' }} />
+                + {t.key === 'Birthday' ? 'Birthday' : t.chip}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* The white rounded card (Dec 2 package): Pull birthdays from
             contacts + Sync Google Calendar. Quick add chips are gone. The

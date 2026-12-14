@@ -16,7 +16,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 // Labels and art straight from the design package (/tn assets)
-const TYPES: { key: string; chip: string; art: string; big?: boolean; askOccasion?: boolean }[] = [
+export const TYPES: { key: string; chip: string; art: string; big?: boolean; askOccasion?: boolean }[] = [
   { key: 'Birthday', chip: 'B-Day', art: '/tn/cake-2.png' },
   // the party face runs bigger with a negative margin (add-date.html)
   { key: 'Anniversary', chip: 'Anniversary', art: '/tn/emoji-party-face.png', big: true },

@@ -114,6 +114,7 @@ function AppRoutes() {
       <Route path="/admin/archives" element={<ProtectedRoute><AdminArchivesPage /></ProtectedRoute>} />
       <Route path="/admin/artists/swipe" element={<ProtectedRoute><AdminCardSwipePage /></ProtectedRoute>} />
       {import.meta.env.DEV && <Route path="/dev/card-swipe" element={<AdminCardSwipePage />} />}
+      {import.meta.env.DEV && <Route path="/dev/dates" element={<ImportantDatesPage />} />}
       <Route path="/admin/artists/:id" element={<ProtectedRoute><AdminArtistDetailPage /></ProtectedRoute>} />
       <Route path="/extra-card/success" element={<ExtraCardSuccessPage />} />
       <Route path="/signup/handle" element={<ProtectedRoute><PickHandlePage /></ProtectedRoute>} />
