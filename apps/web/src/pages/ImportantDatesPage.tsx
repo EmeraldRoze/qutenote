@@ -466,8 +466,11 @@ export default function ImportantDatesPage() {
           </div>
 
           <div style={{ backgroundColor: 'var(--cream)', borderRadius: '0 12px 12px 12px', position: 'relative', boxShadow: '0 2px 2px rgba(17,17,17,.18), 0 12px 18px rgba(17,17,17,.2)', padding: '14px' }}>
+            {/* Dec 13: each view lives in its OWN keyed box. Without keys React reused the list's
+                outer div as the calendar's month header when switching, and on her iPhone the
+                list rows stayed inside it (doubled list next to "December"). Keys = always fresh. */}
             {view === 'calendar' ? (
-              <>
+              <div key="calendar-view">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                   <button onClick={() => { setShownMonth((m) => (m + 11) % 12); setPickedDay(null) }} aria-label="Previous month"
                     style={{ border: 0, background: 'none', cursor: 'pointer', padding: '4px 8px' }}>
@@ -538,12 +541,12 @@ export default function ImportantDatesPage() {
                     ))}
                   </div>
                 )}
-              </>
+              </div>
             ) : (
           /* Grouped by month (Emerald, Oct 28, option B). No card around each
              row and no blue pill: the folder is the only box, and the month
              heading says when, so the countdown is gone. */
-          <div>
+          <div key="list-view">
             {grouped.map((group) => (
               <div key={group.key}>
                 <div style={{
