@@ -111,10 +111,10 @@ export default function AdminPage() {
               QuteAdmin
             </h1>
           </div>
-          {/* her Dec 14 note: Tinder View in the top right corner, Pulse and Curate under it */}
+          {/* her Dec 14 note: Tinder View, words stacked, in the top right corner; Pulse and Curate under it */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flex: 'none' }}>
             {/* the Tinder card review right from her Admin page, same as Bobby's (Dec 13) */}
-            <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#111111', color: '#FFFFFF' }}>TINDER VIEW</button>
+            <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ padding: '9px 18px', borderRadius: '999px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em', lineHeight: 1.35, textAlign: 'center', background: '#111111', color: '#FFFFFF' }}>TINDER<br />VIEW</button>
             <div style={{ display: 'flex', gap: '6px' }}>
               <button onClick={() => (window.location.href = '/admin/analytics')} style={{ height: '36px', padding: '0 11px', borderRadius: '18px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
               {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
