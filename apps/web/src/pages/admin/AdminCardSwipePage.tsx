@@ -27,8 +27,8 @@ const pill = (dark: boolean): React.CSSProperties => ({
   color: dark ? 'var(--paper)' : 'var(--ink)', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 800, letterSpacing: '0.1em',
 })
 
-// her Dec 14 notes: NOPE / SKIP / YUP buttons 30% smaller (52px tall, 170px wide before); text stays 13px
-const BIG: React.CSSProperties = { height: '36px', maxWidth: '119px', borderRadius: '18px' }
+// her Dec 14 notes: NOPE / SKIP / YUP buttons 30% smaller (were 52px tall and about 110-135px wide; now 36px tall, 84px wide, SKIP 67px); text stays 13px
+const BIG: React.CSSProperties = { height: '36px', flex: 'none', width: '84px', maxWidth: 'none', borderRadius: '18px' }
 
 export default function AdminCardSwipePage() {
   const navigate = useNavigate()
@@ -462,7 +462,7 @@ export default function AdminCardSwipePage() {
       {top && arch && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button onClick={() => decideArchive(false)} style={{ ...pill(false), ...BIG }}>NOPE</button>
-          <button onClick={skipArchive} disabled={adeck.length < 2} style={{ ...pill(false), ...BIG, maxWidth: '67px', opacity: adeck.length < 2 ? 0.4 : 1 }}>SKIP</button>
+          <button onClick={skipArchive} disabled={adeck.length < 2} style={{ ...pill(false), ...BIG, width: '67px', opacity: adeck.length < 2 ? 0.4 : 1 }}>SKIP</button>
           <button onClick={() => decideArchive(true)} style={{ ...pill(true), ...BIG }}>YUP</button>
         </div>
       )}
@@ -470,7 +470,7 @@ export default function AdminCardSwipePage() {
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button onClick={startReject} style={{ ...pill(false), ...BIG }}>NOPE</button>
           {/* her Dec 13 ask: SKIP for a card he isn't ready to judge; it goes to the back of the deck */}
-          <button onClick={skip} disabled={deck.length < 2} style={{ ...pill(false), ...BIG, maxWidth: '67px', opacity: deck.length < 2 ? 0.4 : 1 }}>SKIP</button>
+          <button onClick={skip} disabled={deck.length < 2} style={{ ...pill(false), ...BIG, width: '67px', opacity: deck.length < 2 ? 0.4 : 1 }}>SKIP</button>
           <button onClick={approve} disabled={busy} style={{ ...pill(true), ...BIG }}>YUP</button>
         </div>
       )}
