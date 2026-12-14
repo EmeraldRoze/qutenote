@@ -3,6 +3,8 @@ import { prisma } from '../lib/prisma'
 import { requireAdmin } from '../middleware/auth'
 import { sendEmail } from '../lib/mail'
 import type { AuthRequest } from '../middleware/auth'
+import { agreementStatus, countersignForCard, isDemoEmail, uncoveredCards, latestAgreement } from '../lib/artistAgreementStore'
+import { buildAgreementPdf, ScheduleItem } from '../lib/artistAgreement'
 
 export const adminRouter = Router()
 adminRouter.use(requireAdmin)
@@ -155,6 +157,14 @@ adminRouter.post('/artists/cards/:id/decision', async (req: AuthRequest, res) =>
   const note = approve ? null : (typeof req.body?.note === 'string' && req.body.note.trim() ? req.body.note.trim().slice(0, 500) : null)
   if (!approve && !reasons.length) return res.status(400).json({ error: 'Pick at least one reason.' })
   if (reasons.includes('OTHER') && !note) return res.status(400).json({ error: 'Write a note for "Something else".' })
+  // Dec 13 (her ruling): no approving until the artist has signed the Artist Partner Agreement
+  if (approve) {
+    const c = await prisma.artistCard.findUnique({ where: { id }, include: { artist: { include: { user: { select: { email: true } } } } } })
+    if (!c) return res.status(404).json({ error: 'That card is gone.' })
+    if (!isDemoEmail(c.artist.user.email) && (await uncoveredCards(c.artistId)).some((u) => u.id === id)) {
+      return res.status(409).json({ error: `${c.artist.artistName || 'This artist'} hasn't signed the Artist Partner Agreement yet. They'll be asked on their artist profile. Skip for now.` })
+    }
+  }
   const reviewedAt = new Date()
   const card = await prisma.artistCard.update({
     where: { id },
@@ -211,7 +221,19 @@ async function mailCardDecision(id: string, reviewedAt: Date) {
   }
   const r = await sendEmail({ to, subject, html })
   if (!r.sent) console.error(`[artist-mail] could not email card ${id} (${r.error})`)
+  // first approval covered by their signature: QuteNote countersigns and the finished PDF goes out
+  if (card.status === 'APPROVED') await countersignForCard(id).catch((e) => console.error('[agreement]', e?.message ?? e))
 }
+
+// GET /admin/artists/:id/agreement/pdf — an artist's newest signed agreement (Curate)
+adminRouter.get('/artists/:id/agreement/pdf', async (req: AuthRequest, res) => {
+  const a = await latestAgreement(String(req.params.id))
+  if (!a) return res.status(404).json({ error: 'Not signed yet.' })
+  const pdf = await buildAgreementPdf({ legalName: a.legalName, signedAt: a.signedAt, schedule: a.schedule as unknown as ScheduleItem[], textHash: a.textHash, ip: a.ip, countersignedAt: a.countersignedAt, countersignedBy: a.countersignedBy })
+  res.setHeader('Content-Type', 'application/pdf')
+  res.setHeader('Content-Disposition', `inline; filename="Agreement-${a.legalName.replace(/[^a-z0-9]+/gi, '-')}.pdf"`)
+  return res.send(pdf)
+})
 
 // POST /admin/artists/featured  { month: "2026-11", artistIds: [...] }
 // The five she features this month, in the order she lists them.
@@ -277,7 +299,10 @@ adminRouter.get('/artists/:id', async (req: AuthRequest, res) => {
     prisma.artistEarning.aggregate({ where: { artistId: profile.id }, _sum: { amountCents: true } }),
   ])
 
+  const agreement = await agreementStatus(profile.id, profile.user.email)
+  const latest = await latestAgreement(profile.id)
   return res.json({
-    data: { ...profile, cardsSent: sent._sum.sentCount ?? 0, earnedCents: earned._sum.amountCents ?? 0 },
+    data: { ...profile, cardsSent: sent._sum.sentCount ?? 0, earnedCents: earned._sum.amountCents ?? 0,
+      agreement: { ...agreement, legalName: latest?.legalName ?? null } },
   })
 })

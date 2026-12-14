@@ -18,6 +18,8 @@ export interface Mail {
   // Plain-text body (the weekly report sends text only, the Dreambound way).
   // At least one of html/text must be set.
   text?: string
+  // Dec 13: the signed Artist Partner Agreement rides along as a PDF (Resend only)
+  attachments?: { filename: string; content: Buffer }[]
 }
 
 export function mailIsConfigured(): boolean {
@@ -65,7 +67,7 @@ async function sendWithSendGrid({ to, subject, html, text }: Mail): Promise<{ se
   }
 }
 
-async function sendWithResend({ to, subject, html, text }: Mail): Promise<{ sent: boolean; error?: string }> {
+async function sendWithResend({ to, subject, html, text, attachments }: Mail): Promise<{ sent: boolean; error?: string }> {
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -73,7 +75,8 @@ async function sendWithResend({ to, subject, html, text }: Mail): Promise<{ sent
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ to, from: `${FROM_NAME} <${FROM}>`, subject, ...(html ? { html } : {}), ...(text ? { text } : {}) }),
+      body: JSON.stringify({ to, from: `${FROM_NAME} <${FROM}>`, subject, ...(html ? { html } : {}), ...(text ? { text } : {}),
+        ...(attachments?.length ? { attachments: attachments.map((a) => ({ filename: a.filename, content: a.content.toString('base64') })) } : {}) }),
     })
     if (r.ok) return { sent: true }
     const body = await r.text()

@@ -549,8 +549,9 @@ model ArtistProfile {
   featuredMonth String?
   featuredOrder Int?
 
-  cards    ArtistCard[]
-  earnings ArtistEarning[]
+  cards      ArtistCard[]
+  earnings   ArtistEarning[]
+  agreements ArtistAgreement[]
 
   @@index([status])
   @@index([city])
@@ -572,9 +573,33 @@ model ArtistCard {
   // why a card came back (her Dec 13 swipe review): LOW_RES, DIMENSIONS, NOT_FIT, GUIDELINES, OTHER
   rejectReasons String[] @default([])
   rejectNote    String?
+  // Schedule A of the Artist Partner Agreement (Dec 13)
+  fileName      String? // the file's name on their computer when they uploaded it
+  year          Int?
+  restrictions  String?
 
   @@index([artistId])
   @@index([status])
+}
+
+// One row per signature of the Artist Partner Agreement (Dec 13 2026).
+// Never edited: adding cards or a new version means a NEW row. schedule is
+// Schedule A exactly as signed; textHash fingerprints text + schedule + name.
+model ArtistAgreement {
+  id              String        @id @default(uuid())
+  artistId        String
+  artist          ArtistProfile @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  version         String
+  legalName       String
+  schedule        Json
+  textHash        String
+  signedAt        DateTime      @default(now())
+  ip              String?
+  userAgent       String?
+  countersignedAt DateTime?
+  countersignedBy String?
+
+  @@index([artistId, signedAt])
 }
 
 // One row per card sent, so a payout is always provable. Nothing here is ever

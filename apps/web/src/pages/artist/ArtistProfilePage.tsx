@@ -54,9 +54,35 @@ export default function ArtistProfilePage() {
           marginTop: '10px', border: 0, background: 'none', padding: '8px 4px', fontFamily: 'inherit', fontSize: '12px', fontWeight: 700,
           letterSpacing: '.12em', textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer', color: '#111111',
         }}>EDIT YOUR INFO</button>
+        {me.agreement?.signedAt && !preview && (
+          <button type="button" onClick={async () => {
+            const r = await api.get('/artists/agreement/pdf', { responseType: 'blob' })
+            const url = URL.createObjectURL(r.data)
+            const a = document.createElement('a'); a.href = url; a.download = 'QuteNote-Artist-Partner-Agreement.pdf'; a.click()
+            setTimeout(() => URL.revokeObjectURL(url), 30000)
+          }} style={{
+            marginTop: '2px', border: 0, background: 'none', padding: '8px 4px', fontFamily: 'inherit', fontSize: '12px', fontWeight: 700,
+            letterSpacing: '.12em', textDecoration: 'underline', textUnderlineOffset: '3px', cursor: 'pointer', color: '#111111',
+          }}>YOUR SIGNED AGREEMENT</button>
+        )}
 
       </div>
       </Sheet>
+      {/* Dec 13: the Artist Partner Agreement. Anyone whose cards aren't all covered signs here
+          (her ruling: existing artists are asked on their profile; waiting cards can't be approved until then). */}
+      {me.agreement?.needsSignature && (
+        <div className="qn-stamp" style={{ margin: '32px 0 0', padding: '18px', '--qn-panel': '#FFFFFF',
+          filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))' } as React.CSSProperties}>
+          <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px' }}>One last step</p>
+          <p style={{ margin: '8px 0 0', fontSize: '13px', lineHeight: 1.55 }}>Please sign the QuteNote Artist Partner Agreement. It's already filled in with your cards, and your cards can be approved once it's signed.</p>
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
+            <button type="button" onClick={() => navigate('/artists/join?sign=1')} style={{
+              height: '46px', padding: '0 24px', borderRadius: '999px', border: 0, background: '#111111', color: '#FFFFFF', cursor: 'pointer',
+              fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em',
+            }}>SIGN THE ARTIST AGREEMENT</button>
+          </div>
+        </div>
+      )}
       <div style={{ padding: '0 4px', marginTop: '36px' }}>
         <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px' }}>Your art</h2>
         <p style={{ margin: '8px 0 4px', fontSize: '13px', lineHeight: 1.55 }}>

@@ -102,6 +102,21 @@ export default function AdminArtistDetailPage() {
                 </>
               ))}
               {field('Confirmed the work is theirs', a.rightsConfirmed ? 'Yes' : 'NO, they did not tick it')}
+              {/* Dec 13: the Artist Partner Agreement */}
+              {field('Artist Partner Agreement', a.agreement?.signedAt ? (
+                <>
+                  Signed by {a.agreement.legalName} on {new Date(a.agreement.signedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  {a.agreement.countersignedAt ? ' · countersigned' : ' · QuteNote signs on first approval'}
+                  {a.agreement.needsSignature ? ' · NEW CARDS NOT SIGNED YET' : ''}
+                  {' · '}
+                  <button type="button" onClick={async () => {
+                    const r = await api.get(`/admin/artists/${a.id}/agreement/pdf`, { responseType: 'blob' })
+                    const url = URL.createObjectURL(r.data)
+                    const el = document.createElement('a'); el.href = url; el.download = `Agreement-${(a.artistName || 'artist').replace(/[^a-z0-9]+/gi, '-')}.pdf`; el.click()
+                    setTimeout(() => URL.revokeObjectURL(url), 30000)
+                  }} style={{ border: 0, background: 'none', padding: 0, fontFamily: 'inherit', fontSize: 'inherit', textDecoration: 'underline', cursor: 'pointer', color: 'var(--ink)', textTransform: 'none', letterSpacing: 0 }}>Download PDF</button>
+                </>
+              ) : (a.agreement?.needsSignature ? 'Not signed yet. They are asked on their artist profile; their cards can\'t be approved until they sign.' : 'Not needed (no cards)'))}
               {a.status === 'APPROVED' && field('Since approved', `${a.cardsSent} card${a.cardsSent === 1 ? '' : 's'} sent · $${(a.earnedCents / 100).toFixed(2)} earned`)}
               {a.reviewNote && field('Your note', a.reviewNote)}
             </div>

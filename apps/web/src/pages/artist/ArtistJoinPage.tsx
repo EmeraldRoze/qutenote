@@ -6,6 +6,8 @@ import { setArtistReturn, clearArtistReturn, clearSetupNext } from '../../lib/po
 import { trackFunnel } from '../../lib/analytics'
 import { MIN_PX, IDEAL_PX } from '../../lib/printSpec'
 import { appleWebSignIn } from '../../lib/appleWeb'
+import ArtistAgreementStep from './ArtistAgreementStep'
+import type { SignPayload } from './ArtistAgreementStep'
 import { H1, frame, fieldRow, fieldLabel, fieldInput, StepHeader, Sheet, BottomPill, Tape, StatusTag, MAX_CARDS, RULED, MailboxFlight } from './artistWebUi'
 
 // Website Artist registration: qutenote.com/artists/join. Built to Emerald's
@@ -61,6 +63,9 @@ export default function ArtistJoinPage() {
   }, [done, adding, preview, user, hasCards, navigate])
 
   if (preview === 'form') return <CardsStep existing={null} onDone={() => setDone(true)} />
+  if (preview === 'agree') return <ArtistAgreementStep source="/_agreement-preview.json"
+    cards={[1, 2, 3].map((i) => ({ key: 'p' + i, title: ['Dancer', 'Sundown', 'Sweethearts'][i - 1]!, url: `/_ah${i}.jpg`, fileName: `anthonyhurd_${i}.jpg` }))}
+    credit="Anthony Hurd · @anthonyhurd" onBack={() => {}} onSign={async () => { throw new Error('Preview only') }} />
   // Back from the thank-you letter returns to the form with their info, so
   // they can fix anything (her Dec 12 note: it used to dead-end on the profile)
   const backToForm = () => {
@@ -71,6 +76,20 @@ export default function ArtistJoinPage() {
   if (preview === 'done' || done) return <SubmittedStep onBack={backToForm} />
   if (loading || (user && existing === undefined)) return <div style={frame}><p style={{ marginTop: '120px', textAlign: 'center' }}>Loading...</p></div>
   if (!user) return <AccountStep onLoggedIn={login} />
+  // Dec 13: artists who registered before the agreement sign it from their profile (?sign=1)
+  if (params.get('sign') === '1' && existing?.cards?.length) {
+    const cards = (existing.cards as any[]).filter((c) => c.status !== 'REJECTED')
+    return <ArtistAgreementStep
+      cards={cards.map((c) => ({ key: c.id, title: c.title, url: c.uploadId, fileName: c.fileName, year: c.year, restrictions: c.restrictions }))}
+      credit={[existing.artistName, existing.instagram ? '@' + existing.instagram : null].filter(Boolean).join(' · ')}
+      onBack={() => navigate('/artists/profile')}
+      onSign={async (p) => {
+        await api.post('/artists/agreement/sign', { version: p.version, legalName: p.legalName, consent: true, cards: cards.map((c) => ({ id: c.id, ...p.extras[c.id] })) })
+        trackFunnel('artist', 'agreement-signed')
+        window.scrollTo({ top: 0 })
+        navigate('/artists/profile', { replace: true })
+      }} />
+  }
   return <CardsStep existing={existing} onDone={() => setDone(true)} />
 }
 
@@ -221,7 +240,7 @@ const linkBtn: React.CSSProperties = {
 
 // ─── Step 2: about you + the cards ───────────────────────────────────────────
 
-interface Slot { url: string; width: number; height: number; title: string }
+interface Slot { url: string; width: number; height: number; title: string; fileName: string }
 
 const RULES: [string, string][] = [
   // her Dec 13 ask: horizontal cards are welcome too
@@ -268,7 +287,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
       }
       if (Math.max(width, height) < IDEAL_PX.w) setNotice(`That one is ${width} x ${height}. It will print fine; ${IDEAL_PX.h} x ${IDEAL_PX.w} prints sharper.`)
       const r = await api.post('/uploads', { dataUrl })
-      setSlots((prev) => [...prev, { url: r.data.data.url as string, width, height, title: '' }])
+      setSlots((prev) => [...prev, { url: r.data.data.url as string, width, height, title: '', fileName: file.name }])
     } catch (err: any) {
       setError(err?.response?.data?.error ?? `That file didn't go through (${err?.message ?? 'unknown'}).`)
     } finally {
@@ -276,12 +295,51 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
     }
   }
 
-  async function submit() {
+  // Dec 13: the Artist Partner Agreement is the last step, right before the
+  // application goes (her pick). NEXT opens it; signing sends everything.
+  const [agreeing, setAgreeing] = useState(false)
+  const registered = useRef(false)
+  const needsAgreement = slots.length > 0 || !!existing?.agreement?.needsSignature
+
+  function next() {
     setError('')
     if (!name.trim()) return setError('What name do you go by?')
     if (!city.trim()) return setError('Which city are you in?')
     if (!slots.length && !already) return setError('Add at least one card.')
     if (!rights) return setError('Please tick the box to confirm the work is yours.')
+    if (!needsAgreement) return submit()
+    setAgreeing(true)
+    window.scrollTo({ top: 0 })
+  }
+
+  // register (once, even if signing is retried), then sign over every card in play
+  async function signAndSend(p: SignPayload) {
+    if (!registered.current) {
+      for (const c of kept) {
+        const t = (titles[c.id] ?? '').trim()
+        if (t !== (c.title ?? '')) await api.patch(`/artists/me/cards/${c.id}`, { title: t })
+      }
+      await api.post('/artists/register', {
+        artistName: name, city, state, instagram, portfolioUrl: website, rightsConfirmed: true,
+        cards: slots.map((c) => ({ uploadId: c.url, title: c.title, width: c.width, height: c.height, fileName: c.fileName })),
+      })
+      registered.current = true
+      trackFunnel('artist', 'web-registration-sent')
+    }
+    const me = (await api.get('/artists/me')).data.data
+    const live = ((me?.cards ?? []) as any[]).filter((c) => c.status !== 'REJECTED')
+    await api.post('/artists/agreement/sign', {
+      version: p.version, legalName: p.legalName, consent: true,
+      // extras are keyed by card id (cards already sent) or upload URL (new ones)
+      cards: live.map((c) => ({ id: c.id, ...(p.extras[c.id] ?? p.extras[c.uploadId] ?? {}) })),
+    })
+    trackFunnel('artist', 'agreement-signed')
+    window.scrollTo({ top: 0 })
+    if (!slots.length) navigate('/artists/profile')
+    else onDone()
+  }
+
+  async function submit() {
     setBusy(true)
     try {
       for (const c of kept) {
@@ -304,6 +362,16 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
   }
 
   const count = already + slots.length
+  if (agreeing) {
+    return <ArtistAgreementStep
+      cards={[
+        ...kept.map((c) => ({ key: c.id, title: (titles[c.id] ?? c.title ?? '').trim(), url: c.uploadId, fileName: c.fileName, year: c.year, restrictions: c.restrictions })),
+        ...slots.map((s) => ({ key: s.url, title: s.title.trim(), url: s.url, fileName: s.fileName })),
+      ]}
+      credit={[name.trim(), instagram.trim() ? '@' + instagram.trim().replace(/^@/, '') : null].filter(Boolean).join(' · ')}
+      onBack={() => { setAgreeing(false); window.scrollTo({ top: 0 }) }}
+      onSign={signAndSend} />
+  }
   return (
     <div style={frame}>
       {/* her Dec 13 note: Back on step 2 goes to step 1 (her screenshot: the Make your account page), not the website; it signs them out so step 1 shows */}
@@ -410,7 +478,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         </label>
       </div>
       {error && <p role="alert" style={{ color: '#B3261E', fontSize: '14px', margin: '16px 4px 0' }}>{error}</p>}
-      <BottomPill onClick={submit} disabled={busy || uploading}>{busy ? 'SENDING...' : 'SUBMIT'}</BottomPill>
+      <BottomPill onClick={next} disabled={busy || uploading}>{busy ? 'SENDING...' : needsAgreement ? 'NEXT' : 'SAVE'}</BottomPill>
     </div>
   )
 }
@@ -422,7 +490,7 @@ function SubmittedStep({ onBack }: { onBack: () => void }) {
   const hand: React.CSSProperties = { margin: 0, fontFamily: "'Rock Salt', cursive", fontSize: '14px', lineHeight: '32px' }
   return (
     <div style={frame}>
-      <StepHeader step={3} onBack={onBack} />
+      <StepHeader step={4} onBack={onBack} />
       <h1 style={{ ...H1, fontSize: '28px', margin: '6px 0 30px' }}><span className="tn-scrap" style={{ backgroundColor: '#EEFC4E' }}>Submitted</span>.</h1>
       {/* Her letter, word for word (Dec 13 rewrite), in Rock Salt (her pick), written
           straight on a lined torn sheet (no second paper behind it) */}

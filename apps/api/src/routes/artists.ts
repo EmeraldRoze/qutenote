@@ -4,6 +4,8 @@ import { requireAuth, AuthRequest } from '../middleware/auth'
 import { hideDemoArtistsFor, cityKey } from '../lib/demoArtists'
 import { ARTIST_EARNING_CENTS, monthKey } from '../lib/artistPay'
 import { FULL_PX, MIN_PX } from '../lib/printSpec'
+import { AGREEMENT, AGREEMENT_VERSION, MAX_SCHEDULE_IMAGES, ScheduleItem, agreementHash, buildAgreementPdf } from '../lib/artistAgreement'
+import { agreementStatus, emailAgreement, latestAgreement } from '../lib/artistAgreementStore'
 
 // The artist program (Emerald, Oct 26). An artist profile is switched on
 // inside a normal account: apply → she reviews → upload exactly three
@@ -166,6 +168,7 @@ artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Respo
         uploadId: String(c.uploadId),
         width: c.width ? Number(c.width) : null,
         height: c.height ? Number(c.height) : null,
+        fileName: typeof c.fileName === 'string' && c.fileName.trim() ? c.fileName.trim().slice(0, 160) : null,
         status: 'IN_REVIEW',
       },
     })
@@ -223,6 +226,8 @@ artistsRouter.get('/me', requireAuth, async (req: AuthRequest, res: Response) =>
     include: { cards: { orderBy: { createdAt: 'asc' } } },
   })
   if (!profile) return res.json({ data: null })
+  const me = await prisma.user.findUnique({ where: { id: req.userId! }, select: { email: true } })
+  const agreement = await agreementStatus(profile.id, me?.email)
 
   const month = monthKey()
   const [thisMonth, allTime] = await Promise.all([
@@ -239,6 +244,7 @@ artistsRouter.get('/me', requireAuth, async (req: AuthRequest, res: Response) =>
     data: {
       ...profile,
       cards: profile.cards.map((c) => ({ ...c, hearts: hearts[c.id] ?? 0 })),
+      agreement,
       earnings: {
         thisMonthCents: thisMonth._sum.amountCents ?? 0,
         allTimeCents: allTime._sum.amountCents ?? 0,
@@ -292,6 +298,74 @@ artistsRouter.put('/me/cards', requireAuth, async (req: AuthRequest, res: Respon
   }
 
   return res.json({ data: made })
+})
+
+// ─── The Artist Partner Agreement (Dec 13 2026) ──────────────────────────────
+
+// GET /artists/agreement — the words, exactly as they will be signed
+artistsRouter.get('/agreement', (_req, res: Response) => {
+  return res.json({ data: { version: AGREEMENT_VERSION, ...AGREEMENT } })
+})
+
+const clientIp = (req: AuthRequest) => (req.ip || '').replace(/^::ffff:/, '').slice(0, 64) || null
+const fileVersionOf = (uploadId: string) => String(uploadId).split('/').pop() ?? uploadId
+
+// POST /artists/agreement/sign
+//   { version, legalName, consent: true, cards: [{ id, year?, restrictions? }] }
+// Signs Schedule A = every card of theirs still in play (not rejected). The
+// signature row is never edited afterwards; new cards mean a new signature.
+artistsRouter.post('/agreement/sign', requireAuth, async (req: AuthRequest, res: Response) => {
+  const { version, legalName, consent } = req.body ?? {}
+  if (version !== AGREEMENT_VERSION) return res.status(409).json({ error: 'The agreement was just updated. Reload the page to read the new version.' })
+  if (consent !== true) return res.status(400).json({ error: 'Tick the box to agree to sign electronically.' })
+  const name = typeof legalName === 'string' ? legalName.trim().replace(/\s+/g, ' ').slice(0, 120) : ''
+  if (name.length < 3 || !/\s/.test(name)) return res.status(400).json({ error: 'Type your full legal name, first and last.' })
+
+  const profile = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
+  if (!profile) return res.status(404).json({ error: 'Register as an artist first.' })
+  const cards = await prisma.artistCard.findMany({ where: { artistId: profile.id, status: { not: 'REJECTED' } }, orderBy: { createdAt: 'asc' } })
+  if (!cards.length) return res.status(400).json({ error: 'Add a card first.' })
+  if (cards.length > MAX_SCHEDULE_IMAGES) return res.status(400).json({ error: `The agreement covers up to ${MAX_SCHEDULE_IMAGES} images.` })
+
+  const extra: Record<string, { year?: unknown; restrictions?: unknown }> = Object.fromEntries(
+    (Array.isArray(req.body?.cards) ? req.body.cards : []).map((c: any) => [String(c?.id), c]))
+  const thisYear = new Date().getFullYear()
+  for (const c of cards) {
+    const e = extra[c.id]
+    if (!e) continue
+    const y = e.year === '' || e.year == null ? null : Number(e.year)
+    if (y !== null && (!Number.isInteger(y) || y < 1900 || y > thisYear)) return res.status(400).json({ error: `"${c.title || 'Untitled'}": the year looks off.` })
+    const r = typeof e.restrictions === 'string' ? e.restrictions.trim().slice(0, 300) : ''
+    await prisma.artistCard.update({ where: { id: c.id }, data: { year: y, restrictions: r || null } })
+    c.year = y; c.restrictions = r || null
+  }
+
+  const credit = [profile.artistName, profile.instagram ? `@${profile.instagram}` : null].filter(Boolean).join(' \u00b7 ')
+  const schedule: ScheduleItem[] = cards.map((c) => ({
+    cardId: c.id, title: c.title, year: c.year ?? null,
+    fileName: c.fileName || `${(c.title || 'card').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
+    fileVersion: fileVersionOf(c.uploadId), credit, restrictions: c.restrictions ?? '', uploadId: c.uploadId,
+  }))
+  const row = await prisma.artistAgreement.create({
+    data: {
+      artistId: profile.id, version: AGREEMENT_VERSION, legalName: name, schedule: schedule as any,
+      textHash: agreementHash(name, schedule), ip: clientIp(req),
+      userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300) || null,
+    },
+  })
+  emailAgreement(row.id).catch((e) => console.error('[agreement-mail]', e?.message ?? e))
+  return res.status(201).json({ data: { id: row.id, signedAt: row.signedAt } })
+})
+
+// GET /artists/agreement/pdf — your newest signed copy
+artistsRouter.get('/agreement/pdf', requireAuth, async (req: AuthRequest, res: Response) => {
+  const profile = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
+  const a = profile ? await latestAgreement(profile.id) : null
+  if (!a) return res.status(404).json({ error: 'Nothing signed yet.' })
+  const pdf = await buildAgreementPdf({ legalName: a.legalName, signedAt: a.signedAt, schedule: a.schedule as unknown as ScheduleItem[], textHash: a.textHash, ip: a.ip, countersignedAt: a.countersignedAt, countersignedBy: a.countersignedBy })
+  res.setHeader('Content-Type', 'application/pdf')
+  res.setHeader('Content-Disposition', 'inline; filename="QuteNote-Artist-Partner-Agreement.pdf"')
+  return res.send(pdf)
 })
 
 // PUT /artists/me/paypal — where their money goes (paid by hand for now)

@@ -40,7 +40,7 @@ export function StepHeader({ step, onBack }: { step?: number; onBack?: () => voi
         <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
       </button>
       <div style={{ display: 'flex', justifyContent: 'center' }}>
-        {step ? <Tape>STEP {step} OF 3</Tape> : null}
+        {step ? <Tape>STEP {step} OF 4</Tape> : null}
       </div>
       <div />
     </div>
