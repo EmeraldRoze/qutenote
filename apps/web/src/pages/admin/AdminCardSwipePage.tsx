@@ -39,6 +39,8 @@ export default function AdminCardSwipePage() {
   const [picked, setPicked] = useState<string[]>([])
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  // Dec 13 (her note): a big APPROVED stamp flashes over the screen on every approve
+  const [flash, setFlash] = useState(0)
   // pinch to zoom into the piece (her Dec 13 ask). Two fingers zoom; once
   // zoomed, one finger moves around the art instead of swiping; double-tap resets.
   const [zoom, setZoom] = useState({ s: 1, x: 0, y: 0 })
@@ -51,7 +53,7 @@ export default function AdminCardSwipePage() {
   useEffect(() => {
     // ?card=ID: REJECT from the list lands here with that card on top and the reason menu open
     const want = new URLSearchParams(window.location.search).get('card')
-    if (import.meta.env.DEV && want === 'preview') { setDeck(PREVIEW); setLoading(false); const ask = new URLSearchParams(window.location.search).get('ask'); if (ask) { setPicked(ask === 'other' ? ['OTHER'] : ['LOW_RES']); setAsking(true); setDrag({ x: -140, y: 0, active: false }) } return }
+    if (import.meta.env.DEV && want === 'preview') { setDeck(PREVIEW); setLoading(false); if (new URLSearchParams(window.location.search).get('flash')) setFlash(-1); const ask = new URLSearchParams(window.location.search).get('ask'); if (ask) { setPicked(ask === 'other' ? ['OTHER'] : ['LOW_RES']); setAsking(true); setDrag({ x: -140, y: 0, active: false }) } return }
     api.get('/admin/artists/cards?status=IN_REVIEW')
       .then((r) => {
         const rows = [...(r.data.data ?? [])].reverse() // oldest first
@@ -80,6 +82,7 @@ export default function AdminCardSwipePage() {
     try {
       await api.post(`/admin/artists/cards/${top.id}/decision`, { approve: true })
       hapticSuccess()
+      setFlash(Date.now())
       setHistory((h) => [{ card: top, approve: true }, ...h])
       setDeck((d) => d.slice(1))
       setError('')
@@ -209,6 +212,20 @@ export default function AdminCardSwipePage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '40px' }}>
+      {flash !== 0 && (
+        <div key={flash} aria-live="polite" onAnimationEnd={() => flash !== -1 && setFlash(0)} style={{
+          position: 'fixed', inset: 0, zIndex: 50, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          animation: flash === -1 ? 'none' : 'qnApprovedFade 1100ms ease-out forwards',
+        }}>
+          <style>{`@keyframes qnApprovedPop{0%{transform:rotate(-12deg) scale(2.2);opacity:0}35%{transform:rotate(-12deg) scale(.94);opacity:1}50%{transform:rotate(-12deg) scale(1)}100%{transform:rotate(-12deg) scale(1)}}
+@keyframes qnApprovedFade{0%,70%{opacity:1}100%{opacity:0}}`}</style>
+          <div style={{
+            border: '6px solid #111111', borderRadius: '16px', padding: '10px 26px', background: 'rgba(255,255,255,.92)',
+            fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: 'min(13vw, 64px)', letterSpacing: '0.08em', color: '#111111',
+            boxShadow: '0 10px 30px rgba(17,17,17,.25)', animation: 'qnApprovedPop 420ms cubic-bezier(.2,.9,.3,1.2) forwards',
+          }}>APPROVED</div>
+        </div>
+      )}
       <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
         <button onClick={() => navigate(-1)} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 0', cursor: 'pointer' }}>
           <QIcon name="chevron-left" size={22} />
