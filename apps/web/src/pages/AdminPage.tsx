@@ -111,11 +111,11 @@ export default function AdminPage() {
               QuteAdmin
             </h1>
           </div>
-          {/* her Dec 14 notes: all the buttons on the top line, Tinder View small with its words stacked, in the corner */}
+          {/* her Dec 14 notes: Pulse and Curate get the gold rim; all the buttons on the top line, Tinder View small with its words stacked, in the corner */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flex: 'none' }}>
-            <button onClick={() => (window.location.href = '/admin/analytics')} style={{ height: '34px', padding: '0 9px', borderRadius: '17px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
+            <button onClick={() => (window.location.href = '/admin/analytics')} className="qn-wrap qn-gold qn-thin" style={{ height: '34px', padding: '0 10px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
             {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
-            <button onClick={() => (window.location.href = '/admin/artists')} style={{ height: '34px', padding: '0 9px', borderRadius: '17px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>CURATE</button>
+            <button onClick={() => (window.location.href = '/admin/artists')} className="qn-wrap qn-gold qn-thin" style={{ height: '34px', padding: '0 10px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>CURATE</button>
             {/* the Tinder card review right from her Admin page, same as Bobby's (Dec 13) */}
             <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ padding: '3px 10px', borderRadius: '999px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '9px', letterSpacing: '.1em', lineHeight: 1.3, textAlign: 'center', background: '#111111', color: '#FFFFFF' }}>TINDER<br />VIEW</button>
           </div>

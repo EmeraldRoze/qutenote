@@ -255,6 +255,8 @@ body {
 /* Dec 13 (third pass, her note: "just make it look like glimmering gold"): no travelling light at all. The ring is gold FOIL: a many-banded gold gradient, three times wider than the button, drifting slowly so soft pale-gold highlights glint along the whole ring. */
 .qn-gold::before{padding:5px;background:linear-gradient(115deg,#976B1D 0%,#B9882D 8%,#E0BB60 14%,#C59435 20%,#A17320 28%,#C7983A 36%,#E7CA7D 42%,#CFA242 47%,#AC7C25 55%,#BF8E30 63%,#E2BF68 70%,#C19031 76%,#9C6F1D 84%,#BF8D2E 92%,#976B1D 100%) 0 50%/300% 100%;animation:qnFoil 7.7s ease-in-out infinite alternate}
 @keyframes qnFoil{from{background-position:0% 50%}to{background-position:100% 50%}}
+/* small header buttons (QuteAdmin, Dec 14): same foil, thinner rim */
+.qn-gold.qn-thin::before{padding:3px}
 @media (prefers-reduced-motion: reduce){.qn-wrap::before{animation:none}}
 /* The picked one of a pick-one pair fills neon yellow. */
 .qn-wrap.qn-on{background:#EEFC4E}
