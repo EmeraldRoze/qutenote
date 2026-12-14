@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSteadyKeyboard } from '../lib/useSteadyKeyboard'
 import { isNativeApp } from '../lib/native'
 import { appleSignIn, openGoogleSignIn } from '../lib/nativeAuth'
+import { appleWebSignIn } from '../lib/appleWeb'
 
 // Create account — Black and White, Dec 2 evening (bwpkg2 sign-up.html).
 // The animated mailbox rides the header: the letter flies in from the far
@@ -40,7 +41,7 @@ const fieldInput: React.CSSProperties = {
 }
 const fieldRow: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '4px', padding: '18px 0 6px',
-  borderBottom: '1.5px dashed #111111',
+  borderBottom: '1px solid #CFCFCF',
 }
 // Apple/Google are cream wax seals now (B/W era, screens/sign-up.html). The
 // drop-shadow lives on the WRAPPER, never on the <img> itself (WKWebView
@@ -154,14 +155,14 @@ export default function SignUpPage() {
                 <div style={{ height: '10px', flex: 'none' }} />
 
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '18px' }}>
-                  {isNativeApp && (
+                  {/* Apple on the website too (her Dec 13 note: the website login only showed Google) */ (
                     <button
                       type="button"
                       aria-label="Sign up with Apple"
                       onClick={async () => {
                         setError('')
                         try {
-                          const data = await appleSignIn()
+                          const data = isNativeApp ? await appleSignIn() : await appleWebSignIn()
                           const isNew = (data as any).isNew === true
                           if (isNew) setSetupNext('/signup/handle')
                           login(data.token, data.user)
@@ -171,7 +172,7 @@ export default function SignUpPage() {
                         } catch (err: any) {
                           const code = String(err?.code ?? '')
                           const message = String(err?.message ?? '')
-                          const canceled = code === '1001' || /cancel/i.test(message)
+                          const canceled = code === '1001' || /cancel|popup_closed|user_cancelled/i.test(message + ' ' + String(err?.error ?? ''))
                           // Backing out of the Apple sheet was a silent no-op, so it left no
                           // trace at all. Seven dismissals and no account IS the finding.
                           if (canceled) { trackDismissed('backed out of the Apple sign-up sheet'); return }

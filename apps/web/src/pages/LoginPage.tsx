@@ -205,7 +205,7 @@ export default function LoginPage() {
 
                 <label style={{
                   display: 'flex', flexDirection: 'column', gap: '4px', padding: '18px 0 6px',
-                  borderBottom: '1.5px dashed #111111',
+                  borderBottom: '1px solid #CFCFCF',
                 }}>
                   <span style={fieldTag}>Email or username</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>
@@ -219,7 +219,7 @@ export default function LoginPage() {
                 </label>
                 <label style={{
                   display: 'flex', flexDirection: 'column', gap: '4px', padding: '18px 0 6px',
-                  borderBottom: '1.5px dashed #111111',
+                  borderBottom: '1px solid #CFCFCF',
                 }}>
                   <span style={fieldTag}>Password</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '17px' }}>

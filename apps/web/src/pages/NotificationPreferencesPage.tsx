@@ -141,7 +141,7 @@ export default function NotificationPreferencesPage() {
                 {ROWS.map((row, i) => (
                   <div key={row.key} style={{
                     display: 'flex', alignItems: 'center', gap: '12px', minHeight: '64px', padding: '10px 0',
-                    borderBottom: i < ROWS.length - 1 ? '1.5px dashed #111111' : 'none',
+                    borderBottom: i < ROWS.length - 1 ? '1px solid #CFCFCF' : 'none',
                   }}>
                     <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
                       <b style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#111111' }}>{row.label}</b>

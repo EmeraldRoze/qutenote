@@ -203,7 +203,7 @@ export default function ArtistUploadPage() {
                 }
                 const lastFilled = slot === filledCount - 1 && filledCount === 3
                 return (
-                  <div key={slot} style={{ display: 'flex', gap: '14px', alignItems: 'center', padding: '10px 0', borderBottom: lastFilled ? 'none' : '1.5px dashed var(--outline)' }}>
+                  <div key={slot} style={{ display: 'flex', gap: '14px', alignItems: 'center', padding: '10px 0', borderBottom: lastFilled ? 'none' : '1px solid #CFCFCF' }}>
                     <button
                       onClick={() => addAt(slot)}
                       aria-label={`Replace card ${slot + 1}`}

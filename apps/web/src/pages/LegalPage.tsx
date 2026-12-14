@@ -37,7 +37,7 @@ const p: React.CSSProperties = {
 const li: React.CSSProperties = { ...p }
 const list: React.CSSProperties = { margin: 0, padding: 0, listStyle: 'none' }
 const foot: React.CSSProperties = {
-  marginTop: '56px', paddingTop: '20px', borderTop: '1.5px dashed var(--outline)',
+  marginTop: '56px', paddingTop: '20px', borderTop: '1px solid #CFCFCF',
   display: 'flex', gap: '18px', flexWrap: 'wrap',
 }
 const footLink: React.CSSProperties = {

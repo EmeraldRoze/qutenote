@@ -180,7 +180,7 @@ export default function SignupBirthdayPage() {
                 {/* The chosen row sits between two dashed lines */}
                 <span aria-hidden style={{
                   position: 'absolute', left: 0, right: 0, top: `${6 + ROW * 2}px`, height: `${ROW}px`,
-                  borderTop: '1.5px dashed #111111', borderBottom: '1.5px dashed #111111', boxSizing: 'border-box',
+                  borderTop: '1px solid #CFCFCF', borderBottom: '1px solid #CFCFCF', boxSizing: 'border-box',
                 }} />
                 <WheelColumn items={MONTHS} index={monthIdx} onChange={setMonthIdx} flex={1.6} />
                 <WheelColumn items={DAYS} index={dayIdx} onChange={setDayIdx} flex={0.7} />

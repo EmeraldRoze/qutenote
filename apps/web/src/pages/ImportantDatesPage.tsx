@@ -523,7 +523,7 @@ export default function ImportantDatesPage() {
 
                 {/* tap a day and its people appear down here, ready to send to */}
                 {pickedDay && (byDay[pickedDay] ?? []).length > 0 && (
-                  <div style={{ marginTop: '12px', borderTop: '1.5px dashed var(--outline)', paddingTop: '10px' }}>
+                  <div style={{ marginTop: '12px', borderTop: '1px solid #CFCFCF', paddingTop: '10px' }}>
                     {(byDay[pickedDay] ?? []).map((d) => (
                       <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 0' }}>
                         {d.label === 'Birthday'
@@ -558,7 +558,7 @@ export default function ImportantDatesPage() {
                   <SwipeRow key={d.id} onRemove={() => handleDelete(d.id)}>
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: '11px', padding: '10px 0',
-                      borderBottom: i === group.items.length - 1 ? 'none' : '1.5px dashed var(--outline)',
+                      borderBottom: i === group.items.length - 1 ? 'none' : '1px solid #CFCFCF',
                     }}>
                       <span style={{ flex: 'none', width: '40px', textAlign: 'center', display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: 700, lineHeight: '19px', color: 'var(--ink)' }}>{d.day}</span>
@@ -623,7 +623,7 @@ export default function ImportantDatesPage() {
                 width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
                 padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
                 textTransform: 'none', letterSpacing: 0,
-                borderTop: showContactsRow ? '1.5px dashed var(--ink)' : 'none',
+                borderTop: showContactsRow ? '1px solid #CFCFCF' : 'none',
                 opacity: googleState === 'opening' || googleState === 'loading' ? 0.6 : 1,
               }}>
                 <img src="/tn/calendar.png" alt="" style={{ width: '44px', height: '44px', objectFit: 'contain', flex: 'none' }} />

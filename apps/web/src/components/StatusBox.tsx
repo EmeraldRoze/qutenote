@@ -81,7 +81,7 @@ export default function StatusBox({ onPosted, look, firstName }: {
   // The dashed line above the row belongs to the design: the status sits at
   // the bottom of the card, cut off by ink stitching.
   const row: React.CSSProperties = {
-    borderTop: '1.5px dashed var(--outline)', paddingTop: '12px',
+    borderTop: '1px solid #CFCFCF', paddingTop: '12px',
     display: 'flex', alignItems: 'center', gap: '10px',
   }
 
@@ -146,7 +146,7 @@ export default function StatusBox({ onPosted, look, firstName }: {
               <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px' }}>Your status</span>
               <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '.14em' }}>{text.length}/60</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1.5px dashed var(--outline)', paddingBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #CFCFCF', paddingBottom: '10px' }}>
               <StatusArt name={emoji} size={40} />
               <input
                 value={text}

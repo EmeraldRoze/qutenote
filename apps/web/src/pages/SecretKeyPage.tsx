@@ -95,10 +95,10 @@ export default function SecretKeyPage() {
               <span className="tn-tape" style={{ height: '26px', padding: '0 14px', backgroundColor: 'rgba(186,218,255,.95)', fontSize: '11px' }}>THE VOWEL RULES</span>
             </span>
             <div style={{ height: '8px', flex: 'none' }} />
-            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #111111', color: '#111111' }}>a, e, i and u tuck <b>under</b> the letter before them</p>
-            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #111111', color: '#111111' }}>o floats <b>over</b> the letter before it</p>
-            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #111111', color: '#111111' }}>a word that starts with a vowel tucks it under the <b>next</b> letter</p>
-            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1.5px dashed #111111', color: '#111111' }}>double vowels stack outward in order</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1px solid #CFCFCF', color: '#111111' }}>a, e, i and u tuck <b>under</b> the letter before them</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1px solid #CFCFCF', color: '#111111' }}>o floats <b>over</b> the letter before it</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1px solid #CFCFCF', color: '#111111' }}>a word that starts with a vowel tucks it under the <b>next</b> letter</p>
+            <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, borderBottom: '1px solid #CFCFCF', color: '#111111' }}>double vowels stack outward in order</p>
             <p style={{ margin: 0, padding: '10px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: '#111111' }}>the words “I” and “a” get their own tall marks</p>
           </div>
         </div>

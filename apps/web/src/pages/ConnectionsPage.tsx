@@ -228,7 +228,7 @@ export default function ConnectionsPage() {
   const listCard: React.CSSProperties = { background: 'transparent', border: 0, borderRadius: 0, overflow: 'hidden' }
   const row = (last: boolean): React.CSSProperties => ({
     display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 0', minHeight: '60px',
-    borderBottom: last ? 'none' : '1.5px dashed var(--outline)',
+    borderBottom: last ? 'none' : '1px solid #CFCFCF',
   })
 
   // the day count sits on a neon highlighter scrap (Dec 2 q-ts.html)

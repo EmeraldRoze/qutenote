@@ -63,7 +63,7 @@ export default function ArtistProfilePage() {
           Upload up to {MAX_CARDS} cards. Each one says <b>APPROVED</b> once we've looked it over, and we choose 3 to feature.
         </p>
         {cards.map((c, i) => (
-          <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 0', borderBottom: i === cards.length - 1 ? 0 : '1.5px dashed #111111' }}>
+          <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 0', borderBottom: i === cards.length - 1 ? 0 : '1px solid #CFCFCF' }}>
             <div className="tn-photo" style={{ flex: 'none' }}>
               <img src={c.uploadId} alt="" style={{ display: 'block', maxWidth: '72px', maxHeight: '72px' }} />
             </div>

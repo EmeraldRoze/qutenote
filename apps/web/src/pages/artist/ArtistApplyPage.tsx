@@ -23,7 +23,7 @@ const chipShadow = 'drop-shadow(0 1px 1px rgba(17,17,17,.25))'
 
 const fieldRow: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-  borderBottom: '1.5px dashed var(--outline)',
+  borderBottom: '1px solid #CFCFCF',
 }
 const fieldLabel: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--ink)',

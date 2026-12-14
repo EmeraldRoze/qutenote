@@ -70,6 +70,8 @@ export const TAPE_SHADOW = 'drop-shadow(0 2px 2px rgba(17,17,17,.28)) drop-shado
 export const SHEET_SHADOW = 'drop-shadow(0 6px 12px rgba(17,17,17,.10))'
 export const SLATE_SHADOW = '5px 5px 0 #111111'
 export const DASHED = '1.5px dashed var(--outline)'
+// Dec 13: every divider/underline is the ruled-paper line (her rule)
+export const RULE = '1px solid #CFCFCF'
 
 // A highlighted word sitting on a neon yellow scrap of paper.
 export function Scrap({ children }: { children: React.ReactNode }) {
@@ -548,7 +550,7 @@ export default function SendFlow() {
             {drafts.length > 0 && (
               <div style={{ marginTop: '32px', background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '0 14px' }}>
                 {drafts.map((d: CardDraft, i: number) => (
-                  <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', padding: '8px 0', borderBottom: i < drafts.length - 1 ? DASHED : 'none' }}>
+                  <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', padding: '8px 0', borderBottom: i < drafts.length - 1 ? RULE : 'none' }}>
                     <img src="/tn/pen-1.png" alt="" style={{ width: '28px', height: '28px', objectFit: 'contain', flex: 'none' }} />
                     <button onClick={() => { setNote(d.note as Partial<NoteData>); setDraftId(d.id); setStep('write') }} style={{
                       flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 0,
@@ -707,11 +709,11 @@ export default function SendFlow() {
               <li>In the mail</li>
               <li>Delivered</li>
             </ol>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', borderBottom: DASHED, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', borderBottom: RULE, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
               <span style={{ fontSize: '13px' }}>Arrives</span>
               <b style={{ marginLeft: 'auto', fontSize: '15px' }}>In 3 to 5 business days</b>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', borderBottom: user && typeof user.notesAllowance === 'number' && user.notesAllowance > 0 ? DASHED : 'none', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '6px 0', borderBottom: user && typeof user.notesAllowance === 'number' && user.notesAllowance > 0 ? RULE : 'none', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
               <span style={{ fontSize: '13px' }}>Their address</span>
               <b style={{ marginLeft: 'auto', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
@@ -730,7 +732,7 @@ export default function SendFlow() {
                 rule. December 8: EDIT rides the SPACE BAR button, not blue
                 tape ("Space bar: small, quiet actions inside a card, like
                 Edit on Sent"). */}
-            <div style={{ borderTop: DASHED, marginTop: '6px', padding: '14px 0 10px' }}>
+            <div style={{ borderTop: RULE, marginTop: '6px', padding: '14px 0 10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <img src="/tn/pen-1.png" alt="" style={{ width: '36px', height: '36px', objectFit: 'contain', flex: 'none' }} />
                 <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, flex: 1, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
@@ -1247,7 +1249,7 @@ function WriteStep({ note, update, onNext }: {
               {TAB_PROMPTS[promptTab].map(({ text, occasion }) => (
                 <button key={text} onClick={() => insertPrompt(text, occasion)} style={{
                   display: 'flex', alignItems: 'center', gap: '12px', width: '100%', textAlign: 'left',
-                  border: 0, background: 'transparent', padding: 0, minHeight: '50px', borderTop: DASHED,
+                  border: 0, background: 'transparent', padding: 0, minHeight: '50px', borderTop: RULE,
                   fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
                   cursor: 'pointer', textTransform: 'none', letterSpacing: 0,
                 }}>
@@ -1570,7 +1572,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           a thin oxblood outline, and the slate block shadow. */}
       <div style={{ height: '32px' }} />
       <div className="tn-flat" style={{ position: 'relative', padding: '6px 18px 14px', boxShadow: SLATE_SHADOW }}>
-        <div style={{ ...detailRow, borderBottom: DASHED }}>
+        <div style={{ ...detailRow, borderBottom: RULE }}>
           <span style={{ fontSize: '13px' }}>To</span>
           <b style={{ fontSize: '15px' }}>{note.recipientName}</b>
           {canEditRecipient && (
@@ -1581,7 +1583,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
             }}>EDIT</button>
           )}
         </div>
-        <div style={{ padding: '10px 0', borderBottom: DASHED }}>
+        <div style={{ padding: '10px 0', borderBottom: RULE }}>
           <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>When should it mail?</span>
           <div role="radiogroup" aria-label="When to mail" style={{ marginTop: '12px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             {(['now', 'schedule'] as const).map((opt) => {
@@ -1617,7 +1619,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           )}
         </div>
         {note.voiceDataUrl && (
-          <div style={{ ...detailRow, borderBottom: DASHED }}>
+          <div style={{ ...detailRow, borderBottom: RULE }}>
             <span style={{ fontSize: '13px' }}>Voice note</span>
             <b style={{ marginLeft: 'auto', fontSize: '15px' }}>🎤 {formatSeconds(note.voiceDuration ?? 0)} · they scan to hear it</b>
           </div>
@@ -1626,7 +1628,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           <span style={{ fontSize: '13px' }}>This card</span>
           <b style={{ marginLeft: 'auto', fontSize: '15px' }}>{allowanceLine}</b>
         </div>
-        <p style={{ margin: 0, padding: '12px 0 2px', borderTop: DASHED, fontSize: '13px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+        <p style={{ margin: 0, padding: '12px 0 2px', borderTop: RULE, fontSize: '13px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
           {mailWhen === 'schedule'
             ? 'Scheduled cards wait in Settings → Scheduled cards, editable until the day they mail.'
             : 'Changed your mind? You can edit it for 2 hours after you send.'}

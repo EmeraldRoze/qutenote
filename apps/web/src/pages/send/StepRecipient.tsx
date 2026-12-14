@@ -4,7 +4,7 @@ import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
 import type { NoteData } from './SendFlow'
-import { Tape, InkButton, TornSheet, TAPE_BLUE, SLATE_SHADOW, DASHED } from './SendFlow'
+import { Tape, InkButton, TornSheet, TAPE_BLUE, SLATE_SHADOW, DASHED, RULE } from './SendFlow'
 import QIcon from '../../components/QIcon'
 
 // Send step 2 ("Who's it for?"), restyled to the Torn Paper package:
@@ -125,7 +125,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         onClick={() => setSelectedId(isSelected ? null : c.id)}
         style={{
           width: 'calc(100% + 20px)', margin: '0 -10px', padding: '0 10px', boxSizing: 'border-box',
-          border: 0, borderBottom: last ? 'none' : DASHED,
+          border: 0, borderBottom: last ? 'none' : RULE,
           backgroundColor: isSelected ? 'rgba(238,252,78,.3)' : 'transparent',
           display: 'flex', alignItems: 'center', gap: '12px', minHeight: '60px',
           fontFamily: 'var(--font-body)', textAlign: 'left', color: 'var(--ink)', cursor: 'pointer',

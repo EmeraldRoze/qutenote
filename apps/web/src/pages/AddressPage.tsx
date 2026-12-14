@@ -32,7 +32,7 @@ const labelStyle: React.CSSProperties = {
 }
 const rowStyle: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-  borderBottom: '1.5px dashed #111111',
+  borderBottom: '1px solid #CFCFCF',
 }
 
 export default function AddressPage() {
@@ -216,7 +216,7 @@ export default function AddressPage() {
                   It's saved either way, but cards can't be mailed here until it checks out.
                 </p>
                 {suggestion && (
-                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1.5px dashed #111111' }}>
+                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #CFCFCF' }}>
                     <p style={{ margin: 0, fontSize: '13px', color: '#6E6E6E' }}>Did you mean</p>
                     <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.5, fontWeight: 700, color: '#111111' }}>
                       {suggestion.line1}{suggestion.line2 ? `, ${suggestion.line2}` : ''}<br />

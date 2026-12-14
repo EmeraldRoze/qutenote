@@ -40,7 +40,7 @@ const fieldInput: React.CSSProperties = {
 }
 const fieldRow: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: '3px', padding: '11px 0',
-  borderBottom: '1.5px dashed #111111',
+  borderBottom: '1px solid #CFCFCF',
 }
 // Pill button: the photo finish is a border-image 9-slice on the span; the
 // wrapper button stays semantic for the global touch-feel.

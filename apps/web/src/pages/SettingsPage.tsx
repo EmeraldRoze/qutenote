@@ -17,7 +17,7 @@ import { fetchHandwritingProgress } from '../lib/handwriting/api'
 const rowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '54px',
   boxSizing: 'border-box', padding: '6px 0', background: 'transparent', border: 'none',
-  borderBottom: '1.5px dashed #111111', cursor: 'pointer', textAlign: 'left',
+  borderBottom: '1px solid #CFCFCF', cursor: 'pointer', textAlign: 'left',
   textTransform: 'none', letterSpacing: 0, fontWeight: 400,
   textDecoration: 'none', color: '#111111',
 }
@@ -154,12 +154,12 @@ export default function SettingsPage() {
               </span>
             </button>
             {reminderStatus === 'denied' && (
-              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#6E6E6E', padding: '0 0 10px', borderBottom: '1.5px dashed #111111' }}>
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#6E6E6E', padding: '0 0 10px', borderBottom: '1px solid #CFCFCF' }}>
                 Notifications are off in your iPhone Settings. Open Settings → QuteNote → Notifications to allow them.
               </p>
             )}
             {reminderStatus === 'failed' && (
-              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#6E6E6E', padding: '0 0 10px', borderBottom: '1.5px dashed #111111' }}>
+              <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', color: '#6E6E6E', padding: '0 0 10px', borderBottom: '1px solid #CFCFCF' }}>
                 That didn't go through{lastReminderFailure() ? ` (${lastReminderFailure()})` : ''}. Try again in a moment.
               </p>
             )}

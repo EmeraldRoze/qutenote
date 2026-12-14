@@ -17,7 +17,7 @@ export default function ArtistApplicationSentPage() {
   const navigate = useNavigate()
 
   const step = (n: string, text: string, last = false) => (
-    <div key={n} style={{ display: 'flex', gap: '12px', padding: '10px 0', borderBottom: last ? 'none' : '1.5px dashed var(--outline)' }}>
+    <div key={n} style={{ display: 'flex', gap: '12px', padding: '10px 0', borderBottom: last ? 'none' : '1px solid #CFCFCF' }}>
       <span style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '22px', lineHeight: 1 }}>{n}</span>
       <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5 }}>{text}</p>
     </div>

@@ -520,7 +520,7 @@ export default function HandwritingPage() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: '12px', width: '100%', minHeight: '64px',
                     padding: '10px 0', border: 'none', background: 'transparent', cursor: 'pointer',
-                    borderBottom: i < WORD_SESSIONS.length - 1 ? '1.5px dashed #111111' : 'none',
+                    borderBottom: i < WORD_SESSIONS.length - 1 ? '1px solid #CFCFCF' : 'none',
                     textAlign: 'left', textTransform: 'none', letterSpacing: 0, fontWeight: 400, color: '#111111',
                   }}
                 >
