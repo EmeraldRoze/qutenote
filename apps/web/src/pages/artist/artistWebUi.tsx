@@ -30,16 +30,21 @@ export const fieldInput: React.CSSProperties = {
 }
 
 /** Back caret + the blue STEP tape (her header). */
+const TAPE_DROP = 44
 export function StepHeader({ step, onBack }: { step?: number; onBack?: () => void }) {
   return (
-    <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px' }}>
+    <div style={{ height: '108px', boxSizing: 'border-box', paddingTop: '54px', flex: 'none', position: 'relative', zIndex: 4, display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: '12px' }}>
       <button type="button" aria-label="Back" onClick={onBack ?? (() => { window.location.href = '/' })} style={{
         width: '44px', height: '44px', marginLeft: '-10px', border: 0, background: 'transparent', padding: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
       }}>
         <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
       </button>
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
+      {/* her Dec 13 note: on steps 1 to 3 the paper starts right under the header, so the tape
+          drops down onto the sheet's top edge, as if it were taping the paper. Moved, not
+          re-laid-out, so nothing below shifts. Step 4 has no sheet there, so it stays put. */}
+      <div style={{ display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 4,
+        transform: step && step < 4 ? `translateY(${TAPE_DROP}px)` : undefined }}>
         {step ? <Tape>STEP {step} OF 4</Tape> : null}
       </div>
       <div />
