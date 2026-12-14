@@ -110,7 +110,7 @@ export default function NotificationsPage() {
           </button>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
             <h1 style={{ margin: 0, textAlign: 'left', fontSize: '26px', fontFamily: 'var(--font-display)', fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
-              What <span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>happened</span>
+              {/* her Dec 13 rename */}<span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>Happenings</span>
             </h1>
           </div>
           {/* December 2 evening (alerts.html): the 3D bell sits IN the header

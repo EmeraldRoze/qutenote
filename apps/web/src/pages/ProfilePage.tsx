@@ -107,7 +107,7 @@ function Postmark({ displayName }: { displayName: string }) {
   const HEART_W = 137     // 0.668 x the rendered ring diameter (205px)
   const TOP = -23         // lifts the image so the ring center sits at y=104, like the design
   return (
-    <div role="img" aria-label="Your postmark, a wax heart seal" style={{ position: 'relative', alignSelf: 'stretch', height: '214px', margin: '-4px 0 8px' }}>
+    <div role="img" aria-label="Your postmark, a wax heart seal" style={{ position: 'relative', alignSelf: 'stretch', height: '214px', margin: '-4px 0 8px', pointerEvents: 'none' }}>
       <div style={{ position: 'absolute', left: `calc(50% - ${RING_X}px)`, top: `${TOP}px`, width: `${W}px`, maxWidth: 'none' }}>
         <img src="/tn/postmark-black-no-heart.png" alt="" style={{ width: `${W}px`, maxWidth: 'none', height: 'auto', display: 'block' }} />
         <img src={waxLetterSrc(displayName)} alt={`Wax seal with the initial ${initialsOf(displayName)[0]}`} style={{
@@ -353,7 +353,9 @@ export default function ProfilePage() {
           <TornHeaderSheet />
 
           {/* ── header circles, then the big postmark running off the right ── */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+          {/* Dec 13: zIndex + the postmark ignoring taps. The postmark image reaches 27px up over
+              these buttons and was swallowing the QR and Settings taps (her report). */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', position: 'relative', zIndex: 5 }}>
             {/* QR sits with notifications and settings now (Emerald, Oct 24) */}
             <button onClick={() => setShowQR(true)} aria-label="Show my QR code" style={circleBtn}>
               <QIcon name="qr" size={22} />
@@ -472,28 +474,7 @@ export default function ProfilePage() {
             )}
           </StampSheet>
 
-          {/* Your address, in a white shadow box (v2) */}
-          <div style={{ marginTop: '32px', padding: '2px 14px', backgroundColor: 'var(--card)', boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)' }}>
-            <button className="qn-row" onClick={() => navigate('/settings/address')} style={{
-              width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px',
-              padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',
-              textTransform: 'none', letterSpacing: 0,
-            }}>
-              <img src="/tn/house-airstream.png" alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
-              <span style={{ display: 'flex', flexDirection: 'column' }}>
-                <b style={{ fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Your address</b>
-                <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--stamp-center)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
-                    <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                  </svg>
-                  Hidden from senders
-                </span>
-              </span>
-              <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
-              </span>
-            </button>
-          </div>
+          {/* Dec 13: Your address lives in Settings only now (her note) */}
 
           {/* Log out, at the end of your own profile (Emerald, Oct 25) */}
           <button
