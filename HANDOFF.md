@@ -974,3 +974,9 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Website homepage phone: .fd-card border-radius 10px, style.css?v=28.
 - Verified live; build 86 distributed; addresses 7/7 GOOD.
 - Headless-preview trick for admin pages: temporary DEV-only /dev/admin route + guard bypass, iframe at 375/430 from the :5320 server, then revert (never commit the hook).
+
+## Dec 14 2026: Tinder View + Archives SHIPPED (web + build 87)
+- Her pick (option A of 3): Artists | Archives switch at the top of Tinder View (?deck=archives). Archives deck = /admin/archives/deck?limit=60 with refill, same swipe/zoom/skip/undo, film-edge crop (cropStyle exported from AdminArchivesPage), rights-check notes. No reasons menu for archives (nobody to email).
+- Labels: REJECT -> NOPE, APPROVE -> YUP (buttons, swipe stamp, undo, hint, NOPE + SEND). Big APPROVED flash unchanged (asked her).
+- Buttons 30% smaller: 36px tall, 84px wide (SKIP 67px), text 13px.
+- Verified live; build 87 distributed; addresses 8/8 GOOD (one new).
