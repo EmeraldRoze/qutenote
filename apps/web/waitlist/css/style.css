@@ -144,7 +144,7 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .floaty{ position:absolute; will-change:transform; }
 .floaty img{ width:100%; }
 .f-cake{ left:0; top:2%; width:23%; transform:translateY(calc(var(--p,0) * -150px)) rotate(calc(-10deg + var(--p,0) * -14deg)); }
-.f-pop{ left:-4%; bottom:-6%; top:auto; width:32%; z-index:2; transform:translate(calc(var(--p,0) * -40px), calc(var(--p,0) * 230px)) rotate(calc(-8deg + var(--p,0) * -22deg)); }
+.f-pop{ left:-4%; bottom:-6%; top:auto; width:32%; z-index:2; transform:rotate(-8deg); } /* her Dec 13 note: the party face stays put on desktop when the cards open */
 .f-cam{ right:0; bottom:6%; width:22%; transform:translateY(calc(var(--p,0) * -90px)) rotate(calc(-6deg + var(--p,0) * 8deg)); }
 .f-heart{ left:6%; bottom:0; width:21%; transform:translate(calc(var(--p,0) * -30px), calc(var(--p,0) * -300px)) rotate(calc(6deg + var(--p,0) * -18deg)); }
 .pill{ position:absolute; right:12%; top:20%; height:34px; display:inline-flex; align-items:center; padding:0 14px; background-color:rgba(238,252,78,.93);
