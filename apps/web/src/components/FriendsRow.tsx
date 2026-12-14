@@ -16,10 +16,8 @@ function daysUntil(month: number, day: number): number {
   if (next < today) next = new Date(now.getFullYear() + 1, month - 1, day)
   return Math.round((+next - +today) / 86400000)
 }
-function countdown(f: Friend): string {
-  if (!f.birthdayMonth || !f.birthdayDay) return 'No bday yet'
-  const d = daysUntil(f.birthdayMonth, f.birthdayDay)
-  return d === 0 ? 'Bday today!' : d === 1 ? 'Bday tomorrow' : `Bday in ${d} days`
+function days(f: Friend): number | null {
+  return f.birthdayMonth && f.birthdayDay ? daysUntil(f.birthdayMonth, f.birthdayDay) : null
 }
 
 export default function FriendsRow() {
@@ -49,13 +47,23 @@ export default function FriendsRow() {
       ) : (
         <div style={{ display: 'flex', gap: '14px', overflowX: 'auto', margin: '0 -16px', padding: '0 16px 6px', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
           {sorted.map((f) => (
-            <button key={f.id} onClick={() => navigate(`/profile/${f.username}`)} style={{
-              flex: 'none', width: '84px', border: 0, background: 'none', padding: 0, cursor: 'pointer',
+            <button key={f.id} onClick={() => navigate(`/profile/${f.username}`)} aria-label={`${f.displayName}${days(f) !== null ? `, birthday in ${days(f)} days` : ''}`} style={{
+              flex: 'none', width: '76px', border: 0, background: 'none', padding: 0, cursor: 'pointer',
               display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', scrollSnapAlign: 'start',
+              textTransform: 'none', letterSpacing: 0,
             }}>
-              <img src={gemForMonth(f.birthdayMonth)} alt="" style={{ width: '72px', height: '72px', objectFit: 'contain', display: 'block' }} />
+              {/* Dec 13: hearts 15% smaller (72 -> 61) and the days until their birthday sit ON the heart */}
+              <span style={{ position: 'relative', width: '61px', height: '61px', display: 'block' }}>
+                <img src={gemForMonth(f.birthdayMonth)} alt="" style={{ width: '61px', height: '61px', objectFit: 'contain', display: 'block' }} />
+                {days(f) !== null && (
+                  <span aria-hidden style={{
+                    position: 'absolute', left: '50%', top: '47%', transform: 'translate(-50%, -50%)',
+                    fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: 800, lineHeight: 1, color: '#FFFFFF',
+                    textShadow: '0 0 2px rgba(17,17,17,.9), 0 1px 3px rgba(17,17,17,.8)',
+                  }}>{days(f)}</span>
+                )}
+              </span>
               <b style={{ marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: '17px', color: 'var(--ink)', overflowWrap: 'anywhere' }}>{f.displayName}</b>
-              <span style={{ marginTop: '2px', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: '16px', color: 'var(--ink-mid)' }}>{countdown(f)}</span>
             </button>
           ))}
         </div>

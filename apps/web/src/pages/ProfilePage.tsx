@@ -150,12 +150,11 @@ function PillLabel({ onClick, icon, iconStyle, children }: { onClick: () => void
   return (
     <button onClick={onClick} style={{
       display: 'flex', justifyContent: 'center', width: '100%', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
-      filter: 'drop-shadow(0 2px 2px rgba(17,17,17,.25))', fontFamily: 'inherit',
+      fontFamily: 'inherit', // Dec 13: no shadow under ADD FRIENDS / HANDWRITING (her note)
     }}>
       <span style={{
         flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '46px', padding: '0 12px',
         borderRadius: '10px', backgroundColor: '#FFFFFF',
-        boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 6px 14px rgba(17,17,17,.14)',
         color: '#111111', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', whiteSpace: 'nowrap',
       }}>
         <img src={icon} alt="" style={{ objectFit: 'contain', flex: 'none', ...iconStyle }} />
