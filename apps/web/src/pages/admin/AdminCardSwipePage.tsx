@@ -39,6 +39,17 @@ export default function AdminCardSwipePage() {
   const [ahistory, setAhistory] = useState<{ card: any; approve: boolean }[]>([])
   const [aloading, setAloading] = useState(false)
   const [anote, setAnote] = useState('')
+  // her Dec 14 pick (option B): LIST | SWIPE toggle, the list shows whichever tab is on
+  const [view, setViewState] = useState<'swipe' | 'list'>(() => new URLSearchParams(window.location.search).get('view') === 'list' ? 'list' : 'swipe')
+  function setView(v: 'swipe' | 'list') {
+    if (v === view) return
+    hapticTap()
+    setViewState(v)
+    setDrag({ x: 0, y: 0, active: false })
+    const u = new URL(window.location.href)
+    if (v === 'list') u.searchParams.set('view', 'list'); else u.searchParams.delete('view')
+    window.history.replaceState(null, '', u.toString())
+  }
   const [deck, setDeck] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -112,21 +123,31 @@ export default function AdminCardSwipePage() {
   // each artist sends several cards: how many of THIS artist's are waiting, and which one this is
   const sameArtist = top && !arch ? deck.filter((c) => (c.artistId ?? c.artist?.id) === (top.artistId ?? top.artist?.id)) : []
 
-  async function approve() {
-    if (!top || busy) return
+  async function approve(card?: any) {
+    const c = card ?? top
+    if (!c || busy) return
     setBusy(true)
     try {
-      await api.post(`/admin/artists/cards/${top.id}/decision`, { approve: true })
+      await api.post(`/admin/artists/cards/${c.id}/decision`, { approve: true })
       hapticSuccess()
       setFlash(Date.now())
-      setHistory((h) => [{ card: top, approve: true }, ...h])
-      setDeck((d) => d.slice(1))
+      setHistory((h) => [{ card: c, approve: true }, ...h])
+      setDeck((d) => d.filter((x) => x.id !== c.id))
       setError('')
     } catch (e: any) {
       setError(e?.response?.data?.error ?? "That didn't save. Try again.")
     }
     setDrag({ x: 0, y: 0, active: false })
     setBusy(false)
+  }
+
+  // list view NOPE: that card goes to the top of the deck and the reasons menu opens for it
+  function rejectRow(card: any) {
+    hapticTap()
+    setDeck((d) => [card, ...d.filter((x) => x.id !== card.id)])
+    setPicked(isLowRes(card.width, card.height) ? ['LOW_RES'] : [])
+    setNote('')
+    setAsking(true)
   }
 
   function startReject() {
@@ -171,12 +192,12 @@ export default function AdminCardSwipePage() {
 
   // Archives: right keeps, left bins, no reasons. Keeping runs the real rights
   // check on the server, so a kept print can still come back REJECTED (it says so).
-  async function decideArchive(keep: boolean) {
-    const p = adeck[0]
+  async function decideArchive(keep: boolean, row?: any) {
+    const p = row ?? adeck[0]
     if (!p) return
     keep ? hapticSuccess() : hapticTap()
     if (keep) setFlash(Date.now())
-    setAdeck((d) => d.slice(1))
+    setAdeck((d) => d.filter((x) => x.id !== p.id))
     setAremaining((n) => Math.max(0, (n ?? 1) - 1))
     setAhistory((h) => [{ card: p, approve: keep }, ...h].slice(0, 50))
     setDrag({ x: 0, y: 0, active: false })
@@ -309,10 +330,19 @@ export default function AdminCardSwipePage() {
       <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
         {/* Dec 13: caret and title on one line (her note) */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '6px 0 2px' }}>
-          <button onClick={() => navigate(-1)} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 4px 6px 0', cursor: 'pointer', flex: 'none' }}>
+          <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/admin'))} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 4px 6px 0', cursor: 'pointer', flex: 'none' }}>
             <QIcon name="chevron-left" size={22} />
           </button>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: 0 }}>Card review</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', margin: 0, whiteSpace: 'nowrap' }}>Card review</h1>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '5px', flex: 'none' }}>
+            {(['list', 'swipe'] as const).map((v) => (
+              <button key={v} onClick={() => setView(v)} aria-pressed={view === v} style={{
+                height: '30px', padding: '0 10px', borderRadius: '15px', border: '2px solid #111111', cursor: 'pointer',
+                fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.1em',
+                background: view === v ? '#111111' : 'transparent', color: view === v ? '#FFFFFF' : '#111111',
+              }}>{v.toUpperCase()}</button>
+            ))}
+          </div>
         </div>
         {/* her Dec 14 pick (option A): one switch, Artists | Archives; same NOPE / SKIP / YUP buttons on both (REJECT renamed NOPE, APPROVE renamed YUP, her Dec 14 notes) */}
         <div role="tablist" style={{ display: 'flex', margin: '12px 0 12px', border: '2px solid #111111', borderRadius: '999px', overflow: 'hidden' }}>
@@ -325,11 +355,12 @@ export default function AdminCardSwipePage() {
         </div>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
           {arch
-            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting. Swipe right for yup, left for nope. Pinch to zoom.` : 'All caught up. No prints waiting.')
-            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right for yup, left for nope. Pinch to zoom.` : 'All caught up. No cards waiting.')}
+            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting.${view === 'swipe' ? ' Swipe right for yup, left for nope. Pinch to zoom.' : ''}` : 'All caught up. No prints waiting.')
+            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting.${view === 'swipe' ? ' Swipe right for yup, left for nope. Pinch to zoom.' : ''}` : 'All caught up. No cards waiting.')}
         </p>
       </div>
 
+      {view === 'swipe' && (
       <div style={{ position: 'relative', height: 'min(62vh, 560px)', margin: '0 auto 16px', maxWidth: '520px' }}>
         {list[1] && (
           <div style={{
@@ -389,6 +420,38 @@ export default function AdminCardSwipePage() {
           </div>
         )}
       </div>
+      )}
+
+      {view === 'list' && (
+        <div style={{ ...col, marginBottom: '16px' }}>
+          {list.map((c) => {
+            const crop = arch ? cropStyle(c.cropBox) : {}
+            const sub = arch
+              ? [c.place ? [c.place.city, c.place.state].filter(Boolean).join(', ') : null, c.dateText || c.year].filter(Boolean).join(' · ')
+              : `${c.artist?.artistName || c.artist?.user?.displayName || ''}${c.width && c.height ? ` · ${c.width} x ${c.height}` : ''}`
+            const small = (dark: boolean): React.CSSProperties => ({
+              height: '30px', width: '64px', borderRadius: '15px', border: '2px solid #111111', cursor: 'pointer',
+              fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em',
+              background: dark ? '#111111' : 'transparent', color: dark ? '#FFFFFF' : '#111111',
+            })
+            return (
+              <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#FFFFFF', borderRadius: '14px', boxShadow: '0 2px 8px rgba(17,17,17,.10)', padding: '10px', marginBottom: '10px' }}>
+                <div style={{ width: '56px', height: '72px', flex: 'none', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F7F5F0' }}>
+                  <img src={arch ? c.previewUrl : c.uploadId} alt="" loading="lazy" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', ...crop }} />
+                </div>
+                <div style={{ flex: 1, minWidth: 0, fontFamily: 'var(--font-body)' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title || 'Untitled'}</div>
+                  <div style={{ fontSize: '11px', marginTop: '3px', opacity: 0.7, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 'none' }}>
+                  <button onClick={() => (arch ? decideArchive(false, c) : rejectRow(c))} style={small(false)}>NOPE</button>
+                  <button onClick={() => (arch ? decideArchive(true, c) : approve(c))} disabled={busy} style={small(true)}>YUP</button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       {arch && anote && <p role="status" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{anote}</p>}
       {error && !asking && !arch && <p role="alert" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{error}</p>}
@@ -459,19 +522,19 @@ export default function AdminCardSwipePage() {
         </div>
       )}
 
-      {top && arch && (
+      {top && arch && view === 'swipe' && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button onClick={() => decideArchive(false)} style={{ ...pill(false), ...BIG }}>NOPE</button>
           <button onClick={skipArchive} disabled={adeck.length < 2} style={{ ...pill(false), ...BIG, width: '67px', opacity: adeck.length < 2 ? 0.4 : 1 }}>SKIP</button>
           <button onClick={() => decideArchive(true)} style={{ ...pill(true), ...BIG }}>YUP</button>
         </div>
       )}
-      {top && !arch && !asking && (
+      {top && !arch && !asking && view === 'swipe' && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button onClick={startReject} style={{ ...pill(false), ...BIG }}>NOPE</button>
           {/* her Dec 13 ask: SKIP for a card he isn't ready to judge; it goes to the back of the deck */}
           <button onClick={skip} disabled={deck.length < 2} style={{ ...pill(false), ...BIG, width: '67px', opacity: deck.length < 2 ? 0.4 : 1 }}>SKIP</button>
-          <button onClick={approve} disabled={busy} style={{ ...pill(true), ...BIG }}>YUP</button>
+          <button onClick={() => approve()} disabled={busy} style={{ ...pill(true), ...BIG }}>YUP</button>
         </div>
       )}
       <p style={{ ...col, fontFamily: 'var(--font-body)', fontSize: '11px', lineHeight: 1.5, marginTop: '18px', opacity: 0.75 }}>
