@@ -957,3 +957,9 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Agreement paper = her torn-paper-sheet-white.png cut into tn/torn-paper-long-{top,middle,bottom}.webp (LongSheet); STEP tape centred on the torn top edge (TAPE_DROP 37, LongSheet margin 7px).
 - Deliverables now go in ~/Desktop/QuteNote updates/YYYY-MM-DD Topic/.
 - asc.js usage: node asc.js GET "/v1/builds/<id>/buildBetaDetail" (the include= form doesn't return states).
+
+## Dec 13 late: build 84 + website SHIPPED (FIREFLY)
+- Build 84 IN_BETA_TESTING: Quick Add = Add-a-date picture blocks (all 8 incl. Other), gold foil 7.7s + 20% less contrast.
+- Website: FAQ launch answer "Spring 2027." (both FAQ + JSON-LD), party face no longer slides down on desktop scroll (its pink confetti was peeking over the next section's torn edge = her "stray emoji"), style.css?v=27.
+- Landmine: this Mac got very slow tonight (vite build 6m37s, normally <1s). Run builds in the background.
+- Addresses 7/7 GOOD.
