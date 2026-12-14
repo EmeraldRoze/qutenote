@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import QIcon from '../../components/QIcon'
 import { dpiOnCard, isTooSmall as isLowRes } from '../../lib/printSpec'
-import { hapticTap, hapticSuccess } from '../../lib/touchFeel'
+import { hapticTap, hapticSuccess, hapticWarn } from '../../lib/touchFeel'
+import { cropStyle } from './AdminArchivesPage'
 
 // Tinder view for artist cards (her Dec 13 ask, for Bobby). Swipe right =
 // APPROVED. Swipe left = a little menu of reasons (her picks: Low resolution,
@@ -28,6 +29,13 @@ const pill = (dark: boolean): React.CSSProperties => ({
 
 export default function AdminCardSwipePage() {
   const navigate = useNavigate()
+  // her Dec 14 ask: the Archives deck lives here too, behind a switch at the top (option A)
+  const [mode, setModeState] = useState<'artists' | 'archives'>(() => new URLSearchParams(window.location.search).get('deck') === 'archives' ? 'archives' : 'artists')
+  const [adeck, setAdeck] = useState<any[]>([])
+  const [aremaining, setAremaining] = useState<number | null>(null)
+  const [ahistory, setAhistory] = useState<{ card: any; approve: boolean }[]>([])
+  const [aloading, setAloading] = useState(false)
+  const [anote, setAnote] = useState('')
   const [deck, setDeck] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -71,10 +79,35 @@ export default function AdminCardSwipePage() {
       .finally(() => setLoading(false))
   }, [])
 
-  const top = deck[0]
+  const loadArchives = () => {
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('card') === 'preview') { setAdeck(PREVIEW_ARCHIVE); setAremaining(PREVIEW_ARCHIVE.length); return }
+    setAloading(true)
+    api.get('/admin/archives/deck?limit=60')
+      .then((r) => { setAdeck(r.data.data?.prints ?? []); setAremaining(r.data.data?.remaining ?? 0) })
+      .catch(() => setAremaining(0))
+      .finally(() => setAloading(false))
+  }
+  useEffect(() => { loadArchives() }, [])
+  // the archive deck arrives 60 at a time: fetch the next batch when this one runs out
+  useEffect(() => { if (!aloading && adeck.length === 0 && (aremaining ?? 0) > 0) loadArchives() }, [adeck.length])
+
+  function setMode(m: 'artists' | 'archives') {
+    if (m === mode) return
+    hapticTap()
+    setModeState(m)
+    setDrag({ x: 0, y: 0, active: false })
+    setError(''); setAnote('')
+    const u = new URL(window.location.href)
+    if (m === 'archives') u.searchParams.set('deck', 'archives'); else u.searchParams.delete('deck')
+    window.history.replaceState(null, '', u.toString())
+  }
+
+  const arch = mode === 'archives'
+  const list = arch ? adeck : deck
+  const top = list[0]
   useEffect(() => { setZoom({ s: 1, x: 0, y: 0 }) }, [top?.id])
   // each artist sends several cards: how many of THIS artist's are waiting, and which one this is
-  const sameArtist = top ? deck.filter((c) => (c.artistId ?? c.artist?.id) === (top.artistId ?? top.artist?.id)) : []
+  const sameArtist = top && !arch ? deck.filter((c) => (c.artistId ?? c.artist?.id) === (top.artistId ?? top.artist?.id)) : []
 
   async function approve() {
     if (!top || busy) return
@@ -131,6 +164,50 @@ export default function AdminCardSwipePage() {
     setAsking(false)
     setError('')
     setDrag({ x: 0, y: 0, active: false })
+  }
+
+  // Archives: right keeps, left bins, no reasons. Keeping runs the real rights
+  // check on the server, so a kept print can still come back REJECTED (it says so).
+  async function decideArchive(keep: boolean) {
+    const p = adeck[0]
+    if (!p) return
+    keep ? hapticSuccess() : hapticTap()
+    if (keep) setFlash(Date.now())
+    setAdeck((d) => d.slice(1))
+    setAremaining((n) => Math.max(0, (n ?? 1) - 1))
+    setAhistory((h) => [{ card: p, approve: keep }, ...h].slice(0, 50))
+    setDrag({ x: 0, y: 0, active: false })
+    setAnote('')
+    try {
+      const r = await api.post(`/admin/archives/prints/${p.id}/review`, { decision: keep ? 'APPROVED' : 'REJECTED' })
+      const out = r.data?.data
+      if (keep && out?.status === 'REJECTED') { hapticWarn(); setAnote(out.reason ?? 'The archive would not confirm this one is free to use, so it was left out.') }
+      else if (out?.status === 'IN_REVIEW') setAnote(out.reason ?? 'The archive did not answer. That one will come back around.')
+    } catch {
+      setAnote('That swipe did not save. It will show up again next time.')
+    }
+  }
+  function skipArchive() {
+    if (adeck.length < 2) return
+    hapticTap()
+    setAdeck((d) => [...d.slice(1), d[0]])
+    setDrag({ x: 0, y: 0, active: false })
+  }
+  async function undoArchive() {
+    const last = ahistory[0]
+    if (!last || busy) return
+    setBusy(true)
+    try {
+      await api.post(`/admin/archives/prints/${last.card.id}/review`, { decision: 'IN_REVIEW' })
+      hapticTap()
+      setAhistory((h) => h.slice(1))
+      setAdeck((d) => [last.card, ...d])
+      setAremaining((n) => (n ?? 0) + 1)
+      setAnote('')
+    } catch {
+      setAnote("Couldn't take that one back. Reload and it will show its real state.")
+    }
+    setBusy(false)
   }
 
   async function undo() {
@@ -201,14 +278,14 @@ export default function AdminCardSwipePage() {
     }
     if (pan.current) { pan.current = null; return }
     if (!drag.active) return
-    if (drag.x > SWIPE_DISTANCE) approve()
-    else if (drag.x < -SWIPE_DISTANCE) startReject()
+    if (drag.x > SWIPE_DISTANCE) { if (arch) decideArchive(true); else approve() }
+    else if (drag.x < -SWIPE_DISTANCE) { if (arch) decideArchive(false); else startReject() }
     else setDrag({ x: 0, y: 0, active: false })
   }
 
   const lean = Math.max(-1, Math.min(1, drag.x / 160))
-  const verdict = asking ? 'NOPE' : drag.x > 40 ? 'APPROVE' : drag.x < -40 ? 'NOPE' : null
-  const dpi = top ? dpiOnCard(top.width, top.height) : 0
+  const verdict = asking ? 'NOPE' : drag.x > 40 ? (arch ? 'KEEP' : 'APPROVE') : drag.x < -40 ? 'NOPE' : null
+  const dpi = top && !arch ? dpiOnCard(top.width, top.height) : 0
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '40px' }}>
@@ -234,13 +311,24 @@ export default function AdminCardSwipePage() {
           </button>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: 0 }}>Card review</h1>
         </div>
+        {/* her Dec 14 pick (option A): one switch, Artists | Archives */}
+        <div role="tablist" style={{ display: 'flex', margin: '12px 0 12px', border: '2px solid #111111', borderRadius: '999px', overflow: 'hidden' }}>
+          {([['artists', `ARTISTS (${loading ? '…' : deck.length})`], ['archives', `ARCHIVES (${aremaining === null ? '…' : aremaining})`]] as const).map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} style={{
+              flex: 1, height: '42px', border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em',
+              background: mode === k ? '#111111' : 'transparent', color: mode === k ? '#FFFFFF' : '#111111',
+            }}>{label}</button>
+          ))}
+        </div>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
-          {loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No cards waiting.'}
+          {arch
+            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting. Swipe right to keep, left to bin. Pinch to zoom.` : 'All caught up. No prints waiting.')
+            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No cards waiting.')}
         </p>
       </div>
 
       <div style={{ position: 'relative', height: 'min(62vh, 560px)', margin: '0 auto 16px', maxWidth: '520px' }}>
-        {deck[1] && (
+        {list[1] && (
           <div style={{
             position: 'absolute', inset: '0 20px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
             transform: 'scale(0.955) translateY(12px)', opacity: 0.6,
@@ -259,18 +347,31 @@ export default function AdminCardSwipePage() {
           >
             {verdict && (
               <div style={{
-                position: 'absolute', top: '18px', left: verdict === 'APPROVE' ? '18px' : 'auto', right: verdict === 'NOPE' ? '18px' : 'auto', zIndex: 3,
+                position: 'absolute', top: '18px', left: verdict !== 'NOPE' ? '18px' : 'auto', right: verdict === 'NOPE' ? '18px' : 'auto', zIndex: 3,
                 border: '3px solid #111111', color: '#111111',
                 borderRadius: '10px', padding: '4px 10px', fontFamily: 'var(--font-body)', fontWeight: 800, letterSpacing: '0.1em', fontSize: '16px',
-                transform: `rotate(${verdict === 'APPROVE' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
+                transform: `rotate(${verdict !== 'NOPE' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
               }}>{verdict}</div>
             )}
             <div style={{ flex: 1, minHeight: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px', overflow: 'hidden', position: 'relative' }}>
-              <img src={top.uploadId} alt={top.title} draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none', transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})`, transition: pinch.current || pan.current ? 'none' : 'transform 180ms ease-out', transformOrigin: 'center' }} />
+              {/* archive prints show with the black film edge already cut off, like the printed card */}
+              {(() => {
+                const crop = arch ? cropStyle(top.cropBox) : {}
+                return <img src={arch ? top.previewUrl : top.uploadId} alt={top.title} draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', pointerEvents: 'none', clipPath: crop.clipPath, transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s}) ${crop.transform ?? ''}`, transition: pinch.current || pan.current ? 'none' : 'transform 180ms ease-out', transformOrigin: 'center' }} />
+              })()}
               {zoom.s > 1.02 && (
                 <button onPointerDown={(e) => e.stopPropagation()} onClick={() => setZoom({ s: 1, x: 0, y: 0 })} style={{ position: 'absolute', right: '10px', bottom: '10px', height: '30px', padding: '0 12px', borderRadius: '15px', border: '1.5px solid #111111', background: '#FFFFFF', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', cursor: 'pointer' }}>RESET ZOOM</button>
               )}
             </div>
+            {arch ? (
+            <div style={{ flex: 'none', padding: '12px 16px 16px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
+              <div style={{ fontSize: '15px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{top.title || 'Untitled'}</div>
+              <div style={{ fontSize: '12px', marginTop: '4px' }}>
+                {[top.place ? [top.place.city, top.place.state].filter(Boolean).join(', ') : null, top.dateText || top.year, top.collection].filter(Boolean).join(' · ')}
+              </div>
+              <div style={{ fontSize: '12px', marginTop: '4px', opacity: 0.75, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{top.creditLine}</div>
+            </div>
+            ) : (
             <div style={{ flex: 'none', padding: '12px 16px 16px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
               <div style={{ fontSize: '15px', fontWeight: 700 }}>{top.title || 'Untitled'}</div>
               <div style={{ fontSize: '12px', marginTop: '4px' }}>
@@ -281,15 +382,17 @@ export default function AdminCardSwipePage() {
                 {top.width && top.height ? `${top.width} x ${top.height} px · ${top.width > top.height ? 'horizontal' : 'vertical'} · ${dpi} dpi at 6 x 8${isLowRes(top.width, top.height) ? ' (below the artist minimum)' : ''}` : 'Size unknown'}
               </div>
             </div>
+            )}
           </div>
         )}
       </div>
 
-      {error && !asking && <p role="alert" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{error}</p>}
+      {arch && anote && <p role="status" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{anote}</p>}
+      {error && !asking && !arch && <p role="alert" style={{ ...col, color: '#a3242b', fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 auto 12px' }}>{error}</p>}
 
       {/* the reason menu: why it got rejected, so the artist knows what to fix */}
       {/* her Dec 13 note: the reasons pop up in the CENTER of the screen, everything above the fold */}
-      {asking && top && (
+      {asking && top && !arch && (
         <div role="dialog" aria-modal="true" aria-label="Why reject this card" style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(17,17,17,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', boxSizing: 'border-box' }}>
           <div style={{ width: '100%', maxWidth: '420px', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', boxSizing: 'border-box', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '18px', padding: '14px 16px', fontFamily: 'var(--font-body)', boxShadow: '0 18px 40px rgba(17,17,17,.25)' }}>
             <p style={{ margin: '0 0 2px', fontSize: '14px', fontWeight: 700 }}>{top.title || 'Untitled'}</p>
@@ -329,7 +432,19 @@ export default function AdminCardSwipePage() {
         </div>
       )}
 
-      {history.length > 0 && !asking && (
+      {arch && ahistory.length > 0 && (
+        <div style={{ ...col, display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
+          <button onClick={undoArchive} disabled={busy} style={{
+            height: '38px', padding: '0 18px', borderRadius: '19px', cursor: 'pointer', opacity: busy ? 0.5 : 1,
+            border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
+            fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
+          }}>
+            &#8617; Undo {ahistory[0].approve ? 'keep' : 'bin'}: {(ahistory[0].card.title || 'Untitled').slice(0, 26)}
+          </button>
+        </div>
+      )}
+
+      {!arch && history.length > 0 && !asking && (
         <div style={{ ...col, display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
           <button onClick={undo} disabled={busy} style={{
             height: '38px', padding: '0 18px', borderRadius: '19px', cursor: 'pointer', opacity: busy ? 0.5 : 1,
@@ -341,7 +456,14 @@ export default function AdminCardSwipePage() {
         </div>
       )}
 
-      {top && !asking && (
+      {top && arch && (
+        <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
+          <button onClick={() => decideArchive(false)} style={pill(false)}>BIN</button>
+          <button onClick={skipArchive} disabled={adeck.length < 2} style={{ ...pill(false), maxWidth: '96px', opacity: adeck.length < 2 ? 0.4 : 1 }}>SKIP</button>
+          <button onClick={() => decideArchive(true)} style={pill(true)}>KEEP</button>
+        </div>
+      )}
+      {top && !arch && !asking && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button onClick={startReject} style={pill(false)}>REJECT</button>
           {/* her Dec 13 ask: SKIP for a card he isn't ready to judge; it goes to the back of the deck */}
@@ -350,7 +472,7 @@ export default function AdminCardSwipePage() {
         </div>
       )}
       <p style={{ ...col, fontFamily: 'var(--font-body)', fontSize: '11px', lineHeight: 1.5, marginTop: '18px', opacity: 0.75 }}>
-        The artist's email goes out about a minute after each decision, so Undo right away means no email.
+        {arch ? 'Keeping a print checks its rights with the archive first, so now and then a kept one is left out. It says so when that happens.' : <>The artist's email goes out about a minute after each decision, so Undo right away means no email.</>}
       </p>
     </div>
   )
@@ -360,4 +482,10 @@ export default function AdminCardSwipePage() {
 const PREVIEW = [
   { id: 'p1', title: 'Dancing in the desert', uploadId: '/brand/wax/A.png', width: 2400, height: 3200, artist: { artistName: 'Anthony Hurd', user: { username: 'anthonyhurd' } } },
   { id: 'p2', title: 'Car', uploadId: '/brand/wax/B.png', width: 900, height: 1200, artist: { artistName: 'Emerald', user: { username: 'emeraldroze' } } },
+]
+
+// local-only sample archive deck (?card=preview), never in the live site
+const PREVIEW_ARCHIVE = [
+  { id: 'a1', title: 'Pack Square, looking north', previewUrl: '/tn/card-3.jpg', cropBox: null, year: 1923, dateText: '1923', collection: 'Library of Congress', creditLine: 'Library of Congress, Prints & Photographs Division', place: { slug: 'asheville-nc', city: 'Asheville', state: 'NC' } },
+  { id: 'a2', title: 'Biltmore Avenue', previewUrl: '/tn/card-4.jpg', cropBox: null, year: 1931, dateText: '1931', collection: 'Library of Congress', creditLine: 'Library of Congress', place: { slug: 'asheville-nc', city: 'Asheville', state: 'NC' } },
 ]

@@ -44,7 +44,7 @@ type Print = {
 // The deck used to show the raw scan with that frame still on it, so she was
 // judging a picture that looked nothing like the card it becomes (Dec 5: 240
 // of 312 prints carry one). The same cut is applied here.
-function cropStyle(cropBox: string | null): React.CSSProperties {
+export function cropStyle(cropBox: string | null): React.CSSProperties {
   if (!cropBox) return {}
   const n = cropBox.split(',').map(Number)
   if (n.length !== 4 || n.some((v) => !isFinite(v) || v < 0 || v > 0.5)) return {}
