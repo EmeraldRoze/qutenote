@@ -284,7 +284,7 @@ export default function AdminCardSwipePage() {
   }
 
   const lean = Math.max(-1, Math.min(1, drag.x / 160))
-  const verdict = asking ? 'NOPE' : drag.x > 40 ? (arch ? 'KEEP' : 'APPROVE') : drag.x < -40 ? 'NOPE' : null
+  const verdict = asking ? 'NOPE' : drag.x > 40 ? 'APPROVE' : drag.x < -40 ? 'NOPE' : null
   const dpi = top && !arch ? dpiOnCard(top.width, top.height) : 0
 
   return (
@@ -311,7 +311,7 @@ export default function AdminCardSwipePage() {
           </button>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: 0 }}>Card review</h1>
         </div>
-        {/* her Dec 14 pick (option A): one switch, Artists | Archives */}
+        {/* her Dec 14 pick (option A): one switch, Artists | Archives; same REJECT / SKIP / APPROVE buttons on both */}
         <div role="tablist" style={{ display: 'flex', margin: '12px 0 12px', border: '2px solid #111111', borderRadius: '999px', overflow: 'hidden' }}>
           {([['artists', `ARTISTS (${loading ? '…' : deck.length})`], ['archives', `ARCHIVES (${aremaining === null ? '…' : aremaining})`]] as const).map(([k, label]) => (
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} style={{
@@ -322,7 +322,7 @@ export default function AdminCardSwipePage() {
         </div>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
           {arch
-            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting. Swipe right to keep, left to bin. Pinch to zoom.` : 'All caught up. No prints waiting.')
+            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No prints waiting.')
             : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No cards waiting.')}
         </p>
       </div>
@@ -439,7 +439,7 @@ export default function AdminCardSwipePage() {
             border: '1.5px solid var(--outline)', background: 'transparent', color: 'var(--ink)',
             fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em',
           }}>
-            &#8617; Undo {ahistory[0].approve ? 'keep' : 'bin'}: {(ahistory[0].card.title || 'Untitled').slice(0, 26)}
+            &#8617; Undo {ahistory[0].approve ? 'approve' : 'reject'}: {(ahistory[0].card.title || 'Untitled').slice(0, 26)}
           </button>
         </div>
       )}
@@ -458,9 +458,9 @@ export default function AdminCardSwipePage() {
 
       {top && arch && (
         <div style={{ ...col, display: 'flex', gap: '12px', justifyContent: 'center' }}>
-          <button onClick={() => decideArchive(false)} style={pill(false)}>BIN</button>
+          <button onClick={() => decideArchive(false)} style={pill(false)}>REJECT</button>
           <button onClick={skipArchive} disabled={adeck.length < 2} style={{ ...pill(false), maxWidth: '96px', opacity: adeck.length < 2 ? 0.4 : 1 }}>SKIP</button>
-          <button onClick={() => decideArchive(true)} style={pill(true)}>KEEP</button>
+          <button onClick={() => decideArchive(true)} style={pill(true)}>APPROVE</button>
         </div>
       )}
       {top && !arch && !asking && (
@@ -472,7 +472,7 @@ export default function AdminCardSwipePage() {
         </div>
       )}
       <p style={{ ...col, fontFamily: 'var(--font-body)', fontSize: '11px', lineHeight: 1.5, marginTop: '18px', opacity: 0.75 }}>
-        {arch ? 'Keeping a print checks its rights with the archive first, so now and then a kept one is left out. It says so when that happens.' : <>The artist's email goes out about a minute after each decision, so Undo right away means no email.</>}
+        {arch ? 'Approving a print checks its rights with the archive first, so now and then an approved one is left out. It says so when that happens.' : <>The artist's email goes out about a minute after each decision, so Undo right away means no email.</>}
       </p>
     </div>
   )
