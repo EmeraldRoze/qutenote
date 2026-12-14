@@ -218,7 +218,7 @@ header::after{ content:''; position:absolute; left:0; right:0; bottom:-26px; hei
 .feed-demo{ position:absolute; inset:0; padding:34px 14px 16px; overflow:hidden; font-family:var(--body); }
 .fd-tape{ width:fit-content; margin:0 auto 10px; padding:5px 10px; background:#FFFFFF; box-shadow:0 2px 5px rgba(17,17,17,.18); font-size:8px; font-weight:700; letter-spacing:.12em; transform:rotate(1deg); }
 .fd-roll{ display:flex; flex-direction:column; gap:10px; transform:translateY(calc(var(--fp,0) * -340px)); }
-.fd-card{ background:#FFFFFF; box-shadow:0 2px 8px rgba(17,17,17,.10); padding:10px 12px; display:flex; align-items:center; gap:10px; }
+.fd-card{ background:#FFFFFF; border-radius:10px; box-shadow:0 2px 8px rgba(17,17,17,.10); padding:10px 12px; display:flex; align-items:center; gap:10px; }
 .fd-card img{ width:30px; flex:none; }
 .fd-card b{ font-size:11px; display:block; }
 .fd-card span.s{ font-size:9.5px; color:#6E6E6E; display:block; margin-top:2px; }
