@@ -441,7 +441,7 @@ footer .fl{ height:30px; width:auto; display:block; }
      nav links as a white-paper drop-down under the header */
   .burger{ display:flex; flex-direction:column; justify-content:center; gap:5px; width:44px; height:44px; border:none; background:none; cursor:pointer; padding:0 8px; flex-shrink:0; }
   .burger span{ display:block; height:3px; background:#111111; border-radius:2px; }
-  header.open .links{ display:flex; flex-direction:column; gap:0; position:absolute; left:0; right:0; top:100%; margin:0; padding:6px 24px 16px; background:url('../assets/tn/sheet-mid.jpg?bw2') repeat; box-shadow:0 14px 24px rgba(17,17,17,.14); }
+  header.open .links{ display:flex; flex-direction:column; gap:0; position:absolute; left:0; right:0; top:100%; margin:0; padding:24px 24px 16px; /* Dec 13: clear of the torn edge */ background:url('../assets/tn/sheet-mid.jpg?bw2') repeat; box-shadow:0 14px 24px rgba(17,17,17,.14); }
   header.open .links a{ padding:13px 0; font-size:16px; border-bottom:1px solid #CFCFCF; }
   header.open .links a:last-child{ border-bottom:none; }
   /* the top-bar button hugs its words on one line, centred (her Dec 12 note) */
