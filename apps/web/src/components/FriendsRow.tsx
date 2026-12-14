@@ -52,18 +52,15 @@ export default function FriendsRow() {
               display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', scrollSnapAlign: 'start',
               textTransform: 'none', letterSpacing: 0,
             }}>
-              {/* Dec 13: hearts 15% smaller (72 -> 61) and the days until their birthday sit ON the heart */}
+              {/* Dec 13: hearts 15% smaller (72 -> 61); no number on the heart (her call) */}
               <span style={{ position: 'relative', width: '61px', height: '61px', display: 'block' }}>
                 <img src={gemForMonth(f.birthdayMonth)} alt="" style={{ width: '61px', height: '61px', objectFit: 'contain', display: 'block' }} />
-                {days(f) !== null && (
-                  <span aria-hidden style={{
-                    position: 'absolute', left: '50%', top: '47%', transform: 'translate(-50%, -50%)',
-                    fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: 800, lineHeight: 1, color: '#FFFFFF',
-                    textShadow: '0 0 2px rgba(17,17,17,.9), 0 1px 3px rgba(17,17,17,.8)',
-                  }}>{days(f)}</span>
-                )}
               </span>
-              <b style={{ marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: '17px', color: 'var(--ink)', overflowWrap: 'anywhere' }}>{f.displayName}</b>
+              <b style={{ marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: '17px', color: 'var(--ink)', overflowWrap: 'anywhere', minHeight: '34px' }}>
+                {/* her Dec 13 rule: the name ALWAYS sits on two lines, first name then the rest */}
+                <span style={{ display: 'block', maxWidth: '76px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.displayName.trim().split(/\s+/)[0]}</span>
+                <span style={{ display: 'block', maxWidth: '76px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.displayName.trim().split(/\s+/).slice(1).join(' ') || '\u00a0'}</span>
+              </b>
             </button>
           ))}
         </div>
