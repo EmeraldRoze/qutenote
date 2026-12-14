@@ -372,13 +372,14 @@ export default function AdminArchivesPage() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '40px' }}>
       <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'none', padding: '6px 0', cursor: 'pointer' }}>
-          <QIcon name="chevron-left" size={22} />
-        </button>
-
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: '6px 0 2px' }}>
-          From the Archives
-        </h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '6px 0 2px' }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 4px 6px 0', cursor: 'pointer', flex: 'none' }}>
+            <QIcon name="chevron-left" size={22} />
+          </button>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: 0 }}>
+            From the Archives
+          </h1>
+        </div>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', opacity: 0.7, margin: '0 0 18px' }}>
           Swipe right to keep it, left to bin it. {remaining} waiting. Everything here is already cleared for rights and big enough to print, so this is purely taste.
           {tally.kept + tally.binned > 0 && ` Kept ${tally.kept}, binned ${tally.binned} today.`}

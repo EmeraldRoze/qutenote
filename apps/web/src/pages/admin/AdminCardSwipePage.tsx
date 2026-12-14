@@ -227,10 +227,13 @@ export default function AdminCardSwipePage() {
         </div>
       )}
       <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
-        <button onClick={() => navigate(-1)} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 0', cursor: 'pointer' }}>
-          <QIcon name="chevron-left" size={22} />
-        </button>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: '6px 0 2px' }}>Card review</h1>
+        {/* Dec 13: caret and title on one line (her note) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '6px 0 2px' }}>
+          <button onClick={() => navigate(-1)} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 4px 6px 0', cursor: 'pointer', flex: 'none' }}>
+            <QIcon name="chevron-left" size={22} />
+          </button>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', margin: 0 }}>Card review</h1>
+        </div>
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
           {loading ? 'Loading...' : deck.length ? `${deck.length} waiting. Swipe right to approve, left to reject. Pinch to zoom.` : 'All caught up. No cards waiting.'}
         </p>
