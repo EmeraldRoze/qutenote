@@ -923,7 +923,7 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - FIREFLY ship = push (web + API, no schema change this batch besides the earlier Address.encryptedName db push) + run trim script + build 76 (also carries the Apple ITMS-90683 fix and the name-on-card batch).
 - UPDATE: she chose "Set up Apple on the website". Built (95a0b5e): Apple JS popup on /artists/join, client id club.cutenote.app.web, return URL https://qutenote.com/artists/join; API accepts that audience (APPLE_WEB_SERVICE_ID env overrides). WAITING ON HER: create the Services ID in developer.apple.com (Identifiers > + > Services IDs > club.cutenote.app.web > Sign in with Apple > Configure: primary App ID club.cutenote.app, domain qutenote.com, return URL https://qutenote.com/artists/join). Until then the Apple button errors; Google + email work.
 
-## Dec 13 (later) — UNSHIPPED, waiting on FIREFLY (commits f6340b9, 1144fb0, 68e41c4 + nav commit)
+## Dec 13 (later) — SHIPPED (web + db + 10 demo artists seeded + build 79 IN_BETA_TESTING) (commits f6340b9, 1144fb0, 68e41c4 + nav commit)
 - Home paper shadow baked into torn-round-white-shadow.png (iPhone Safari banding fix).
 - Login hand removed; gold ring 4.5s with 25 cosine-eased stops (smoother).
 - Card review SKIP; Admin palette = tan/black/white only; Usability -> Pulse, Artist review -> Curate; Back to Home = qn-stamp.
