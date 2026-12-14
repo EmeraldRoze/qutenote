@@ -35,6 +35,8 @@ export default function ArtistJoinPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const adding = params.get('add') === '1'
+  // ?sign=1 (the profile's "sign the agreement" button) must not bounce back to the profile (Dec 14 fix)
+  const signing = params.get('sign') === '1'
   const preview = import.meta.env.DEV ? params.get('preview') : null
   const [existing, setExisting] = useState<any>(undefined)
   const [done, setDone] = useState(false)
@@ -59,8 +61,8 @@ export default function ArtistJoinPage() {
   // someone who already sent cards lands on their profile, unless adding more
   const hasCards = !!existing?.cards?.length
   useEffect(() => {
-    if (!done && !adding && !preview && user && hasCards) navigate('/artists/profile', { replace: true })
-  }, [done, adding, preview, user, hasCards, navigate])
+    if (!done && !adding && !signing && !preview && user && hasCards) navigate('/artists/profile', { replace: true })
+  }, [done, adding, signing, preview, user, hasCards, navigate])
 
   if (preview === 'form') return <CardsStep existing={null} onDone={() => setDone(true)} />
   if (preview === 'agree') return <ArtistAgreementStep source="/_agreement-preview.json"
