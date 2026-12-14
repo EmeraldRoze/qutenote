@@ -950,3 +950,10 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Landmine: `import { Default, SomeType }` of a TYPE breaks Vite at runtime (blank page) while tsc passes. Use `import type`.
 - Debossed PDF logo made with the DebossLogo recipe in PIL: apps/api/assets/agreement/logo-qutenote.png.
 - Quick Add (Important dates) also committed, not shipped.
+
+## Dec 13 night: SHIPPED (FIREFLY)
+- prisma db push (ArtistAgreement + card fileName/year/restrictions) BEFORE push; pushed 508cb1e; site live with agreement (GET /api/artists/agreement 200).
+- Build 83 VALID, IN_BETA_TESTING (public link group). Addresses 7/7 GOOD.
+- Agreement paper = her torn-paper-sheet-white.png cut into tn/torn-paper-long-{top,middle,bottom}.webp (LongSheet); STEP tape centred on the torn top edge (TAPE_DROP 37, LongSheet margin 7px).
+- Deliverables now go in ~/Desktop/QuteNote updates/YYYY-MM-DD Topic/.
+- asc.js usage: node asc.js GET "/v1/builds/<id>/buildBetaDetail" (the include= form doesn't return states).
