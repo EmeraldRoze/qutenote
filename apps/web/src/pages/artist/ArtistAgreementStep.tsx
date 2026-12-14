@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api'
-import { H1, frame, StepHeader, Sheet, BottomPill, RULED } from './artistWebUi'
+import { H1, frame, StepHeader, BottomPill, RULED } from './artistWebUi'
 
 // Step 3 of artist registration: the QuteNote Artist Partner Agreement (her
 // PDF, Dec 13 2026), signed in the browser.
@@ -111,7 +111,9 @@ export default function ArtistAgreementStep({ cards, credit, onBack, onSign, sou
   return (
     <div style={frame}>
       <StepHeader step={3} onBack={onBack} />
-      <Sheet tear="b">
+      {/* our standard torn white paper (her Dec 13 note). The Sheet's paper is one picture
+          stretched to fit, which streaked over a page this long; qn-torn repeats instead. */}
+      <div className="qn-torn" style={{ marginTop: '18px', padding: '24px 22px 26px' }}>
         <p style={{ ...label, marginTop: '8px' }}>Artist partners</p>
         <h1 style={{ ...H1, marginTop: '6px' }}>{doc.title}</h1>
         <p style={{ ...label, marginTop: '6px' }}>{doc.subtitle}</p>
@@ -171,7 +173,7 @@ export default function ArtistAgreementStep({ cards, credit, onBack, onSign, sou
           <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6 }}><b>Mixtape Labs, LLC (QuteNote):</b> signed by Emerald Cohen, CEO, once your cards are approved. We email you the finished copy.</p>
         </div>
         <div ref={endRef} style={{ height: '8px' }} />
-      </Sheet>
+      </div>
 
       <BottomPill onClick={() => { setError(''); setOpen(true) }} disabled={!reachedEnd}>
         {reachedEnd ? 'SIGN THE ARTIST AGREEMENT' : 'SCROLL TO THE BOTTOM TO SIGN'}
