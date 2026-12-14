@@ -327,7 +327,7 @@ export default function AdminCardSwipePage() {
           }}>APPROVED</div>
         </div>
       )}
-      <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
+      <div style={{ ...col, paddingTop: 'calc(env(safe-area-inset-top) + 10px)' }}>
         {/* Dec 13: caret and title on one line (her note) */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '6px 0 2px' }}>
           <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/admin'))} aria-label="Back" style={{ background: 'none', border: 0, padding: '6px 4px 6px 0', cursor: 'pointer', flex: 'none' }}>
@@ -345,26 +345,27 @@ export default function AdminCardSwipePage() {
           </div>
         </div>
         {/* her Dec 14 pick (option A): one switch, Artists | Archives; same NOPE / SKIP / YUP buttons on both (REJECT renamed NOPE, APPROVE renamed YUP, her Dec 14 notes) */}
-        <div role="tablist" style={{ display: 'flex', margin: '12px 0 12px', border: '2px solid #111111', borderRadius: '999px', overflow: 'hidden' }}>
+        <div role="tablist" style={{ display: 'flex', margin: '10px 0 8px', border: '2px solid #111111', borderRadius: '999px', overflow: 'hidden' }}>
           {([['artists', `ARTISTS (${loading ? '…' : deck.length})`], ['archives', `ARCHIVES (${aremaining === null ? '…' : aremaining})`]] as const).map(([k, label]) => (
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} style={{
-              flex: 1, height: '42px', border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em',
+              flex: 1, height: '38px', border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.12em',
               background: mode === k ? '#111111' : 'transparent', color: mode === k ? '#FFFFFF' : '#111111',
             }}>{label}</button>
           ))}
         </div>
-        <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', margin: '0 0 16px' }}>
+        <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', margin: '0 0 8px' }}>
           {arch
-            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting.${view === 'swipe' ? ' Swipe right for yup, left for nope. Pinch to zoom.' : ''}` : 'All caught up. No prints waiting.')
-            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting.${view === 'swipe' ? ' Swipe right for yup, left for nope. Pinch to zoom.' : ''}` : 'All caught up. No cards waiting.')}
+            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting.${view === 'swipe' ? ' Right for yup, left for nope, pinch to zoom.' : ''}` : 'All caught up. No prints waiting.')
+            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting.${view === 'swipe' ? ' Right for yup, left for nope, pinch to zoom.' : ''}` : 'All caught up. No cards waiting.')}
         </p>
       </div>
 
+      {/* her Dec 14 note: the image as big as possible, it is all about reviewing the image */}
       {view === 'swipe' && (
-      <div style={{ position: 'relative', height: 'min(62vh, 560px)', margin: '0 auto 16px', maxWidth: '520px' }}>
+      <div style={{ position: 'relative', height: 'max(360px, calc(100dvh - env(safe-area-inset-top) - 236px))', margin: '0 auto 10px', maxWidth: '760px' }}>
         {list[1] && (
           <div style={{
-            position: 'absolute', inset: '0 20px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
+            position: 'absolute', inset: '0 8px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
             transform: 'scale(0.955) translateY(12px)', opacity: 0.6,
           }} />
         )}
@@ -372,7 +373,7 @@ export default function AdminCardSwipePage() {
           <div
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
             style={{
-              position: 'absolute', inset: '0 20px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
+              position: 'absolute', inset: '0 8px', background: 'var(--card)', border: '1.5px solid var(--outline)', borderRadius: '20px',
               boxShadow: 'var(--shadow-card)', overflow: 'hidden', touchAction: 'none', display: 'flex', flexDirection: 'column',
               userSelect: 'none', cursor: asking ? 'default' : 'grab',
               transform: `translate(${drag.x}px, ${drag.y * 0.25}px) rotate(${lean * 7}deg)`,
@@ -387,7 +388,7 @@ export default function AdminCardSwipePage() {
                 transform: `rotate(${verdict !== 'NOPE' ? -12 : 12}deg)`, background: 'rgba(255,255,255,0.75)',
               }}>{verdict}</div>
             )}
-            <div style={{ flex: 1, minHeight: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px', overflow: 'hidden', position: 'relative' }}>
+            <div style={{ flex: 1, minHeight: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px', overflow: 'hidden', position: 'relative' }}>
               {/* archive prints show with the black film edge already cut off, like the printed card */}
               {(() => {
                 const crop = arch ? cropStyle(top.cropBox) : {}
@@ -398,7 +399,7 @@ export default function AdminCardSwipePage() {
               )}
             </div>
             {arch ? (
-            <div style={{ flex: 'none', padding: '12px 16px 16px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
+            <div style={{ flex: 'none', padding: '8px 12px 10px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
               <div style={{ fontSize: '15px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{top.title || 'Untitled'}</div>
               <div style={{ fontSize: '12px', marginTop: '4px' }}>
                 {[top.place ? [top.place.city, top.place.state].filter(Boolean).join(', ') : null, top.dateText || top.year, top.collection].filter(Boolean).join(' · ')}
@@ -406,7 +407,7 @@ export default function AdminCardSwipePage() {
               <div style={{ fontSize: '12px', marginTop: '4px', opacity: 0.75, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{top.creditLine}</div>
             </div>
             ) : (
-            <div style={{ flex: 'none', padding: '12px 16px 16px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
+            <div style={{ flex: 'none', padding: '8px 12px 10px', borderTop: '1.5px solid var(--outline)', fontFamily: 'var(--font-body)' }}>
               <div style={{ fontSize: '15px', fontWeight: 700 }}>{top.title || 'Untitled'}</div>
               <div style={{ fontSize: '12px', marginTop: '4px' }}>
                 {top.artist?.artistName || top.artist?.user?.displayName}{top.artist?.user?.username ? ` · @${top.artist.user.username}` : ''}
