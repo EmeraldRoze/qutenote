@@ -226,6 +226,8 @@ interface Slot { url: string; width: number; height: number; title: string }
 const RULES: [string, string][] = [
   // her Dec 13 ask: horizontal cards are welcome too
   ['Vertical 6 x 8 or horizontal 8 x 6', `, at least ${MIN_PX.h} x ${MIN_PX.w} px.`],
+  // her Dec 13 ask: "Print-ready files only" moved up into the list as #2
+  ['Print-ready files only.', ' JPG or PNG.'],
   ['Original work only.', ' You made it.'],
   ['No AI-generated art.', ''],
 ]
@@ -392,8 +394,7 @@ function CardsStep({ existing, onDone }: { existing: any; onDone: () => void }) 
         {notice && <p style={{ fontSize: '13px', margin: '10px 0 0' }}>{notice}</p>}
       </div>
 
-      <p style={{ margin: '28px 4px 0', fontSize: '13px', lineHeight: 1.55 }}><b>Print-ready files only.</b> JPG or PNG.</p>
-      <div style={{ height: '24px' }} />
+      <div style={{ height: '36px' }} />
       {/* her Dec 13 note: the promise box is a realistic postage stamp (perforated edge, inner frame) */}
       <div className="qn-stamp" style={{ padding: '16px 18px', '--qn-panel': '#FFFFFF',
         filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))' } as React.CSSProperties}>
