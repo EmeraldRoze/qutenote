@@ -963,3 +963,8 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Website: FAQ launch answer "Spring 2027." (both FAQ + JSON-LD), party face no longer slides down on desktop scroll (its pink confetti was peeking over the next section's torn edge = her "stray emoji"), style.css?v=27.
 - Landmine: this Mac got very slow tonight (vite build 6m37s, normally <1s). Run builds in the background.
 - Addresses 7/7 GOOD.
+
+## Dec 14 2026: agreement Sign button fix SHIPPED (web + build 85)
+- Bug: /artists/join bounced anyone with cards back to /artists/profile, including ?sign=1, so the profile's Sign button looked dead for every pre-agreement artist (Bobby Beals reported it). Fix: `signing` exempt from the redirect (5650de1).
+- Web live (verified in the live bundle; its hash differs from the local build, so compare code, not file names). Build 85 IN_BETA_TESTING. Addresses 7/7 GOOD.
+- Bobby, Anthony, Ellis (and demo Poppy) still need to sign.
