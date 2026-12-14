@@ -968,3 +968,9 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Bug: /artists/join bounced anyone with cards back to /artists/profile, including ?sign=1, so the profile's Sign button looked dead for every pre-agreement artist (Bobby Beals reported it). Fix: `signing` exempt from the redirect (5650de1).
 - Web live (verified in the live bundle; its hash differs from the local build, so compare code, not file names). Build 85 IN_BETA_TESTING. Addresses 7/7 GOOD.
 - Bobby, Anthony, Ellis (and demo Poppy) still need to sign.
+
+## Dec 14 2026: QuteAdmin header + rounded feed boxes SHIPPED (web + build 86)
+- AdminPage header: black caret home, title "QuteAdmin", all buttons on one line: PULSE + CURATE with the gold foil rim (.qn-gold.qn-thin = 3px rim for small buttons), small black TINDER/VIEW stacked pill in the corner. Fits at 375px.
+- Website homepage phone: .fd-card border-radius 10px, style.css?v=28.
+- Verified live; build 86 distributed; addresses 7/7 GOOD.
+- Headless-preview trick for admin pages: temporary DEV-only /dev/admin route + guard bypass, iframe at 375/430 from the :5320 server, then revert (never commit the hook).
