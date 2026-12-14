@@ -10,7 +10,7 @@ import TabBar from '../components/TabBar'
 // sits in the header row at the right end (December 2 evening, alerts.html),
 // and every note sits on ONE full-bleed torn cream
 // sheet with dashed rosy lines between them. The switches for what you want
-// to hear about live in Settings (Emerald, Oct 29).
+// to hear about live in Settings (Emerald, Oct 29). Dec 13: dividers are the ruled-paper line (1px #CFCFCF), not dashes.
 
 interface Note {
   id: string
@@ -78,7 +78,7 @@ export default function NotificationsPage() {
     fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em',
   })
   const sectionTitle: React.CSSProperties = { margin: '0 0 10px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '18px', color: 'var(--ink)' }
-  const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderBottom: '1.5px dashed var(--outline)' }
+  const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderBottom: '1px solid #CFCFCF' }
 
   useEffect(() => {
     api.get('/notifications')
@@ -166,7 +166,7 @@ export default function NotificationsPage() {
               {notes.map((n, i) => (
                 <div key={n.id} style={{
                   display: 'flex', gap: '12px', padding: '14px 0',
-                  borderBottom: i === notes.length - 1 ? 'none' : '1.5px dashed var(--outline)',
+                  borderBottom: i === notes.length - 1 ? 'none' : '1px solid #CFCFCF',
                 }}>
                   <img src={NOTE_ART[n.type] ?? '/tn/bell.png'} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
