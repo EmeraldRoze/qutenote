@@ -1012,3 +1012,4 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
   8 Hick's law: list crowded screens with before/after, she decides each
   9 Doherty: measure slow spots, show her the list before changing
   10 (no content in the post) skipped
+- DEC 15 FIREFLY SHIPPED: web+API deploy 6547d99b ACTIVE (d5060f9), live bundle has card-back preview + brighter gold, /api/health 200. Build 89 (163eb098) Public Beta, external IN_BETA_TESTING. Addresses 8/8 GOOD. ANTHONY: no ArtistProfile exists (his cards are hard-coded in lib/cards.ts), so nothing to mark; paper agreement is the record. Stereograph cut still NOT built (not in this FIREFLY).
