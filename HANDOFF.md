@@ -1000,3 +1000,15 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Xcode: App Store page opened Dec 15; she installs, then b88 under the Dec 14 FIREFLY.
 - BUILD 88 SHIPPED Dec 15 (her Dec 14 FIREFLY): Xcode 27.3 reinstalled (used DEVELOPER_DIR, xcode-select still CommandLineTools; sudo needs her password). Built from the Dec 14 approved web (softer gold swapped in for the build; brighter gold c87d7f7 restored after, unpushed). Build 527616ba VALID, Public Beta group, external IN_BETA_TESTING, internal READY. Addresses 8/8 GOOD.
 - RYAN'S 8x6 TEMPLATE (Dec 15): assets/card/TEMPLATE.pdf replaced with his native 8x6 (no more scaling); boxes measured off his PDF. Her call: front FULL BLEED, crop slightly, Ryan fine-tunes the crop by hand (archive prints keep the mount per answer 14). Sample on Desktop "2026-12-15 Ryan 6x8 Template". Committed locally, NOT deployed; needs FIREFLY. CardDesign has no artist handle field, so #ARTIST USERNAME# prints blank on real cards.
+- CARD (Dec 15, her final): printed back + app review preview match. Front FULL BLEED. Back = Ryan's template via scripts/card/make-template.py (original kept as TEMPLATE-ryan-original.pdf): heart Q -> debossed logo (assets/card/logo-deboss-print.png) centred left of the QR; QR bottom right (509,364.8,557,412.8); sender username NOT printed; QUTENOTE stays down the centre line. App review step uses components/CardBackPreview.tsx over /tn/card-back.png; street address never shown to the sender (name only). Commits a13466f, 24b7a43, c8bbc1a, local. Ryan asked about paper (Letter vs 8x6), waiting.
+- DESIGN TIPS (her Instagram list, Dec 15 rulings; build with PREVIEWS first, nothing ships without her look):
+  1 pulse-to-confirm on key buttons (MAIL IT, SEND NOW, YUP, save date)
+  2 expand-same-element: Home artist card grows into the 1 OF 3 view
+  3 crossfade icons with blur (voice play/pause, Reminders switch, tab icons)
+  4 rubber band past the edge (carousels, swipe deck, drawers)
+  5 mask reveals: card slides out of an envelope on review AND sent-screen wipe
+  6 blur behind pop-ups/drawers
+  7 tap-target sweep to 44pt — SHOW HER EVERY CHANGE BEFORE MAKING IT
+  8 Hick's law: list crowded screens with before/after, she decides each
+  9 Doherty: measure slow spots, show her the list before changing
+  10 (no content in the post) skipped
