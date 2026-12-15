@@ -45,7 +45,7 @@ const label: React.CSSProperties = { fontSize: '9px', letterSpacing: '.2em', tex
 const body: React.CSSProperties = { fontSize: '13px', lineHeight: 1.65, margin: '0 0 10px' }
 const smallInput: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', border: 0, borderBottom: '1px solid #111111', background: 'transparent',
-  fontFamily: 'inherit', fontSize: '16px', padding: '4px 0', color: '#111111', borderRadius: 0, outline: 'none',
+  fontFamily: 'inherit', fontSize: '12px', padding: '4px 0', color: '#111111', borderRadius: 0, outline: 'none',
 }
 const today = () => new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
