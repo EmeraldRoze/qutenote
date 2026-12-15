@@ -14,7 +14,9 @@ import { prisma } from '../src/lib/prisma'
 
 const EMAIL = 'howdy@anthonyhurd.com'
 const WRITE = process.argv.includes('--write')
-const R = 'Printed postcards and within app'
+// No restrictions: his paper contract said "Printed postcards and within app", which would
+// block the website and social media (Section 02). Her Dec 15 ruling: we need both.
+const R: string | null = null
 const CARDS = [
   { title: 'Feeling Ones Oats', fileName: 'AHurd_FeelingOnesOats_8x10_300dpi.tif', uploadId: 'https://qutenote.com/cards/anthonyhurd/anthonyhurd_1.jpg', width: 794, height: 1000 },
   { title: 'We’ve Come So Far', fileName: 'AHurd_WeveComeSoFar_8x10_300dpi.tif', uploadId: 'https://qutenote.com/cards/anthonyhurd/anthonyhurd_2.jpg', width: 789, height: 1000 },

@@ -66,7 +66,7 @@ export default function ArtistJoinPage() {
 
   if (preview === 'form') return <CardsStep existing={null} onDone={() => setDone(true)} />
   if (preview === 'agree') return <ArtistAgreementStep source="/_agreement-preview.json"
-    cards={[1, 2, 3].map((i) => ({ key: 'p' + i, title: ['Feeling Ones Oats', 'We’ve Come So Far', 'This Is For You'][i - 1]!, url: `/_ah${i}.jpg`, fileName: ['AHurd_FeelingOnesOats_8x10_300dpi.tif', 'AHurd_WeveComeSoFar_8x10_300dpi.tif', 'AHurd_ThisIsForYou_8x10_300dpi.tif'][i - 1]!, restrictions: 'Printed postcards and within app' }))}
+    cards={[1, 2, 3].map((i) => ({ key: 'p' + i, title: ['Feeling Ones Oats', 'We’ve Come So Far', 'This Is For You'][i - 1]!, url: `/_ah${i}.jpg`, fileName: ['AHurd_FeelingOnesOats_8x10_300dpi.tif', 'AHurd_WeveComeSoFar_8x10_300dpi.tif', 'AHurd_ThisIsForYou_8x10_300dpi.tif'][i - 1]! }))}
     credit="Anthony Hurd · @anthonyhurd" onBack={() => {}} onSign={async () => { throw new Error('Preview only') }} />
   // Back from the thank-you letter returns to the form with their info, so
   // they can fix anything (her Dec 12 note: it used to dead-end on the profile)
