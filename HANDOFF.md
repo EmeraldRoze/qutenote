@@ -1013,3 +1013,11 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
   9 Doherty: measure slow spots, show her the list before changing
   10 (no content in the post) skipped
 - DEC 15 FIREFLY SHIPPED: web+API deploy 6547d99b ACTIVE (d5060f9), live bundle has card-back preview + brighter gold, /api/health 200. Build 89 (163eb098) Public Beta, external IN_BETA_TESTING. Addresses 8/8 GOOD. ANTHONY: no ArtistProfile exists (his cards are hard-coded in lib/cards.ts), so nothing to mark; paper agreement is the record. Stereograph cut still NOT built (not in this FIREFLY).
+
+## Dec 15: Anthony Hurd account + his own contract (commit 84e1eb4, NOT deployed)
+- Her rulings: app contract, 6 months from launch, $500 flat fee (worded as already paid). $1/card kept (app version has it).
+- Code: lib/artistAgreement.ts FOUNDING map keyed by email -> own version string '2026-12-15-anthony-hurd'; termsFor(email) / termsByVersion(v); GET /artists/agreement reads the token to serve his words; sign/hash/PDF/uncoveredCards all version-aware.
+- Card names from his contract (her A/B/C match): ah-1 Feeling Ones Oats, ah-2 We've Come So Far, ah-3 This Is For You (cards.ts, waitlist, join preview).
+- Waiting on FIREFLY: deploy, then `cd apps/api && node --env-file=../../.env --import tsx scripts/create-anthony-hurd.ts --write` (no password; cards IN_REVIEW), then iOS build for the names, then readdresses check.
+- Later: once his DB cards are APPROVED he could show twice (DB artist + hardcoded cards.ts). Handle before approving.
+- Preview: Desktop/QuteNote updates/2026-12-15 Anthony Account/
