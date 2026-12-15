@@ -248,7 +248,7 @@ export async function buildAgreementPdf(a: SignedAgreementInput): Promise<Buffer
     const t = thumbs[i]
     if (t) doc.image(t, R - 14 - 96, y + 14, { fit: [96, 104], align: 'center', valign: 'center' })
     const fields: [string, string][] = [
-      ['Artwork title and year', `${s.title || 'Untitled'}${s.year ? `, ${s.year}` : ''}`],
+      [s.year ? 'Artwork title and year' : 'Artwork title', `${s.title || 'Untitled'}${s.year ? `, ${s.year}` : ''}`],
       ['Filename and version', `${s.fileName} (v. ${s.fileVersion.slice(0, 8)})`],
       ['Credit (name and Instagram)', s.credit],
       ...(s.restrictions ? [['Restrictions or permissions', s.restrictions] as [string, string]] : []),

@@ -8,7 +8,7 @@ import { H1, frame, StepHeader, BottomPill, RULED, LongSheet } from './artistWeb
 //    the signed PDF is drawn from.
 //  - Everything they already typed fills itself in: credit (artist name +
 //    Instagram), each card's title, file name and picture in Schedule A. They
-//    only add the year (pre-filled). No restrictions box (her Dec 15 ruling).
+//    nothing to fill in per image: no year, no restrictions (her Dec 15 rulings; the signature has the date).
 //  - SIGN THE ARTIST AGREEMENT sits under the last line and stays locked
 //    until they've scrolled to the bottom (her ask).
 //  - The pop-up: consent checkbox, full legal name typed once (it is both
@@ -60,7 +60,7 @@ export default function ArtistAgreementStep({ cards, credit, onBack, onSign, sou
   const [loadError, setLoadError] = useState('')
   const thisYear = new Date().getFullYear()
   const [extras, setExtras] = useState<Record<string, { year: string; restrictions: string }>>(() =>
-    Object.fromEntries(cards.map((c) => [c.key, { year: String(c.year ?? thisYear), restrictions: c.restrictions ?? '' }])))
+    Object.fromEntries(cards.map((c) => [c.key, { year: c.year != null ? String(c.year) : '', restrictions: c.restrictions ?? '' }])))
   const [reachedEnd, setReachedEnd] = useState(false)
   // dev previews (source set) can open straight into the signing pop-up with ?open=1
   const demoOpen = !!source && new URLSearchParams(window.location.search).get('open') === '1'
@@ -150,13 +150,6 @@ export default function ArtistAgreementStep({ cards, credit, onBack, onSign, sou
                 <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#6B6B6B', overflowWrap: 'anywhere' }}>{c.fileName || 'Your uploaded file'}</p>
                 <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#6B6B6B', overflowWrap: 'anywhere' }}>Credit: {credit}</p>
               </div>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '84px', gap: '14px', marginTop: '12px' }}>
-              <label style={{ display: 'block' }}>
-                <span style={label}>Year</span>
-                <input inputMode="numeric" maxLength={4} value={extras[c.key]?.year ?? ''} aria-label={`Year for image ${i + 1}`}
-                  onChange={(e) => setExtras((p) => ({ ...p, [c.key]: { ...p[c.key]!, year: e.target.value.replace(/\D/g, '') } }))} style={smallInput} />
-              </label>
             </div>
           </div>
         ))}
