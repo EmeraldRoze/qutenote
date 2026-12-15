@@ -998,3 +998,4 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Builds 81/82 checks (APPROVED flash, black carets): she checks in b88.
 - Ryan 6x8 template: asked, waiting on him.
 - Xcode: App Store page opened Dec 15; she installs, then b88 under the Dec 14 FIREFLY.
+- BUILD 88 SHIPPED Dec 15 (her Dec 14 FIREFLY): Xcode 27.3 reinstalled (used DEVELOPER_DIR, xcode-select still CommandLineTools; sudo needs her password). Built from the Dec 14 approved web (softer gold swapped in for the build; brighter gold c87d7f7 restored after, unpushed). Build 527616ba VALID, Public Beta group, external IN_BETA_TESTING, internal READY. Addresses 8/8 GOOD.
