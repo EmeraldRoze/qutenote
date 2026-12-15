@@ -4,7 +4,8 @@ import { requireAuth, AuthRequest } from '../middleware/auth'
 import { hideDemoArtistsFor, cityKey } from '../lib/demoArtists'
 import { ARTIST_EARNING_CENTS, monthKey } from '../lib/artistPay'
 import { FULL_PX, MIN_PX } from '../lib/printSpec'
-import { AGREEMENT, AGREEMENT_VERSION, MAX_SCHEDULE_IMAGES, ScheduleItem, agreementHash, buildAgreementPdf } from '../lib/artistAgreement'
+import { MAX_SCHEDULE_IMAGES, ScheduleItem, agreementHash, buildAgreementPdf, termsFor } from '../lib/artistAgreement'
+import { verifyToken } from '../lib/jwt'
 import { agreementStatus, emailAgreement, latestAgreement } from '../lib/artistAgreementStore'
 
 // The artist program (Emerald, Oct 26). An artist profile is switched on
@@ -303,8 +304,18 @@ artistsRouter.put('/me/cards', requireAuth, async (req: AuthRequest, res: Respon
 // ─── The Artist Partner Agreement (Dec 13 2026) ──────────────────────────────
 
 // GET /artists/agreement — the words, exactly as they will be signed
-artistsRouter.get('/agreement', (_req, res: Response) => {
-  return res.json({ data: { version: AGREEMENT_VERSION, ...AGREEMENT } })
+// Signed in: the words for THIS artist (a few founding artists have their own terms).
+artistsRouter.get('/agreement', async (req: AuthRequest, res: Response) => {
+  let email: string | null = null
+  const h = req.headers.authorization
+  if (h?.startsWith('Bearer ')) {
+    try {
+      const { userId } = verifyToken(h.slice(7))
+      email = (await prisma.user.findUnique({ where: { id: userId }, select: { email: true } }))?.email ?? null
+    } catch { /* not signed in: the standard words */ }
+  }
+  const t = termsFor(email)
+  return res.json({ data: { version: t.version, ...t.text } })
 })
 
 const clientIp = (req: AuthRequest) => (req.ip || '').replace(/^::ffff:/, '').slice(0, 64) || null
@@ -316,7 +327,9 @@ const fileVersionOf = (uploadId: string) => String(uploadId).split('/').pop() ??
 // signature row is never edited afterwards; new cards mean a new signature.
 artistsRouter.post('/agreement/sign', requireAuth, async (req: AuthRequest, res: Response) => {
   const { version, legalName, consent } = req.body ?? {}
-  if (version !== AGREEMENT_VERSION) return res.status(409).json({ error: 'The agreement was just updated. Reload the page to read the new version.' })
+  const me = await prisma.user.findUnique({ where: { id: req.userId! }, select: { email: true } })
+  const terms = termsFor(me?.email)
+  if (version !== terms.version) return res.status(409).json({ error: 'The agreement was just updated. Reload the page to read the new version.' })
   if (consent !== true) return res.status(400).json({ error: 'Tick the box to agree to sign electronically.' })
   const name = typeof legalName === 'string' ? legalName.trim().replace(/\s+/g, ' ').slice(0, 120) : ''
   if (name.length < 3 || !/\s/.test(name)) return res.status(400).json({ error: 'Type your full legal name, first and last.' })
@@ -348,8 +361,8 @@ artistsRouter.post('/agreement/sign', requireAuth, async (req: AuthRequest, res:
   }))
   const row = await prisma.artistAgreement.create({
     data: {
-      artistId: profile.id, version: AGREEMENT_VERSION, legalName: name, schedule: schedule as any,
-      textHash: agreementHash(name, schedule), ip: clientIp(req),
+      artistId: profile.id, version: terms.version, legalName: name, schedule: schedule as any,
+      textHash: agreementHash(name, schedule, terms.version), ip: clientIp(req),
       userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300) || null,
     },
   })
@@ -362,7 +375,7 @@ artistsRouter.get('/agreement/pdf', requireAuth, async (req: AuthRequest, res: R
   const profile = await prisma.artistProfile.findUnique({ where: { userId: req.userId! } })
   const a = profile ? await latestAgreement(profile.id) : null
   if (!a) return res.status(404).json({ error: 'Nothing signed yet.' })
-  const pdf = await buildAgreementPdf({ legalName: a.legalName, signedAt: a.signedAt, schedule: a.schedule as unknown as ScheduleItem[], textHash: a.textHash, ip: a.ip, countersignedAt: a.countersignedAt, countersignedBy: a.countersignedBy })
+  const pdf = await buildAgreementPdf({ legalName: a.legalName, signedAt: a.signedAt, schedule: a.schedule as unknown as ScheduleItem[], textHash: a.textHash, ip: a.ip, countersignedAt: a.countersignedAt, countersignedBy: a.countersignedBy, version: a.version })
   res.setHeader('Content-Type', 'application/pdf')
   res.setHeader('Content-Disposition', 'inline; filename="QuteNote-Artist-Partner-Agreement.pdf"')
   return res.send(pdf)

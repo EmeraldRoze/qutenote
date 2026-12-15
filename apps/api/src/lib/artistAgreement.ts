@@ -72,6 +72,44 @@ export const AGREEMENT = {
   consent: 'I have read the Artist Partner Agreement, I agree to its terms, and I agree to sign it electronically. Typing my name below is my signature.',
 }
 
+export type AgreementText = typeof AGREEMENT
+
+// ---- Founding artists with their own terms (Emerald, Dec 15 2026) ----------
+// Same agreement as everyone else, with the term and payment changed for the
+// artist. Keyed by the artist's account email (lowercase). Each one has its own
+// version string, so a signature always records which words were signed.
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+function foundingTerms(feeUsd: number, termMonths: number): AgreementText {
+  return {
+    ...AGREEMENT,
+    parties: AGREEMENT.parties.map(([k, v]) => (k === 'Term' ? [k, `${NUM[termMonths]![0]!.toUpperCase()}${NUM[termMonths]!.slice(1)} months from the Launch Date`] : [k, v])) as [string, string][],
+    sections: AGREEMENT.sections.map((s) => {
+      if (s.n === '03') return { ...s, paras: [
+        s.paras[0]!,
+        `QuteNote has paid Artist a one-time flat fee of $${feeUsd.toFixed(2)} (USD) for this license. QuteNote will also provide a free six-month QuteNote membership starting on the Launch Date, including its monthly postcards, and pay $1.00 (USD) for each postcard sold during the term featuring an approved image, paid monthly under Section 04. Other than the flat fee and the per-card payment, no license fee, royalty, or share of postcard revenue is owed. QuteNote sets prices and covers production and fulfillment. Renewal or expanded use needs a new written agreement.`,
+      ] }
+      if (s.n === '08') return { ...s, paras: [s.paras[0]!.replace('runs for one (1) year', `runs for ${NUM[termMonths]} (${termMonths}) months`), ...s.paras.slice(1)] }
+      return s
+    }),
+  }
+}
+
+const FOUNDING: Record<string, { version: string; text: AgreementText }> = {
+  // Anthony Hurd: paid $500, six months from launch (her ruling Dec 15)
+  'howdy@anthonyhurd.com': { version: '2026-12-15-anthony-hurd', text: foundingTerms(500, 6) },
+}
+
+/** The agreement this person is asked to sign. */
+export function termsFor(email?: string | null): { version: string; text: AgreementText } {
+  const f = email ? FOUNDING[email.trim().toLowerCase()] : undefined
+  return f ?? { version: AGREEMENT_VERSION, text: AGREEMENT }
+}
+
+/** The words of a signed version (for redrawing a signature's PDF). */
+export function termsByVersion(version?: string | null): AgreementText {
+  return Object.values(FOUNDING).find((f) => f.version === version)?.text ?? AGREEMENT
+}
+
 export interface ScheduleItem {
   cardId: string
   title: string
@@ -83,9 +121,9 @@ export interface ScheduleItem {
   uploadId: string // URL of the file
 }
 
-export function agreementHash(legalName: string, schedule: ScheduleItem[]): string {
+export function agreementHash(legalName: string, schedule: ScheduleItem[], version: string = AGREEMENT_VERSION): string {
   return crypto.createHash('sha256')
-    .update(JSON.stringify({ version: AGREEMENT_VERSION, agreement: AGREEMENT, legalName, schedule }))
+    .update(JSON.stringify({ version, agreement: termsByVersion(version), legalName, schedule }))
     .digest('hex')
 }
 
@@ -119,9 +157,12 @@ export interface SignedAgreementInput {
   ip?: string | null
   countersignedAt?: Date | null
   countersignedBy?: string | null
+  version?: string | null
 }
 
 export async function buildAgreementPdf(a: SignedAgreementInput): Promise<Buffer> {
+  const AGREEMENT = termsByVersion(a.version)
+  const version = a.version || AGREEMENT_VERSION
   const thumbs = await Promise.all(a.schedule.map((s) => thumb(s.uploadId)))
   const doc = new PDFDocument({ size: 'LETTER', margins: { top: 64, bottom: 72, left: 64, right: 64 }, bufferPages: true, info: { Title: `QuteNote Artist Partner Agreement - ${a.legalName}` } })
   const chunks: Buffer[] = []
@@ -238,7 +279,7 @@ export async function buildAgreementPdf(a: SignedAgreementInput): Promise<Buffer
   ensure(70)
   doc.font(mono).fontSize(7).fillColor(MUTED).text(
     `Signed electronically by ${a.legalName} on ${a.signedAt.toISOString()}${a.ip ? ` from ${a.ip}` : ''}. ` +
-    `Agreement version ${AGREEMENT_VERSION}. Record fingerprint (SHA-256): ${a.textHash}.` +
+    `Agreement version ${version}. Record fingerprint (SHA-256): ${a.textHash}.` +
     (cs ? ` Countersigned electronically for Mixtape Labs, LLC by ${signer} on ${cs.toISOString()}.` : ' Not yet countersigned by QuteNote.'),
     L, doc.y, { width: W, lineGap: 2 })
 

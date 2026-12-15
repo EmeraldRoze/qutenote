@@ -8,7 +8,7 @@
 //  - demo cast accounts (qt.demo+) are props: never asked, never emailed
 import { prisma } from './prisma'
 import { sendEmail } from './mail'
-import { AGREEMENT_VERSION, QUTENOTE_SIGNER, ScheduleItem, buildAgreementPdf } from './artistAgreement'
+import { QUTENOTE_SIGNER, ScheduleItem, buildAgreementPdf, termsFor } from './artistAgreement'
 
 export const isDemoEmail = (email?: string | null) => !!email && email.startsWith('qt.demo+')
 
@@ -17,19 +17,19 @@ export async function latestAgreement(artistId: string) {
 }
 
 // Cards still in play (not rejected) that the newest current-version signature does not cover.
-export async function uncoveredCards(artistId: string) {
+export async function uncoveredCards(artistId: string, email?: string | null) {
   const [cards, latest] = await Promise.all([
     prisma.artistCard.findMany({ where: { artistId, status: { not: 'REJECTED' } }, orderBy: { createdAt: 'asc' } }),
     latestAgreement(artistId),
   ])
-  if (!latest || latest.version !== AGREEMENT_VERSION) return cards
+  if (!latest || latest.version !== termsFor(email).version) return cards
   const covered = new Set(((latest.schedule as unknown as ScheduleItem[]) ?? []).map((s) => s.cardId))
   return cards.filter((c) => !covered.has(c.id))
 }
 
 export async function agreementStatus(artistId: string, email?: string | null) {
   if (isDemoEmail(email)) return { needsSignature: false, signedAt: null as Date | null, countersignedAt: null as Date | null }
-  const [latest, missing] = await Promise.all([latestAgreement(artistId), uncoveredCards(artistId)])
+  const [latest, missing] = await Promise.all([latestAgreement(artistId), uncoveredCards(artistId, email)])
   return {
     needsSignature: missing.length > 0,
     signedAt: latest?.signedAt ?? null,
@@ -58,6 +58,7 @@ export async function emailAgreement(agreementId: string) {
   const pdf = await buildAgreementPdf({
     legalName: a.legalName, signedAt: a.signedAt, schedule: a.schedule as unknown as ScheduleItem[],
     textHash: a.textHash, ip: a.ip, countersignedAt: a.countersignedAt, countersignedBy: a.countersignedBy,
+    version: a.version,
   })
   const first = (a.artist.artistName || a.legalName || '').trim().split(/\s+/)[0] ?? ''
   const done = !!a.countersignedAt

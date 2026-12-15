@@ -161,7 +161,7 @@ adminRouter.post('/artists/cards/:id/decision', async (req: AuthRequest, res) =>
   if (approve) {
     const c = await prisma.artistCard.findUnique({ where: { id }, include: { artist: { include: { user: { select: { email: true } } } } } })
     if (!c) return res.status(404).json({ error: 'That card is gone.' })
-    if (!isDemoEmail(c.artist.user.email) && (await uncoveredCards(c.artistId)).some((u) => u.id === id)) {
+    if (!isDemoEmail(c.artist.user.email) && (await uncoveredCards(c.artistId, c.artist.user.email)).some((u) => u.id === id)) {
       return res.status(409).json({ error: `${c.artist.artistName || 'This artist'} hasn't signed the Artist Partner Agreement yet. They'll be asked on their artist profile. Skip for now.` })
     }
   }
@@ -229,7 +229,7 @@ async function mailCardDecision(id: string, reviewedAt: Date) {
 adminRouter.get('/artists/:id/agreement/pdf', async (req: AuthRequest, res) => {
   const a = await latestAgreement(String(req.params.id))
   if (!a) return res.status(404).json({ error: 'Not signed yet.' })
-  const pdf = await buildAgreementPdf({ legalName: a.legalName, signedAt: a.signedAt, schedule: a.schedule as unknown as ScheduleItem[], textHash: a.textHash, ip: a.ip, countersignedAt: a.countersignedAt, countersignedBy: a.countersignedBy })
+  const pdf = await buildAgreementPdf({ legalName: a.legalName, signedAt: a.signedAt, schedule: a.schedule as unknown as ScheduleItem[], textHash: a.textHash, ip: a.ip, countersignedAt: a.countersignedAt, countersignedBy: a.countersignedBy, version: a.version })
   res.setHeader('Content-Type', 'application/pdf')
   res.setHeader('Content-Disposition', `inline; filename="Agreement-${a.legalName.replace(/[^a-z0-9]+/gi, '-')}.pdf"`)
   return res.send(pdf)
