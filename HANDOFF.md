@@ -2,6 +2,14 @@
 Written: 2026-10-06 (replaces stale April 10 handoff). Last updated: 2026-12-11 (Dec 9-10 work committed, awaiting ship) — the December 8 package (new nav + gold ring buttons). The nine handwriting pens are PAUSED on branch feature/nine-hands, at her word.
 
 
+## DEC 14 AFTERNOON — her FIREFLY (web + API pushed; BUILD 88 BLOCKED, Xcode deleted)
+- Shipped by push: Tinder View LIST | SWIPE toggle + back caret fallback (47d0df9); card review image as big as the screen (ceaeae2); artist emails get the debossed logo on #F5F0E3 paper, final size 118x35 (her pick B, ff8f136; public/tn/email/logo-deboss.png); no swipe hint and no "N waiting" count (558ac5a); Send artist card = ArtistCarousel (59290f2): full-size picture, "1 OF 3" tan strip on top (dots removed at her word), name + handle only, gold RingButton under it; Home artist pop-up uses the same (21823a7). The Reading Morph Card is no longer used anywhere (its button jumped up over the picture on tap).
+- Her rulings: big APPROVED flash stays APPROVED (not YUP). Bobby Beals SIGNED the agreement.
+- STEREOGRAPHS: she likes the half cut (one photo, whole mount kept). scripts/archives/stereo-cut-prototype.py cuts 68 of 76 stereo cards automatically (matches the two photos to find them; moves middle captions under the photo; sheets on Desktop). NOT YET in build-prints.mjs or the swipe deck. Supersedes her Dec 5 "stereo stays double" ruling.
+- LANDMINE: the repo is in iCloud Documents. At 95% disk, macOS offloaded 32k repo files (.git, .env included), git commit hung minutes per file. Fixed by freeing space (npm cache 9GB cleared at her FIREFLY). Check `ls -lO` for "dataless" if git or vite hangs.
+- LANDMINE: she deleted Xcode while freeing space (Dec 14). xcode-select points at CommandLineTools; no iOS build possible until Xcode is reinstalled (App Store), then `sudo xcode-select -s /Applications/Xcode.app`. Build 88 owed.
+
+
 ## DEC 9-10 WORK — COMMITTED, NOT SHIPPED (needs her FIREFLY = push + build 74)
 - 5af82a3 Gemstone hearts on the QTs list and the send flow's "who is it for" list.
 - 6cad3bc Opening screen = her "Black and white: loading" (cream, torn band, BLACK postmark, lime wax); the iOS launch frame's purple stamp replaced. Her law: never the purple stamp again.
