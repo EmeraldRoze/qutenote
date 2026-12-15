@@ -353,11 +353,13 @@ export default function AdminCardSwipePage() {
             }}>{label}</button>
           ))}
         </div>
-        <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', margin: '0 0 8px' }}>
-          {arch
-            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? `${aremaining} waiting.${view === 'swipe' ? ' Right for yup, left for nope, pinch to zoom.' : ''}` : 'All caught up. No prints waiting.')
-            : (loading ? 'Loading...' : deck.length ? `${deck.length} waiting.${view === 'swipe' ? ' Right for yup, left for nope, pinch to zoom.' : ''}` : 'All caught up. No cards waiting.')}
-        </p>
+        {/* No count up here (her Dec 14 ask): only Loading or All caught up. */}
+        {(() => {
+          const msg = arch
+            ? (aremaining === null || (aloading && !adeck.length) ? 'Loading...' : adeck.length ? '' : 'All caught up. No prints waiting.')
+            : (loading ? 'Loading...' : deck.length ? '' : 'All caught up. No cards waiting.')
+          return msg ? <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', margin: '0 0 8px' }}>{msg}</p> : null
+        })()}
       </div>
 
       {/* her Dec 14 note: the image as big as possible, it is all about reviewing the image */}
