@@ -8,7 +8,7 @@ import { H1, frame, StepHeader, BottomPill, RULED, LongSheet } from './artistWeb
 //    the signed PDF is drawn from.
 //  - Everything they already typed fills itself in: credit (artist name +
 //    Instagram), each card's title, file name and picture in Schedule A. They
-//    only add the year (pre-filled) and any restrictions (optional).
+//    only add the year (pre-filled). No restrictions box (her Dec 15 ruling).
 //  - SIGN THE ARTIST AGREEMENT sits under the last line and stays locked
 //    until they've scrolled to the bottom (her ask).
 //  - The pop-up: consent checkbox, full legal name typed once (it is both
@@ -151,16 +151,11 @@ export default function ArtistAgreementStep({ cards, credit, onBack, onSign, sou
                 <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#6B6B6B', overflowWrap: 'anywhere' }}>Credit: {credit}</p>
               </div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '84px 1fr', gap: '14px', marginTop: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '84px', gap: '14px', marginTop: '12px' }}>
               <label style={{ display: 'block' }}>
                 <span style={label}>Year</span>
                 <input inputMode="numeric" maxLength={4} value={extras[c.key]?.year ?? ''} aria-label={`Year for image ${i + 1}`}
                   onChange={(e) => setExtras((p) => ({ ...p, [c.key]: { ...p[c.key]!, year: e.target.value.replace(/\D/g, '') } }))} style={smallInput} />
-              </label>
-              <label style={{ display: 'block' }}>
-                <span style={label}>Restrictions (optional)</span>
-                <input maxLength={300} value={extras[c.key]?.restrictions ?? ''} aria-label={`Restrictions for image ${i + 1}`}
-                  onChange={(e) => setExtras((p) => ({ ...p, [c.key]: { ...p[c.key]!, restrictions: e.target.value } }))} style={smallInput} />
               </label>
             </div>
           </div>

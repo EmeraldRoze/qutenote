@@ -8,7 +8,7 @@
 //  - demo cast accounts (qt.demo+) are props: never asked, never emailed
 import { prisma } from './prisma'
 import { sendEmail } from './mail'
-import { QUTENOTE_SIGNER, ScheduleItem, buildAgreementPdf, termsFor } from './artistAgreement'
+import { QUTENOTE_SIGNER, STILL_VALID, ScheduleItem, buildAgreementPdf, termsFor } from './artistAgreement'
 
 export const isDemoEmail = (email?: string | null) => !!email && email.startsWith('qt.demo+')
 
@@ -22,7 +22,8 @@ export async function uncoveredCards(artistId: string, email?: string | null) {
     prisma.artistCard.findMany({ where: { artistId, status: { not: 'REJECTED' } }, orderBy: { createdAt: 'asc' } }),
     latestAgreement(artistId),
   ])
-  if (!latest || latest.version !== termsFor(email).version) return cards
+  const want = termsFor(email).version
+  if (!latest || (latest.version !== want && !STILL_VALID.includes(latest.version))) return cards
   const covered = new Set(((latest.schedule as unknown as ScheduleItem[]) ?? []).map((s) => s.cardId))
   return cards.filter((c) => !covered.has(c.id))
 }

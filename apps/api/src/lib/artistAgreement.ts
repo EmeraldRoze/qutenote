@@ -18,7 +18,10 @@ import fs from 'fs'
 import PDFDocument from 'pdfkit'
 import sharp from 'sharp'
 
-export const AGREEMENT_VERSION = '2026-12-13'
+// Dec 15: restrictions taken out (her ruling). Signatures on 2026-12-13 stay
+// valid (STILL_VALID): those artists are NOT asked to sign again.
+export const AGREEMENT_VERSION = '2026-12-15'
+export const STILL_VALID = ['2026-12-13']
 export const QUTENOTE_SIGNER = 'Emerald Cohen, CEO'
 export const MAX_SCHEDULE_IMAGES = 6
 
@@ -62,17 +65,25 @@ export const AGREEMENT = {
       'When the license ends, QuteNote will stop new orders and new promotion of the images, and within 15 days remove them from listings, promotional channels, and paid ads it controls and ask its vendors and press outlets to remove them. QuteNote may fill orders accepted before the end date within 30 days, unless the issue concerns rights in the image. Cards already mailed may stay in circulation. QuteNote may keep restricted copies for legal records and backups, and will delete production copies, and have vendors do the same, once fulfillment ends.',
     ] },
     { n: '09', title: 'Rights and claims', paras: [
-      'Artist confirms that Artist owns or controls the rights needed for this license, including any permissions from photographers, co-creators, or identifiable people, and will list any restrictions in Schedule A. QuteNote is responsible for its own uses, layouts, copy, customer messages, production, and fulfillment. Except as stated in Section 06, each party is responsible for losses caused by its own breach or misconduct, to the extent allowed by law. The parties will promptly notify each other of any claim, cooperate on fixes, and get the other’s written consent before settling a claim on its behalf.',
+      'Artist confirms that Artist owns or controls the rights needed for this license, including any permissions from photographers, co-creators, or identifiable people. QuteNote is responsible for its own uses, layouts, copy, customer messages, production, and fulfillment. Except as stated in Section 06, each party is responsible for losses caused by its own breach or misconduct, to the extent allowed by law. The parties will promptly notify each other of any claim, cooperate on fixes, and get the other’s written consent before settling a claim on its behalf.',
     ] },
     { n: '10', title: 'General terms', paras: [
       'This agreement and Schedule A are the parties’ full agreement for these images and can be changed only in writing signed by both. Notices may be sent to the email address each party has on file with the other. Electronic signatures are accepted. Copyright, payment and reporting, customer message, claim, and post-termination terms continue after the license ends.',
     ] },
   ] as AgreementSection[],
-  scheduleIntro: 'The exact files, with a reference image of each work. Any crop, credit, or use restrictions are recorded here.',
+  scheduleIntro: 'The exact files, with a reference image of each work.',
   consent: 'I have read the Artist Partner Agreement, I agree to its terms, and I agree to sign it electronically. Typing my name below is my signature.',
 }
 
 export type AgreementText = typeof AGREEMENT
+
+// The words the first four artists signed (version 2026-12-13), kept exactly so
+// their signed PDFs and fingerprints never change.
+const AGREEMENT_2026_12_13: AgreementText = {
+  ...AGREEMENT,
+  sections: AGREEMENT.sections.map((s) => s.n !== '09' ? s : { ...s, paras: [s.paras[0]!.replace('or identifiable people. QuteNote', 'or identifiable people, and will list any restrictions in Schedule A. QuteNote'), ...s.paras.slice(1)] }),
+  scheduleIntro: 'The exact files, with a reference image of each work. Any crop, credit, or use restrictions are recorded here.',
+}
 
 // ---- Founding artists with their own terms (Emerald, Dec 15 2026) ----------
 // Same agreement as everyone else, with the term and payment changed for the
@@ -107,6 +118,7 @@ export function termsFor(email?: string | null): { version: string; text: Agreem
 
 /** The words of a signed version (for redrawing a signature's PDF). */
 export function termsByVersion(version?: string | null): AgreementText {
+  if (version === '2026-12-13') return AGREEMENT_2026_12_13
   return Object.values(FOUNDING).find((f) => f.version === version)?.text ?? AGREEMENT
 }
 
@@ -239,7 +251,7 @@ export async function buildAgreementPdf(a: SignedAgreementInput): Promise<Buffer
       ['Artwork title and year', `${s.title || 'Untitled'}${s.year ? `, ${s.year}` : ''}`],
       ['Filename and version', `${s.fileName} (v. ${s.fileVersion.slice(0, 8)})`],
       ['Credit (name and Instagram)', s.credit],
-      ['Restrictions or permissions', s.restrictions || ''],
+      ...(s.restrictions ? [['Restrictions or permissions', s.restrictions] as [string, string]] : []),
     ]
     fields.forEach(([k, v], j) => {
       const fy = y + 40 + j * 22
