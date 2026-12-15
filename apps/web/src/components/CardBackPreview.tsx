@@ -21,11 +21,12 @@ export interface CardBackInfo {
   edition?: string
 }
 
-export default function CardBackPreview({ message, fontChoice, info, recipientName, username, messageNode }: {
+export default function CardBackPreview({ message, fontChoice, info, recipientName, messageNode }: {
   message: string
   fontChoice?: string | null
   info: CardBackInfo
   recipientName?: string | null
+  // (Dec 15) the sender username is no longer printed; kept so callers compile
   username?: string | null
   // for pens drawn with their own renderer (Flower)
   messageNode?: React.ReactNode
@@ -99,8 +100,7 @@ export default function CardBackPreview({ message, fontChoice, info, recipientNa
         }}>{recipientName}</div>
       ) : null}
 
-      {qr && <img src={qr} alt="" style={{ position: 'absolute', left: pt(329.5), top: pt(364.3), width: pt(48), height: pt(48) }} />}
-      {text(username ?? undefined, 384, 391, 15, { maxWidth: pt(482 - 384) })}
+      {qr && <img src={qr} alt="" style={{ position: 'absolute', left: pt(509), top: pt(364.8), width: pt(48), height: pt(48) }} />}
     </div>
   )
 }

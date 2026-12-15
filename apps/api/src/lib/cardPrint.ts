@@ -48,7 +48,8 @@ const ART_BOX: Box = FRONT_ART_ZONE
 // Back: his black message box on the left.
 const BACK_MSG_ZONE: Box = [22.1, 21.5, 272.3, 412.8]
 export const MSG_BOX: Box = [BACK_MSG_ZONE[0] + 6, BACK_MSG_ZONE[1] + 6, BACK_MSG_ZONE[2] - 6, BACK_MSG_ZONE[3] - 6]
-export const QR_BOX: Box = [329.5, 364.3, 377.3, 412.8]
+// Her Dec 15 call: the QR sits in the bottom right corner, right edge on the address rules' end.
+export const QR_BOX: Box = [509, 364.8, 557, 412.8]
 const BORDER_COVER = 1.5
 
 // #TITLE# #YEAR# / #ARTIST NAME# #ARTIST USERNAME# #EDITION X/X# under REVERSE:
@@ -66,8 +67,6 @@ const UNDERLINE = { line1: 216.0, line2: 249.6, line3: 283.3, line4: 316.9 }
 const ADDR_X0 = 321.8, ADDR_X1 = 557
 const ADDR_CLEAR = 23
 const ADDR_SIZE = 15
-// #SENDER USERNAME# beside the QR, stopping short of his heart logo.
-const USERNAME_BOX: Box = [384, 367.6, 482, 402.3]
 
 // Closest built-in stand-ins for the pens until the real pen fonts ship with
 // the API (same map as admin-pdf.ts).
@@ -256,8 +255,7 @@ async function overlay(input: CardInput): Promise<Buffer> {
     await placeImage(doc, qr, QR_BOX, false)
   }
 
-  whiteout(doc, [USERNAME_BOX[0] - 0.5, USERNAME_BOX[1] - 0.5, USERNAME_BOX[2] + 0.5, USERNAME_BOX[3] + 0.5])
-  if (input.username) drawLine(doc, input.username, [USERNAME_BOX[0], USERNAME_BOX[1], USERNAME_BOX[2], 391], 'Helvetica', 15, { maxWidth: USERNAME_BOX[2] - USERNAME_BOX[0] })
+  // (Dec 15) the sender's username is no longer printed
 
   doc.end()
   return done

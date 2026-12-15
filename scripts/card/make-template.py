@@ -1,8 +1,8 @@
 # Builds apps/api/assets/card/TEMPLATE.pdf from Ryan's original
 # (TEMPLATE-ryan-original.pdf) with Emerald's Dec 15 2026 changes:
 #  - his heart-Q logo (bottom right of the back) -> our DEBOSSED logo
-#  - the vertical QUTENOTE down the centre line -> KEEPITQUTE, all caps,
-#    in our typewriter face (Anonymous Pro), same grey, same column
+#  - QR to the bottom right corner, sender username removed, logo centred
+#    in the space left of the QR
 # Then renders the app's preview background (apps/web/public/tn/card-back.png)
 # from the result with the placeholders blanked.
 # Run from the repo root: python3 scripts/card/make-template.py
@@ -12,22 +12,23 @@ d=pymupdf.open(A+'TEMPLATE-ryan-original.pdf')
 p=d[1]
 WHITE=(1,1,1); GREY=(0xb3/255,)*3
 p.draw_rect(pymupdf.Rect(486,351,564.5,426),color=None,fill=WHITE,overlay=True)   # heart Q
-p.draw_rect(pymupdf.Rect(286,105,301,328),color=None,fill=WHITE,overlay=True)     # QUTENOTE column
-p.insert_font(fontname='anon',fontfile=A+'AnonymousPro-Regular.ttf')
-word='KEEPITQUTE'; first,last=124.4,320.6; step=(last-first)/(len(word)-1)
-font=pymupdf.Font(fontfile=A+'AnonymousPro-Regular.ttf')
-for i,ch in enumerate(word):
-    w=font.text_length(ch,fontsize=15.4)
-    p.insert_text((293.55-w/2,first+i*step),ch,fontname='anon',fontsize=15.4,color=GREY)
-# debossed logo, right-aligned in the heart's old corner, bottom level with the QR
-lw=80; lh=lw*380/1633
-p.insert_image(pymupdf.Rect(564-lw,412.8-lh,564,412.8),filename=A+'logo-deboss-print.png')
+# (Dec 15, her second pass: QUTENOTE stays down the centre line; KEEPITQUTE dropped)
+# Ryan's QR and #SENDER USERNAME# placeholders go: the QR moves to the bottom
+# right corner (drawn by the card printer, QR_BOX in cardPrint.ts) and the
+# sender's username is no longer printed.
+p.draw_rect(pymupdf.Rect(328,363,379,414),color=None,fill=WHITE,overlay=True)
+p.draw_rect(pymupdf.Rect(383,366,484,404),color=None,fill=WHITE,overlay=True)
+# debossed logo, centred in the space left of the QR (rule start 320.1 to the
+# QR's left edge 509), level with the QR's middle
+QR=(509,364.8,557,412.8)
+lw=110; lh=lw*380/1633; cx=(320.1+QR[0]-6)/2; cy=(QR[1]+QR[3])/2
+p.insert_image(pymupdf.Rect(cx-lw/2,cy-lh/2,cx+lw/2,cy+lh/2),filename=A+'logo-deboss-print.png')
 d.save(A+'TEMPLATE.pdf',garbage=3,deflate=True)
 
 # preview background: same back, placeholders blanked
 d=pymupdf.open(A+'TEMPLATE.pdf'); p=d[1]
 for r in [(21.1,20.5,273.3,413.8),(312,35,480,115),
           (320,190,557,214),(320,224,557,248),(320,258,557,282),(320,291,557,315),
-          (328,363,379,414),(383,366,484,404)]:
+          (508,363.8,558,413.8)]:
     p.draw_rect(pymupdf.Rect(*r),color=None,fill=WHITE,overlay=True)
 p.get_pixmap(dpi=216).save('apps/web/public/tn/card-back.png')
