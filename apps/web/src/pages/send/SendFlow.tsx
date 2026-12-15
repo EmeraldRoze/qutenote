@@ -11,7 +11,7 @@ import { fetchHandwritingProgress } from '../../lib/handwriting/api'
 import { varyHandwrittenText, renderAltCounts } from '../../lib/handwriting/variants'
 import { useAuth } from '../../context/AuthContext'
 import TabBar from '../../components/TabBar'
-import ReadingMorphCard from '../../components/ui/reading-morph-card'
+import ArtistCarousel from '../../components/ArtistCarousel'
 import StepRecipient from './StepRecipient'
 import LocalMap from './LocalMap'
 import { askForAddressByText } from '../../lib/inviteText'
@@ -876,23 +876,16 @@ function CardPicker({ note, update, onWrite }: {
       {/* The morph card picker (Dec 11): one artist's cards, big */}
       <div ref={pickerRef} style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', scrollMarginTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
         {shownCards.length > 0 && (
-          <ReadingMorphCard
+          <ArtistCarousel
             key={shownArtist.key}
-            className="qn-rmc"
-            open
-            title={shownArtist.name}
-            author={shownArtist.handle ?? (shownArtist.featured ? 'Featured artist' : 'QuteNote artist')}
-            synopsis={`Use the arrows to look through ${shownArtist.name.split(' ')[0]}'s cards, then write on the one you love.`}
+            name={shownArtist.name}
+            handle={shownArtist.handle}
             scenes={shownCards.map((c) => ({ src: c.art!, alt: `${c.title} by ${shownArtist.name}` }))}
-            stats={[
-              { value: String(shownCards.length), label: shownCards.length === 1 ? 'Card' : 'Cards' },
-              { value: shownArtist.featured ? 'Yes' : 'New', label: 'Featured' },
-              { value: '6 x 8', label: 'Card' },
-            ]}
-            resumeLabel="WRITE ON THIS ONE"
-            onResume={(i) => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}
-            width="min(360px, calc(100vw - 32px))"
-            height="min(600px, calc(100svh - 160px))"
+            button={(i) => (
+              <RingButton h={56} fs={13} pad={28} onClick={() => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}>
+                <span>WRITE ON THIS ONE</span>
+              </RingButton>
+            )}
           />
         )}
       </div>
