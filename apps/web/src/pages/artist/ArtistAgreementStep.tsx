@@ -159,7 +159,7 @@ export default function ArtistAgreementStep({ cards, credit, onBack, onSign, sou
               </label>
               <label style={{ display: 'block' }}>
                 <span style={label}>Restrictions (optional)</span>
-                <input maxLength={300} value={extras[c.key]?.restrictions ?? ''} placeholder="None" aria-label={`Restrictions for image ${i + 1}`}
+                <input maxLength={300} value={extras[c.key]?.restrictions ?? ''} aria-label={`Restrictions for image ${i + 1}`}
                   onChange={(e) => setExtras((p) => ({ ...p, [c.key]: { ...p[c.key]!, restrictions: e.target.value } }))} style={smallInput} />
               </label>
             </div>

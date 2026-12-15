@@ -239,7 +239,7 @@ export async function buildAgreementPdf(a: SignedAgreementInput): Promise<Buffer
       ['Artwork title and year', `${s.title || 'Untitled'}${s.year ? `, ${s.year}` : ''}`],
       ['Filename and version', `${s.fileName} (v. ${s.fileVersion.slice(0, 8)})`],
       ['Credit (name and Instagram)', s.credit],
-      ['Restrictions or permissions', s.restrictions || 'None'],
+      ['Restrictions or permissions', s.restrictions || ''],
     ]
     fields.forEach(([k, v], j) => {
       const fy = y + 40 + j * 22
