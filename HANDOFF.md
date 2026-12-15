@@ -988,3 +988,13 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Labels: REJECT -> NOPE, APPROVE -> YUP (buttons, swipe stamp, undo, hint, NOPE + SEND). Big APPROVED flash unchanged (asked her).
 - Buttons 30% smaller: 36px tall, 84px wide (SKIP 67px), text 13px.
 - Verified live; build 87 distributed; addresses 8/8 GOOD (one new).
+
+## DEC 15 — list clearing (her multiple-choice answers)
+- Stereograph half cut: ALL GOOD. Build it into build-prints.mjs + swipe deck; ships next FIREFLY.
+- Back button: caret by "Card review" is right. Hint line under the slider already removed (live web, phones in b88).
+- Anthony Hurd: signed the OLD paper agreement 12/03/26 (Drive 15JHBwQbfkgsMSWI1y7EtBM8SI-Qg2FWt; 4x6, $150, $1/card, 6 mo; QuteNote line blank). Her ruling: paper counts, mark him signed in the DB (prod write, NEEDS FIREFLY). Ellis Tolsma: ignore.
+- Quick Add: keep Other. Gold: back to the OLD brighter gold (c87d7f7, local, not pushed).
+- Cleared: disco ball, mockup (old, nothing missing), stray Dreambound folder, final.co email, lawyer OK, friend's pictures, Apple sign-in on web, card PDF.
+- Builds 81/82 checks (APPROVED flash, black carets): she checks in b88.
+- Ryan 6x8 template: asked, waiting on him.
+- Xcode: App Store page opened Dec 15; she installs, then b88 under the Dec 14 FIREFLY.
