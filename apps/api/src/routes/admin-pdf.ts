@@ -311,6 +311,7 @@ adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
       messageText: note.noteText,
       fontChoice: note.fontChoice as string,
       robot: req.query.robot === '1',
+      mounted: !!note.archivalPrint,
       info,
       address,
       username: note.sender.username ? `@${note.sender.username}` : note.sender.displayName,

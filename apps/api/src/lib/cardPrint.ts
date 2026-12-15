@@ -1,4 +1,4 @@
-// The printed QuteNote card, 8 x 6 in (her Dec 12 2026 switch to 6 x 8; was
+// The printed QuteNote card, 8 x 6 in, on Ryan's native 8 x 6 template (Dec 15 2026) (her Dec 12 2026 switch to 6 x 8; was
 // 7 x 5), centred on a US Letter page.
 //
 // A TypeScript port of Ryan's docbuilder/cardbuilder.py (Dec 11 2026). Same
@@ -34,35 +34,40 @@ const MONO = path.join(ASSETS, 'card', 'AnonymousPro-Regular.ttf')
 const SECRET_FONT = path.join(ASSETS, 'QuteNoteSecret.otf')
 
 // ---- Geometry (points, 72 per inch) ---------------------------------------
+// Ryan's native 8 x 6 template (Dec 15 2026, 6X8_POSTCARD_TEMPLATE.pdf), so no
+// scaling: every box below is measured straight off his PDF.
 const LETTER_W = 612, LETTER_H = 792
 export const CARD_W = 576, CARD_H = 432
 const MARGIN = 36
-const TPL_W = 432, TPL_H = 288
-const SX = CARD_W / TPL_W, SY = CARD_H / TPL_H
+const SX = 1, SY = 1
 type Box = [number, number, number, number] // x0, top, x1, bottom
-const tbox = (x0: number, top: number, x1: number, bottom: number): Box => [x0 * SX, top * SY, x1 * SX, bottom * SY]
 
-const FRONT_ART_ZONE = tbox(10.8, 10.8, 421.2, 277.2)
-const BACK_MSG_ZONE = tbox(12.2, 10.8, 228.2, 277.2)
-const MSG_GAP = 14
-const ART_BOX: Box = [MARGIN, MARGIN, CARD_W - MARGIN, CARD_H - MARGIN]
-export const MSG_BOX: Box = [MARGIN, MARGIN, BACK_MSG_ZONE[2] - MSG_GAP, CARD_H - MARGIN]
-export const QR_BOX = tbox(264.4, 239.6, 293.2, 268.4)
+// Front: his black 7 x 5 in art box, 0.5 in in from the sides.
+const FRONT_ART_ZONE: Box = [36, 38.17, 540, 398.17]
+const ART_BOX: Box = FRONT_ART_ZONE
+// Back: his black message box on the left.
+const BACK_MSG_ZONE: Box = [22.1, 21.5, 272.3, 412.8]
+export const MSG_BOX: Box = [BACK_MSG_ZONE[0] + 6, BACK_MSG_ZONE[1] + 6, BACK_MSG_ZONE[2] - 6, BACK_MSG_ZONE[3] - 6]
+export const QR_BOX: Box = [329.5, 364.3, 377.3, 412.8]
 const BORDER_COVER = 1.5
 
+// #TITLE# #YEAR# / #ARTIST NAME# #ARTIST USERNAME# #EDITION X/X# under REVERSE:
+// (Acumin in his file; Helvetica stands in). Box bottoms sit on his baselines + descent.
+const INFO_X0 = 312.6, INFO_X1 = 480
 const INFO_LINES: [keyof ArtInfo, Box, string, number][] = [
-  ['filename', tbox(253.1, 30.0, 296.3, 38.0), 'Helvetica-Bold', 8],
-  ['date', tbox(253.1, 38.0, 276.4, 46.0), 'Helvetica-Oblique', 8],
-  ['artist', tbox(253.1, 54.0, 276.6, 62.0), 'Helvetica-Bold', 8],
-  ['artistHandle', tbox(253.1, 62.0, 276.6, 70.0), 'Helvetica', 8],
-  // measured off the template's own #EDITION (it sits at 70-76, not 78-86)
-  ['edition', tbox(253.1, 69.0, 296.3, 77.5), 'Helvetica-Oblique', 8],
+  ['filename', [INFO_X0, 36.2, INFO_X1, 52.3], 'Helvetica-BoldOblique', 12],
+  ['date', [INFO_X0, 48.6, INFO_X1, 64.8], 'Helvetica-Oblique', 12],
+  ['artist', [INFO_X0, 73.5, INFO_X1, 89.7], 'Helvetica', 11],
+  ['artistHandle', [INFO_X0, 86.0, INFO_X1, 102.1], 'Helvetica', 11],
+  ['edition', [INFO_X0, 98.4, INFO_X1, 114.6], 'Helvetica', 11],
 ]
-const UNDERLINE = { line1: 143.2 * SY, line2: 164.8 * SY, line3: 186.4 * SY, line4: 208.0 * SY }
-const ADDR_X0 = 258 * SX, ADDR_X1 = 414 * SX
-const ADDR_CLEAR = 11 * SY
-const ADDR_SIZE = 11
-const USERNAME_BOX = tbox(298.8, 249.4, 366.0, 260.4)
+// His four grey address rules, 320.1 to 557.0 across.
+const UNDERLINE = { line1: 216.0, line2: 249.6, line3: 283.3, line4: 316.9 }
+const ADDR_X0 = 321.8, ADDR_X1 = 557
+const ADDR_CLEAR = 23
+const ADDR_SIZE = 15
+// #SENDER USERNAME# beside the QR, stopping short of his heart logo.
+const USERNAME_BOX: Box = [384, 367.6, 482, 402.3]
 
 // Closest built-in stand-ins for the pens until the real pen fonts ship with
 // the API (same map as admin-pdf.ts).
@@ -111,6 +116,8 @@ export interface CardInput {
   fontChoice: string
   // robot: leave the message panel blank for the pen plotter
   robot?: boolean
+  // archive prints: fitted inside a white margin, never cropped
+  mounted?: boolean
   info: ArtInfo
   address: { name?: string | null; street: string; cityState: string; zip: string } | null
   username: string
@@ -147,6 +154,25 @@ async function placeImage(doc: PDFKit.PDFDocument, buf: Buffer, [x0, top, x1, bo
   const ppi = iw / (w / 72)
   if (ppi < 300) console.warn(`[cardPrint] image prints at ${Math.round(ppi)} ppi (target 300)`)
   doc.image(out, x0 + (aw - w) / 2, top + (ah - h) / 2, { width: w, height: h })
+}
+
+// Her Dec 15 call: the front is FULL BLEED. The picture covers the whole 8 x 6
+// card (turned to landscape when it is upright) and is trimmed evenly off the
+// long side; Ryan fine-tunes the crop by hand at print time.
+async function placeBleed(doc: PDFKit.PDFDocument, buf: Buffer) {
+  const meta = await sharp(buf).metadata()
+  const oriented = await sharp(buf).rotate().toBuffer({ resolveWithObject: true })
+  let iw = oriented.info.width, ih = oriented.info.height
+  let img = sharp(oriented.data)
+  if (ih > iw) { img = img.rotate(270); [iw, ih] = [ih, iw] }
+  const out = meta.format === 'jpeg' ? await img.jpeg({ quality: 95 }).toBuffer() : await img.png().toBuffer()
+  const scale = Math.max(CARD_W / iw, CARD_H / ih)
+  const w = iw * scale, h = ih * scale
+  const ppi = iw / (w / 72)
+  if (ppi < 300) console.warn(`[cardPrint] image prints at ${Math.round(ppi)} ppi (target 300)`)
+  doc.save().rect(0, 0, CARD_W, CARD_H).clip()
+  doc.image(out, (CARD_W - w) / 2, (CARD_H - h) / 2, { width: w, height: h })
+  doc.restore()
 }
 
 // One line of text sitting on the box's baseline, shrunk until it fits.
@@ -197,7 +223,12 @@ async function overlay(input: CardInput): Promise<Buffer> {
 
   // Front: the artwork
   whiteout(doc, FRONT_ART_ZONE, -BORDER_COVER)
-  if (input.artwork) await placeImage(doc, input.artwork, ART_BOX)
+  // Archive prints keep their white mount (her answer 14: never cropped);
+  // everything else is full bleed (her Dec 15 call).
+  if (input.artwork) {
+    if (input.mounted) await placeImage(doc, input.artwork, ART_BOX)
+    else await placeBleed(doc, input.artwork)
+  }
 
   // Back
   doc.addPage({ size: [CARD_W, CARD_H], margin: 0 })
@@ -207,7 +238,7 @@ async function overlay(input: CardInput): Promise<Buffer> {
   for (const [key, box, font, size] of INFO_LINES) {
     whiteout(doc, [box[0] - 0.5, box[1] - 0.5, box[2] + 0.5, box[3] + 0.5])
     const t = (input.info[key] ?? '').trim()
-    if (t) drawLine(doc, t, box, font, size, { maxWidth: CARD_W - MARGIN - box[0] })
+    if (t) drawLine(doc, t, [box[0], box[1], box[2], box[3] - 3.5], font, size, { maxWidth: box[2] - box[0] })
   }
 
   // Address: line 1 is the recipient's name (Emerald, Dec 11).
@@ -216,7 +247,7 @@ async function overlay(input: CardInput): Promise<Buffer> {
     : [['', UNDERLINE.line1], ['', UNDERLINE.line2], ['', UNDERLINE.line3], ['', UNDERLINE.line4]]
   for (const [text, u] of lines) {
     whiteout(doc, [ADDR_X0 - 1, u - ADDR_CLEAR, ADDR_X1, u - 0.8])
-    if (text) drawLine(doc, text, [ADDR_X0, u - ADDR_CLEAR, ADDR_X1, u], mono, ADDR_SIZE, { shrink: false, baselineOffset: 2 })
+    if (text) drawLine(doc, text, [ADDR_X0, u - ADDR_CLEAR, ADDR_X1, u], mono, ADDR_SIZE, { maxWidth: ADDR_X1 - ADDR_X0 - 2, baselineOffset: 6.9 })
   }
 
   whiteout(doc, [QR_BOX[0] - 1.5, QR_BOX[1] - 1.5, QR_BOX[2] + 1.5, QR_BOX[3] + 1.5])
@@ -226,7 +257,7 @@ async function overlay(input: CardInput): Promise<Buffer> {
   }
 
   whiteout(doc, [USERNAME_BOX[0] - 0.5, USERNAME_BOX[1] - 0.5, USERNAME_BOX[2] + 0.5, USERNAME_BOX[3] + 0.5])
-  if (input.username) drawLine(doc, input.username, USERNAME_BOX, 'Helvetica', 11, { maxWidth: USERNAME_BOX[2] - USERNAME_BOX[0] })
+  if (input.username) drawLine(doc, input.username, [USERNAME_BOX[0], USERNAME_BOX[1], USERNAME_BOX[2], 391], 'Helvetica', 15, { maxWidth: USERNAME_BOX[2] - USERNAME_BOX[0] })
 
   doc.end()
   return done
