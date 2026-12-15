@@ -1,6 +1,7 @@
 // Emerald, Dec 15 2026: make Anthony Hurd's artist account so all he has to
-// do is sign in and sign. No password is set: he makes his own with
-// "Forgot password" (or signs in with Google/Apple on that email).
+// do is sign in and sign. Emerald sets his starting password herself by
+// passing it in AH_PASSWORD when she runs this (Claude never types it); he
+// changes it after he signs in.
 //
 // Cards go in as IN_REVIEW: once he signs, Emerald approves them and QuteNote
 // countersigns automatically (the normal flow). His contract is the founding
@@ -8,6 +9,7 @@
 //
 //   node --env-file=../../.env --import tsx scripts/create-anthony-hurd.ts          (dry run)
 //   node --env-file=../../.env --import tsx scripts/create-anthony-hurd.ts --write
+import bcrypt from 'bcryptjs'
 import { prisma } from '../src/lib/prisma'
 
 const EMAIL = 'howdy@anthonyhurd.com'
@@ -25,10 +27,13 @@ const CARDS = [
   const taken = await prisma.user.findUnique({ where: { username: 'anthonyhurd' } })
   const username = taken ? 'anthony_hurd' : 'anthonyhurd'
   console.log(`${WRITE ? 'Creating' : 'Would create'} ${EMAIL} as @${username} with ${CARDS.length} cards`)
-  if (!WRITE) return prisma.$disconnect()
+  const pw = process.env.AH_PASSWORD ?? ''
+  if (pw.length < 8) { console.log('Set AH_PASSWORD (8+ characters) to give him a starting password.'); return prisma.$disconnect() }
+  if (!WRITE) { console.log('Password ready (not shown).'); return prisma.$disconnect() }
+  const passwordHash = await bcrypt.hash(pw, 12)
   const u = await prisma.user.create({
     data: {
-      email: EMAIL, username, displayName: 'Anthony Hurd',
+      email: EMAIL, username, displayName: 'Anthony Hurd', passwordHash,
       artistProfile: {
         create: {
           artistName: 'Anthony Hurd', instagram: 'anthonyhurd', city: '', bio: '',
