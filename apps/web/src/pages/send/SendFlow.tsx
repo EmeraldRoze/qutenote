@@ -23,6 +23,7 @@ import { encodeSecret } from '../../lib/secret'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
 import { RING, ring } from '../../lib/ring'
 import CardArt from '../../components/CardArt'
+import CardBackPreview from '../../components/CardBackPreview'
 
 // The four-step send flow, repainted to the BLACK AND WHITE era (her
 // QuteNote-BlackAndWhite package, December 2 — evening update): warm
@@ -1334,6 +1335,9 @@ function WriteStep({ note, update, onNext }: {
 
 /* ── Step 4: front/back preview, send-now, allowance, MAIL IT ───── */
 
+// One width for both sides of the card preview (front 3:4, back 4:3).
+const CARD_STAGE_W = 'min(100%, 330px)'
+
 function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, editingNoteId, canEditRecipient }: {
   note: NoteData
   onSent: (id: string | null) => void
@@ -1465,7 +1469,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
     <>
       {/* FRONT / BACK folder tabs (Dec 2 evening): the open one is white
           and taller; the closed one is solid ink with white letters. */}
-      <div role="tablist" aria-label="Card side" style={{ margin: '32px auto 0', width: '256px', display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end', gap: '4px' }}>
+      <div role="tablist" aria-label="Card side" style={{ margin: '32px auto 0', width: CARD_STAGE_W, display: 'flex', justifyContent: 'flex-start', alignItems: 'flex-end', gap: '4px' }}>
         {(['front', 'back'] as const).map((s) => {
           const on = side === s
           return (
@@ -1484,19 +1488,19 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
         })}
       </div>
 
-      {/* The card in its manila folder (square top-left corner where the
-          open tab joins on) */}
-      <div style={{ minHeight: '384px', display: 'flex', alignItems: 'flex-start', justifyContent: 'center' }}>
+      {/* The card as it really prints (her Dec 15 note): the front is FULL
+          BLEED, the back is Ryan's 8 x 6 template. Both sides share one width
+          so the folder tab never jumps. */}
+      <div style={{ width: CARD_STAGE_W, margin: '0 auto', minHeight: '250px' }}>
         {side === 'front' ? (
           <div style={{
-            position: 'relative', width: '256px', boxSizing: 'border-box', padding: '10px',
-            background: '#FFFFFF', borderRadius: '0 12px 12px 12px',
+            position: 'relative', width: '100%', aspectRatio: '3 / 4', overflow: 'hidden',
+            background: '#FFFFFF', borderRadius: '0 4px 4px 4px',
             boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
           }}>
             {frontArt ? (
               /* An archive print is MOUNTED WITH A MARGIN and never cropped
-                 (her answer 14), so it is contained inside a white card
-                 instead of filling it. The print pipeline does the same. */
+                 (her answer 14); everything else runs to the edge. */
               <img
                 src={frontArt}
                 alt={
@@ -1507,58 +1511,40 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
                       : 'Front of the card: your photo'
                 }
                 style={isArchive
-                  ? { display: 'block', width: '100%', height: '340px', objectFit: 'contain', padding: '14px', boxSizing: 'border-box', background: '#FFFFFF' }
-                  : { display: 'block', width: '100%', height: '340px', objectFit: 'cover' }}
+                  ? { display: 'block', width: '100%', height: '100%', objectFit: 'contain', padding: '7%', boxSizing: 'border-box', background: '#FFFFFF' }
+                  : { display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
               />
             ) : (
-              <div style={{ width: '100%', height: '340px', background: design?.bg ?? 'var(--selected-fill)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: '100%', height: '100%', background: design?.bg ?? 'var(--selected-fill)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{design?.title ?? 'Your card'}</span>
               </div>
             )}
           </div>
         ) : (
-          <div className="tn-ruled" style={{
-            position: 'relative', width: '256px', boxSizing: 'border-box', minHeight: '360px',
-            border: '10px solid #FFFFFF', borderRadius: '0 12px 12px 12px',
+          <div style={{
+            borderRadius: '0 4px 4px 4px', overflow: 'hidden',
             boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 8px 22px rgba(17,17,17,.16)',
-            padding: '14px 16px 12px', display: 'flex', flexDirection: 'column',
           }}>
-            <div style={{ flex: 1, overflow: 'hidden' }}>
-              <StampSvg width={52} style={{ float: 'right', margin: '0 0 8px 12px' }} />
-              {note.fontChoice === 'FLOWER' ? (
-                <FlowerText text={note.noteText ?? ''} size={58} />
-              ) : (
-                <p style={{
-                  margin: 0, ...penStyle(note.fontChoice), lineHeight: '32px', color: 'var(--note-ink)',
-                  whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
-                  filter: 'grayscale(1)', // cards print black-and-white — emoji preview honestly
-                }}>
-                  {displayNoteText}
-                </p>
-              )}
-            </div>
-            <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-body)' }}>
-              {isArchive ? (
-                /* The credit line as it will be printed, small, on the back */
-                <span style={{ fontSize: '9px', letterSpacing: '.04em', lineHeight: 1.4, color: 'var(--ink-mid)' }}>
-                  {note.archiveCredit ?? 'From the Archives'}
-                </span>
-              ) : design ? (
-                <span style={{ fontSize: '10px', letterSpacing: '.14em', lineHeight: 1.4, color: 'var(--ink)', textTransform: 'uppercase' }}>
-                  Art by {design.handle ?? design.artist}
-                </span>
-              ) : (
-                <span style={{ fontSize: '10px', letterSpacing: '.14em', lineHeight: 1.4, color: 'var(--ink)', textTransform: 'uppercase' }}>
-                  Your photo on the front
-                </span>
-              )}
-              <button onClick={onEditNote} style={{
-                marginLeft: 'auto', minHeight: '32px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
-                fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)',
-              }}>EDIT</button>
-            </div>
+            <CardBackPreview
+              message={displayNoteText ?? ''}
+              fontChoice={note.fontChoice}
+              messageNode={note.fontChoice === 'FLOWER' ? <FlowerText text={note.noteText ?? ''} size={24} /> : undefined}
+              info={isArchive
+                ? { title: note.archiveTitle ?? undefined, artist: note.archiveCredit ?? undefined, edition: 'From the Archives' }
+                : design
+                  ? { title: design.title, artist: design.artist, handle: design.handle }
+                  : {}}
+              recipientName={note.recipientName}
+              username={user?.username ? `@${user.username}` : user?.displayName}
+            />
           </div>
         )}
+        <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end' }}>
+          <button onClick={onEditNote} style={{
+            minHeight: '32px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
+            fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ink)',
+          }}>EDIT NOTE</button>
+        </div>
       </div>
 
       {/* The mailing details live in the outline box now (Dec 1): white,
@@ -1667,3 +1653,4 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
     </>
   )
 }
+
