@@ -1022,3 +1022,4 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Later: once his DB cards are APPROVED he could show twice (DB artist + hardcoded cards.ts). Handle before approving.
 - Preview: Desktop/QuteNote updates/2026-12-15 Anthony Account/
 - Dec 15 later: restrictions REMOVED (box + Schedule A sentence + Section 09 clause). AGREEMENT_VERSION now 2026-12-15; STILL_VALID=['2026-12-13'] so the 4 real signers are not asked again; their exact old words rebuilt in AGREEMENT_2026_12_13 (verified identical JSON). PDF row shows only if restrictions exist. Year/restriction inputs 12px (her note). Anthony's script: restrictions null; starting password via AH_PASSWORD she types herself.
+- Dec 15: year box removed too (signature has the date); PDF label says 'Artwork title' when no year.
