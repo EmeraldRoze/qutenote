@@ -1,49 +1,73 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { api } from '../lib/api'
 
-// QuteAdmin home (Emerald, Dec 16 2026): just a cat, a new one every few
-// seconds (tap for the next), and the sections as stamps with our moving gold
-// edge. The print console moved into Print, the launch list into Pulse.
-// Cats come from cataas.com, a free public cat photo service (her pick); the
-// request carries nothing about us or the admin.
-const CAT_EVERY_MS = 8000
-const catUrl = () => `https://cataas.com/cat?width=720&height=900&_=${Date.now()}${Math.random().toString(36).slice(2, 6)}`
+// QuteAdmin home (Emerald, Dec 16 2026): one vintage mail photo at a time,
+// a new one every few seconds (tap for the next), and the sections as our
+// black-and-white wax-heart stamps with a glowing gold edge. Cats were the
+// first try; she swapped them for "Old mail from the Archives" (on brand,
+// black and white): public-domain post office and mailbox photos from the
+// Library of Congress plus the mail photos in our own From the Archives.
+const EVERY_MS = 8000
+const QUIPS = [
+  'Ryan, on a slow day.', 'The print queue, 1939.', 'Bobby, checking for new artists.', 'Mail call.',
+  'Every one of these is somebody’s birthday card.', 'QuteNote HQ, before the Wi-Fi.', 'Still faster than a group chat.',
+  'They would have loved a neon yellow stamp.', 'Waiting on the printer to warm up.', 'Same job, fewer wax hearts.',
+]
+interface OldMail { title: string; year: number | null; url: string }
+const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j]!, b[i]!] } return b }
+
+function OldMailPrint() {
+  const [deck, setDeck] = useState<OldMail[]>([])
+  const [shown, setShown] = useState<{ item: OldMail; quip: string; tilt: number } | null>(null)
+  const at = useRef(0)
+  const loading = useRef(false)
+  const next = (d = deck) => {
+    if (!d.length || loading.current) return
+    loading.current = true
+    const item = d[at.current++ % d.length]!
+    const img = new Image()
+    // swap only once the next photo has loaded, so there's never a blank
+    img.onload = () => { setShown({ item, quip: QUIPS[Math.floor(Math.random() * QUIPS.length)]!, tilt: Math.random() * 4 - 2 }); loading.current = false }
+    img.onerror = () => { loading.current = false; next(d) }
+    img.src = item.url
+  }
+  useEffect(() => {
+    api.get('/admin/old-mail').then((r) => { const d = shuffle(r.data.data as OldMail[]); setDeck(d); next(d) }).catch(() => {})
+  }, [])
+  useEffect(() => {
+    if (!deck.length) return
+    const t = setInterval(() => next(), EVERY_MS)
+    return () => clearInterval(t)
+  }, [deck])
+  return (
+    <button onClick={() => next()} aria-label="Next photo" style={{
+      display: 'block', width: '100%', maxWidth: '360px', margin: '0 auto', padding: 0, border: 0, background: 'transparent', cursor: 'pointer',
+      textTransform: 'none', letterSpacing: 0, textAlign: 'left',
+    }}>
+      <span key={shown?.item.url} style={{
+        display: 'block', background: '#FFFFFF', padding: '12px 12px 0', boxShadow: '0 2px 3px rgba(17,17,17,.2), 0 14px 26px rgba(17,17,17,.22)',
+        transform: `rotate(${shown?.tilt ?? -1.5}deg)`, animation: 'qnCatIn .5s ease-out',
+      }}>
+        <span style={{ display: 'block', aspectRatio: '5 / 4', background: '#E8E4DA', overflow: 'hidden' }}>
+          {shown && <img src={shown.item.url} alt={shown.item.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(1) contrast(1.05)',
+            // the old negatives carry a black film edge; zoom past it
+            transform: 'scale(1.12)' }} />}
+        </span>
+        <span style={{ display: 'block', padding: '10px 2px 14px', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.45, color: '#111111', minHeight: '36px' }}>
+          {shown ? <>{shown.item.title.replace(/\.$/, '')}{shown.item.year ? `, ${shown.item.year}` : ''}. <b>{shown.quip}</b></> : ' '}
+        </span>
+      </span>
+    </button>
+  )
+}
 
 const SECTIONS = [
   { label: 'PULSE', to: '/admin/analytics' },
   { label: 'CURATE', to: '/admin/artists' },
   { label: 'PRINT', to: '/admin/print' },
 ]
-
-function RotatingCat() {
-  const [src, setSrc] = useState<string | null>(null)
-  const loading = useRef(false)
-  const next = () => {
-    if (loading.current) return
-    loading.current = true
-    const url = catUrl()
-    const img = new Image()
-    // swap only once the next cat has fully loaded, so there's never a blank
-    img.onload = () => { setSrc(url); loading.current = false }
-    img.onerror = () => { loading.current = false }
-    img.src = url
-  }
-  useEffect(() => {
-    next()
-    const t = setInterval(next, CAT_EVERY_MS)
-    return () => clearInterval(t)
-  }, [])
-  return (
-    <button onClick={next} aria-label="Next cat" style={{
-      display: 'block', width: '100%', maxWidth: '360px', margin: '0 auto', padding: 0, border: 0, background: 'transparent', cursor: 'pointer',
-    }}>
-      <span className="tn-photo" style={{ display: 'block', aspectRatio: '4 / 5', background: '#E8E4DA', overflow: 'hidden', borderRadius: '4px' }}>
-        {src && <img key={src} src={src} alt="A cat" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', animation: 'qnCatIn .5s ease-out' }} />}
-      </span>
-    </button>
-  )
-}
 
 export default function AdminPage() {
   const { user } = useAuth()
@@ -66,7 +90,7 @@ export default function AdminPage() {
       </nav>
 
       <div style={{ maxWidth: '520px', margin: '0 auto', padding: '28px 20px 0' }}>
-        <RotatingCat />
+        <OldMailPrint />
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '34px', flexWrap: 'wrap' }}>
           {SECTIONS.map((s) => (

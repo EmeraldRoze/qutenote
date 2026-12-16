@@ -458,3 +458,34 @@ export function deriveMasterUrl(derivativeUrl: string): string | null {
   if (!m) return null
   return `${m[1].replace('/service/', '/master/')}/${m[2]}u.tif`
 }
+
+// ---- Old mail for the admin home (Emerald, Dec 16 2026) --------------------
+// Vintage post office, mailbox and mail-carrier photos from the Farm Security
+// Administration / Office of War Information negatives, a collection that is
+// public domain as a whole (see CLEARED_COLLECTIONS). Shown only on the admin
+// home, never printed. Fetched at most once a day; a bad day at loc.gov just
+// means the admin falls back to the mail photos already in our archive.
+export type OldMail = { title: string; year: number | null; url: string; sourceUrl: string }
+const OLD_MAIL_QUERIES = ['post office', 'mailbox', 'mail carrier', 'rural free delivery', 'mail']
+const OLD_MAIL_TITLE = /mail|post office|postmaster|postman|letter carrier|r\.f\.d/i
+let oldMailCache: { at: number; items: OldMail[] } | null = null
+export async function oldMailPhotos(): Promise<OldMail[]> {
+  if (oldMailCache && Date.now() - oldMailCache.at < 24 * 3600_000) return oldMailCache.items
+  const seen = new Set<string>()
+  const items: OldMail[] = []
+  for (const q of OLD_MAIL_QUERIES) {
+    const data = await getJson(
+      `${BASE}/photos/?q=${encodeURIComponent(q)}` +
+      `&fa=partof:farm%20security%20administration/office%20of%20war%20information%20black-and-white%20negatives` +
+      `&fo=json&c=60&at=results`, 2)
+    for (const r of data?.results ?? []) {
+      const img = pickImages(r.image_url)
+      const title = String(r.title ?? '')
+      if (!img || !OLD_MAIL_TITLE.test(title) || /^\[untitled/i.test(title) || seen.has(img.largest)) continue
+      seen.add(img.largest)
+      items.push({ title, year: yearFrom(r.date), url: img.largest, sourceUrl: String(r.url ?? r.id ?? '') })
+    }
+  }
+  if (items.length) oldMailCache = { at: Date.now(), items }
+  return items
+}

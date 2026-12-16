@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma'
 import { requireAdmin } from '../middleware/auth'
 import { sendEmail } from '../lib/mail'
 import { creditArtist } from '../lib/submitNote'
+import { oldMailPhotos } from '../lib/archives/loc'
 import type { AuthRequest } from '../middleware/auth'
 import { agreementStatus, countersignForCard, isDemoEmail, uncoveredCards, latestAgreement } from '../lib/artistAgreementStore'
 import { buildAgreementPdf, ScheduleItem } from '../lib/artistAgreement'
@@ -23,6 +24,22 @@ adminRouter.get('/weekly-summary', async (req: AuthRequest, res) => {
 adminRouter.get('/early-access', async (_req: AuthRequest, res) => {
   const rows = await prisma.earlySignup.findMany({ orderBy: { createdAt: 'desc' } })
   return res.json({ data: rows })
+})
+
+// GET /admin/old-mail — the admin home picture (Emerald, Dec 16: "Old mail
+// from the Archives" instead of cats). Public-domain FSA/OWI mail photos from
+// the Library of Congress (cached a day), plus the mail photos already in our
+// own From the Archives collection, which also cover a day loc.gov is down.
+const OLD_MAIL_WORDS = ['mail', 'post office', 'postman', 'postmaster', 'letter carrier', 'mailbox']
+adminRouter.get('/old-mail', async (_req: AuthRequest, res) => {
+  const ours = await prisma.archivalPrint.findMany({
+    where: { OR: OLD_MAIL_WORDS.map((w) => ({ title: { contains: w, mode: 'insensitive' as const } })) },
+    select: { title: true, year: true, previewUrl: true, sourceUrl: true },
+    take: 100,
+  })
+  const loc = await oldMailPhotos().catch(() => [])
+  const items = [...ours.map((o) => ({ title: o.title, year: o.year, url: o.previewUrl, sourceUrl: o.sourceUrl })), ...loc]
+  return res.json({ data: items })
 })
 
 // GET /admin/notes — all notes with sender/recipient info, newest first
