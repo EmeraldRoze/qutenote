@@ -93,8 +93,8 @@ export default function AdminArtistsPage() {
             <QIcon name="chevron-left" size={18} />
           </button>
           <h1 style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px' }}>Curate</h1>
-          {/* her Dec 16 note: Tinder View lives in Curate's top right corner, gold outline */}
-          <button onClick={() => navigate('/admin/artists/swipe')} className="qn-wrap qn-gold qn-thin" style={{ height: '36px', padding: '0 14px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em', background: '#FFFFFF', color: '#111111', flex: 'none' }}>TINDER VIEW</button>
+          {/* her Dec 16 notes: Tinder View in Curate's top right corner, gold outline, black with white writing */}
+          <button onClick={() => navigate('/admin/artists/swipe')} className="qn-wrap qn-gold qn-thin" style={{ height: '36px', padding: '0 14px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em', background: '#111111', color: '#FFFFFF', flex: 'none' }}>TINDER VIEW</button>
         </div>
       </header>
 
