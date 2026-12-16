@@ -14,7 +14,7 @@ import AdminHeader from '../../components/admin/AdminHeader'
 // snap and a finished file the success buzz, so the backend is fun too.
 export type Sheet = 'letter' | 'card' | 'roll'
 export type Back = 'ink' | 'pen' | 'laser'
-const SHEETS: [Sheet, string][] = [['letter', 'LETTER'], ['card', '8 x 6'], ['roll', '17 x 13 ROLL']]
+const SHEETS: [Sheet, string][] = [['letter', 'LETTER'], ['card', '8 X 6'], ['roll', '17 X 13']]
 const BACKS: [Back, string][] = [['ink', 'INK'], ['pen', 'PEN'], ['laser', 'LASER']]
 export const savedSheet = (): Sheet => (localStorage.getItem('qn.print.sheet') as Sheet) || 'letter'
 export const savedBack = (): Back => (localStorage.getItem('qn.print.back') as Back) || 'ink'
@@ -56,6 +56,28 @@ const pill = (on: boolean): React.CSSProperties => ({
   background: on ? '#111111' : '#FFFFFF', color: on ? '#FFFFFF' : '#111111',
 })
 const label: React.CSSProperties = { margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink-muted)' }
+
+// Her Dec 16 pick A: sliding switches. A tan track, a black slider that
+// glides under the picked word.
+function Switch<T extends string>({ options, value, onPick }: { options: [T, string][]; value: T; onPick: (v: T) => void }) {
+  const i = Math.max(0, options.findIndex(([v]) => v === value))
+  const w = 100 / options.length
+  return (
+    <div role="radiogroup" style={{ position: 'relative', display: 'flex', background: '#E4DDCC', borderRadius: '999px', padding: '3px', marginBottom: '16px' }}>
+      <span aria-hidden style={{
+        position: 'absolute', top: '3px', bottom: '3px', left: `calc(3px + ${i * w}% - ${i * 6 / options.length}px)`, width: `calc(${w}% - ${6 / options.length}px)`,
+        background: '#111111', borderRadius: '999px', boxShadow: '0 2px 4px rgba(17,17,17,.25)', transition: 'left .25s cubic-bezier(.3,.7,.3,1)',
+      }} />
+      {options.map(([v, l]) => (
+        <button key={v} role="radio" aria-checked={v === value} onClick={() => onPick(v)} style={{
+          position: 'relative', flex: 1, border: 0, background: 'transparent', cursor: 'pointer', padding: '10px 0',
+          fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.08em',
+          color: v === value ? '#FFFFFF' : '#111111', transition: 'color .2s',
+        }}>{l}</button>
+      ))}
+    </div>
+  )
+}
 
 function Check({ on }: { on: boolean }) {
   // the neon yellow check, same as picking a person in Send
@@ -132,19 +154,15 @@ export default function AdminPrintPage() {
       {/* her Dec 16 note: no torn paper here (the sleeker picker is a pending choice) */}
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px 20px 0' }}>
         <p style={label}>PRINTING ON</p>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
-          {SHEETS.map(([v, l]) => <button key={v} onClick={() => setSheet(v)} style={pill(sheet === v)}>{l}</button>)}
-        </div>
+        <Switch options={SHEETS} value={sheet} onPick={setSheet} />
         <p style={label}>BACK</p>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          {BACKS.map(([v, l]) => <button key={v} onClick={() => setBack(v)} style={pill(back === v)}>{l}</button>)}
-        </div>
+        <Switch options={BACKS} value={back} onPick={setBack} />
       </div>
 
       {/* Her Dec 16 picks: folder tabs (A: Waiting -> Printed -> Sent), and
           option 3: just ticks and names, with ALL and the ONE action for that
           folder right under the list. No per-card buttons. */}
-      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '30px 20px 0' }}>
+      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '14px 20px 0' }}>
         <div role="tablist" aria-label="Cards" style={{ display: 'flex', alignItems: 'flex-end', gap: '3px' }}>
           {FOLDERS.map(([f, l, c]) => {
             const on = folder === f
