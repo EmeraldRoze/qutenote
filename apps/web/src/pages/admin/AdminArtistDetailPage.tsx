@@ -68,9 +68,14 @@ export default function AdminArtistDetailPage() {
           }}>
             <QIcon name="chevron-left" size={18} />
           </button>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px' }}>
+          <h1 style={{ margin: 0, flex: 1, minWidth: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px' }}>
             {a ? (a.artistName || a.user.displayName) : 'Application'}
           </h1>
+          {/* her Dec 16 notes: the status sits top right of the screen, neon yellow */}
+          {a && <span style={{
+            flex: 'none', fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', letterSpacing: '.06em', padding: '7px 13px',
+            borderRadius: '999px', border: '1.5px solid #111111', background: 'var(--btn)', color: '#111111',
+          }}>{a.status}</span>}
         </div>
       </header>
 
@@ -82,7 +87,7 @@ export default function AdminArtistDetailPage() {
           <>
             <div style={panel}>
               {/* her Dec 16 note: PAID ARTIST top left, status top right */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                 {/* Dec 16: PAID ARTIST. On = they sign the paid-artist agreement
                     ($500, 6 months, $1 a card, monthly story reshare). Every
                     artist account we set up ourselves is a paid artist. */}
@@ -91,17 +96,13 @@ export default function AdminArtistDetailPage() {
                   try { await api.post(`/admin/artists/${a.id}/paid`, { paid: next }); setA({ ...a, paidArtist: next }) } catch { setError("That didn't save. Try again.") }
                 }} aria-pressed={!!a.paidArtist} style={{
                   display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 12px 6px 8px', borderRadius: '999px', cursor: 'pointer',
-                  border: '1.5px solid #111111', background: '#FFFFFF', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em', color: '#111111',
+                  border: '1.5px solid #111111', background: a.paidArtist ? 'var(--btn)' : '#FFFFFF', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em', color: '#111111', transition: 'background .15s',
                 }}>
-                  <span aria-hidden style={{ width: '20px', height: '20px', borderRadius: '50%', border: '1.5px solid #111111', boxSizing: 'border-box', background: a.paidArtist ? 'var(--btn)' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span aria-hidden style={{ width: '20px', height: '20px', borderRadius: '50%', border: '1.5px solid #111111', boxSizing: 'border-box', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {a.paidArtist && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                   </span>
                   PAID ARTIST
                 </button>
-                <span style={{
-                  fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', padding: '4px 10px',
-                  borderRadius: '10px', border: '1.5px solid #111111', background: a.status === 'APPROVED' ? '#111111' : '#FFFFFF', color: a.status === 'APPROVED' ? '#FFFFFF' : '#111111',
-                }}>{a.status}</span>
               </div>
               <div style={{ marginBottom: '12px' }}>
                 <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px' }}>
