@@ -11,9 +11,9 @@ const CAT_EVERY_MS = 8000
 const catUrl = () => `https://cataas.com/cat?width=720&height=900&_=${Date.now()}${Math.random().toString(36).slice(2, 6)}`
 
 const SECTIONS = [
-  { label: 'PULSE', to: '/admin/analytics', art: '/tn/heart-1.png', panel: '#F6E6E9' },
-  { label: 'CURATE', to: '/admin/artists', art: '/tn/paint-palette-cut.png', panel: '#EAF1F8' },
-  { label: 'PRINT', to: '/admin/print', art: '/tn/postcard-pearl.png', panel: '#F4F1E6' },
+  { label: 'PULSE', to: '/admin/analytics' },
+  { label: 'CURATE', to: '/admin/artists' },
+  { label: 'PRINT', to: '/admin/print' },
 ]
 
 function RotatingCat() {
@@ -70,17 +70,24 @@ export default function AdminPage() {
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '34px', flexWrap: 'wrap' }}>
           {SECTIONS.map((s) => (
+            // her Dec 16 note: our black-and-white FOREVER stamp (sunburst, wax
+            // heart pressed in the middle), the section name on the ledge, and
+            // the perforated edge in glowing gold foil like our buttons
             <button key={s.label} className="qn-stamp qn-stamp-tight qn-stamp-gold" onClick={() => navigate(s.to)} aria-label={s.label} style={{
-              width: '112px', height: '138px', boxSizing: 'border-box', padding: 0, border: 'none',
-              '--qn-panel': '#FAF8F1',
+              width: '112px', height: '134px', boxSizing: 'border-box', padding: 0, border: 'none',
+              '--qn-panel': '#FFFFFF',
               display: 'flex', color: '#111111', cursor: 'pointer', background: 'transparent', fontFamily: 'var(--font-body)',
-              filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.5)) drop-shadow(0 8px 12px rgba(17,17,17,.22))',
+              filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.45)) drop-shadow(0 0 7px rgba(233,197,106,.85)) drop-shadow(0 8px 12px rgba(17,17,17,.2))',
             } as React.CSSProperties}>
-              <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '14px 14px 8px' }}>
-                <span style={{ flex: 1, background: s.panel, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                  <img src={s.art} alt="" style={{ width: '78%', height: '78%', objectFit: 'contain', display: 'block', filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.35))' }} />
+              <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '14px 14px 8px', gap: '5px' }}>
+                <span style={{
+                  flex: 1, position: 'relative', overflow: 'hidden',
+                  background: 'repeating-conic-gradient(from 0deg at 50% 50%, #111111 0deg 7deg, #FFFFFF 7deg 15deg)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <img src="/tn/wax-heart-press-animated.png" alt="" style={{ width: '58px', height: 'auto', display: 'block', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.35))' }} />
                 </span>
-                <span style={{ height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '11px', letterSpacing: '.12em' }}>{s.label}</span>
+                <span style={{ textAlign: 'center', fontWeight: 700, fontSize: '11px', letterSpacing: '.12em', color: '#111111' }}>{s.label}</span>
               </span>
             </button>
           ))}

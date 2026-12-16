@@ -69,26 +69,24 @@ export default function NotesConsole() {
 
   return (
     <>
-        {/* Filter tabs */}
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap' }}>
-          {['ALL', 'PENDING', 'PRINTED', 'SENT', 'FAILED'].map((s) => (
-            <button
-              key={s}
-              onClick={() => setFilter(s)}
-              style={{
-                padding: '8px 16px', borderRadius: '20px', fontSize: '13px', fontWeight: 500,
-                border: filter === s ? '2px solid #111111' : '1.5px solid var(--border-default)',
-                background: filter === s ? '#111111' : 'var(--white)',
-                color: filter === s ? '#FFFFFF' : 'var(--ink-muted)',
-                cursor: 'pointer', fontFamily: 'var(--font-body)',
-              }}
-            >
-              {s} {s !== 'ALL' && `(${notes.filter((n) => n.status === s).length})`}
-              {s === 'ALL' && `(${notes.length})`}
-            </button>
-          ))}
+        {/* her Dec 16 note: the status filters are manila-style folder tabs
+            (same as Sent / Received on Profile): picked tab white and taller,
+            the rest black */}
+        <div role="tablist" aria-label="Cards by status" style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', overflowX: 'auto' }}>
+          {['ALL', 'PENDING', 'PRINTED', 'SENT', 'FAILED'].map((st) => {
+            const on = filter === st
+            const count = st === 'ALL' ? notes.length : notes.filter((n) => n.status === st).length
+            return (
+              <button key={st} role="tab" aria-selected={on} onClick={() => setFilter(st)} style={{
+                border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700,
+                letterSpacing: '.1em', color: on ? '#111111' : '#FFFFFF', padding: '0 10px', flex: 'none',
+                height: on ? '40px' : '34px', borderRadius: '9px 9px 0 0',
+                backgroundColor: on ? '#FFFFFF' : '#111111', boxShadow: '0 -1px 3px rgba(17,17,17,.14)',
+              }}>{st} {count}</button>
+            )
+          })}
         </div>
-
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '0 12px 12px 12px', boxShadow: '0 2px 2px rgba(17,17,17,.18), 0 12px 18px rgba(17,17,17,.2)', padding: '14px 12px 4px', marginBottom: '20px' }}>
         {loading && (
           <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '40px 0' }}>Loading notes...</p>
         )}
@@ -223,7 +221,7 @@ export default function NotesConsole() {
             </div>
           </div>
         ))}
-
+        </div>
     </>
   )
 }

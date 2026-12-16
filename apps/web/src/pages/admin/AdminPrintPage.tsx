@@ -157,7 +157,7 @@ export default function AdminPrintPage() {
           return (
             <button key={c.id} role="checkbox" aria-checked={on} onClick={() => tick(c.id)} style={{
               width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '14px',
-              background: on ? 'rgba(238,252,78,.3)' : 'var(--white)', border: '1px solid var(--border-default)',
+              background: 'var(--white)', // her Dec 16 rule: only the checkbox goes yellow, never the whole row border: '1px solid var(--border-default)',
               borderRadius: '16px', boxShadow: 'var(--shadow-card)', padding: '14px 16px', marginBottom: '10px',
               cursor: 'pointer', fontFamily: 'var(--font-body)', color: 'var(--ink)', textTransform: 'none', letterSpacing: 0,
             }}>
