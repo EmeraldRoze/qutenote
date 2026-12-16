@@ -318,15 +318,15 @@ artistsRouter.put('/me/cards', requireAuth, async (req: AuthRequest, res: Respon
 // GET /artists/agreement — the words, exactly as they will be signed
 // Signed in: the words for THIS artist (a few founding artists have their own terms).
 artistsRouter.get('/agreement', async (req: AuthRequest, res: Response) => {
-  let email: string | null = null
+  let paid = false
   const h = req.headers.authorization
   if (h?.startsWith('Bearer ')) {
     try {
       const { userId } = verifyToken(h.slice(7))
-      email = (await prisma.user.findUnique({ where: { id: userId }, select: { email: true } }))?.email ?? null
+      paid = !!(await prisma.artistProfile.findUnique({ where: { userId }, select: { paidArtist: true } }))?.paidArtist
     } catch { /* not signed in: the standard words */ }
   }
-  const t = termsFor(email)
+  const t = termsFor(paid)
   return res.json({ data: { version: t.version, ...t.text } })
 })
 
@@ -339,8 +339,8 @@ const fileVersionOf = (uploadId: string) => String(uploadId).split('/').pop() ??
 // signature row is never edited afterwards; new cards mean a new signature.
 artistsRouter.post('/agreement/sign', requireAuth, async (req: AuthRequest, res: Response) => {
   const { version, legalName, consent } = req.body ?? {}
-  const me = await prisma.user.findUnique({ where: { id: req.userId! }, select: { email: true } })
-  const terms = termsFor(me?.email)
+  const paidRow = await prisma.artistProfile.findUnique({ where: { userId: req.userId! }, select: { paidArtist: true } })
+  const terms = termsFor(paidRow?.paidArtist)
   if (version !== terms.version) return res.status(409).json({ error: 'The agreement was just updated. Reload the page to read the new version.' })
   if (consent !== true) return res.status(400).json({ error: 'Tick the box to agree to sign electronically.' })
   const name = typeof legalName === 'string' ? legalName.trim().replace(/\s+/g, ' ').slice(0, 120) : ''

@@ -85,9 +85,24 @@ export default function AdminArtistDetailPage() {
                   fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', padding: '4px 10px',
                   borderRadius: '10px', border: '1.5px solid #111111', background: a.status === 'APPROVED' ? '#111111' : '#FFFFFF', color: a.status === 'APPROVED' ? '#FFFFFF' : '#111111',
                 }}>{a.status}</span>
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px' }}>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', flex: 1 }}>
                   applied {new Date(a.appliedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                 </span>
+                {/* Dec 16: PAID ARTIST. On = they sign the paid-artist agreement
+                    ($500, 6 months, $1 a card, monthly story reshare). Every
+                    artist account we set up ourselves is a paid artist. */}
+                <button onClick={async () => {
+                  const next = !a.paidArtist
+                  try { await api.post(`/admin/artists/${a.id}/paid`, { paid: next }); setA({ ...a, paidArtist: next }) } catch { setError("That didn't save. Try again.") }
+                }} aria-pressed={!!a.paidArtist} style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 12px 6px 8px', borderRadius: '999px', cursor: 'pointer',
+                  border: '1.5px solid #111111', background: '#FFFFFF', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em', color: '#111111',
+                }}>
+                  <span aria-hidden style={{ width: '20px', height: '20px', borderRadius: '50%', border: '1.5px solid #111111', boxSizing: 'border-box', background: a.paidArtist ? 'var(--btn)' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {a.paidArtist && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                  </span>
+                  PAID ARTIST
+                </button>
               </div>
               {field('Name they sell under', a.artistName)}
               {field('Account', <>@{a.user.username} · {a.user.displayName} · {a.user.email}</>)}

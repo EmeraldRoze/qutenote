@@ -545,6 +545,11 @@ model ArtistProfile {
   // step 3: paid by hand from this address for now (no PayPal API yet)
   paypalEmail String?
 
+  // Paid artist (Emerald, Dec 16 2026): artists whose accounts WE set up are
+  // paid a flat fee and sign the paid-artist agreement (fee + term + the
+  // monthly story reshare). Everyone else signs the standard one.
+  paidArtist Boolean @default(false)
+
   // this month's five, picked by Emerald: "2026-11" + an order
   featuredMonth String?
   featuredOrder Int?

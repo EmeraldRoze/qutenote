@@ -312,6 +312,16 @@ adminRouter.post('/artists/earnings/paid', async (req: AuthRequest, res) => {
   return res.json({ data: { settled: r.count } })
 })
 
+// POST /admin/artists/:id/paid { paid } — the PAID ARTIST switch (Dec 16):
+// a paid artist signs the paid-artist agreement ($500, 6 months, $1 a card,
+// monthly story reshare). Accounts we set up for an artist are paid artists.
+adminRouter.post('/artists/:id/paid', async (req: AuthRequest, res) => {
+  const paid = req.body?.paid === true
+  const r = await prisma.artistProfile.updateMany({ where: { id: String(req.params.id) }, data: { paidArtist: paid } })
+  if (!r.count) return res.status(404).json({ error: 'No artist by that id.' })
+  return res.json({ data: { paidArtist: paid } })
+})
+
 // GET /admin/artists/:id — one application, everything she needs to judge it
 adminRouter.get('/artists/:id', async (req: AuthRequest, res) => {
   const profile = await prisma.artistProfile.findUnique({

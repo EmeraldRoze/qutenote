@@ -109,25 +109,26 @@ function foundingTerms(feeUsd: number, termMonths: number, social = false): Agre
 // post + one story a month, each tags @qutenote, carries the app link, and is
 // (paid label dropped Dec 16, her call: their deal); a missed one is made up the next month, no money back.
 const SOCIAL_SECTION: AgreementSection = { n: '11', title: 'Social media', paras: [
-  'Artist will post about QuteNote on Instagram: one feed post within 7 days after the Launch Date, then one story each month of the term. Each tags @qutenote and links to the app. QuteNote may reshare them. A missed post is made up the next month.',
+  'At least once a month during the term, Artist will reshare to their Instagram story a QuteNote story that tags them. A missed month is made up the next month.',
 ] }
 
-const FOUNDING: Record<string, { version: string; text: AgreementText }> = {
-  // Anthony Hurd: paid $500, six months from launch (her ruling Dec 15);
-  // social media section added Dec 16 before he had signed (nobody signed 12-15)
-  'howdy@anthonyhurd.com': { version: '2026-12-16-anthony-hurd', text: foundingTerms(500, 6, true) },
-}
+// Paid artists (Emerald, Dec 16 2026): one set of terms for every paid
+// artist for now, $500 flat, six months from launch, $1 a card, plus the
+// social media section. Chosen by ArtistProfile.paidArtist, not by email.
+// (Anthony Hurd is the first; nobody had signed the older per-email versions.)
+export const PAID_VERSION = '2026-12-16-paid'
+const PAID_TERMS = foundingTerms(500, 6, true)
 
-/** The agreement this person is asked to sign. */
-export function termsFor(email?: string | null): { version: string; text: AgreementText } {
-  const f = email ? FOUNDING[email.trim().toLowerCase()] : undefined
-  return f ?? { version: AGREEMENT_VERSION, text: AGREEMENT }
+/** The agreement an artist is asked to sign: the paid one if they're a paid artist. */
+export function termsFor(paid?: boolean | null): { version: string; text: AgreementText } {
+  return paid ? { version: PAID_VERSION, text: PAID_TERMS } : { version: AGREEMENT_VERSION, text: AGREEMENT }
 }
 
 /** The words of a signed version (for redrawing a signature's PDF). */
 export function termsByVersion(version?: string | null): AgreementText {
   if (version === '2026-12-13') return AGREEMENT_2026_12_13
-  return Object.values(FOUNDING).find((f) => f.version === version)?.text ?? AGREEMENT
+  if (version === PAID_VERSION) return PAID_TERMS
+  return AGREEMENT
 }
 
 export interface ScheduleItem {

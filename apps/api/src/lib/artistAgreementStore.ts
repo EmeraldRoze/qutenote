@@ -18,11 +18,13 @@ export async function latestAgreement(artistId: string) {
 
 // Cards still in play (not rejected) that the newest current-version signature does not cover.
 export async function uncoveredCards(artistId: string, email?: string | null) {
-  const [cards, latest] = await Promise.all([
+  const [cards, latest, profile] = await Promise.all([
     prisma.artistCard.findMany({ where: { artistId, status: { not: 'REJECTED' } }, orderBy: { createdAt: 'asc' } }),
     latestAgreement(artistId),
+    prisma.artistProfile.findUnique({ where: { id: artistId }, select: { paidArtist: true } }),
   ])
-  const want = termsFor(email).version
+  void email
+  const want = termsFor(profile?.paidArtist).version
   if (!latest || (latest.version !== want && !STILL_VALID.includes(latest.version))) return cards
   const covered = new Set(((latest.schedule as unknown as ScheduleItem[]) ?? []).map((s) => s.cardId))
   return cards.filter((c) => !covered.has(c.id))
