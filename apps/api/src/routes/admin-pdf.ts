@@ -10,7 +10,9 @@ import path from 'path'
 import fs from 'fs'
 import { encodeSecret } from '../lib/secret'
 import { drawFlowerText, hasFlowerAssets } from '../lib/flower'
-import { buildCardPdf, hasCardTemplate, handFont } from '../lib/cardPrint'
+import { buildCardPdf, buildRollPdf, hasCardTemplate, handFont, isBackMethod, isSheet, type BackMethod, type CardInput } from '../lib/cardPrint'
+import { dueForPrint } from '../lib/submitNote'
+import { PDFDocument as LibDoc } from 'pdf-lib'
 
 export const adminPdfRouter = Router()
 
@@ -257,14 +259,11 @@ adminPdfRouter.get('/notes/:id/pdf', async (req: AuthRequest, res) => {
   doc.end()
 })
 
-// GET /admin/notes/:id/card-pdf — the 6 x 8 card on US Letter, built from
-// Ryan's template (lib/cardPrint.ts). ?robot=1 leaves the message panel blank
-// for the pen plotter. The QR is the note's own scanCode, so scanning the
-// printed card opens it in the app.
-adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
-  if (!hasCardTemplate()) return res.status(500).json({ error: 'Card template is missing on the server.' })
+// Everything one printed card needs, read from the database (Dec 16: pulled out
+// of the card-pdf route so the 17 x 13 roll sheets can build many at once).
+async function cardInputFor(noteId: string, back: BackMethod): Promise<CardInput | null> {
   const note = await prisma.note.findUnique({
-    where: { id: req.params.id },
+    where: { id: noteId },
     include: {
       sender: { select: { username: true, displayName: true } },
       recipient: { select: { displayName: true } },
@@ -272,10 +271,10 @@ adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
       archivalPrint: { select: { title: true, year: true, creditLine: true } },
     },
   })
-  if (!note) return res.status(404).json({ error: 'Note not found.' })
+  if (!note) return null
 
   const stored = await prisma.address.findUnique({ where: { userId: note.recipientId } })
-  let address: { name: string | null; street: string; cityState: string; zip: string } | null = null
+  let address: CardInput['address'] = null
   if (stored) {
     const a = decryptAddress(stored)
     // The post office's cleaned-up version when Melissa gave us one, else what they typed.
@@ -305,24 +304,84 @@ adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
           artist: note.cardDesign.artistName }
       : {}
 
+  return {
+    artwork,
+    messageText: note.noteText,
+    fontChoice: note.fontChoice as string,
+    // pen plotter and laser: leave the message panel blank
+    robot: back !== 'ink',
+    mounted: !!note.archivalPrint,
+    info,
+    address,
+    username: note.sender.username ? `@${note.sender.username}` : note.sender.displayName,
+    qrUrl: note.scanCode ? `https://qutenote.com/c/${note.scanCode}` : null,
+    title: `QuteNote card ${note.id.slice(0, 8)}`,
+  }
+}
+
+const backOf = (q: unknown): BackMethod => (isBackMethod(q) ? q : 'ink')
+
+// GET /admin/notes/:id/card-pdf?sheet=letter|card&back=ink|pen|laser — one
+// card, front page then back page. ?robot=1 still means back=pen.
+adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
+  if (!hasCardTemplate()) return res.status(500).json({ error: 'Card template is missing on the server.' })
+  const back = req.query.robot === '1' ? 'pen' : backOf(req.query.back)
+  const sheet = req.query.sheet === 'card' ? 'card' : 'letter'
+  const input = await cardInputFor(req.params.id, back)
+  if (!input) return res.status(404).json({ error: 'Note not found.' })
   try {
-    const pdf = await buildCardPdf({
-      artwork,
-      messageText: note.noteText,
-      fontChoice: note.fontChoice as string,
-      robot: req.query.robot === '1',
-      mounted: !!note.archivalPrint,
-      info,
-      address,
-      username: note.sender.username ? `@${note.sender.username}` : note.sender.displayName,
-      qrUrl: note.scanCode ? `https://qutenote.com/c/${note.scanCode}` : null,
-      title: `QuteNote card ${note.id.slice(0, 8)}`,
-    })
+    const pdf = await buildCardPdf(input, sheet)
     res.setHeader('Content-Type', 'application/pdf')
-    res.setHeader('Content-Disposition', `attachment; filename="qutenote-card-${note.id.slice(0, 8)}.pdf"`)
+    res.setHeader('Content-Disposition', `attachment; filename="qutenote-card-${req.params.id.slice(0, 8)}.pdf"`)
     res.send(pdf)
   } catch (e) {
     console.error('[card-pdf]', e)
     res.status(500).json({ error: 'Could not build the card.' })
+  }
+})
+
+// POST /admin/notes/print-sheets { ids?: string[], sheet, back, side }
+// Ryan's batch print (Emerald, Dec 16): the cards he ticked, or with no ids
+// every card waiting to print, oldest first. sheet=roll gives 17 x 13 sheets
+// of 4 (side=front or side=back, the backs mirrored to line up); letter/card
+// give one PDF with each card's front then back.
+adminPdfRouter.post('/notes/print-sheets', async (req: AuthRequest, res) => {
+  if (!hasCardTemplate()) return res.status(500).json({ error: 'Card template is missing on the server.' })
+  const { ids, sheet, back, side } = req.body ?? {}
+  if (!isSheet(sheet)) return res.status(400).json({ error: 'Pick what you are printing on.' })
+  const method = backOf(back)
+  let list: string[]
+  if (Array.isArray(ids) && ids.length) {
+    const found = await prisma.note.findMany({ where: { id: { in: ids.map(String) } }, select: { id: true, createdAt: true }, orderBy: { createdAt: 'asc' } })
+    list = found.map((n) => n.id)
+  } else {
+    list = await dueForPrint(200)
+  }
+  if (!list.length) return res.status(404).json({ error: 'No cards are waiting to print.' })
+  try {
+    const inputs = (await Promise.all(list.map((id) => cardInputFor(id, method)))).filter((x): x is CardInput => !!x)
+    const stamp = new Date().toISOString().slice(0, 10)
+    let pdf: Buffer
+    let name: string
+    if (sheet === 'roll') {
+      const s = side === 'back' ? 'back' : 'front'
+      pdf = await buildRollPdf(inputs, s, `QuteNote ${inputs.length} cards ${s}s`)
+      name = `qutenote-${stamp}-${inputs.length}-cards-17x13-${s}s.pdf`
+    } else {
+      const parts = await Promise.all(inputs.map((i) => buildCardPdf(i, sheet)))
+      const out = await LibDoc.create()
+      for (const part of parts) {
+        const d = await LibDoc.load(part)
+        for (const pg of await out.copyPages(d, d.getPageIndices())) out.addPage(pg)
+      }
+      pdf = Buffer.from(await out.save())
+      name = `qutenote-${stamp}-${inputs.length}-cards-${sheet === 'card' ? '8x6' : 'letter'}.pdf`
+    }
+    res.setHeader('Content-Type', 'application/pdf')
+    res.setHeader('Content-Disposition', `attachment; filename="${name}"`)
+    res.send(pdf)
+  } catch (e) {
+    console.error('[print-sheets]', e)
+    res.status(500).json({ error: 'Could not build the sheets.' })
   }
 })

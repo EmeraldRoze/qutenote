@@ -26,8 +26,8 @@ function downloadLaunchSheet(rows: LaunchSignup[]) {
 // between. Fetching it the ordinary way sends the login in a header where
 // nothing records it, and the file still lands in Downloads.
 // kind 'card' = the 6 x 8 card (8 x 6 in, landscape on the sheet) from Ryan's template, centred on US Letter.
-async function downloadNotePdf(noteId: string, kind: 'pdf' | 'card-pdf' = 'pdf'): Promise<void> {
-  const res = await api.get(`/admin/notes/${noteId}/${kind}`, { responseType: 'blob' })
+async function downloadNotePdf(noteId: string, kind: 'pdf' | 'card-pdf' = 'pdf', q = ''): Promise<void> {
+  const res = await api.get(`/admin/notes/${noteId}/${kind}${q}`, { responseType: 'blob' })
   const url = URL.createObjectURL(res.data as Blob)
   const a = document.createElement('a')
   a.href = url
@@ -35,6 +35,37 @@ async function downloadNotePdf(noteId: string, kind: 'pdf' | 'card-pdf' = 'pdf')
   a.click()
   URL.revokeObjectURL(url)
 }
+
+// What Ryan prints on (Emerald, Dec 16): the sheet and how the back is made,
+// remembered on this computer. 'roll' = 17 x 13 slices of his roll, 4 cards each.
+type Sheet = 'letter' | 'card' | 'roll'
+type Back = 'ink' | 'pen' | 'laser'
+const SHEETS: [Sheet, string][] = [['letter', 'LETTER'], ['card', '8 x 6'], ['roll', '17 x 13 ROLL']]
+const BACKS: [Back, string][] = [['ink', 'INK'], ['pen', 'PEN'], ['laser', 'LASER']]
+
+// The ticked cards (or, with none ticked, every card waiting) as one PDF.
+async function downloadSheets(ids: string[], sheet: Sheet, back: Back, side: 'front' | 'back'): Promise<void> {
+  try {
+    const res = await api.post('/admin/notes/print-sheets', { ids, sheet, back, side }, { responseType: 'blob' })
+    const name = /filename="([^"]+)"/.exec(String(res.headers['content-disposition'] ?? ''))?.[1] ?? 'qutenote-cards.pdf'
+    const url = URL.createObjectURL(res.data as Blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (e: any) {
+    let msg = "Those cards didn't come through. Try again."
+    try { msg = JSON.parse(await (e?.response?.data as Blob).text()).error || msg } catch { /* keep default */ }
+    alert(msg)
+  }
+}
+
+const pill = (on: boolean): React.CSSProperties => ({
+  padding: '7px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: 700, letterSpacing: '.06em',
+  border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
+  background: on ? '#111111' : '#FFFFFF', color: on ? '#FFFFFF' : '#111111',
+})
 
 interface NoteItem {
   id: string
@@ -65,6 +96,18 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState<string | null>(null)
   const [filter, setFilter] = useState<string>('ALL')
+  const [sheet, setSheetState] = useState<Sheet>(() => (localStorage.getItem('qn.print.sheet') as Sheet) || 'letter')
+  const [back, setBackState] = useState<Back>(() => (localStorage.getItem('qn.print.back') as Back) || 'ink')
+  const [ticked, setTicked] = useState<string[]>([])
+  const [printing, setPrinting] = useState<string | null>(null)
+  const setSheet = (v: Sheet) => { setSheetState(v); localStorage.setItem('qn.print.sheet', v) }
+  const setBack = (v: Back) => { setBackState(v); localStorage.setItem('qn.print.back', v) }
+  const tick = (id: string) => setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
+  async function printBatch(side: 'front' | 'back') {
+    setPrinting(side)
+    await downloadSheets(ticked, sheet, back, side)
+    setPrinting(null)
+  }
 
   useEffect(() => {
     if (user && !user.isAdmin) navigate('/home')
@@ -124,6 +167,33 @@ export default function AdminPage() {
 
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 20px' }}>
 
+        {/* Ryan's print desk (Emerald, Dec 16): what he prints on, how the back is
+            made, then the ticked cards or every card waiting */}
+        <div style={{ background: 'var(--white)', border: '1.5px solid #111111', borderRadius: '16px', padding: '16px 18px', marginBottom: '24px' }}>
+          <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink-muted)' }}>PRINTING ON</p>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+            {SHEETS.map(([v, l]) => <button key={v} onClick={() => setSheet(v)} style={pill(sheet === v)}>{l}</button>)}
+          </div>
+          <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink-muted)' }}>BACK</p>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+            {BACKS.map(([v, l]) => <button key={v} onClick={() => setBack(v)} style={pill(back === v)}>{l}</button>)}
+          </div>
+          <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--ink)' }}>
+            {ticked.length ? `${ticked.length} ticked card${ticked.length === 1 ? '' : 's'}` : 'All cards waiting to print'}
+            {sheet === 'roll' ? ', 4 to a sheet. Backs are mirrored to line up when you flip the sheet.' : ', each front then back.'}
+            {back !== 'ink' ? ' Message area left blank.' : ''}
+          </p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {sheet === 'roll' ? (<>
+              <button disabled={!!printing} onClick={() => printBatch('front')} style={pill(true)}>{printing === 'front' ? 'MAKING…' : 'PRINT FRONTS'}</button>
+              <button disabled={!!printing} onClick={() => printBatch('back')} style={pill(true)}>{printing === 'back' ? 'MAKING…' : 'PRINT BACKS'}</button>
+            </>) : (
+              <button disabled={!!printing} onClick={() => printBatch('front')} style={pill(true)}>{printing ? 'MAKING…' : ticked.length ? 'PRINT TICKED' : 'PRINT ALL WAITING'}</button>
+            )}
+            {ticked.length > 0 && <button onClick={() => setTicked([])} style={pill(false)}>CLEAR TICKS</button>}
+          </div>
+        </div>
+
         {/* Filter tabs */}
         <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap' }}>
           {['ALL', 'PENDING', 'PRINTED', 'SENT', 'FAILED'].map((s) => (
@@ -165,6 +235,11 @@ export default function AdminPage() {
           }}>
             {/* Header row */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              {note.status === 'PENDING' && (
+                <input type="checkbox" aria-label="Tick to print" checked={ticked.includes(note.id)} onChange={() => tick(note.id)}
+                  style={{ width: '22px', height: '22px', accentColor: '#111111', cursor: 'pointer', flex: 'none' }} />
+              )}
               <div>
                 <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)' }}>
                   {note.sender.displayName} → {note.recipient.displayName}
@@ -172,6 +247,7 @@ export default function AdminPage() {
                 <p style={{ fontSize: '12px', color: 'var(--ink-muted)', marginTop: '2px' }}>
                   {note.occasionType.replace('_', ' ')} · {new Date(note.createdAt).toLocaleDateString()}
                 </p>
+              </div>
               </div>
               <span style={{
                 padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 600,
@@ -219,7 +295,7 @@ export default function AdminPage() {
               </button>
               <button
                 onClick={() => {
-                  downloadNotePdf(note.id, 'card-pdf').catch(() =>
+                  downloadNotePdf(note.id, 'card-pdf', `?sheet=${sheet === 'card' ? 'card' : 'letter'}&back=${back}`).catch(() =>
                     alert("That card didn't come through. Try again."),
                   )
                 }}
@@ -229,7 +305,7 @@ export default function AdminPage() {
                   background: '#111111', color: '#FFFFFF',
                 }}
               >
-                Print card (6x8)
+                Print this card
               </button>
               {note.status === 'PENDING' && (
                 <button

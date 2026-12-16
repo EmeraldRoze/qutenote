@@ -261,21 +261,70 @@ async function overlay(input: CardInput): Promise<Buffer> {
   return done
 }
 
-// Two US Letter pages (front, back), each with the 8 x 6 card exactly centred:
-// 0.75 in from the sides, 3 in from top and bottom. Print at 100%.
-export async function buildCardPdf(input: CardInput): Promise<Buffer> {
+// ---- What Ryan prints on (Emerald, Dec 16 2026) ---------------------------
+// He picks the sheet and how the back is made in admin.
+//   letter : US Letter, the 8 x 6 card centred (0.75 in sides, 3 in top/bottom)
+//   card   : the card exactly, 8 x 6 in, no margin
+//   roll   : a 17 x 13 in slice of his roll, 4 cards in a 2 x 2 grid whose
+//            inside corners meet, 0.5 in of paper all round, cut after printing
+// Back method: ink = the full back printed; pen / laser = the message panel
+// left blank for the plotter or laser (the old ?robot=1). Laser gets its own
+// file type once we know his laser software.
+// HER RULE (Dec 16): the back is ALWAYS horizontal, 8 wide x 6 tall.
+export type Sheet = 'letter' | 'card' | 'roll'
+export type BackMethod = 'ink' | 'pen' | 'laser'
+export const ROLL_W = 17 * 72, ROLL_H = 13 * 72
+export const isSheet = (v: unknown): v is Sheet => v === 'letter' || v === 'card' || v === 'roll'
+export const isBackMethod = (v: unknown): v is BackMethod => v === 'ink' || v === 'pen' || v === 'laser'
+
+async function cardPages(out: LibDoc, input: CardInput) {
   const tpl = await LibDoc.load(fs.readFileSync(TEMPLATE))
   if (tpl.getPageCount() !== 2) throw new Error(`card template must have 2 pages, found ${tpl.getPageCount()}`)
   const over = await LibDoc.load(await overlay(input))
+  const t = await out.embedPages(tpl.getPages())
+  const o = await out.embedPages(over.getPages())
+  return [[t[0]!, o[0]!], [t[1]!, o[1]!]] as const
+}
+
+// One card: front page then back page, on Letter or on the card itself.
+export async function buildCardPdf(input: CardInput, sheet: Exclude<Sheet, 'roll'> = 'letter'): Promise<Buffer> {
   const out = await LibDoc.create()
   out.setTitle(input.title)
-  const ox = (LETTER_W - CARD_W) / 2, oy = (LETTER_H - CARD_H) / 2
-  const tplPages = await out.embedPages(tpl.getPages())
-  const overPages = await out.embedPages(over.getPages())
-  for (let i = 0; i < 2; i++) {
-    const page = out.addPage([LETTER_W, LETTER_H])
-    page.drawPage(tplPages[i], { x: ox, y: oy, xScale: SX, yScale: SY })
-    page.drawPage(overPages[i], { x: ox, y: oy })
+  const [pw, ph] = sheet === 'card' ? [CARD_W, CARD_H] : [LETTER_W, LETTER_H]
+  const ox = (pw - CARD_W) / 2, oy = (ph - CARD_H) / 2
+  for (const [tpl, over] of await cardPages(out, input)) {
+    const page = out.addPage([pw, ph])
+    page.drawPage(tpl, { x: ox, y: oy, xScale: SX, yScale: SY })
+    page.drawPage(over, { x: ox, y: oy })
+  }
+  return Buffer.from(await out.save())
+}
+
+// Many cards on 17 x 13 roll slices, 4 to a sheet, oldest first. side 'front'
+// = the fronts file, 'back' = the backs file. The backs are laid out as the
+// mirror image (left and right columns swapped), so when a front sheet is
+// turned over like a page, each back lands behind its own front.
+export async function buildRollPdf(inputs: CardInput[], side: 'front' | 'back', title: string): Promise<Buffer> {
+  const out = await LibDoc.create()
+  out.setTitle(title)
+  const ox = (ROLL_W - 2 * CARD_W) / 2, oy = (ROLL_H - 2 * CARD_H) / 2
+  // slot 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right (pdf y runs up)
+  const at = (slot: number) => {
+    let col = slot % 2
+    const row = Math.floor(slot / 2)
+    if (side === 'back') col = 1 - col
+    return { x: ox + col * CARD_W, y: oy + (1 - row) * CARD_H }
+  }
+  for (let i = 0; i < inputs.length; i += 4) {
+    const page = out.addPage([ROLL_W, ROLL_H])
+    const group = inputs.slice(i, i + 4)
+    for (let k = 0; k < group.length; k++) {
+      const pages = await cardPages(out, group[k]!)
+      const [tpl, over] = pages[side === 'front' ? 0 : 1]
+      const { x, y } = at(k)
+      page.drawPage(tpl, { x, y, xScale: SX, yScale: SY })
+      page.drawPage(over, { x, y })
+    }
   }
   return Buffer.from(await out.save())
 }
