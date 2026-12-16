@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
-import NotesConsole from '../../components/admin/NotesConsole'
 
 // Print (Emerald, Dec 16 2026): Ryan's print desk, its own admin section like
 // Pulse and Curate. He picks what he's printing on and how the back is made
@@ -24,10 +23,12 @@ interface QueueItem {
   noteText: string
   occasionType: string
   createdAt: string
-  mailAt: string | null
+  sentAt?: string | null
+  status?: string
   sender: { displayName: string }
   recipient: { displayName: string }
 }
+type Folder = 'waiting' | 'printed' | 'sent'
 
 async function downloadSheets(ids: string[], sheet: Sheet, back: Back, side: 'front' | 'back'): Promise<boolean> {
   try {
@@ -72,30 +73,56 @@ export default function AdminPrintPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [queue, setQueue] = useState<QueueItem[] | null>(null)
+  const [all, setAll] = useState<QueueItem[]>([])
+  const [folder, setFolder] = useState<Folder>('waiting')
   const [sheet, setSheetState] = useState<Sheet>(savedSheet)
   const [back, setBackState] = useState<Back>(savedBack)
   const [ticked, setTicked] = useState<string[]>([])
-  const [printing, setPrinting] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
 
   useEffect(() => { if (user && !user.isAdmin) navigate('/home') }, [user, navigate])
-  useEffect(() => {
+  const load = () => {
     api.get('/admin/notes/print-queue').then((r) => setQueue(r.data.data)).catch(() => setQueue([]))
-  }, [])
+    api.get('/admin/notes').then((r) => setAll(r.data.data)).catch(() => {})
+  }
+  useEffect(load, [])
+
+  const printed = all.filter((n) => n.status === 'PRINTED')
+  const sent = all.filter((n) => n.status === 'SENT').sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)))
+  const list = folder === 'waiting' ? (queue ?? []) : folder === 'printed' ? printed : sent
 
   const setSheet = (v: Sheet) => { feelSnap(); setSheetState(v); localStorage.setItem('qn.print.sheet', v) }
   const setBack = (v: Back) => { feelSnap(); setBackState(v); localStorage.setItem('qn.print.back', v) }
+  const openFolder = (f: Folder) => { feelSnap(); setFolder(f); setTicked([]) }
   const tick = (id: string) => { feelSnap(); setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id])) }
-  const all = !!queue?.length && ticked.length === queue.length
-  const tickAll = () => { feelSnap(); setTicked(all ? [] : (queue ?? []).map((n) => n.id)) }
+  const allOn = !!list.length && ticked.length === list.length
+  const tickAll = () => { feelSnap(); setTicked(allOn ? [] : list.map((n) => n.id)) }
+
+  async function mark(ids: string[], status: 'PRINTED' | 'SENT') {
+    await api.post('/admin/notes/mark', { ids, status })
+    setTicked([])
+    load()
+  }
+  // Printing moves the cards to Printed (her pick A). On the roll the fronts
+  // and backs are two files, so they move once the backs are made.
   async function print(side: 'front' | 'back') {
-    setPrinting(side)
-    if (await downloadSheets(ticked, sheet, back, side)) feelSuccess()
-    setPrinting(null)
+    setBusy(side)
+    if (await downloadSheets(ticked, sheet, back, side)) {
+      feelSuccess()
+      if (sheet !== 'roll' || side === 'back') await mark(ticked, 'PRINTED').catch(() => alert("Printed, but they didn't move to Printed. Try again."))
+    }
+    setBusy(null)
+  }
+  async function markSent() {
+    setBusy('sent')
+    try { await mark(ticked, 'SENT'); feelSuccess() } catch { alert("Those didn't save. Try again.") }
+    setBusy(null)
   }
 
   if (!user?.isAdmin) return null
   const n = ticked.length
-  const cards = `${n} card${n === 1 ? '' : 's'}`
+  const off = { opacity: n ? 1 : 0.35 }
+  const FOLDERS: [Folder, string, number][] = [['waiting', 'WAITING', queue?.length ?? 0], ['printed', 'PRINTED', printed.length], ['sent', 'SENT', sent.length]]
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', overflowX: 'hidden', paddingBottom: '60px' }}>
@@ -121,61 +148,79 @@ export default function AdminPrintPage() {
               {SHEETS.map(([v, l]) => <button key={v} onClick={() => setSheet(v)} style={pill(sheet === v)}>{l}</button>)}
             </div>
             <p style={label}>BACK</p>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               {BACKS.map(([v, l]) => <button key={v} onClick={() => setBack(v)} style={pill(back === v)}>{l}</button>)}
-            </div>
-            <p style={{ margin: '0 0 12px', fontSize: '13px', lineHeight: 1.5, color: 'var(--ink)' }}>
-              {n ? `${cards} ticked` : 'Tick the cards to print'}
-              {sheet === 'roll' ? ', 4 to a sheet. Backs are mirrored to line up when you flip the sheet.' : ', each front then back.'}
-              {back !== 'ink' ? ' Message area left blank.' : ''}
-            </p>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              {sheet === 'roll' ? (<>
-                <button disabled={!n || !!printing} onClick={() => print('front')} style={{ ...pill(true), opacity: n ? 1 : 0.35 }}>{printing === 'front' ? 'MAKING…' : 'PRINT FRONTS'}</button>
-                <button disabled={!n || !!printing} onClick={() => print('back')} style={{ ...pill(true), opacity: n ? 1 : 0.35 }}>{printing === 'back' ? 'MAKING…' : 'PRINT BACKS'}</button>
-              </>) : (
-                <button disabled={!n || !!printing} onClick={() => print('front')} style={{ ...pill(true), opacity: n ? 1 : 0.35 }}>{printing ? 'MAKING…' : n ? `PRINT ${cards.toUpperCase()}` : 'PRINT'}</button>
-              )}
             </div>
           </div>
         </div>
       </div>
 
+      {/* Her Dec 16 picks: folder tabs (A: Waiting -> Printed -> Sent), and
+          option 3: just ticks and names, with ALL and the ONE action for that
+          folder right under the list. No per-card buttons. */}
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '30px 20px 0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>
-            Waiting to print {queue?.length ? `(${queue.length})` : ''}
-          </h2>
-          {!!queue?.length && <button onClick={tickAll} style={pill(all)}>ALL</button>}
+        <div role="tablist" aria-label="Cards" style={{ display: 'flex', alignItems: 'flex-end', gap: '3px' }}>
+          {FOLDERS.map(([f, l, c]) => {
+            const on = folder === f
+            return (
+              <button key={f} role="tab" aria-selected={on} onClick={() => openFolder(f)} style={{
+                border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700,
+                letterSpacing: '.1em', color: on ? '#111111' : '#FFFFFF', padding: '0 12px', flex: 'none',
+                height: on ? '40px' : '34px', borderRadius: '9px 9px 0 0',
+                backgroundColor: on ? '#FFFFFF' : '#111111', boxShadow: '0 -1px 3px rgba(17,17,17,.14)',
+              }}>{l} {c}</button>
+            )
+          })}
         </div>
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '0 12px 12px 12px', boxShadow: '0 2px 2px rgba(17,17,17,.18), 0 12px 18px rgba(17,17,17,.2)', padding: '14px 12px 14px' }}>
+          <p style={{ margin: '2px 4px 12px', fontSize: '13px', lineHeight: 1.5, color: 'var(--ink)' }}>
+            {folder === 'waiting' && (sheet === 'roll'
+              ? 'Tick cards, then print the fronts and the backs (4 to a sheet, backs mirrored to line up when you flip it). They move to Printed once the backs are made.'
+              : 'Tick cards, then print. They move to Printed.')}
+            {folder === 'printed' && "Once they're in the mail, tap ALL, then MARK SENT."}
+            {folder === 'sent' && 'Mailed. The sender has been told, and the artist is paid.'}
+          </p>
 
-        {queue === null && <p style={{ color: 'var(--ink-muted)', fontSize: '14px' }}>Loading…</p>}
-        {queue?.length === 0 && <p style={{ color: 'var(--ink-muted)', fontSize: '14px' }}>Nothing waiting to print.</p>}
+          {queue === null && folder === 'waiting' && <p style={{ margin: '0 4px 8px', color: 'var(--ink-muted)', fontSize: '14px' }}>Loading…</p>}
+          {queue !== null && !list.length && <p style={{ margin: '0 4px 8px', color: 'var(--ink-muted)', fontSize: '14px' }}>Nothing here.</p>}
 
-        {queue?.map((c) => {
-          const on = ticked.includes(c.id)
-          return (
-            <button key={c.id} role="checkbox" aria-checked={on} onClick={() => tick(c.id)} style={{
-              width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '14px',
-              background: 'var(--white)', // her Dec 16 rule: only the checkbox goes yellow, never the whole row border: '1px solid var(--border-default)',
-              borderRadius: '16px', boxShadow: 'var(--shadow-card)', padding: '14px 16px', marginBottom: '10px',
-              cursor: 'pointer', fontFamily: 'var(--font-body)', color: 'var(--ink)', textTransform: 'none', letterSpacing: 0,
-            }}>
-              <Check on={on} />
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <b style={{ display: 'block', fontSize: '14px' }}>{c.sender.displayName} → {c.recipient.displayName}</b>
-                <span style={{ display: 'block', fontSize: '12px', color: 'var(--ink-muted)', marginTop: '2px' }}>
-                  {c.occasionType.replace('_', ' ')} · {new Date(c.createdAt).toLocaleDateString()}
+          {list.map((c) => {
+            const on = ticked.includes(c.id)
+            const canTick = folder !== 'sent'
+            const Row = canTick ? 'button' : 'div'
+            return (
+              <Row key={c.id} {...(canTick ? { role: 'checkbox', 'aria-checked': on, onClick: () => tick(c.id) } : {})} style={{
+                width: '100%', boxSizing: 'border-box', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '14px',
+                // her Dec 16 rule: only the checkbox goes yellow, never the whole row
+                background: '#FFFFFF', border: '1px solid var(--border-default)', borderRadius: '14px', padding: '12px 14px', marginBottom: '8px',
+                cursor: canTick ? 'pointer' : 'default', fontFamily: 'var(--font-body)', color: 'var(--ink)', textTransform: 'none', letterSpacing: 0,
+              }}>
+                {canTick && <Check on={on} />}
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b style={{ display: 'block', fontSize: '14px' }}>{c.sender.displayName} → {c.recipient.displayName}</b>
+                  <span style={{ display: 'block', fontSize: '12px', color: 'var(--ink-muted)', marginTop: '2px' }}>
+                    {folder === 'sent' && c.sentAt ? `Mailed ${new Date(c.sentAt).toLocaleDateString()}` : `${c.occasionType.replace('_', ' ').toLowerCase()} · ${new Date(c.createdAt).toLocaleDateString()}`}
+                  </span>
                 </span>
-                <span style={{ display: 'block', fontSize: '13px', marginTop: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.noteText}</span>
-              </span>
-            </button>
-          )
-        })}
+              </Row>
+            )
+          })}
 
-        {/* her Dec 16 note: the entire print console lives in Print */}
-        <h2 style={{ margin: '40px 0 14px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>All cards</h2>
-        <NotesConsole />
+          {folder !== 'sent' && !!list.length && (
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', margin: '6px 2px 0' }}>
+              <button onClick={tickAll} style={pill(false)}>{allOn ? 'NONE' : 'ALL'}</button>
+              {folder === 'waiting' && (sheet === 'roll' ? (<>
+                <button disabled={!n || !!busy} onClick={() => print('front')} style={{ ...pill(true), ...off }}>{busy === 'front' ? 'MAKING…' : 'PRINT FRONTS'}</button>
+                <button disabled={!n || !!busy} onClick={() => print('back')} style={{ ...pill(true), ...off }}>{busy === 'back' ? 'MAKING…' : 'PRINT BACKS'}</button>
+              </>) : (
+                <button disabled={!n || !!busy} onClick={() => print('front')} style={{ ...pill(true), ...off }}>{busy ? 'MAKING…' : n ? `PRINT ${n}` : 'PRINT'}</button>
+              ))}
+              {folder === 'printed' && (
+                <button disabled={!n || !!busy} onClick={markSent} style={{ ...pill(true), ...off }}>{busy ? 'SAVING…' : n ? `MARK ${n} SENT` : 'MARK SENT'}</button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

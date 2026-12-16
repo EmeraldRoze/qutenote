@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { prisma } from '../lib/prisma'
 import { requireAdmin } from '../middleware/auth'
 import { sendEmail } from '../lib/mail'
+import { creditArtist } from '../lib/submitNote'
 import type { AuthRequest } from '../middleware/auth'
 import { agreementStatus, countersignForCard, isDemoEmail, uncoveredCards, latestAgreement } from '../lib/artistAgreementStore'
 import { buildAgreementPdf, ScheduleItem } from '../lib/artistAgreement'
@@ -37,29 +38,18 @@ adminRouter.get('/notes', async (_req: AuthRequest, res) => {
   return res.json({ data: notes })
 })
 
-// PATCH /admin/notes/:id/status — update note status (PRINTED or SENT)
-adminRouter.patch('/notes/:id/status', async (req: AuthRequest, res) => {
-  const { id } = req.params
-  const { status } = req.body
-
-  if (!status || !['PRINTED', 'SENT', 'FAILED'].includes(status)) {
-    return res.status(400).json({ error: 'Status must be PRINTED, SENT, or FAILED.' })
-  }
-
+// Moving a card along: PRINTED when Ryan prints it, SENT when it's in the
+// mail. SENT stamps sentAt, tells the sender it's on its way, and pays the
+// artist (Dec 16: marking sent here never paid the artist before; only the
+// retired Lob path did. No artist card had been mailed yet, so nobody was
+// shorted). Paying is safe to repeat: one earning per note at most.
+async function setNoteStatus(id: string, status: 'PRINTED' | 'SENT' | 'FAILED') {
   const note = await prisma.note.findUnique({ where: { id } })
-  if (!note) return res.status(404).json({ error: 'Note not found.' })
-
-  const updateData: any = { status }
-  if (status === 'SENT') updateData.sentAt = new Date()
-
-  const updated = await prisma.note.update({ where: { id }, data: updateData })
-
-  // Create notification for the sender when note ships
+  if (!note) return null
+  if (status === 'SENT' && note.status === 'SENT') return note
+  const updated = await prisma.note.update({ where: { id }, data: { status, ...(status === 'SENT' ? { sentAt: new Date() } : {}) } })
   if (status === 'SENT') {
-    const recipient = await prisma.user.findUnique({
-      where: { id: note.recipientId },
-      select: { displayName: true },
-    })
+    const recipient = await prisma.user.findUnique({ where: { id: note.recipientId }, select: { displayName: true } })
     await prisma.notification.create({
       data: {
         userId: note.senderId,
@@ -67,10 +57,32 @@ adminRouter.patch('/notes/:id/status', async (req: AuthRequest, res) => {
         title: 'Your note is on its way!',
         body: `Your note to ${recipient?.displayName ?? 'your friend'} has been printed and mailed. It should arrive in 3-5 business days.`,
       },
-    })
+    }).catch(() => {})
+    await creditArtist(note.id, note.cardDesignId).catch((e) => console.error('[credit-artist]', note.id, e?.message ?? e))
   }
+  return updated
+}
 
+// PATCH /admin/notes/:id/status — update note status (PRINTED or SENT)
+adminRouter.patch('/notes/:id/status', async (req: AuthRequest, res) => {
+  const { status } = req.body
+  if (!status || !['PRINTED', 'SENT', 'FAILED'].includes(status)) {
+    return res.status(400).json({ error: 'Status must be PRINTED, SENT, or FAILED.' })
+  }
+  const updated = await setNoteStatus(req.params.id, status)
+  if (!updated) return res.status(404).json({ error: 'Note not found.' })
   return res.json({ data: updated })
+})
+
+// POST /admin/notes/mark { ids, status } — Ryan's batch (Dec 16): every
+// printed card at once to PRINTED, or every mailed card at once to SENT.
+adminRouter.post('/notes/mark', async (req: AuthRequest, res) => {
+  const { ids, status } = req.body ?? {}
+  if (!Array.isArray(ids) || !ids.length) return res.status(400).json({ error: 'Tick at least one card.' })
+  if (status !== 'PRINTED' && status !== 'SENT') return res.status(400).json({ error: 'Status must be PRINTED or SENT.' })
+  let done = 0
+  for (const id of ids.slice(0, 500).map(String)) if (await setNoteStatus(id, status)) done++
+  return res.json({ data: { done } })
 })
 
 // ─── ARTIST PROGRAM REVIEW (Emerald, Oct 26) ─────────────────────────────────

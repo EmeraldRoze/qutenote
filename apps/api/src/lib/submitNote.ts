@@ -195,7 +195,7 @@ export async function dueForPrint(limit = 200): Promise<string[]> {
 }
 
 // An artist is paid every time one of their cards is mailed.
-async function creditArtist(noteId: string, cardDesignId: string | null): Promise<void> {
+export async function creditArtist(noteId: string, cardDesignId: string | null): Promise<void> {
   if (!cardDesignId) return
   const card = await prisma.artistCard.findUnique({ where: { id: cardDesignId }, include: { artist: true } })
   if (!card) return   // one of the house cards, nothing to pay
