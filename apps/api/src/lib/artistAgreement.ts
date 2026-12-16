@@ -109,9 +109,7 @@ function foundingTerms(feeUsd: number, termMonths: number, social = false): Agre
 // post + one story a month, each tags @qutenote, carries the app link, and is
 // marked paid; a missed one is made up the next month, no money back.
 const SOCIAL_SECTION: AgreementSection = { n: '11', title: 'Social media', paras: [
-  'Because Artist is paid a flat fee, Artist will share the postcards and the QuteNote app on the Instagram account listed in Schedule A: one feed post (a photo, carousel, or Reel) within 7 days after the Launch Date, and one story in each later calendar month of the term.',
-  'Each post and story will tag @qutenote, include a link to download the QuteNote app (a link sticker in stories, and a link in Artist’s bio for at least 7 days after the feed post), and be clearly marked as paid, using Instagram’s paid partnership label or #ad, as US advertising law requires. Artist writes and controls the content and will keep what it says about QuteNote truthful. QuteNote may reshare Artist’s posts and stories on its own channels, with credit.',
-  'If a post or story is missed, QuteNote will send a reminder by email and Artist will make it up within the following calendar month. A missed post does not change the flat fee or the per-card payments.',
+  'Artist will post about QuteNote on Instagram: one feed post within 7 days after the Launch Date, then one story each month of the term. Each tags @qutenote, links to the app, and is marked as paid (#ad or Instagram’s paid partnership label). QuteNote may reshare them. A missed post is made up the next month.',
 ] }
 
 const FOUNDING: Record<string, { version: string; text: AgreementText }> = {
