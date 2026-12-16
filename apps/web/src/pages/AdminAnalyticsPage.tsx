@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
+import LaunchList from '../components/admin/LaunchList'
 
 // The usability dashboard (Emerald's spec): the two flagship funnels with
 // names on every step, the feature-discovery board, and the brick-wall log.
@@ -157,6 +158,9 @@ export default function AdminAnalyticsPage() {
           </div>
         ))}
       </div>
+
+      {/* moved here from the old admin home (Dec 16) */}
+      <LaunchList />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
+import NotesConsole from '../../components/admin/NotesConsole'
 
 // Print (Emerald, Dec 16 2026): Ryan's print desk, its own admin section like
 // Pulse and Curate. He picks what he's printing on and how the back is made
@@ -171,6 +172,10 @@ export default function AdminPrintPage() {
             </button>
           )
         })}
+
+        {/* her Dec 16 note: the entire print console lives in Print */}
+        <h2 style={{ margin: '40px 0 14px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', color: 'var(--ink)' }}>All cards</h2>
+        <NotesConsole />
       </div>
     </div>
   )

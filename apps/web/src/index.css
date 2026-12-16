@@ -449,3 +449,10 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 /* Artist pages (her Dec 12 note): browser autofill must not paint blue bars
    behind City / State. The background change is pushed out forever. */
 .aw-input:-webkit-autofill,.aw-input:-webkit-autofill:hover,.aw-input:-webkit-autofill:focus{-webkit-text-fill-color:#111111;transition:background-color 99999s ease-in-out 0s;box-shadow:0 0 0 1000px transparent inset}
+
+/* Admin section stamps (Emerald, Dec 16): the .qn-stamp perforated edge in
+   our moving gold foil instead of cream paper. Only the foil layer slides. */
+.qn-stamp-gold::after{background:linear-gradient(var(--qn-panel,#FFFFFF),var(--qn-panel,#FFFFFF)) 50% 50%/calc(100% - 24px) calc(100% - 24px) no-repeat,linear-gradient(rgba(17,17,17,.3),rgba(17,17,17,.3)) 50% 50%/calc(100% - 22px) calc(100% - 22px) no-repeat,linear-gradient(115deg,#8E6216 0%,#B8862A 8%,#E9C56A 14%,#C79534 20%,#9A6B1A 28%,#C99A3A 36%,#F2D88E 42%,#D3A645 47%,#A87720 55%,#C08D2E 63%,#EBCB74 70%,#C2902F 76%,#946616 84%,#BF8C2C 92%,#8E6216 100%) 0% 50%/300% 100%;animation:qnStampFoil 7s ease-in-out infinite alternate}
+@keyframes qnStampFoil{from{background-position:50% 50%,50% 50%,0% 50%}to{background-position:50% 50%,50% 50%,100% 50%}}
+@keyframes qnCatIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.qn-stamp-gold::after{animation:none}}
