@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { api } from '../../lib/api'
 import { feelSnap, feelSuccess } from '../../lib/touchFeel'
+import AdminHeader from '../../components/admin/AdminHeader'
 
 // Print (Emerald, Dec 16 2026): Ryan's print desk, its own admin section like
 // Pulse and Curate. He picks what he's printing on and how the back is made
@@ -126,32 +127,17 @@ export default function AdminPrintPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', overflowX: 'hidden', paddingBottom: '60px' }}>
-      <nav style={{ background: 'var(--white)', borderBottom: '1.5px solid #111111', padding: '14px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <button onClick={() => navigate('/admin')} aria-label="Back to admin" style={{
-            flex: 'none', width: '36px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
-          </button>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '21px', fontWeight: 300, color: 'var(--ink)' }}>Print</h1>
-        </div>
-      </nav>
+      <AdminHeader title="Print" back="/admin" />
 
-      {/* her Dec 16 note: torn paper full bleed left to right, only the top
-          and bottom edges show (the side edges sit off screen) */}
-      <div style={{ position: 'relative', margin: '28px -14px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
-        <div className="tn-sheet tn-c" style={{ position: 'relative', padding: '22px 34px 24px' }}>
-          <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-            <p style={label}>PRINTING ON</p>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
-              {SHEETS.map(([v, l]) => <button key={v} onClick={() => setSheet(v)} style={pill(sheet === v)}>{l}</button>)}
-            </div>
-            <p style={label}>BACK</p>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              {BACKS.map(([v, l]) => <button key={v} onClick={() => setBack(v)} style={pill(back === v)}>{l}</button>)}
-            </div>
-          </div>
+      {/* her Dec 16 note: no torn paper here (the sleeker picker is a pending choice) */}
+      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px 20px 0' }}>
+        <p style={label}>PRINTING ON</p>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
+          {SHEETS.map(([v, l]) => <button key={v} onClick={() => setSheet(v)} style={pill(sheet === v)}>{l}</button>)}
+        </div>
+        <p style={label}>BACK</p>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          {BACKS.map(([v, l]) => <button key={v} onClick={() => setBack(v)} style={pill(back === v)}>{l}</button>)}
         </div>
       </div>
 

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
+import AdminHeader from '../components/admin/AdminHeader'
+import { PANEL_SPARKLES, PANEL_ZEBRA } from '../lib/stampPanels'
 
 // QuteAdmin home (Emerald, Dec 16 2026): one vintage mail photo at a time,
 // a new one every few seconds (tap for the next), and the sections as our
@@ -47,9 +49,13 @@ function OldMailPrint() {
       textTransform: 'none', letterSpacing: 0, textAlign: 'left',
     }}>
       <span key={shown?.item.url} style={{
-        display: 'block', background: '#FFFFFF', padding: '12px 12px 0', boxShadow: '0 2px 3px rgba(17,17,17,.2), 0 14px 26px rgba(17,17,17,.22)',
+        position: 'relative', display: 'block', background: '#FFFFFF', padding: '12px 12px 0', boxShadow: '0 2px 3px rgba(17,17,17,.2), 0 14px 26px rgba(17,17,17,.22)',
         transform: `rotate(${shown?.tilt ?? -1.5}deg)`, animation: 'qnCatIn .5s ease-out',
       }}>
+        {/* her Dec 16 note: our blue tape across the top centre, like it's taped up */}
+        <span aria-hidden style={{ position: 'absolute', top: '-13px', left: '50%', transform: 'translateX(-50%) rotate(-3deg)', zIndex: 2, display: 'inline-flex', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.25))' }}>
+          <span className="tn-tape" style={{ width: '104px', height: '28px', backgroundColor: 'rgba(186,218,255,.9)' }} />
+        </span>
         <span style={{ display: 'block', aspectRatio: '5 / 4', background: '#E8E4DA', overflow: 'hidden' }}>
           {shown && <img src={shown.item.url} alt={shown.item.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(1) contrast(1.05)',
             // the old negatives carry a black film edge; zoom past it
@@ -63,10 +69,13 @@ function OldMailPrint() {
   )
 }
 
+// her Dec 16 notes: the app's black-and-white stamp papers, one each: the
+// fine lines (kept), the star field, and the zebra
+const LINES = 'repeating-conic-gradient(from 0deg at 50% 50%, #111111 0deg 7deg, #FAF8F1 7deg 15deg)'
 const SECTIONS = [
-  { label: 'PULSE', to: '/admin/analytics' },
-  { label: 'CURATE', to: '/admin/artists' },
-  { label: 'PRINT', to: '/admin/print' },
+  { label: 'PULSE', to: '/admin/analytics', paper: LINES },
+  { label: 'CURATE', to: '/admin/artists', paper: PANEL_SPARKLES },
+  { label: 'PRINT', to: '/admin/print', paper: PANEL_ZEBRA },
 ]
 
 export default function AdminPage() {
@@ -77,45 +86,35 @@ export default function AdminPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '50px' }}>
-      <nav style={{ background: 'var(--white)', borderBottom: '1.5px solid #111111', padding: '14px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <button onClick={() => navigate('/home')} aria-label="Back to home" style={{
-            flex: 'none', width: '36px', height: '44px', marginLeft: '-10px', border: 'none', background: 'transparent', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 1px rgba(17,17,17,.22))' }} />
-          </button>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '21px', fontWeight: 300, color: 'var(--lavender-deep)', whiteSpace: 'nowrap' }}>QuteAdmin</h1>
-        </div>
-      </nav>
+      <AdminHeader title="QuteAdmin" back="/home" />
 
-      <div style={{ maxWidth: '520px', margin: '0 auto', padding: '28px 20px 0' }}>
-        <OldMailPrint />
-
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '34px', flexWrap: 'wrap' }}>
+      <div style={{ maxWidth: '520px', margin: '0 auto', padding: '30px 20px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '34px', flexWrap: 'wrap' }}>
           {SECTIONS.map((s) => (
             // her Dec 16 note: our black-and-white FOREVER stamp (sunburst, wax
             // heart pressed in the middle), the section name on the ledge, and
             // the perforated edge in glowing gold foil like our buttons
             <button key={s.label} className="qn-stamp qn-stamp-tight qn-stamp-gold" onClick={() => navigate(s.to)} aria-label={s.label} style={{
-              width: '112px', height: '134px', boxSizing: 'border-box', padding: 0, border: 'none',
-              '--qn-panel': '#FFFFFF',
+              width: '116px', height: '144px', boxSizing: 'border-box', padding: 0, border: 'none',
+              '--qn-panel': '#FAF8F1', // her note: the pure white read too white; our cream
               display: 'flex', color: '#111111', cursor: 'pointer', background: 'transparent', fontFamily: 'var(--font-body)',
               filter: 'drop-shadow(0 0 1.5px rgba(17,17,17,.45)) drop-shadow(0 0 7px rgba(233,197,106,.85)) drop-shadow(0 8px 12px rgba(17,17,17,.2))',
             } as React.CSSProperties}>
-              <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '14px 14px 8px', gap: '5px' }}>
+              <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '14px 14px 6px', gap: '4px' }}>
                 <span style={{
                   flex: 1, position: 'relative', overflow: 'hidden',
-                  background: 'repeating-conic-gradient(from 0deg at 50% 50%, #111111 0deg 7deg, #FFFFFF 7deg 15deg)',
+                  background: s.paper,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   <img src="/tn/wax-heart-press-animated.png" alt="" style={{ width: '58px', height: 'auto', display: 'block', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.35))' }} />
                 </span>
-                <span style={{ textAlign: 'center', fontWeight: 700, fontSize: '11px', letterSpacing: '.12em', color: '#111111' }}>{s.label}</span>
+                {/* her note: 50% bigger, centred up and down in the cream ledge */}
+                <span style={{ height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '16.5px', letterSpacing: '.1em', lineHeight: 1, color: '#111111' }}>{s.label}</span>
               </span>
             </button>
           ))}
         </div>
+        <OldMailPrint />
       </div>
     </div>
   )
