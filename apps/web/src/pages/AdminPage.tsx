@@ -107,7 +107,7 @@ export default function AdminPage() {
                   background: s.paper,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <img src="/tn/wax-heart-press-animated.png" alt="" style={{ width: '58px', height: 'auto', display: 'block', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.35))' }} />
+                  <img src="/tn/wax-heart-pressed.png" alt="" style={{ width: '58px', height: 'auto', display: 'block', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.35))' }} />
                 </span>
                 {/* her note: 50% bigger, centred up and down in the cream ledge */}
                 <span style={{ height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '16.5px', letterSpacing: '.1em', lineHeight: 1, color: '#111111' }}>{s.label}</span>
