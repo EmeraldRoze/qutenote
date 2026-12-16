@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
+import { feelSnap, feelSuccess } from '../lib/touchFeel'
 
 interface LaunchSignup { id: string; email: string; name: string | null; source: string | null; createdAt: string }
 
@@ -44,7 +45,7 @@ const SHEETS: [Sheet, string][] = [['letter', 'LETTER'], ['card', '8 x 6'], ['ro
 const BACKS: [Back, string][] = [['ink', 'INK'], ['pen', 'PEN'], ['laser', 'LASER']]
 
 // The ticked cards (or, with none ticked, every card waiting) as one PDF.
-async function downloadSheets(ids: string[], sheet: Sheet, back: Back, side: 'front' | 'back'): Promise<void> {
+async function downloadSheets(ids: string[], sheet: Sheet, back: Back, side: 'front' | 'back'): Promise<boolean> {
   try {
     const res = await api.post('/admin/notes/print-sheets', { ids, sheet, back, side }, { responseType: 'blob' })
     const name = /filename="([^"]+)"/.exec(String(res.headers['content-disposition'] ?? ''))?.[1] ?? 'qutenote-cards.pdf'
@@ -54,10 +55,12 @@ async function downloadSheets(ids: string[], sheet: Sheet, back: Back, side: 'fr
     a.download = name
     a.click()
     URL.revokeObjectURL(url)
+    return true
   } catch (e: any) {
     let msg = "Those cards didn't come through. Try again."
     try { msg = JSON.parse(await (e?.response?.data as Blob).text()).error || msg } catch { /* keep default */ }
     alert(msg)
+    return false
   }
 }
 
@@ -100,12 +103,14 @@ export default function AdminPage() {
   const [back, setBackState] = useState<Back>(() => (localStorage.getItem('qn.print.back') as Back) || 'ink')
   const [ticked, setTicked] = useState<string[]>([])
   const [printing, setPrinting] = useState<string | null>(null)
-  const setSheet = (v: Sheet) => { setSheetState(v); localStorage.setItem('qn.print.sheet', v) }
-  const setBack = (v: Back) => { setBackState(v); localStorage.setItem('qn.print.back', v) }
-  const tick = (id: string) => setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
+  // every press already shrinks + taps (installPressFeel); a pick adds the
+  // detent "snap", a finished file the success buzz (her Dec 16: make it fun)
+  const setSheet = (v: Sheet) => { feelSnap(); setSheetState(v); localStorage.setItem('qn.print.sheet', v) }
+  const setBack = (v: Back) => { feelSnap(); setBackState(v); localStorage.setItem('qn.print.back', v) }
+  const tick = (id: string) => { feelSnap(); setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id])) }
   async function printBatch(side: 'front' | 'back') {
     setPrinting(side)
-    await downloadSheets(ticked, sheet, back, side)
+    if (await downloadSheets(ticked, sheet, back, side)) feelSuccess()
     setPrinting(null)
   }
 
@@ -169,7 +174,8 @@ export default function AdminPage() {
 
         {/* Ryan's print desk (Emerald, Dec 16): what he prints on, how the back is
             made, then the ticked cards or every card waiting */}
-        <div style={{ background: 'var(--white)', border: '1.5px solid #111111', borderRadius: '16px', padding: '16px 18px', marginBottom: '24px' }}>
+        {/* her Dec 16 note: our torn paper, not a box */}
+        <div className="tn-sheet tn-c tn-obj" style={{ position: 'relative', padding: '20px 26px 22px', marginBottom: '36px' }}>
           <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink-muted)' }}>PRINTING ON</p>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
             {SHEETS.map(([v, l]) => <button key={v} onClick={() => setSheet(v)} style={pill(sheet === v)}>{l}</button>)}
@@ -237,8 +243,18 @@ export default function AdminPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {note.status === 'PENDING' && (
-                <input type="checkbox" aria-label="Tick to print" checked={ticked.includes(note.id)} onChange={() => tick(note.id)}
-                  style={{ width: '22px', height: '22px', accentColor: '#111111', cursor: 'pointer', flex: 'none' }} />
+                // the neon yellow check, same as picking a person in Send (her Dec 16 note);
+                // a button, so it gets the press + haptic like everything else
+                <button type="button" role="checkbox" aria-checked={ticked.includes(note.id)} aria-label="Tick to print" onClick={() => tick(note.id)}
+                  style={{
+                    width: '28px', height: '28px', flex: 'none', padding: 0, borderRadius: '50%', cursor: 'pointer', boxSizing: 'border-box',
+                    border: '1.5px solid var(--ink)', background: ticked.includes(note.id) ? 'var(--btn)' : '#FFFFFF',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                  {ticked.includes(note.id) && (
+                    <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  )}
+                </button>
               )}
               <div>
                 <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)' }}>
