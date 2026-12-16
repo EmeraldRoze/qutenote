@@ -340,6 +340,21 @@ adminPdfRouter.get('/notes/:id/card-pdf', async (req: AuthRequest, res) => {
   }
 })
 
+// GET /admin/notes/print-queue — the cards ready to print right now, oldest
+// first: past the edit window, and a scheduled card only once its day comes.
+adminPdfRouter.get('/notes/print-queue', async (_req: AuthRequest, res) => {
+  const ids = await dueForPrint(200)
+  const notes = await prisma.note.findMany({
+    where: { id: { in: ids } },
+    orderBy: { createdAt: 'asc' },
+    select: {
+      id: true, noteText: true, occasionType: true, createdAt: true, mailAt: true,
+      sender: { select: { displayName: true } }, recipient: { select: { displayName: true } },
+    },
+  })
+  res.json({ data: notes })
+})
+
 // POST /admin/notes/print-sheets { ids?: string[], sheet, back, side }
 // Ryan's batch print (Emerald, Dec 16): the cards he ticked, or with no ids
 // every card waiting to print, oldest first. sheet=roll gives 17 x 13 sheets

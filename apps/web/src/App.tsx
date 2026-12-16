@@ -45,6 +45,7 @@ import ArtistPayoutsPage from './pages/artist/ArtistPayoutsPage'
 import ArtistJoinPage from './pages/artist/ArtistJoinPage'
 import ArtistProfilePage from './pages/artist/ArtistProfilePage'
 import AdminArtistsPage from './pages/admin/AdminArtistsPage'
+import AdminPrintPage from './pages/admin/AdminPrintPage'
 import AdminArtistDetailPage from './pages/admin/AdminArtistDetailPage'
 import AdminArchivesPage from './pages/admin/AdminArchivesPage'
 import AdminCardSwipePage from './pages/admin/AdminCardSwipePage'
@@ -111,6 +112,7 @@ function AppRoutes() {
       <Route path="/artist/cards" element={<ProtectedRoute><ArtistUploadPage /></ProtectedRoute>} />
       <Route path="/artist/payouts" element={<ProtectedRoute><ArtistPayoutsPage /></ProtectedRoute>} />
       <Route path="/admin/artists" element={<ProtectedRoute><AdminArtistsPage /></ProtectedRoute>} />
+      <Route path="/admin/print" element={<ProtectedRoute><AdminPrintPage /></ProtectedRoute>} />
       <Route path="/admin/archives" element={<ProtectedRoute><AdminArchivesPage /></ProtectedRoute>} />
       <Route path="/admin/artists/swipe" element={<ProtectedRoute><AdminCardSwipePage /></ProtectedRoute>} />
       {import.meta.env.DEV && <Route path="/dev/card-swipe" element={<AdminCardSwipePage />} />}

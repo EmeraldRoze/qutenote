@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import { feelSnap, feelSuccess } from '../lib/touchFeel'
+import { savedBack, savedSheet } from './admin/AdminPrintPage'
 
 interface LaunchSignup { id: string; email: string; name: string | null; source: string | null; createdAt: string }
 
@@ -37,39 +37,6 @@ async function downloadNotePdf(noteId: string, kind: 'pdf' | 'card-pdf' = 'pdf',
   URL.revokeObjectURL(url)
 }
 
-// What Ryan prints on (Emerald, Dec 16): the sheet and how the back is made,
-// remembered on this computer. 'roll' = 17 x 13 slices of his roll, 4 cards each.
-type Sheet = 'letter' | 'card' | 'roll'
-type Back = 'ink' | 'pen' | 'laser'
-const SHEETS: [Sheet, string][] = [['letter', 'LETTER'], ['card', '8 x 6'], ['roll', '17 x 13 ROLL']]
-const BACKS: [Back, string][] = [['ink', 'INK'], ['pen', 'PEN'], ['laser', 'LASER']]
-
-// The ticked cards (or, with none ticked, every card waiting) as one PDF.
-async function downloadSheets(ids: string[], sheet: Sheet, back: Back, side: 'front' | 'back'): Promise<boolean> {
-  try {
-    const res = await api.post('/admin/notes/print-sheets', { ids, sheet, back, side }, { responseType: 'blob' })
-    const name = /filename="([^"]+)"/.exec(String(res.headers['content-disposition'] ?? ''))?.[1] ?? 'qutenote-cards.pdf'
-    const url = URL.createObjectURL(res.data as Blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    a.click()
-    URL.revokeObjectURL(url)
-    return true
-  } catch (e: any) {
-    let msg = "Those cards didn't come through. Try again."
-    try { msg = JSON.parse(await (e?.response?.data as Blob).text()).error || msg } catch { /* keep default */ }
-    alert(msg)
-    return false
-  }
-}
-
-const pill = (on: boolean): React.CSSProperties => ({
-  padding: '7px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: 700, letterSpacing: '.06em',
-  border: '2px solid #111111', cursor: 'pointer', fontFamily: 'var(--font-body)',
-  background: on ? '#111111' : '#FFFFFF', color: on ? '#FFFFFF' : '#111111',
-})
-
 interface NoteItem {
   id: string
   noteText: string
@@ -99,20 +66,6 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState<string | null>(null)
   const [filter, setFilter] = useState<string>('ALL')
-  const [sheet, setSheetState] = useState<Sheet>(() => (localStorage.getItem('qn.print.sheet') as Sheet) || 'letter')
-  const [back, setBackState] = useState<Back>(() => (localStorage.getItem('qn.print.back') as Back) || 'ink')
-  const [ticked, setTicked] = useState<string[]>([])
-  const [printing, setPrinting] = useState<string | null>(null)
-  // every press already shrinks + taps (installPressFeel); a pick adds the
-  // detent "snap", a finished file the success buzz (her Dec 16: make it fun)
-  const setSheet = (v: Sheet) => { feelSnap(); setSheetState(v); localStorage.setItem('qn.print.sheet', v) }
-  const setBack = (v: Back) => { feelSnap(); setBackState(v); localStorage.setItem('qn.print.back', v) }
-  const tick = (id: string) => { feelSnap(); setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id])) }
-  async function printBatch(side: 'front' | 'back') {
-    setPrinting(side)
-    if (await downloadSheets(ticked, sheet, back, side)) feelSuccess()
-    setPrinting(null)
-  }
 
   useEffect(() => {
     if (user && !user.isAdmin) navigate('/home')
@@ -164,41 +117,13 @@ export default function AdminPage() {
             <button onClick={() => (window.location.href = '/admin/analytics')} className="qn-wrap qn-gold qn-thin" style={{ height: '34px', padding: '0 10px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PULSE</button>
             {/* her review desk, same screen the app uses (Emerald, Oct 26) */}
             <button onClick={() => (window.location.href = '/admin/artists')} className="qn-wrap qn-gold qn-thin" style={{ height: '34px', padding: '0 10px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>CURATE</button>
-            {/* the Tinder card review right from her Admin page, same as Bobby's (Dec 13) */}
-            <button onClick={() => (window.location.href = '/admin/artists/swipe')} style={{ padding: '3px 10px', borderRadius: '999px', cursor: 'pointer', border: '2px solid #111111', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '9px', letterSpacing: '.1em', lineHeight: 1.3, textAlign: 'center', background: '#111111', color: '#FFFFFF' }}>TINDER<br />VIEW</button>
+            {/* her Dec 16 note: Print is its own section like Pulse and Curate; Tinder View lives inside Curate now */}
+            <button onClick={() => (window.location.href = '/admin/print')} className="qn-wrap qn-gold qn-thin" style={{ height: '34px', padding: '0 10px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '10px', letterSpacing: '.04em', background: '#FFFFFF', color: '#111111' }}>PRINT</button>
           </div>
         </div>
       </nav>
 
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 20px' }}>
-
-        {/* Ryan's print desk (Emerald, Dec 16): what he prints on, how the back is
-            made, then the ticked cards or every card waiting */}
-        {/* her Dec 16 note: our torn paper, not a box */}
-        <div className="tn-sheet tn-c tn-obj" style={{ position: 'relative', padding: '20px 26px 22px', marginBottom: '36px' }}>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink-muted)' }}>PRINTING ON</p>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
-            {SHEETS.map(([v, l]) => <button key={v} onClick={() => setSheet(v)} style={pill(sheet === v)}>{l}</button>)}
-          </div>
-          <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink-muted)' }}>BACK</p>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' }}>
-            {BACKS.map(([v, l]) => <button key={v} onClick={() => setBack(v)} style={pill(back === v)}>{l}</button>)}
-          </div>
-          <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--ink)' }}>
-            {ticked.length ? `${ticked.length} ticked card${ticked.length === 1 ? '' : 's'}` : 'All cards waiting to print'}
-            {sheet === 'roll' ? ', 4 to a sheet. Backs are mirrored to line up when you flip the sheet.' : ', each front then back.'}
-            {back !== 'ink' ? ' Message area left blank.' : ''}
-          </p>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-            {sheet === 'roll' ? (<>
-              <button disabled={!!printing} onClick={() => printBatch('front')} style={pill(true)}>{printing === 'front' ? 'MAKING…' : 'PRINT FRONTS'}</button>
-              <button disabled={!!printing} onClick={() => printBatch('back')} style={pill(true)}>{printing === 'back' ? 'MAKING…' : 'PRINT BACKS'}</button>
-            </>) : (
-              <button disabled={!!printing} onClick={() => printBatch('front')} style={pill(true)}>{printing ? 'MAKING…' : ticked.length ? 'PRINT TICKED' : 'PRINT ALL WAITING'}</button>
-            )}
-            {ticked.length > 0 && <button onClick={() => setTicked([])} style={pill(false)}>CLEAR TICKS</button>}
-          </div>
-        </div>
 
         {/* Filter tabs */}
         <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap' }}>
@@ -242,20 +167,6 @@ export default function AdminPage() {
             {/* Header row */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              {note.status === 'PENDING' && (
-                // the neon yellow check, same as picking a person in Send (her Dec 16 note);
-                // a button, so it gets the press + haptic like everything else
-                <button type="button" role="checkbox" aria-checked={ticked.includes(note.id)} aria-label="Tick to print" onClick={() => tick(note.id)}
-                  style={{
-                    width: '28px', height: '28px', flex: 'none', padding: 0, borderRadius: '50%', cursor: 'pointer', boxSizing: 'border-box',
-                    border: '1.5px solid var(--ink)', background: ticked.includes(note.id) ? 'var(--btn)' : '#FFFFFF',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                  {ticked.includes(note.id) && (
-                    <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  )}
-                </button>
-              )}
               <div>
                 <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)' }}>
                   {note.sender.displayName} → {note.recipient.displayName}
@@ -311,7 +222,7 @@ export default function AdminPage() {
               </button>
               <button
                 onClick={() => {
-                  downloadNotePdf(note.id, 'card-pdf', `?sheet=${sheet === 'card' ? 'card' : 'letter'}&back=${back}`).catch(() =>
+                  downloadNotePdf(note.id, 'card-pdf', `?sheet=${savedSheet() === 'card' ? 'card' : 'letter'}&back=${savedBack()}`).catch(() =>
                     alert("That card didn't come through. Try again."),
                   )
                 }}
