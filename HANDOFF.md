@@ -1035,3 +1035,4 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Dec 15: added ok-hand, angry, raised-hands (19 status emojis). She skipped bandaged heart, melting face, 100.
 - Dec 15: added mending-heart + melting (21). Order = faces, hearts, hands, then fire/sparkles/eyes.
 - Dec 15 action-item sweep: Qute Dev changes APPROVED (pop-up A, paper plane, 21 emojis, swaps) -> ship on next FIREFLY. Bobby note SENT. $500 "has paid" CONFIRMED true. Build 90 checked OK. Ryan 8x6 vs Letter still open.
+- Dec 15 FIREFLY: aa3e7e8 deployed (444caa46 ACTIVE), build 91 uploaded+distributed, addresses 8/8 GOOD.
