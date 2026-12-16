@@ -179,7 +179,7 @@ export default function AdminPrintPage() {
         <div style={{ backgroundColor: '#FFFFFF', borderRadius: '0 12px 12px 12px', boxShadow: '0 2px 2px rgba(17,17,17,.18), 0 12px 18px rgba(17,17,17,.2)', padding: '14px 12px 14px' }}>
           <p style={{ margin: '2px 4px 12px', fontSize: '13px', lineHeight: 1.5, color: 'var(--ink)' }}>
             {folder === 'waiting' && (sheet === 'roll'
-              ? 'Tick cards, then print the fronts and the backs (4 to a sheet, backs mirrored to line up when you flip it). They move to Printed once the backs are made.'
+              ? '4 to a sheet, backs mirrored to line up when you flip it.'
               : 'Tick cards, then print. They move to Printed.')}
             {folder === 'printed' && "Once they're in the mail, tap ALL, then MARK SENT."}
             {folder === 'sent' && 'Mailed. The sender has been told, and the artist is paid.'}

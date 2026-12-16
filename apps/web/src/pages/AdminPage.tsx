@@ -88,8 +88,9 @@ export default function AdminPage() {
     <div style={{ minHeight: '100vh', background: 'var(--paper)', paddingBottom: '50px' }}>
       <AdminHeader title="QuteAdmin" back="/home" />
 
-      <div style={{ maxWidth: '520px', margin: '0 auto', padding: '30px 20px 0' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '34px', flexWrap: 'wrap' }}>
+      <div style={{ maxWidth: '520px', margin: '0 auto', padding: '36px 20px 0' }}>
+        <OldMailPrint />
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '40px', flexWrap: 'wrap' }}>
           {SECTIONS.map((s) => (
             // her Dec 16 note: our black-and-white FOREVER stamp (sunburst, wax
             // heart pressed in the middle), the section name on the ledge, and
@@ -114,7 +115,6 @@ export default function AdminPage() {
             </button>
           ))}
         </div>
-        <OldMailPrint />
       </div>
     </div>
   )

@@ -92,7 +92,9 @@ export default function AdminArtistsPage() {
           }}>
             <QIcon name="chevron-left" size={18} />
           </button>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px' }}>Curate</h1>
+          <h1 style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '26px' }}>Curate</h1>
+          {/* her Dec 16 note: Tinder View lives in Curate's top right corner, gold outline */}
+          <button onClick={() => navigate('/admin/artists/swipe')} className="qn-wrap qn-gold qn-thin" style={{ height: '36px', padding: '0 14px', cursor: 'pointer', border: 0, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '11px', letterSpacing: '.08em', background: '#FFFFFF', color: '#111111', flex: 'none' }}>TINDER VIEW</button>
         </div>
       </header>
 
@@ -166,10 +168,6 @@ export default function AdminArtistsPage() {
         <h2 className="on-paper" style={{ margin: '24px 0 10px', fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px' }}>
           Cards waiting {cards.length ? `(${cards.length})` : ''}
         </h2>
-        {/* her Dec 13 ask: Tinder view for going through cards one by one */}
-        {cards.length > 0 && (
-          <button onClick={() => navigate('/admin/artists/swipe')} style={{ ...btn('var(--ink)'), color: 'var(--paper)', marginBottom: '12px', width: '100%' }}>TINDER VIEW</button>
-        )}
         {!loading && !cards.length && <p className="on-paper" style={{ fontFamily: 'var(--font-body)', fontSize: '14px', marginBottom: '20px' }}>Nothing waiting.</p>}
         {cards.map((c) => (
           <div key={c.id} style={{ ...card, display: 'flex', gap: '12px', alignItems: 'center' }}>
