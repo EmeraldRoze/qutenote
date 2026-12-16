@@ -554,7 +554,7 @@ export default function HomePage() {
               display: 'flex', alignItems: 'center', gap: '14px',
               padding: '16px 18px', marginBottom: '18px',
             }}>
-              <img src="/tn/postcard-pearl.png" alt="" style={{ width: '58px', height: 'auto', flex: 'none' }} />
+              <img src="/tn/paper-plane.png" alt="" style={{ width: '58px', height: 'auto', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span>{whenPosted(item.createdAt)}</span>

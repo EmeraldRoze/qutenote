@@ -6,8 +6,12 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { feelSnap } from '../lib/touchFeel'
 
-export default function ArtistCarousel({ name, handle, scenes, button, width = 'min(360px, calc(100vw - 32px))' }: {
+export default function ArtistCarousel({ name, handle, scenes, button, width = 'min(360px, calc(100vw - 32px))', onClose }: {
   name: string
+  /** Home pop-up (her Dec 15 pick, option A): X in the card's top-right
+   *  corner, button beside the name, picture at its own shape (no tan bars),
+   *  arrows half on / half off the card. Send keeps the original layout. */
+  onClose?: () => void
   handle?: string | null
   scenes: { src: string; alt: string }[]
   /** Rendered under the card; gets the index of the card that is showing. */
@@ -19,9 +23,10 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
   const go = (d: number) => { setI((v) => (v + d + n) % n); feelSnap() }
   const startX = useRef<number | null>(null)
 
+  const sheet = !!onClose
   const caretBtn = (dir: -1 | 1) => (
     <button type="button" aria-label={dir < 0 ? 'Previous card' : 'Next card'} onClick={() => go(dir)} style={{
-      position: 'absolute', top: '50%', [dir < 0 ? 'left' : 'right']: '10px', transform: 'translateY(-50%)',
+      position: 'absolute', top: '50%', [dir < 0 ? 'left' : 'right']: sheet ? '-19px' : '10px', transform: 'translateY(-50%)', zIndex: 2,
       width: '38px', height: '38px', borderRadius: '50%', border: 'none', padding: 0, cursor: 'pointer',
       background: 'rgba(250,248,241,.92)', boxShadow: '0 2px 8px rgba(17,17,17,.18)',
       display: 'grid', placeItems: 'center',
@@ -32,15 +37,25 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
 
   return (
     <div style={{ width, maxWidth: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <div style={{ width: '100%', background: '#FFFFFF', borderRadius: '22px', overflow: 'hidden', boxShadow: '0 22px 48px -24px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.06)' }}>
+      <div style={{ width: '100%', background: '#FFFFFF', borderRadius: '22px', overflow: sheet ? 'visible' : 'hidden', boxShadow: '0 22px 48px -24px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.06)' }}>
         {/* "1 of 3" on a tan strip above the picture, changing as you flip (her Dec 14 ask; it replaced the dots) */}
-        {n > 1 && (
+        {sheet && (
+          <div style={{ position: 'relative', background: '#F3F0E8', height: '44px', borderRadius: '22px 22px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {n > 1 && <span aria-live="polite" style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: '#111111' }}>{i + 1} OF {n}</span>}
+            <button type="button" onClick={onClose} aria-label="Close" style={{
+              position: 'absolute', right: '6px', top: '50%', transform: 'translateY(-50%)', width: '40px', height: '40px',
+              borderRadius: '50%', border: 'none', padding: 0, background: 'transparent', color: '#111111', fontSize: '17px', cursor: 'pointer',
+              display: 'grid', placeItems: 'center',
+            }}><span style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#FAF8F1', boxShadow: '0 2px 8px rgba(17,17,17,.18)', display: 'grid', placeItems: 'center' }}>✕</span></button>
+          </div>
+        )}
+        {!sheet && n > 1 && (
           <div aria-live="polite" style={{ background: '#F3F0E8', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: '#111111' }}>
             {i + 1} OF {n}
           </div>
         )}
         <div
-          style={{ position: 'relative', width: '100%', aspectRatio: '3 / 4', background: '#F3F0E8', overflow: 'hidden', touchAction: 'pan-y' }}
+          style={{ position: 'relative', width: '100%', ...(sheet ? {} : { aspectRatio: '3 / 4', overflow: 'hidden' }), background: '#F3F0E8', touchAction: 'pan-y' }}
           onPointerDown={(e) => { startX.current = e.clientX }}
           onPointerUp={(e) => {
             if (startX.current === null) return
@@ -51,19 +66,27 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
         >
           {scenes.map((s, j) => (
             <img key={s.src + j} src={s.src} alt={j === i ? s.alt : ''} aria-hidden={j === i ? undefined : true} draggable={false} style={{
-              position: 'absolute', inset: 0, width: '100%', height: '100%', maxWidth: 'none', objectFit: 'contain',
+              ...(sheet && j === i
+                ? { position: 'relative', display: 'block', width: '100%', height: 'auto' }
+                : { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' as const }),
+              maxWidth: 'none',
               opacity: j === i ? 1 : 0, transition: 'opacity .28s ease', userSelect: 'none',
             }} />
           ))}
           {n > 1 && caretBtn(-1)}
           {n > 1 && caretBtn(1)}
         </div>
-        <div style={{ padding: '14px 18px 16px' }}>
-          <div style={{ fontFamily: 'var(--font-body)', fontSize: '26px', lineHeight: 1.15, color: '#111111', letterSpacing: '-.02em' }}>{name}</div>
-          {handle && <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#2a2a2d', marginTop: '4px' }}>{handle}</div>}
+        <div style={sheet
+          ? { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 14px 14px 18px' }
+          : { padding: '14px 18px 16px' }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: sheet ? '24px' : '26px', lineHeight: 1.15, color: '#111111', letterSpacing: '-.02em' }}>{name}</div>
+            {handle && <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#2a2a2d', marginTop: '4px' }}>{handle}</div>}
+          </div>
+          {sheet && button(i)}
         </div>
       </div>
-      <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center' }}>{button(i)}</div>
+      {!sheet && <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center' }}>{button(i)}</div>}
     </div>
   )
 }

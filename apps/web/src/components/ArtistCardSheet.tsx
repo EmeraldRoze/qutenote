@@ -24,21 +24,18 @@ export default function ArtistCardSheet({ artist, onClose }: { artist: Artist; o
     <div role="dialog" aria-modal="true" aria-label={`${artist.name}'s cards`} onClick={onClose} style={{
       position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(17,17,17,.62)',
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-      padding: 'calc(env(safe-area-inset-top) + 56px) 16px calc(env(safe-area-inset-bottom) + 24px)',
+      padding: 'calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 24px)',
     }}>
-      <button onClick={onClose} aria-label="Close" style={{
-        position: 'absolute', top: 'calc(env(safe-area-inset-top) + 12px)', right: '16px', width: '40px', height: '40px',
-        borderRadius: '50%', border: 'none', background: '#FAF8F1', color: '#111111', fontSize: '18px', cursor: 'pointer',
-      }}>✕</button>
-      <div onClick={(e) => e.stopPropagation()}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(360px, calc(100vw - 48px), calc((100svh - 260px) * 0.75))' }}>
         <ArtistCarousel
           name={artist.name}
           handle={artist.handle}
           scenes={cards.map((c) => ({ src: c.art!, alt: `${c.title} by ${artist.name}` }))}
-          width="min(360px, calc(100vw - 32px), calc((100svh - 330px) * 0.75))"
+          width="100%"
+          onClose={onClose}
           button={(i) => (
-            <RingButton h={56} fs={13} pad={28} pillStyle={{ background: '#FAF8F1' }} onClick={() => navigate(`/send?card=${encodeURIComponent(cards[i]?.id ?? cards[0].id)}`)}>
-              <span>WRITE ON THIS ONE</span>
+            <RingButton h={44} fs={12} pad={18} pillStyle={{ background: '#FAF8F1' }} onClick={() => navigate(`/send?card=${encodeURIComponent(cards[i]?.id ?? cards[0].id)}`)}>
+              <span>WRITE ON IT</span>
             </RingButton>
           )}
         />
