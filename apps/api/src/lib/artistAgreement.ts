@@ -107,9 +107,9 @@ function foundingTerms(feeUsd: number, termMonths: number, social = false): Agre
 
 // Emerald, Dec 16 2026: paid artists post about QuteNote. Her picks: a launch
 // post + one story a month, each tags @qutenote, carries the app link, and is
-// marked paid; a missed one is made up the next month, no money back.
+// (paid label dropped Dec 16, her call: their deal); a missed one is made up the next month, no money back.
 const SOCIAL_SECTION: AgreementSection = { n: '11', title: 'Social media', paras: [
-  'Artist will post about QuteNote on Instagram: one feed post within 7 days after the Launch Date, then one story each month of the term. Each tags @qutenote, links to the app, and is marked as paid (#ad or Instagram’s paid partnership label). QuteNote may reshare them. A missed post is made up the next month.',
+  'Artist will post about QuteNote on Instagram: one feed post within 7 days after the Launch Date, then one story each month of the term. Each tags @qutenote and links to the app. QuteNote may reshare them. A missed post is made up the next month.',
 ] }
 
 const FOUNDING: Record<string, { version: string; text: AgreementText }> = {
