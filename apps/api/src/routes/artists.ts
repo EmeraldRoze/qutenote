@@ -7,6 +7,7 @@ import { FULL_PX, MIN_PX } from '../lib/printSpec'
 import { MAX_SCHEDULE_IMAGES, ScheduleItem, agreementHash, buildAgreementPdf, termsFor } from '../lib/artistAgreement'
 import { verifyToken } from '../lib/jwt'
 import { agreementStatus, emailAgreement, latestAgreement } from '../lib/artistAgreementStore'
+import { emailArtistSignup } from '../lib/artistSignupMail'
 
 // The artist program (Emerald, Oct 26). An artist profile is switched on
 // inside a normal account: apply → she reviews → upload exactly three
@@ -97,6 +98,9 @@ artistsRouter.post('/apply', requireAuth, async (req: AuthRequest, res: Response
       },
     }).catch(() => {})
   }
+  emailArtistSignup({ profileId: profile.id, artistName: profile.artistName, city: profile.city, state: profile.state,
+    instagram: profile.instagram, portfolioUrl: profile.portfolioUrl, where: 'app' })
+    .catch((e) => console.error('[artist-signup-mail]', e?.message ?? e))
 
   return res.status(201).json({ data: profile })
 })
@@ -175,7 +179,15 @@ artistsRouter.post('/register', requireAuth, async (req: AuthRequest, res: Respo
     })
   ))
 
-  // in-app heads-up for the admins (not an email: her Dec 11 ruling is no emails)
+  // email Emerald + Bobby (her Dec 16 ask) when someone NEW registers, not when
+  // an approved artist just adds cards; the in-app heads-up below still fires for both
+  if (made.length && existing?.status !== 'APPROVED') {
+    emailArtistSignup({ profileId: profile.id, artistName: profile.artistName, city: profile.city, state: profile.state,
+      instagram: profile.instagram, portfolioUrl: profile.portfolioUrl, cards: made.length, where: 'website' })
+      .catch((e) => console.error('[artist-signup-mail]', e?.message ?? e))
+  }
+
+  // in-app heads-up for the admins
   const admins = await prisma.user.findMany({ where: { isAdmin: true }, select: { id: true } })
   if (made.length) for (const a of admins) {
     await prisma.notification.create({

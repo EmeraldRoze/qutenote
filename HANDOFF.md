@@ -1036,3 +1036,4 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Dec 15: added mending-heart + melting (21). Order = faces, hearts, hands, then fire/sparkles/eyes.
 - Dec 15 action-item sweep: Qute Dev changes APPROVED (pop-up A, paper plane, 21 emojis, swaps) -> ship on next FIREFLY. Bobby note SENT. $500 "has paid" CONFIRMED true. Build 90 checked OK. Ryan 8x6 vs Letter still open.
 - Dec 15 FIREFLY: aa3e7e8 deployed (444caa46 ACTIVE), build 91 uploaded+distributed, addresses 8/8 GOOD.
+- Dec 16: NEW ARTIST EMAIL (committed, NOT deployed): lib/artistSignupMail.ts emails emerald@ + bobby@qutenote.com on app apply and on website register (not when an APPROVED artist adds cards). Overrides the Dec 11 no-emails note for admin heads-up only. Needs deploy (FIREFLY).
