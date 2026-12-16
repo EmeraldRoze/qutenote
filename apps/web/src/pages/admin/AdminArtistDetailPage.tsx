@@ -81,14 +81,8 @@ export default function AdminArtistDetailPage() {
         {a && (
           <>
             <div style={panel}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                <span style={{
-                  fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', padding: '4px 10px',
-                  borderRadius: '10px', border: '1.5px solid #111111', background: a.status === 'APPROVED' ? '#111111' : '#FFFFFF', color: a.status === 'APPROVED' ? '#FFFFFF' : '#111111',
-                }}>{a.status}</span>
-                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', flex: 1 }}>
-                  applied {new Date(a.appliedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </span>
+              {/* her Dec 16 note: PAID ARTIST top left, status top right */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '8px' }}>
                 {/* Dec 16: PAID ARTIST. On = they sign the paid-artist agreement
                     ($500, 6 months, $1 a card, monthly story reshare). Every
                     artist account we set up ourselves is a paid artist. */}
@@ -104,6 +98,15 @@ export default function AdminArtistDetailPage() {
                   </span>
                   PAID ARTIST
                 </button>
+                <span style={{
+                  fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)', padding: '4px 10px',
+                  borderRadius: '10px', border: '1.5px solid #111111', background: a.status === 'APPROVED' ? '#111111' : '#FFFFFF', color: a.status === 'APPROVED' ? '#FFFFFF' : '#111111',
+                }}>{a.status}</span>
+              </div>
+              <div style={{ marginBottom: '12px' }}>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px' }}>
+                  applied {new Date(a.appliedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                </span>
               </div>
               {field('Name they sell under', a.artistName)}
               {field('Account', <>@{a.user.username} · {a.user.displayName} · {a.user.email}</>)}
