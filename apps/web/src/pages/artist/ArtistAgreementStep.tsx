@@ -59,7 +59,7 @@ export default function ArtistAgreementStep({ cards, credit, onBack, onSign, sou
   const [doc, setDoc] = useState<Agreement | null>(null)
   const [loadError, setLoadError] = useState('')
   const thisYear = new Date().getFullYear()
-  const [extras, setExtras] = useState<Record<string, { year: string; restrictions: string }>>(() =>
+  const [extras] = useState<Record<string, { year: string; restrictions: string }>>(() =>
     Object.fromEntries(cards.map((c) => [c.key, { year: c.year != null ? String(c.year) : '', restrictions: c.restrictions ?? '' }])))
   const [reachedEnd, setReachedEnd] = useState(false)
   // dev previews (source set) can open straight into the signing pop-up with ?open=1
