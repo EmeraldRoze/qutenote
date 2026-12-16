@@ -312,6 +312,20 @@ adminRouter.post('/artists/earnings/paid', async (req: AuthRequest, res) => {
   return res.json({ data: { settled: r.count } })
 })
 
+// DELETE /admin/artists/:id — REMOVE ARTIST (Emerald, Dec 16): ends someone's
+// artist side for good: their profile, cards and signed agreements go (the
+// database cascades). Their QuteNote account stays, so a test artist made
+// from a real login (hers included) only loses the artist part. Refused once
+// money has been earned, so a pay record is never wiped.
+adminRouter.delete('/artists/:id', async (req: AuthRequest, res) => {
+  const id = String(req.params.id)
+  const earned = await prisma.artistEarning.count({ where: { artistId: id } })
+  if (earned) return res.status(409).json({ error: 'This artist has earnings on record, so they can\'t be removed.' })
+  const r = await prisma.artistProfile.deleteMany({ where: { id } })
+  if (!r.count) return res.status(404).json({ error: 'No artist by that id.' })
+  return res.json({ data: { removed: true } })
+})
+
 // POST /admin/artists/:id/paid { paid } — the PAID ARTIST switch (Dec 16):
 // a paid artist signs the paid-artist agreement ($500, 6 months, $1 a card,
 // monthly story reshare). Accounts we set up for an artist are paid artists.

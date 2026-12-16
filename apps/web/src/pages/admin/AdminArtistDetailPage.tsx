@@ -31,6 +31,7 @@ export default function AdminArtistDetailPage() {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [confirmRemove, setConfirmRemove] = useState(false)
 
   useEffect(() => {
     api.get(`/admin/artists/${id}`)
@@ -191,6 +192,32 @@ export default function AdminArtistDetailPage() {
                 </div>
               </div>
             )}
+
+            {/* Dec 16: REMOVE ARTIST, for test accounts or a cancelled artist.
+                Asks once on the page (no pop-up), then removes their artist
+                side; their QuteNote account stays. */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', margin: '28px 0 40px' }}>
+              {!confirmRemove ? (
+                <button onClick={() => setConfirmRemove(true)} style={{
+                  border: '1.5px solid #111111', borderRadius: '999px', background: '#FFFFFF', color: '#111111', cursor: 'pointer',
+                  padding: '10px 18px', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.08em',
+                }}>REMOVE ARTIST</button>
+              ) : (
+                <div style={{ ...panel, width: '100%', textAlign: 'center' }}>
+                  <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, margin: '0 0 14px' }}>
+                    Remove <b>{a.artistName || a.user.displayName}</b> as an artist? Their cards and signed agreement are deleted for good. Their QuteNote account stays.
+                  </p>
+                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+                    <button disabled={busy} onClick={async () => {
+                      setBusy(true)
+                      try { await api.delete(`/admin/artists/${a.id}`); navigate('/admin/artists', { replace: true }) }
+                      catch (e: any) { setError(e?.response?.data?.error || "That didn't work. Try again."); setBusy(false); setConfirmRemove(false) }
+                    }} style={{ border: 0, borderRadius: '999px', background: '#111111', color: '#FFFFFF', cursor: 'pointer', padding: '10px 18px', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.08em' }}>REMOVE</button>
+                    <button onClick={() => setConfirmRemove(false)} style={{ border: '1.5px solid #111111', borderRadius: '999px', background: '#FFFFFF', color: '#111111', cursor: 'pointer', padding: '10px 18px', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', letterSpacing: '.08em' }}>KEEP</button>
+                  </div>
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>

@@ -97,7 +97,7 @@ function foundingTerms(feeUsd: number, termMonths: number, social = false): Agre
     sections: AGREEMENT.sections.map((s) => {
       if (s.n === '03') return { ...s, paras: [
         s.paras[0]!,
-        `QuteNote pays Artist a one-time flat fee of $${feeUsd.toFixed(2)} (USD) for this license, either before Artist signs or within 14 days after. QuteNote will also provide a free six-month QuteNote membership starting on the Launch Date, including its monthly postcards, and pay $1.00 (USD) for each postcard sold during the term featuring an approved image, paid monthly under Section 04. Other than the flat fee and the per-card payment, no license fee, royalty, or share of postcard revenue is owed. QuteNote sets prices and covers production and fulfillment. Renewal or expanded use needs a new written agreement.`,
+        `QuteNote pays Artist a one-time flat fee of $${feeUsd.toFixed(2)} (USD) for this license within 14 days of signing. QuteNote will also provide a free six-month QuteNote membership starting on the Launch Date, including its monthly postcards, and pay $1.00 (USD) for each postcard sold during the term featuring an approved image, paid monthly under Section 04. Other than the flat fee and the per-card payment, no license fee, royalty, or share of postcard revenue is owed. QuteNote sets prices and covers production and fulfillment. Renewal or expanded use needs a new written agreement.`,
       ] }
       if (s.n === '08') return { ...s, paras: [s.paras[0]!.replace('runs for one (1) year', `runs for ${NUM[termMonths]} (${termMonths}) months`), ...s.paras.slice(1)] }
       return s
