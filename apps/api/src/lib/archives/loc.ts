@@ -18,6 +18,8 @@
 //    is only ever fetched for a print she has actually approved.
 
 const UA = 'QuteNote archival harvester (public-domain research)'
+import OLD_MAIL_BAKED from './oldMail.json'
+
 const BASE = 'https://www.loc.gov'
 
 // Collections that answer a location search with something that is not a
@@ -469,7 +471,16 @@ export type OldMail = { title: string; year: number | null; url: string; sourceU
 const OLD_MAIL_QUERIES = ['post office', 'mailbox', 'mail carrier', 'rural free delivery', 'mail']
 const OLD_MAIL_TITLE = /mail|post office|postmaster|postman|letter carrier|r\.f\.d/i
 let oldMailCache: { at: number; items: OldMail[] } | null = null
+// The admin home serves the BAKED list (oldMail.json, 165 photos, Dec 16):
+// loc.gov's search does not answer from DigitalOcean (25s, then nothing), so
+// the live fetch left the picture blank. The photos themselves load straight
+// from tile.loc.gov in the browser. Re-bake by running fetchOldMailPhotos()
+// on a laptop and writing its result to oldMail.json.
 export async function oldMailPhotos(): Promise<OldMail[]> {
+  return OLD_MAIL_BAKED as OldMail[]
+}
+
+export async function fetchOldMailPhotos(): Promise<OldMail[]> {
   if (oldMailCache && Date.now() - oldMailCache.at < 24 * 3600_000) return oldMailCache.items
   const seen = new Set<string>()
   const items: OldMail[] = []
