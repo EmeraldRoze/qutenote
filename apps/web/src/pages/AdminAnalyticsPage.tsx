@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import LaunchList from '../components/admin/LaunchList'
+import AdminHeader from '../components/admin/AdminHeader'
 
 // The usability dashboard (Emerald's spec): the two flagship funnels with
 // names on every step, the feature-discovery board, and the brick-wall log.
@@ -30,7 +30,6 @@ interface Summary {
 }
 
 export default function AdminAnalyticsPage() {
-  const navigate = useNavigate()
   const { user } = useAuth()
   const [days, setDays] = useState(7)
   const [data, setData] = useState<Summary | null>(null)
@@ -85,10 +84,11 @@ export default function AdminAnalyticsPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', maxWidth: '560px', margin: '0 auto', padding: '20px 20px 60px' }}>
+    <div style={{ minHeight: '100vh' }}>
+    {/* her Dec 16 note: Pulse wears the QuteAdmin header (black caret + menu) */}
+    <AdminHeader title="Pulse" back="/admin" />
+    <div style={{ maxWidth: '560px', margin: '0 auto', padding: '16px 20px 60px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <button onClick={() => navigate(-1)} aria-label="Back" style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#CFCFCF', border: 'none', cursor: 'pointer', color: '#111111' }}>←</button>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '24px', color: 'var(--ink)' }}>Pulse</h1>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px' }}>
           {[7, 30].map((d) => (
             <button key={d} onClick={() => setDays(d)} style={{
@@ -161,6 +161,7 @@ export default function AdminAnalyticsPage() {
 
       {/* moved here from the old admin home (Dec 16) */}
       <LaunchList />
+    </div>
     </div>
   )
 }
