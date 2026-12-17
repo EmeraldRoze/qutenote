@@ -126,13 +126,14 @@ export default function AdminPrintPage() {
     setTicked([])
     load()
   }
-  // Printing moves the cards to Printed (her pick A). On the roll the fronts
-  // and backs are two files, so they move once the backs are made.
+  // Printing moves the cards to Printed (her pick A). Fronts and backs are
+  // two files on every paper (her Dec 16 pick), so they move once the backs
+  // are made.
   async function print(side: 'front' | 'back') {
     setBusy(side)
     if (await downloadSheets(ticked, sheet, back, side)) {
       feelSuccess()
-      if (sheet !== 'roll' || side === 'back') await mark(ticked, 'PRINTED').catch(() => alert("Printed, but they didn't move to Printed. Try again."))
+      if (side === 'back') await mark(ticked, 'PRINTED').catch(() => alert("Printed, but they didn't move to Printed. Try again."))
     }
     setBusy(null)
   }
@@ -213,12 +214,11 @@ export default function AdminPrintPage() {
           {folder !== 'sent' && !!list.length && (
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', margin: '6px 2px 0' }}>
               <button onClick={tickAll} style={pill(false)}>{allOn ? 'NONE' : 'ALL'}</button>
-              {folder === 'waiting' && (sheet === 'roll' ? (<>
+              {/* her Dec 16 pick: fronts and backs on every paper, two files */}
+              {folder === 'waiting' && (<>
                 <button disabled={!n || !!busy} onClick={() => print('front')} style={{ ...pill(true), ...off }}>{busy === 'front' ? 'MAKING…' : 'PRINT FRONTS'}</button>
                 <button disabled={!n || !!busy} onClick={() => print('back')} style={{ ...pill(true), ...off }}>{busy === 'back' ? 'MAKING…' : 'PRINT BACKS'}</button>
-              </>) : (
-                <button disabled={!n || !!busy} onClick={() => print('front')} style={{ ...pill(true), ...off }}>{busy ? 'MAKING…' : n ? `PRINT ${n}` : 'PRINT'}</button>
-              ))}
+              </>)}
               {folder === 'printed' && (
                 <button disabled={!n || !!busy} onClick={markSent} style={{ ...pill(true), ...off }}>{busy ? 'SAVING…' : n ? `MARK ${n} SENT` : 'MARK SENT'}</button>
               )}

@@ -383,14 +383,15 @@ adminPdfRouter.post('/notes/print-sheets', async (req: AuthRequest, res) => {
       pdf = await buildRollPdf(inputs, s, `QuteNote ${inputs.length} cards ${s}s`)
       name = `qutenote-${stamp}-${inputs.length}-cards-17x13-${s}s.pdf`
     } else {
-      const parts = await Promise.all(inputs.map((i) => buildCardPdf(i, sheet)))
+      const s = side === 'back' ? 'back' : side === 'front' ? 'front' : undefined
+      const parts = await Promise.all(inputs.map((i) => buildCardPdf(i, sheet, s)))
       const out = await LibDoc.create()
       for (const part of parts) {
         const d = await LibDoc.load(part)
         for (const pg of await out.copyPages(d, d.getPageIndices())) out.addPage(pg)
       }
       pdf = Buffer.from(await out.save())
-      name = `qutenote-${stamp}-${inputs.length}-cards-${sheet === 'card' ? '8x6' : 'letter'}.pdf`
+      name = `qutenote-${stamp}-${inputs.length}-cards-${sheet === 'card' ? '8x6' : 'letter'}${s ? `-${s}s` : ''}.pdf`
     }
     res.setHeader('Content-Type', 'application/pdf')
     res.setHeader('Content-Disposition', `attachment; filename="${name}"`)

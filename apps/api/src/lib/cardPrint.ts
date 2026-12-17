@@ -287,12 +287,14 @@ async function cardPages(out: LibDoc, input: CardInput) {
 }
 
 // One card: front page then back page, on Letter or on the card itself.
-export async function buildCardPdf(input: CardInput, sheet: Exclude<Sheet, 'roll'> = 'letter'): Promise<Buffer> {
+// side 'front' or 'back' keeps just that page (Print's two buttons, Dec 16).
+export async function buildCardPdf(input: CardInput, sheet: Exclude<Sheet, 'roll'> = 'letter', side?: 'front' | 'back'): Promise<Buffer> {
   const out = await LibDoc.create()
   out.setTitle(input.title)
   const [pw, ph] = sheet === 'card' ? [CARD_W, CARD_H] : [LETTER_W, LETTER_H]
   const ox = (pw - CARD_W) / 2, oy = (ph - CARD_H) / 2
-  for (const [tpl, over] of await cardPages(out, input)) {
+  const pages = await cardPages(out, input)
+  for (const [tpl, over] of side === 'front' ? [pages[0]] : side === 'back' ? [pages[1]] : pages) {
     const page = out.addPage([pw, ph])
     page.drawPage(tpl, { x: ox, y: oy, xScale: SX, yScale: SY })
     page.drawPage(over, { x: ox, y: oy })
