@@ -1354,7 +1354,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
   const [buying, setBuying] = useState(false)
   useHandwritingFontFace()
 
-  // Out of monthly cards and no purchased extras? Offer a one-time $7.95 card.
+  // Out of monthly cards and no purchased extras? Offer a one-time $8 card.
   const outOfCards = !editingNoteId && !!user
     && (user.notesUsed ?? 0) >= (user.notesAllowance ?? 0)
     && (user.giftedCredits ?? 0) <= 0
@@ -1633,7 +1633,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           You've sent all your cards for this month. More unlock on the 1st, or add one now.
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
             <RingButton h={46} fs={12} pad={20} disabled={buying} onClick={buyExtraCard}>
-              {buying ? 'OPENING…' : 'ADD AN INDIVIDUAL CARD · $7.95'}
+              {buying ? 'OPENING…' : 'ADD AN INDIVIDUAL CARD · $8'}
             </RingButton>
           </div>
         </div>

@@ -1,4 +1,4 @@
-// Landing page after the $7.95 extra-card Stripe checkout. Opens in the
+// Landing page after the $8 extra-card Stripe checkout. Opens in the
 // browser (outside the app), so it just confirms and points back.
 export default function ExtraCardSuccessPage() {
   const cancelled = new URLSearchParams(window.location.search).has('cancelled')

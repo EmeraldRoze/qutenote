@@ -292,12 +292,12 @@ export default function LandingPage() {
             <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '20px', padding: '36px 32px', borderRadius: '24px', background: CREAM, border: `2px solid ${UV}`, boxShadow: '0 20px 44px rgba(90,50,214,0.16)', width: '100%', maxWidth: '560px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Art name="envelope-heart" size={64} />
-                <span style={eyebrow}>Free right now</span>
+                <span style={eyebrow}>Membership</span>
               </div>
-              <h3 style={{ ...h2Style, fontSize: '26px' }}>QuteNote is free while we get started.</h3>
+              <h3 style={{ ...h2Style, fontSize: '26px' }}>$14.95 a month.</h3>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <li style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontFamily: mono, fontSize: '16px', lineHeight: 1.5, color: INK }}>
-                  <span style={{ width: '8px', height: '8px', minWidth: '8px', marginTop: '8px', borderRadius: '4px', background: UV }} />Two physical postcards a month.
+                  <span style={{ width: '8px', height: '8px', minWidth: '8px', marginTop: '8px', borderRadius: '4px', background: UV }} />Two physical postcards a month, $8 for each extra card.
                 </li>
                 <li style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontFamily: mono, fontSize: '16px', lineHeight: 1.5, color: INK }}>
                   <span style={{ width: '8px', height: '8px', minWidth: '8px', marginTop: '8px', borderRadius: '4px', background: UV }} />Your people, your dates, your handwriting.
@@ -341,7 +341,7 @@ export default function LandingPage() {
                 { q: 'Can I design my own cards?', a: "Yes. Upload a photo for the front, or pick from this month's featured artists. Either way, you write the back." },
                 { q: "What if the person isn't on QuteNote yet?", a: "We'll help you text them a link. They add their address in about a minute, and your postcard goes out. They don't have to join to get it, but it's nice when they do." },
                 { q: 'Is my address actually private?', a: "Yes. It's encrypted and only used to mail your postcards. Senders never see it, and we will never sell it." },
-                { q: 'When does the app launch?', a: 'The iPhone app is coming soon, and Android follows after. Join now for early access, and your first postcard is on us.' },
+                { q: 'When does the app launch?', a: 'April 2027. The first 1,000 people on the waitlist get in first, and your first postcard is on us.' },
               ].map((f) => (
                 <details key={f.q} className="qn-faq" open={f.open} style={{ borderBottom: `1px solid ${LILAC}`, padding: '22px 0' }}>
                   <summary style={{ listStyle: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px', fontFamily: display, fontWeight: 400, letterSpacing: '-0.02em', color: INK, fontSize: 'clamp(17px, 1.5vw, 20px)', lineHeight: 1.35 }}>

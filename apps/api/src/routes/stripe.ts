@@ -49,7 +49,7 @@ stripeRouter.post('/checkout', requireAuth, async (req: AuthRequest, res: Respon
   }
 })
 
-// ─── POST /stripe/buy-card — one-time $7.95 extra card (Emerald, build 42) ───
+// ─── POST /stripe/buy-card — one-time $8 extra card (Emerald, build 42) ───
 // Physical mailed goods, so Stripe (not Apple IAP) is the right rail.
 
 stripeRouter.post('/buy-card', requireAuth, async (req: AuthRequest, res: Response) => {
@@ -75,7 +75,7 @@ stripeRouter.post('/buy-card', requireAuth, async (req: AuthRequest, res: Respon
         quantity: 1,
         price_data: {
           currency: 'usd',
-          unit_amount: 795,
+          unit_amount: 800,
           product_data: { name: 'One extra Qute card', description: 'Printed and mailed — use it any time.' },
         },
       }],
