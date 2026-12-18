@@ -560,9 +560,9 @@ export default function SendFlow() {
       {step === 'recipient' && (
         <div style={content}>
           <FlowHeader onBack={() => backFrom('recipient')} label={stepLabel} />
-          <div style={{ marginTop: '20px', position: 'relative', paddingRight: '70px' }}>
+          {/* Dec 18: no friends emoji by the heading (Emerald) */}
+          <div style={{ marginTop: '20px' }}>
             <h1 style={H1}>Who's it <Scrap>for</Scrap>?</h1>
-            <img className="tn-obj" src="/tn/emoji-bunny-friends.png" alt="" style={{ position: 'absolute', width: '64px', height: 'auto', zIndex: 3, right: 0, top: '-14px' }} />
           </div>
           <StepRecipient
             note={note}
