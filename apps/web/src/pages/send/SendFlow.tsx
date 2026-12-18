@@ -420,7 +420,13 @@ export default function SendFlow() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [params] = useSearchParams()
-  const [step, setStep] = useState<'card' | 'recipient' | 'write' | 'review' | 'sent'>('card')
+  // WRITE ON IT from the home artist sheet arrives with ?card= already
+  // picked, so skip the picker that would just show the same card again
+  // (Emerald, Dec 17: "it is a duplicate screen").
+  const [step, setStep] = useState<'card' | 'recipient' | 'write' | 'review' | 'sent'>(() => {
+    const card = new URLSearchParams(window.location.search).get('card')
+    return card && CARD_LOOKUP[card] ? 'recipient' : 'card'
+  })
   // ?card=<id>: a card tapped in Home's artist row arrives already picked (Dec 11)
   const [note, setNote] = useState<Partial<NoteData>>(() => {
     const card = new URLSearchParams(window.location.search).get('card')

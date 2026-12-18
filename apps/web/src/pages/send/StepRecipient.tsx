@@ -122,7 +122,10 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         data-crumb="pick a recipient"
         role="radio"
         aria-checked={isSelected}
-        onClick={() => setSelectedId(isSelected ? null : c.id)}
+        // Tap a person, go straight on (Emerald, Dec 17: "it should
+        // automatically load the next screen"). The yellow flashes first so
+        // the tap reads; Back still returns here.
+        onClick={() => { setSelectedId(c.id); setTimeout(() => onNext({ recipientId: c.id, recipientName: c.displayName }), 160) }}
         style={{
           width: 'calc(100% + 20px)', margin: '0 -10px', padding: '0 10px', boxSizing: 'border-box',
           border: 0, borderBottom: last ? 'none' : RULE,
