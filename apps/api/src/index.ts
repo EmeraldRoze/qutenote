@@ -30,7 +30,6 @@ import { aiRouter } from './routes/ai'
 import { connectionsRouter } from './routes/connections'
 import { addressRouter } from './routes/address'
 import { stripeRouter, handleStripeWebhook } from './routes/stripe'
-import { passItForwardRouter } from './routes/pass-it-forward'
 import { adminRouter } from './routes/admin'
 import { adminPdfRouter } from './routes/admin-pdf'
 import { feedRouter } from './routes/feed'
@@ -108,7 +107,8 @@ app.use('/ai', aiRouter)
 app.use('/connections', connectionsRouter)
 app.use('/address', addressRouter)
 app.use('/stripe', stripeRouter)
-app.use('/pass-it-forward', passItForwardRouter)
+// Pass It Forward ($3.49 gift) taken out Dec 18 (Emerald). Code kept in
+// routes/pass-it-forward.ts and old gifts stay in the database; not reachable.
 // adminPdfRouter first: it accepts the login token in the URL (a downloaded
 // PDF opens in a new window, which cannot carry a header). Mounted after
 // adminRouter, adminRouter's header-only check answered 401 first.
