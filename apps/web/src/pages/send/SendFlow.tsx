@@ -853,8 +853,9 @@ function CardPicker({ note, update, onWrite }: {
             name={shownArtist.name}
             handle={shownArtist.handle}
             scenes={shownCards.map((c) => ({ src: c.art!, alt: `${c.title} by ${shownArtist.name}` }))}
+            buttonInCard
             button={(i) => (
-              <RingButton h={56} fs={13} pad={28} onClick={() => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}>
+              <RingButton h={46} fs={11} pad={18} onClick={() => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}>
                 <span>WRITE ON THIS ONE</span>
               </RingButton>
             )}
@@ -889,10 +890,15 @@ function CardPicker({ note, update, onWrite }: {
           {/* UPLOAD PHOTO is the gold ring now (December 8, cards.html:
               h 56, gap 12, padding 0 28) — it sits in the middle of the
               screen, and the space bar is down to Edit on Sent. */}
-          <RingButton h={56} fs={13} pad={28} gap={12} disabled={uploading} onClick={() => fileRef.current?.click()}>
-            <img src="/tn/camera.png" alt="" style={{ width: '30px', height: '30px', objectFit: 'contain', flex: 'none' }} />
+          {/* Dec 18 (Emerald): no ring, just a much bigger camera */}
+          <button disabled={uploading} onClick={() => fileRef.current?.click()} aria-label="Upload a photo" style={{
+            display: 'flex', alignItems: 'center', gap: '12px', minHeight: '44px', padding: '4px 8px', border: 0, background: 'none',
+            cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '.16em', color: 'var(--ink)',
+            opacity: uploading ? 0.7 : 1,
+          }}>
+            <img src="/tn/camera.png" alt="" style={{ width: '84px', height: '84px', objectFit: 'contain', flex: 'none', filter: 'drop-shadow(0 4px 6px rgba(17,17,17,.25))' }} />
             <span>{uploading ? 'UPLOADING…' : 'UPLOAD PHOTO'}</span>
-          </RingButton>
+          </button>
         </div>
       )}
       {uploadError && (

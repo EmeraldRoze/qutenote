@@ -6,8 +6,11 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { feelSnap } from '../lib/touchFeel'
 
-export default function ArtistCarousel({ name, handle, scenes, button, width = 'min(360px, calc(100vw - 32px))', onClose }: {
+export default function ArtistCarousel({ name, handle, scenes, button, width = 'min(360px, calc(100vw - 32px))', onClose, buttonInCard }: {
   name: string
+  /** Send (her Dec 18 ask): the button sits in the card's bottom right
+   *  corner, in the white panel with the name, instead of under the card. */
+  buttonInCard?: boolean
   /** Home pop-up (her Dec 15 pick, option A): X in the card's top-right
    *  corner, button beside the name, picture at its own shape (no tan bars),
    *  arrows half on / half off the card. Send keeps the original layout. */
@@ -78,15 +81,17 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
         </div>
         <div style={sheet
           ? { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 14px 14px 18px' }
-          : { padding: '14px 18px 16px' }}>
+          : buttonInCard
+            ? { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '10px 12px', padding: '14px 14px 14px 18px' }
+            : { padding: '14px 18px 16px' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'var(--font-body)', fontSize: sheet ? '24px' : '26px', lineHeight: 1.15, color: '#111111', letterSpacing: '-.02em' }}>{name}</div>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: sheet || buttonInCard ? '24px' : '26px', lineHeight: 1.15, color: '#111111', letterSpacing: '-.02em' }}>{name}</div>
             {handle && <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#2a2a2d', marginTop: '4px' }}>{handle}</div>}
           </div>
-          {sheet && button(i)}
+          {(sheet || buttonInCard) && <div style={{ marginLeft: 'auto', flex: 'none' }}>{button(i)}</div>}
         </div>
       </div>
-      {!sheet && <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center' }}>{button(i)}</div>}
+      {!sheet && !buttonInCard && <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center' }}>{button(i)}</div>}
     </div>
   )
 }
