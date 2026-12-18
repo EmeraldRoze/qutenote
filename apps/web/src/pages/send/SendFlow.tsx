@@ -389,14 +389,14 @@ export default function SendFlow() {
   const { user } = useAuth()
   const [params] = useSearchParams()
   // WRITE ON IT from the home artist sheet arrives with ?card= already
-  // picked, so it opens straight on the writing page (Emerald, Dec 17:
-  // "it should take me straight to the writing page"). Who it's for comes
-  // after writing on that path: card, write, recipient, review.
-  const [writeFirst] = useState(() => {
+  // picked, so the card screen ("Send a little somethin'") is skipped and it
+  // opens straight on Who's it for (Emerald, Dec 18: "it should go directly
+  // to the who is it for"). Then the normal order: recipient, write, review.
+  const [cardPicked] = useState(() => {
     const card = new URLSearchParams(window.location.search).get('card')
     return !!(card && CARD_LOOKUP[card])
   })
-  const [step, setStep] = useState<'card' | 'recipient' | 'write' | 'review' | 'sent'>(() => (writeFirst ? 'write' : 'card'))
+  const [step, setStep] = useState<'card' | 'recipient' | 'write' | 'review' | 'sent'>(() => (cardPicked ? 'recipient' : 'card'))
   // ?card=<id>: a card tapped in Home's artist row arrives already picked (Dec 11)
   const [note, setNote] = useState<Partial<NoteData>>(() => {
     const card = new URLSearchParams(window.location.search).get('card')
@@ -486,15 +486,15 @@ export default function SendFlow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const ORDER: string[] = skipRecipient ? ['card', 'write', 'review'] : writeFirst ? ['card', 'write', 'recipient', 'review'] : ['card', 'recipient', 'write', 'review']
+  const ORDER: string[] = skipRecipient ? ['card', 'write', 'review'] : ['card', 'recipient', 'write', 'review']
   const STEP_COUNT = ORDER.length
   const stepIndex = ORDER.indexOf(step === 'sent' ? 'review' : step) + 1
   const stepLabel = `STEP ${stepIndex} OF ${STEP_COUNT}`
 
   function backFrom(current: typeof step) {
-    if (current === 'recipient') setStep(writeFirst ? 'write' : 'card')
-    else if (current === 'write') setStep(skipRecipient || writeFirst ? 'card' : 'recipient')
-    else if (current === 'review') setStep(writeFirst && !skipRecipient ? 'recipient' : 'write')
+    if (current === 'recipient') setStep('card')
+    else if (current === 'write') setStep(skipRecipient ? 'card' : 'recipient')
+    else if (current === 'review') setStep('write')
   }
 
   const content: React.CSSProperties = { maxWidth: '480px', margin: '0 auto', padding: '0 20px' }
@@ -568,7 +568,7 @@ export default function SendFlow() {
             note={note}
             initialQuery={toName}
             onChangeCard={() => setStep('card')}
-            onNext={(data) => { update(data); setStep(writeFirst ? 'review' : 'write') }}
+            onNext={(data) => { update(data); setStep('write') }}
           />
         </div>
       )}
@@ -583,7 +583,7 @@ export default function SendFlow() {
               display: 'inline-flex', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em',
               textTransform: 'uppercase', fontFamily: 'var(--font-body)', color: 'var(--ink)',
             }}>
-              TO: {note.recipientName ? note.recipientName.split(' ')[0] : 'pick after you write'}
+              TO: {note.recipientName ? note.recipientName.split(' ')[0] : 'pick who next'}
             </span>
           </div>
           <div style={{ height: '26px' }} />
@@ -1158,7 +1158,7 @@ function WriteStep({ note, update, onNext }: {
         )}
       </div>
 
-      {/* The note: a torn ruled sheet; the stamp floats top-right and the
+      {/* The note: plain white torn paper, no stamp (Dec 18). The
           writing wraps around it. The sheet grows with the note so the
           ruled lines always line up with what's written on them. */}
       <div style={{ marginTop: '28px', position: 'relative', filter: SHEET_SHADOW }}>
