@@ -1054,6 +1054,19 @@ function PenCarousel({ hasHandwriting, value, onPick }: { hasHandwriting: boolea
               <img src="/tn/icon-plus.png" alt="" style={{ width: '38px', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
               Your handwriting
             </a>
+          ) : cur.value === 'SECRET' || cur.value === 'FLOWER' ? (
+            // Dec 18 evening: the two secret pens show a little of their
+            // writing either side and their NAME in our own type, so the
+            // name is readable and nothing gets cut off.
+            <span key={cur.value} ref={nameRef} className="qn-pen-in" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', whiteSpace: 'nowrap', padding: '10px 0' }}>
+              {cur.value === 'SECRET'
+                ? <span aria-hidden style={{ fontFamily: cur.family, fontSize: '22px', lineHeight: 2, WebkitTextStroke: '0.6px currentColor', color: 'var(--ink)' }}>{encodeSecret('qt')}</span>
+                : <span aria-hidden style={{ display: 'inline-flex' }}><FlowerText text="qt" size={34} /></span>}
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, letterSpacing: '.04em', color: 'var(--ink)' }}>{cur.label}</span>
+              {cur.value === 'SECRET'
+                ? <span aria-hidden style={{ fontFamily: cur.family, fontSize: '22px', lineHeight: 2, WebkitTextStroke: '0.6px currentColor', color: 'var(--ink)' }}>{encodeSecret('qt')}</span>
+                : <span aria-hidden style={{ display: 'inline-flex' }}><FlowerText text="qt" size={34} /></span>}
+            </span>
           ) : (
             <span key={cur.value} ref={nameRef} className="qn-pen-in" style={{
               // Dec 18 evening: never cropped. Tall letters get room (line
