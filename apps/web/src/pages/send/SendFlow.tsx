@@ -1691,39 +1691,34 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
             }}>EDIT</button>
           )}
         </div>
-        <div style={{ padding: '10px 0', borderBottom: RULE }}>
-          <span style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>When should it mail?</span>
-          <div role="radiogroup" aria-label="When to mail" style={{ marginTop: '12px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            {(['now', 'schedule'] as const).map((opt) => {
-              const selected = mailWhen === opt
-              return (
-                <ChoicePill key={opt} flash role="radio" aria-checked={selected} selected={selected} onClick={() => setMailWhen(opt)}>
-                  {opt === 'now' ? 'SEND NOW' : 'SCHEDULE IT'}
-                </ChoicePill>
-              )
-            })}
+        {/* Schedule it, her pick A (Dec 18 night): SEND NOW or PICK A DAY.
+            The calendar is a real date field laid invisibly over the pill,
+            so one tap opens the phone's own picker; once chosen the pill
+            shows the day, with an x to go back to Send now. */}
+        <div style={{ padding: '12px 0 10px', borderBottom: RULE }}>
+          <div role="radiogroup" aria-label="When to mail" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <ChoicePill flash role="radio" aria-checked={!scheduleDate} selected={!scheduleDate} onClick={() => { setScheduleDate(''); setMailWhen('now') }}>SEND NOW</ChoicePill>
+            <span style={{ position: 'relative', display: 'inline-flex' }}>
+              <ChoicePill flash role="radio" aria-checked={!!scheduleDate} selected={!!scheduleDate} tabIndex={-1} aria-hidden style={{ pointerEvents: 'none' }}>
+                {scheduleDate
+                  ? <span style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingRight: '18px' }}>{new Date(`${scheduleDate}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}</span>
+                  : 'PICK A DAY'}
+              </ChoicePill>
+              <input type="date" aria-label="Pick the day it should land" value={scheduleDate} min={minScheduleDate} max={maxScheduleDate}
+                onChange={(e) => { setScheduleDate(e.target.value); setMailWhen(e.target.value ? 'schedule' : 'now') }}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', fontSize: '16px', border: 0, padding: 0, margin: 0 }} />
+              {scheduleDate && (
+                <button aria-label="Clear the day, send now instead" onClick={() => { setScheduleDate(''); setMailWhen('now') }} style={{
+                  position: 'absolute', right: '6px', top: '50%', transform: 'translateY(-50%)', zIndex: 2, width: '32px', height: '32px',
+                  border: 0, background: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              )}
+            </span>
           </div>
-          {mailWhen === 'schedule' && (
-            <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                What day is the occasion?
-                <input
-                  type="date"
-                  value={scheduleDate}
-                  min={minScheduleDate}
-                  max={maxScheduleDate}
-                  onChange={(e) => setScheduleDate(e.target.value)}
-                  style={{
-                    display: 'block', marginTop: '4px', width: '100%', height: '44px', padding: '0 12px', boxSizing: 'border-box',
-                    border: DASHED, background: 'var(--card)', borderRadius: 0,
-                    fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)',
-                  }}
-                />
-              </label>
-              <span style={{ fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)' }}>
-                We'll mail it a few days ahead. Mail is tricky, we do our best to land it close to the date. 💌
-              </span>
-            </div>
+          {scheduleDate && (
+            <p style={{ margin: '10px 0 0', fontSize: '12px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>We aim to land it that day.</p>
           )}
         </div>
         {note.voiceDataUrl && (
@@ -1737,9 +1732,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           <b style={{ marginLeft: 'auto', fontSize: '15px' }}>{allowanceLine}</b>
         </div>
         <p style={{ margin: 0, padding: '12px 0 2px', borderTop: RULE, fontSize: '13px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-          {mailWhen === 'schedule'
-            ? 'Scheduled cards wait in Settings → Scheduled cards, editable until the day they mail.'
-            : 'Changed your mind? You can edit it for 2 hours after you send.'}
+          {mailWhen === 'schedule' ? 'You can edit it until it mails.' : 'You can edit it for 2 hours after you send.'}
         </p>
       </div>
 
