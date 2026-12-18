@@ -891,14 +891,18 @@ function CardPicker({ note, update, onWrite }: {
           {/* UPLOAD PHOTO is the gold ring now (December 8, cards.html:
               h 56, gap 12, padding 0 28) — it sits in the middle of the
               screen, and the space bar is down to Edit on Sent. */}
-          {/* Dec 18 (Emerald): no ring, just a much bigger camera */}
-          <button disabled={uploading} onClick={() => fileRef.current?.click()} aria-label="Upload a photo" style={{
-            display: 'flex', alignItems: 'center', gap: '12px', minHeight: '44px', padding: '4px 8px', border: 0, background: 'none',
-            cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, letterSpacing: '.16em', color: 'var(--ink)',
+          {/* Dec 18 evening, her pick B (minus the second line): a torn
+              paper scrap with the camera, the words and a black caret */}
+          <button disabled={uploading} onClick={() => fileRef.current?.click()} aria-label="Use your own photo" style={{
+            width: '100%', display: 'flex', alignItems: 'center', gap: '14px', padding: '16px 18px', boxSizing: 'border-box', border: 0, cursor: 'pointer',
+            backgroundColor: '#FFFFFF', backgroundImage: 'url(/tn/paper-texture-gray.png)', backgroundBlendMode: 'multiply',
+            clipPath: 'polygon(0 4%,10% 0,25% 4%,40% 1%,55% 4%,70% 0,85% 3%,100% 1%,100% 96%,85% 100%,70% 97%,55% 100%,40% 96%,25% 100%,10% 97%,0 100%)',
+            fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)', textAlign: 'left', textTransform: 'none', letterSpacing: 0,
             opacity: uploading ? 0.7 : 1,
           }}>
-            <img src="/tn/camera.png" alt="" style={{ width: '84px', height: '84px', objectFit: 'contain', flex: 'none', filter: 'drop-shadow(0 4px 6px rgba(17,17,17,.25))' }} />
-            <span>{uploading ? 'UPLOADING…' : 'UPLOAD PHOTO'}</span>
+            <img src="/tn/camera.png" alt="" style={{ width: '78px', height: 'auto', flex: 'none', filter: 'drop-shadow(0 4px 6px rgba(17,17,17,.25))' }} />
+            <span style={{ flex: 1 }}>{uploading ? 'Uploading…' : 'Use your own photo'}</span>
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
       )}
