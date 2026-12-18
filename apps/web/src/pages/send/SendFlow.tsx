@@ -1280,7 +1280,7 @@ function WriteStep({ note, update, onNext }: {
 
       {/* Pick your pen (her Dec 18 pick F, minus the bar): no tape, no
           boxes. The pens sit in a row in their own handwriting; the picked
-          one is in a white pill. First comes "Add your handwriting", which
+          one is in a white pill. First comes "Your handwriting" (with her gold plus), which
           opens the handwriting builder (or, once she has one, her own pen). */}
       <div ref={penRowRef} role="radiogroup" aria-label="Pick your pen" style={{ display: 'flex', alignItems: 'center', gap: '4px', overflowX: 'auto', scrollbarWidth: 'none', margin: '28px -20px 0', padding: '6px 20px 8px' }}>
         {hasHandwriting ? (
@@ -1295,7 +1295,7 @@ function WriteStep({ note, update, onNext }: {
             fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, lineHeight: 1.25, color: 'var(--ink)', textDecoration: 'none',
           }}>
             <img src="/tn/icon-plus.png" alt="" style={{ width: '34px', height: 'auto', flex: 'none', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
-            <span>Add your<br />handwriting</span>
+            <span>Your<br />handwriting</span>
           </a>
         )}
         {PENS.map((p) => {
