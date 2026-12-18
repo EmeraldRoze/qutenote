@@ -46,9 +46,11 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>QuteNote uses your location only when you tap Use my location, to find artists and archive prints near you.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>QuteNote uses your microphone when you record a voice note for a card.</string>
+	<string>QuteNote uses your microphone when you record a voice note for a card, or talk your note instead of typing it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>QuteNote uses your photos so you can put one on the front of a postcard.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>QuteNote turns what you say into the words on your card, so you can talk your note instead of typing it.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

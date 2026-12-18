@@ -17,6 +17,7 @@ import LocalMap from './LocalMap'
 import { askForAddressByText } from '../../lib/inviteText'
 import { listDrafts, saveDraft, deleteDraft, getDraft, type CardDraft } from '../../lib/drafts'
 import VoiceNoteSheet, { formatSeconds } from '../../components/VoiceNoteSheet'
+import { useDictation, dictationSupported } from '../../lib/dictation'
 import FlowerText from '../../components/FlowerText'
 import { trackFunnel, trackFeature, trackError } from '../../lib/analytics'
 import { encodeSecret } from '../../lib/secret'
@@ -1116,6 +1117,14 @@ function WriteStep({ note, update, onNext }: {
     update({ noteText: text })
   }
 
+  // Talk-to-type (Dec 17): the words land in the note as you speak
+  const dictation = useDictation((full) => {
+    const next = full.slice(0, NOTE_LIMIT)
+    update({ noteText: next })
+    const el = editorRef.current
+    if (el) { el.innerText = next; placeCaretAtEnd(el) }
+  })
+
   function insertPrompt(p: string, occ: string) {
     const clean = p.replace(/[…:.]+\s*$/, '')
     const next = ((note.noteText ?? '') + (note.noteText ? '\n' : '') + clean + ' ').trimStart().slice(0, NOTE_LIMIT)
@@ -1187,9 +1196,39 @@ function WriteStep({ note, update, onNext }: {
               Write from the heart. Or open a prompt below.
             </span>
           )}
-          <p style={{ margin: 0, clear: 'both', textAlign: 'right', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--ink)' }}>
-            {count}/{NOTE_LIMIT}
-          </p>
+          <div style={{ clear: 'both', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            {dictationSupported() ? (
+              <button
+                aria-label={dictation.listening ? 'Stop talking' : 'Talk to write'}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (dictation.listening) dictation.stop()
+                  else { trackFeature('talk-to-type'); editorRef.current?.blur(); dictation.start(note.noteText ?? '') }
+                }}
+                className={dictation.listening ? 'qn-listening' : undefined}
+                style={{
+                  height: '40px', padding: '0 16px 0 12px', borderRadius: '20px', cursor: 'pointer', flex: 'none',
+                  border: '1.5px solid var(--ink)', background: dictation.listening ? 'var(--ink)' : 'var(--card)',
+                  display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 4px rgba(17,17,17,.18)',
+                  fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.1em', color: dictation.listening ? '#fff' : 'var(--ink)',
+                }}>
+                <img src="/tn/mic.png" alt="" style={{ width: '16px', height: '21px', objectFit: 'contain' }} />
+                {dictation.listening ? 'LISTENING · TAP TO STOP' : 'TALK IT OUT'}
+              </button>
+            ) : <span />}
+            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--ink)' }}>
+              {count}/{NOTE_LIMIT}
+            </p>
+          </div>
+          {dictation.problem && (
+            <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: 'var(--ink)' }}>
+              {dictation.problem === 'refused'
+                ? 'QuteNote needs the microphone and Speech Recognition. Turn them on in Settings, QuteNote.'
+                : dictation.problem === 'busy'
+                  ? 'Another app is using the microphone. Close it and try again.'
+                  : 'Talking to write is not available on this device.'}
+            </p>
+          )}
         </div>
       </div>
       {(isSecretPen || isFlowerPen) && (
