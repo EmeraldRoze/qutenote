@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { PROMPTS, OCCASIONS } from '../../lib/prompts'
@@ -1019,6 +1019,18 @@ function PenCarousel({ hasHandwriting, value, onPick }: { hasHandwriting: boolea
   }
   const touch = useRef<number | null>(null)
   const cur = stops[idx]
+  const boxRef = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLSpanElement>(null)
+  const [fit, setFit] = useState(1)
+  const [fontsTick, setFontsTick] = useState(0)
+  useEffect(() => { document.fonts?.ready.then(() => setFontsTick((t) => t + 1)) }, [])
+  useLayoutEffect(() => {
+    const box = boxRef.current, name = nameRef.current
+    if (!box || !name) { if (fit !== 1) setFit(1); return }
+    const full = name.scrollWidth / fit // its width at full size
+    const want = Math.min(1, Math.max(0.5, (box.clientWidth - 4) / full))
+    if (Math.abs(want - fit) > 0.01) setFit(want)
+  }, [idx, fit, fontsTick])
   const caret = (d: number) => (
     <button aria-label={d < 0 ? 'Previous pen' : 'Next pen'} onClick={() => go(d)} style={{
       width: '44px', height: '44px', flex: 'none', padding: 0, border: 0, background: 'none', cursor: 'pointer',
@@ -1033,7 +1045,7 @@ function PenCarousel({ hasHandwriting, value, onPick }: { hasHandwriting: boolea
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1) }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', margin: '0 -10px' }}>
         {caret(-1)}
-        <div aria-live="polite" style={{ flex: 1, minWidth: 0, height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div ref={boxRef} aria-live="polite" style={{ flex: 1, minWidth: 0, minHeight: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {cur.build ? (
             <a href="/handwriting" onClick={() => trackFeature('handwriting-from-pens')} style={{
               display: 'flex', alignItems: 'center', gap: '10px', minHeight: '44px', textDecoration: 'none',
@@ -1043,9 +1055,12 @@ function PenCarousel({ hasHandwriting, value, onPick }: { hasHandwriting: boolea
               Your handwriting
             </a>
           ) : (
-            <span key={cur.value} className="qn-pen-in" style={{
-              fontFamily: cur.family, fontStyle: cur.italic ? 'italic' : 'normal', fontSize: `${cur.size}px`, lineHeight: 1.1,
-              color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+            <span key={cur.value} ref={nameRef} className="qn-pen-in" style={{
+              // Dec 18 evening: never cropped. Tall letters get room (line
+              // height 1.5, no clipping) and a name too wide for the gap
+              // between the carets shrinks to fit instead of being cut.
+              fontFamily: cur.family, fontStyle: cur.italic ? 'italic' : 'normal', fontSize: `${Math.round(cur.size * fit)}px`, lineHeight: 1.5,
+              color: 'var(--ink)', whiteSpace: 'nowrap', padding: '0 4px',
               ...(cur.value === 'SECRET' ? { WebkitTextStroke: '0.8px currentColor' } : {}),
             }}>{cur.label}</span>
           )}
@@ -1147,20 +1162,23 @@ function WriteStep({ note, update, onNext }: {
       {/* Heading, with her gold bubble top right (Dec 18): TAP TO RECORD.
           While it listens its bars move and the words write themselves on
           the card below; tap the card to fix them. */}
-      <div style={{ position: 'relative', paddingRight: '92px', minHeight: '86px' }}>
+      <div style={{ position: 'relative', paddingRight: '92px', minHeight: '78px' }}>
         <h1 style={{ ...H1, fontSize: '30px' }}>Say the <Scrap>thing</Scrap>.</h1>
-        <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Put it in writing, QT</p>
         {/* Always shown (Dec 18). iPhone only offers speech to the installed
             app, so in Qute Dev a tap explains that instead of hiding it. */}
         {(
           <button aria-label={dictation.listening ? 'Stop recording' : 'Tap to record, your words appear on the card'} onClick={talk} style={{
             position: 'absolute', right: '-4px', top: '-10px', width: '92px', padding: 0, border: 0, background: 'none', cursor: 'pointer',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textTransform: 'none',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, textTransform: 'none',
           }}>
-            <TalkBubble width={70} listening={dictation.listening} />
-            <span style={{ fontFamily: 'var(--font-body)', fontSize: '10px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)', whiteSpace: 'nowrap' }}>
-              {dictation.listening ? 'TAP TO STOP' : 'TAP TO RECORD'}
-            </span>
+            {/* Dec 18 evening: the words curve over the top of the bubble */}
+            <svg aria-hidden width="92" height="26" viewBox="0 0 92 26" style={{ display: 'block', overflow: 'visible' }}>
+              <path id="qnTalkArc" d="M 9 25 A 40 30 0 0 1 83 25" fill="none" />
+              <text style={{ fontFamily: 'var(--font-body)', fontSize: '9.5px', fontWeight: 700, letterSpacing: '.1em', fill: 'var(--ink)' }}>
+                <textPath href="#qnTalkArc" startOffset="50%" textAnchor="middle">{dictation.listening ? 'TAP TO STOP' : 'TAP TO RECORD'}</textPath>
+              </text>
+            </svg>
+            <span style={{ marginTop: '-2px' }}><TalkBubble width={70} listening={dictation.listening} /></span>
           </button>
         )}
       </div>
