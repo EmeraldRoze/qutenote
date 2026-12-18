@@ -339,7 +339,7 @@ export default function LandingPage() {
                 { q: "How do you send a postcard without knowing someone's address?", a: 'Your QTs add their own address once. It stays with us, locked up, and you never see it. You pick the person, write your note, and we handle the rest.', open: true },
                 { q: 'How long does delivery take?', a: "Usually 3 to 5 business days within the US. If it's for a birthday or a date that matters, pick the day you want it to arrive and we'll mail it early so it lands on time." },
                 { q: 'Can I design my own cards?', a: "Yes. Upload a photo for the front, or pick from this month's featured artists. Either way, you write the back." },
-                { q: "What if the person isn't on QuteNote yet?", a: "We'll help you text them a link. They add their address in about a minute, and your postcard goes out. They don't have to join to get it, but it's nice when they do." },
+                { q: "What if the person isn't on QuteNote yet?", a: "Recipients don't need an account. You can enter an address, send a secure address request, or use a member's saved address." },
                 { q: 'Is my address actually private?', a: "Yes. It's encrypted and only used to mail your postcards. Senders never see it, and we will never sell it." },
                 { q: 'When does the app launch?', a: 'April 2027. The first 1,000 people on the waitlist get in first, and your first postcard is on us.' },
               ].map((f) => (
