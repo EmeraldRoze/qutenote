@@ -1,4 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Capacitor, registerPlugin } from '@capacitor/core'
+
+// In the iPhone app, the first TAP TO RECORD shows Apple's own Microphone and
+// Speech Recognition pop-ups before anything listens (Emerald, Dec 18).
+// Native side: TalkPermissionPlugin in ios/App/App/SceneDelegate.swift.
+const TalkPermission = registerPlugin<{ request: () => Promise<{ state: 'granted' | 'denied' | 'restricted' }> }>('TalkPermission')
+let askedApple: Promise<boolean> | null = null
+function appleSaysYes(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'ios') return Promise.resolve(true)
+  // ask once per launch; iOS itself only ever shows each pop-up once, after
+  // that it answers straight away with the saved choice
+  askedApple ??= TalkPermission.request().then((r) => r.state === 'granted').catch(() => true)
+  return askedApple
+}
 
 // Talk-to-type for the writing page (Emerald, Dec 17: "instead of typing
 // people can just write it out with their voice"). The words land in the
@@ -93,8 +107,9 @@ export function useDictation(onText: (full: string) => void) {
     try { rec.start(); setListening(true) } catch { setListening(false); stoppedRef.current = true }
   }, [retire])
 
-  const start = useCallback((currentText: string) => {
+  const start = useCallback(async (currentText: string) => {
     setProblem(null)
+    if (!(await appleSaysYes())) { askedApple = null; setProblem('refused'); return }
     baseRef.current = currentText
     stoppedRef.current = false
     restartsRef.current = 0
