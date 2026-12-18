@@ -28,6 +28,7 @@ import { cardsRouter } from './routes/cards'
 import { usageRouter } from './routes/usage'
 import { aiRouter } from './routes/ai'
 import { connectionsRouter } from './routes/connections'
+import { groupsRouter } from './routes/groups'
 import { addressRouter } from './routes/address'
 import { stripeRouter, handleStripeWebhook } from './routes/stripe'
 import { adminRouter } from './routes/admin'
@@ -105,6 +106,7 @@ app.use('/cards', cardsRouter)
 app.use('/usage', usageRouter)
 app.use('/ai', aiRouter)
 app.use('/connections', connectionsRouter)
+app.use('/groups', groupsRouter)
 app.use('/address', addressRouter)
 app.use('/stripe', stripeRouter)
 // Pass It Forward ($3.49 gift) taken out Dec 18 (Emerald). Code kept in

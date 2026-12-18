@@ -39,7 +39,7 @@ function countdownLabel(days: number): string {
   return `In ${days} days`
 }
 
-export default function StepRecipient({ note, onChangeCard, onNext, initialQuery, groups = [], onSaveGroup, onAddAddress }: {
+export default function StepRecipient({ note, onChangeCard, onNext, initialQuery, groups = [], onSaveGroup, onAddAddress, initialPicked }: {
   note: Partial<NoteData>
   onChangeCard: () => void
   onAddAddress?: () => void
@@ -50,10 +50,12 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
   // tapping one ticks everyone in it.
   groups?: { id: string; name: string; memberIds: string[] }[]
   onSaveGroup?: (memberIds: string[]) => void
+  /** SEND TO ALL from a group on Profile arrives with everyone ticked */
+  initialPicked?: string[]
 }) {
   // Several QTs at once (Emerald, Dec 17). One tap no longer moves on;
   // each row ticks, and CONTINUE WITH N carries them all.
-  const [picked, setPicked] = useState<string[]>([])
+  const [picked, setPicked] = useState<string[]>(initialPicked ?? [])
   const multi = picked.length >= 2
   const [connections, setConnections] = useState<Connection[]>([])
   const [dates, setDates] = useState<ImportantDate[]>([])

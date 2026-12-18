@@ -408,6 +408,11 @@ export default function SendFlow() {
 
   const toName = params.get('toName') ?? undefined
   const toId = params.get('toId') ?? undefined
+  // Dec 18: friend groups. ?group=<id> is SEND TO ALL from Profile.
+  const groupParam = params.get('group')
+  const [groups, setGroups] = useState<{ id: string; name: string; memberIds: string[] }[]>([])
+  useEffect(() => { api.get('/groups').then((r) => setGroups(r.data?.data ?? [])).catch(() => {}) }, [])
+  const startGroup = groupParam ? groups.find((g) => g.id === groupParam) : undefined
   const editId = params.get('edit') ?? undefined
   const draftParam = params.get('draft') ?? undefined
   const [draftId, setDraftId] = useState<string | undefined>(undefined)
@@ -565,7 +570,10 @@ export default function SendFlow() {
             <h1 style={H1}>Who's it <Scrap>for</Scrap>?</h1>
           </div>
           <StepRecipient
+            key={startGroup ? `g-${startGroup.id}` : 'r'}
             note={note}
+            groups={groups}
+            initialPicked={startGroup?.memberIds}
             initialQuery={toName}
             onChangeCard={() => setStep('card')}
             onNext={(data) => { update(data); setStep('write') }}

@@ -70,6 +70,7 @@ model User {
   handwritingFont HandwritingFont?
   invitesSent     Invite[]
   receivedCards   ReceivedCard[]
+  friendGroups FriendGroup[]
 }
 
 // ─── ADDRESSES ───────────────────────────────────────────────────────────────
@@ -779,4 +780,19 @@ enum ArchivalPrintStatus {
   IN_REVIEW
   APPROVED
   REJECTED
+}
+
+// ─── FRIEND GROUPS (Emerald, Dec 18: bubbles first in the Friends row) ──────
+// Your own named groups of QTs ("Family", "Book club"). Private to you; the
+// people in a group never see it. memberIds are user ids of accepted QTs.
+model FriendGroup {
+  id        String   @id @default(uuid())
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  memberIds String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
 }
