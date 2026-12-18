@@ -1170,7 +1170,28 @@ function WriteStep({ note, update, onNext }: {
           onClick={() => { if (document.activeElement !== editorRef.current) { editorRef.current?.focus(); placeCaretAtEnd(editorRef.current!) } }}
           style={{ position: 'relative', boxSizing: 'border-box', minHeight: '240px', padding: '14px 18px 12px', cursor: 'text' }}
         >
-          <StampSvg width={52} style={{ float: 'right', margin: '2px 0 8px 14px' }} />
+          {/* Dec 17, her pick C: the stamp corner IS the microphone. Tap it
+              to talk (it pulses while it listens); tap anywhere else on
+              the card to type. No microphone engine, the stamp stays. */}
+          {dictationSupported() ? (
+            <button
+              aria-label={dictation.listening ? 'Stop talking' : 'Talk to write'}
+              onClick={(e) => {
+                e.stopPropagation()
+                if (dictation.listening) dictation.stop()
+                else { trackFeature('talk-to-type'); editorRef.current?.blur(); dictation.start(note.noteText ?? '') }
+              }}
+              className={dictation.listening ? 'qn-listening' : undefined}
+              style={{
+                float: 'right', margin: '2px 0 8px 14px', width: '56px', height: '56px', borderRadius: '50%', padding: 0, cursor: 'pointer',
+                background: '#FAEAD3', border: '2px solid var(--ink)', boxSizing: 'border-box', boxShadow: '0 4px 10px rgba(17,17,17,.25)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+              <img src="/tn/mic.png" alt="" style={{ height: '26px', width: 'auto', filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.3))' }} />
+            </button>
+          ) : (
+            <StampSvg width={52} style={{ float: 'right', margin: '2px 0 8px 14px' }} />
+          )}
           <div
             ref={editorRef}
             contentEditable
@@ -1193,33 +1214,12 @@ function WriteStep({ note, update, onNext }: {
               position: 'absolute', top: '14px', left: '18px', right: '86px', pointerEvents: 'none',
               ...penFont, lineHeight: '32px', color: 'var(--placeholder)', opacity: 0.45,
             }}>
-              Write from the heart. Or open a prompt below.
+              {dictationSupported() ? 'Write from the heart, or tap the mic and talk.' : 'Write from the heart. Or open a prompt below.'}
             </span>
           )}
-          <div style={{ clear: 'both', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-            {dictationSupported() ? (
-              <button
-                aria-label={dictation.listening ? 'Stop talking' : 'Talk to write'}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  if (dictation.listening) dictation.stop()
-                  else { trackFeature('talk-to-type'); editorRef.current?.blur(); dictation.start(note.noteText ?? '') }
-                }}
-                className={dictation.listening ? 'qn-listening' : undefined}
-                style={{
-                  height: '40px', padding: '0 16px 0 12px', borderRadius: '20px', cursor: 'pointer', flex: 'none',
-                  border: '1.5px solid var(--ink)', background: dictation.listening ? 'var(--ink)' : 'var(--card)',
-                  display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 4px rgba(17,17,17,.18)',
-                  fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.1em', color: dictation.listening ? '#fff' : 'var(--ink)',
-                }}>
-                <img src="/tn/mic.png" alt="" style={{ width: '16px', height: '21px', objectFit: 'contain' }} />
-                {dictation.listening ? 'LISTENING · TAP TO STOP' : 'TALK IT OUT'}
-              </button>
-            ) : <span />}
-            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--ink)' }}>
-              {count}/{NOTE_LIMIT}
-            </p>
-          </div>
+          <p style={{ margin: 0, clear: 'both', textAlign: 'right', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--ink)' }}>
+            {dictation.listening ? 'Listening… tap the mic to stop · ' : ''}{count}/{NOTE_LIMIT}
+          </p>
           {dictation.problem && (
             <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: 'var(--ink)' }}>
               {dictation.problem === 'refused'
