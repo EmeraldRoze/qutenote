@@ -997,47 +997,9 @@ function placeCaretAtEnd(el: HTMLElement) {
 
 const NOTE_LIMIT = 450
 const PEN_PREVIEW_SIZE: Record<string, number> = {
-  [HANDWRITING_PEN.value]: 17, PENJAMIN: 22, ALL_WRITE: 22, DOODLE_DO: 22, PEN_PAL: 16, WONKY: 22, SECRET: 24,
+  // Dec 18: pen names 25% bigger in the row (her ask)
+  [HANDWRITING_PEN.value]: 21, PENJAMIN: 28, ALL_WRITE: 28, DOODLE_DO: 28, PEN_PAL: 20, WONKY: 28, SECRET: 30, FLOWER: 20,
 }
-
-/* ── The four prompt tabs (Dec 2 evening) ───────────────────────────
-   I NEED WORDS lost its occasion chips and gained tabs: Occasion,
-   Feeling, Relationship, Random. Every prompt from the old occasion
-   lists lands in exactly one tab — nothing is deleted, only regrouped.
-   The playful just-because lines become Random; any just-because line
-   this set doesn't recognize falls safely into Relationship. Tapping a
-   prompt still records the occasion it came from, so the card's
-   occasionType keeps flowing to the server now that the chips are gone. */
-
-export const PROMPT_TABS = ['Occasion', 'Feeling', 'Relationship', 'Random'] as const
-export type PromptTab = (typeof PROMPT_TABS)[number]
-
-const RANDOM_PICKS = new Set([
-  'Remember when we thought it was a good idea to…',
-  'The first time I knew we\'d be friends was when…',
-  'You have the best taste in…',
-  'Scientists should study you for your ability to…',
-  'If you ever forget, here\'s what makes you special…',
-  'One thing about you that never goes unnoticed…',
-  'You\'re really good at noticing…',
-  'I\'d be lying if I said I didn\'t…',
-])
-
-type TabPrompt = { text: string; occasion: string }
-
-const TAB_PROMPTS: Record<PromptTab, TabPrompt[]> = (() => {
-  const from = (keys: string[]) => keys.flatMap((k) => (PROMPTS[k] ?? []).map((text) => ({ text, occasion: k })))
-  const justBecause = PROMPTS['JUST_BECAUSE'] ?? []
-  return {
-    Occasion: from(['BIRTHDAY', 'CONGRATULATIONS', 'HOLIDAY', 'INVITATION']),
-    Feeling: from(['CONSOLATION', 'CUSTOM']),
-    Relationship: [
-      ...from(['ANNIVERSARY']),
-      ...justBecause.filter((p) => !RANDOM_PICKS.has(p)).map((text) => ({ text, occasion: 'JUST_BECAUSE' })),
-    ],
-    Random: justBecause.filter((p) => RANDOM_PICKS.has(p)).map((text) => ({ text, occasion: 'JUST_BECAUSE' })),
-  }
-})()
 
 function WriteStep({ note, update, onNext }: {
   note: Partial<NoteData>
@@ -1051,11 +1013,16 @@ function WriteStep({ note, update, onNext }: {
   useEffect(() => {
     const row = penRowRef.current
     const on = row?.querySelector<HTMLElement>('[aria-checked="true"]')
-    if (row && on) row.scrollTo({ left: Math.max(0, on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2), behavior: 'smooth' })
+    if (!row || !on) return
+    // only move when the picked pen is (partly) out of view, so the row
+    // starts at "Your handwriting" whenever everything already fits
+    const l = on.offsetLeft - row.scrollLeft, r = l + on.offsetWidth
+    if (l < 0) row.scrollTo({ left: Math.max(0, on.offsetLeft - 20), behavior: 'smooth' })
+    else if (r > row.clientWidth) row.scrollTo({ left: on.offsetLeft + on.offsetWidth - row.clientWidth + 20, behavior: 'smooth' })
   }, [note.fontChoice])
   const [cashOpen, setCashOpen] = useState(false)
   const [promptsOpen, setPromptsOpen] = useState(false)
-  const [promptTab, setPromptTab] = useState<PromptTab>('Occasion')
+  const promptOcc = note.occasionType && PROMPTS[note.occasionType] ? note.occasionType : 'JUST_BECAUSE'
   const [hasHandwriting, setHasHandwriting] = useState(false)
   const editorRef = useRef<HTMLDivElement>(null)
   useHandwritingFontFace() // loads + registers the font (if any) so the note can use it
@@ -1129,7 +1096,7 @@ function WriteStep({ note, update, onNext }: {
     border: 0, cursor: 'pointer',
     background: selected ? '#FFFFFF' : 'transparent',
     boxShadow: selected ? '0 1px 2px rgba(17,17,17,.22), 0 6px 12px rgba(17,17,17,.12)' : 'none',
-    color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: '18px',
+    color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: 1.15,
   })
 
   const talk = () => {
@@ -1145,7 +1112,9 @@ function WriteStep({ note, update, onNext }: {
       <div style={{ position: 'relative', paddingRight: '92px', minHeight: '86px' }}>
         <h1 style={{ ...H1, fontSize: '30px' }}>Say the <Scrap>thing</Scrap>.</h1>
         <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Put it in writing, QT</p>
-        {dictationSupported() && (
+        {/* Always shown (Dec 18). iPhone only offers speech to the installed
+            app, so in Qute Dev a tap explains that instead of hiding it. */}
+        {(
           <button aria-label={dictation.listening ? 'Stop recording' : 'Tap to record, your words appear on the card'} onClick={talk} style={{
             position: 'absolute', right: '-4px', top: '-10px', width: '92px', padding: 0, border: 0, background: 'none', cursor: 'pointer',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textTransform: 'none',
@@ -1201,7 +1170,9 @@ function WriteStep({ note, update, onNext }: {
                 ? 'QuteNote needs the microphone and Speech Recognition. Turn them on in Settings, QuteNote.'
                 : dictation.problem === 'busy'
                   ? 'Another app is using the microphone. Close it and try again.'
-                  : 'Talking to write is not available on this device.'}
+                  : window.location.protocol === 'http:' && /^\d+\.\d+\.\d+\.\d+$/.test(window.location.hostname)
+                    ? 'Talk-to-type only works in the real QuteNote app, not in Qute Dev. Type here for now.'
+                    : 'Talking to write is not available on this device.'}
             </p>
           )}
         </div>
@@ -1243,27 +1214,22 @@ function WriteStep({ note, update, onNext }: {
               <svg aria-hidden style={{ marginLeft: 'auto' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 15l6-6 6 6" /></svg>
             </button>
             <div style={{ height: '12px' }} />
-            <div role="tablist" aria-label="Prompt type" style={{ display: 'flex', justifyContent: 'space-between', gap: '2px', margin: '0 -4px' }}>
-              {PROMPT_TABS.map((t) => {
-                const on = promptTab === t
-                return (
-                  <button key={t} role="tab" aria-selected={on} onClick={() => setPromptTab(t)} style={{
-                    border: 0, background: on ? 'var(--btn)' : 'transparent',
-                    boxShadow: on ? '0 1px 2px rgba(17,17,17,.2)' : 'none',
-                    borderRadius: '999px', height: '34px', padding: '0 10px', cursor: 'pointer',
-                    fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.08em',
-                    textTransform: 'uppercase', color: 'var(--ink)', whiteSpace: 'nowrap',
-                  }}>
-                    {t}
-                  </button>
-                )
-              })}
+            {/* Back to the occasion chips (Emerald, Dec 18: "switch it back to
+                how it was"), in place of the Dec 2 tabs. */}
+            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>What's the occasion?</p>
+            <div style={{ height: '10px' }} />
+            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -16px', padding: '4px 16px 6px' }}>
+              {OCCASIONS.map((o) => (
+                <TornChip key={o.value} selected={promptOcc === o.value} aria-pressed={promptOcc === o.value} onClick={() => update({ occasionType: o.value })}>
+                  {o.label}
+                </TornChip>
+              ))}
             </div>
             <div style={{ height: '8px' }} />
             {/* The prompts, in one quiet scroll so the pens stay in reach */}
             <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-              {TAB_PROMPTS[promptTab].map(({ text, occasion }) => (
-                <button key={text} onClick={() => insertPrompt(text, occasion)} style={{
+              {(PROMPTS[promptOcc] ?? PROMPTS['JUST_BECAUSE'] ?? []).map((text) => (
+                <button key={text} onClick={() => insertPrompt(text, promptOcc)} style={{
                   display: 'flex', alignItems: 'center', gap: '12px', width: '100%', textAlign: 'left',
                   border: 0, background: 'transparent', padding: 0, minHeight: '50px', borderTop: RULE,
                   fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
