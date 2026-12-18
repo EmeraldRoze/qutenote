@@ -31,7 +31,7 @@ HANDS = [  # json name, family, file stem
     ('penjamin', 'QN Penjamin', 'QNPenjamin'),
     ('allwrite', 'QN All Write', 'QNAllWrite'),
     ('doodledo', 'QN Doodle Do', 'QNDoodleDo'),
-    ('wonky', 'QN Wonky', 'QNWonky'),
+    ('wonky', 'QN Wonky', 'QNWonky', True),
 ]
 UPM = 1000
 XH = 430          # x-height in font units
@@ -111,7 +111,7 @@ def outline(strokes):
     return pen.glyph()
 
 
-def build(name, family, stem):
+def build(name, family, stem, amp_to_and=False):
     hand = json.load(open(os.path.join(HERE, 'hands', f'{name}.json')))
     meta, G = hand['meta'], hand['glyphs']
     nv = meta['variants']
@@ -156,7 +156,13 @@ def build(name, family, stem):
     classes = '\n'.join(f'@v{k} = [{" ".join(gname(c, k) for c in chars)}];' for k in range(nv))
     singles = '\n'.join(f'lookup A{k} {{ sub @v0 by @v{k}; }} A{k};' for k in range(1, nv))
     rules = '\n'.join(f'  sub @v{k - 1} @v0\' lookup A{k};' for k in range(1, nv))
-    fea = f'{classes}\n{singles}\nlookup cycle {{\n{rules}\n}} cycle;\nfeature calt {{ lookup cycle; }} calt;\n'
+    # Emerald, Dec 18: Wonky's & reads like a capital I ("Emerald I Ryan"),
+    # so in Wonky an & is written out as the word "and". It runs before the
+    # cycle, so the a, n, d still get their varied shapes.
+    amp = ''
+    if amp_to_and and '&' in G and all(c in G for c in 'and'):
+        amp = f'lookup ampand {{ sub {gname("&", 0)} by {gname("a", 0)} {gname("n", 0)} {gname("d", 0)}; }} ampand;\n'
+    fea = f'{classes}\n{singles}\n{amp}lookup cycle {{\n{rules}\n}} cycle;\nfeature calt {{ {"lookup ampand; " if amp else ""}lookup cycle; }} calt;\n'
     addOpenTypeFeaturesFromString(fb.font, fea)
 
     os.makedirs(WEB, exist_ok=True); os.makedirs(API, exist_ok=True)
@@ -168,5 +174,8 @@ def build(name, family, stem):
 
 
 if __name__ == '__main__':
+    import sys
+    only = sys.argv[1:]  # e.g. `tofont.py wonky` rebuilds just that hand
     for h in HANDS:
-        build(*h)
+        if not only or h[0] in only:
+            build(*h)
