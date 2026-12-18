@@ -3,8 +3,9 @@ import { wrap } from './artistAgreementStore'
 
 // Emerald, Dec 16 2026: "When a new artist signs up, send me and Bobby an email."
 // This replaces her Dec 11 "no emails" ruling for the admin heads-up only (the
-// in-app notification stays too). Both addresses are Cloudflare forwards.
-const TEAM = ['emerald@qutenote.com', 'bobby@qutenote.com']
+// in-app notification stays too). All are Cloudflare forwards.
+// Dec 18: Ryan added at her ask.
+export const TEAM = ['emerald@qutenote.com', 'bobby@qutenote.com', 'ryan@qutenote.com']
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
 
