@@ -26,13 +26,17 @@ import { RING, ring } from '../lib/ring'
 // the stamp collection on a second torn sheet (the one screen allowed two),
 // and Your address in a white shadow box.
 
-// One collectible stamp earned per postcard sent, cycling the four designs
-// in the package's order. Everything sits perfectly straight now.
+// One collectible stamp earned per postcard sent. Dec 17 law (Emerald):
+// ONLY her black-and-white Forever stamps with the wax heart, never the old
+// watercolour ones. She is drawing more variations; add them here. Zebra and
+// Heart Echo exist only at 96px, so they sit last until bigger files arrive.
 const STAMP_CYCLE = [
-  { src: '/tn/stamp-cherries.png', alt: 'Cherries stamp' },
-  { src: '/tn/stamp-disco.png', alt: 'Disco ball stamp' },
-  { src: '/tn/stamp-butterflies.png', alt: 'Butterflies stamp' },
-  { src: '/tn/stamp-rainbow.png', alt: 'Rainbow stamp' },
+  { src: '/tn/stamp-forever-sunburst.png', alt: 'Sunburst Forever stamp' },
+  { src: '/tn/stamp-forever-starry.png', alt: 'Starry Forever stamp' },
+  { src: '/tn/stamp-forever-swirl.png', alt: 'Swirl Forever stamp' },
+  { src: '/tn/stamp-forever-wavyheart.png', alt: 'Wavy heart Forever stamp' },
+  { src: '/tn/stamp-forever-zebra.png', alt: 'Zebra Forever stamp' },
+  { src: '/tn/stamp-forever-heartecho.png', alt: 'Heart echo Forever stamp' },
 ]
 
 interface Badge { badgeType: string; earnedAt: string }
@@ -164,14 +168,48 @@ function PillLabel({ onClick, icon, iconStyle, children }: { onClick: () => void
   )
 }
 
-// The full-bleed torn sheet the stamp collection sits on (v2: the real
-// self-bleeding sheet, soft shadow, no underlay)
-function StampSheet({ children }: { children: React.ReactNode }) {
+// The stamp collection is one big stamp now (Emerald, Dec 17, layout A):
+// the perforated edge is cut from her own Forever stamp and stretched round
+// a cream album page. Earned stamps in full colour, the next ones faded so
+// a new account can see what collecting looks like.
+function StampAlbum({ title, earned, showAll, onToggle }: { title: string; earned: number; showAll?: boolean; onToggle?: () => void }) {
+  const slots = Math.max(9, Math.ceil((earned + 1) / 3) * 3)
+  const shown = showAll ? slots : 9
   return (
-    <div style={{ position: 'relative', zIndex: 2, margin: '32px -24px 0', filter: 'drop-shadow(0 6px 12px rgba(17,17,17,.10))' }}>
-      <div className="tn-sheet tn-a" style={{ position: 'relative', padding: '26px 40px 28px' }}>
-        {children}
+    <div style={{ position: 'relative', zIndex: 2, marginTop: '32px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px' }}>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '17px', lineHeight: 1.2, color: 'var(--ink)' }}>{title}</h2>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', color: 'var(--ink)' }}>{earned} COLLECTED</span>
       </div>
+      <div style={{
+        border: '24px solid transparent', borderImage: "url('/tn/stamp-album-frame.png') 24 round",
+        background: '#FAEAD3', backgroundClip: 'padding-box', padding: '10px',
+        filter: 'drop-shadow(0 6px 10px rgba(17,17,17,.18))',
+      }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '14px' }}>
+          {Array.from({ length: shown }).map((_, i) => {
+            const st = STAMP_CYCLE[i % STAMP_CYCLE.length]
+            const have = i < earned
+            return (
+              <div key={i} style={{ aspectRatio: '6 / 5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img src={st.src} alt={have ? st.alt : ''} style={{ ...stampImg, maxHeight: '100%', objectFit: 'contain', ...(have ? {} : { filter: 'grayscale(1)', opacity: 0.28 }) }} />
+              </div>
+            )
+          })}
+        </div>
+      </div>
+      {earned === 0 && (
+        <p style={{ margin: '12px 2px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>
+          Every card you mail earns a stamp. Someone came to mind, didn’t they?
+        </p>
+      )}
+      {onToggle && slots > 9 && (
+        <button onClick={onToggle} style={{
+          border: 'none', background: 'none', padding: 0, minHeight: '44px', display: 'flex', alignItems: 'center', margin: '0 auto',
+          cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--ink)',
+          textDecoration: 'underline', textUnderlineOffset: '3px',
+        }}>{showAll ? 'Show fewer' : 'See the whole album'}</button>
+      )}
     </div>
   )
 }
@@ -326,7 +364,6 @@ export default function ProfilePage() {
   const renewDate = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)
   const renewLabel = `Renews ${renewDate.toLocaleDateString('en-US', { month: 'short' })} 1`
   const stampsEarned = sent.length
-  const stampsShown = showAllStamps ? stampsEarned : Math.min(stampsEarned, 4)
 
   function cardFace(n: NoteThumb): React.CSSProperties {
     const design = CARD_LOOKUP[n.cardDesignId ?? '']
@@ -448,31 +485,8 @@ export default function ProfilePage() {
             </button>
           </div>
 
-          {/* Stamp collection, one stamp per postcard sent — the one torn
-              sheet on this screen, full bleed */}
-          <StampSheet>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '17px', lineHeight: 1.2, color: 'var(--ink)' }}>Your stamp collection</h2>
-              {stampsEarned > 0 && (
-                <button onClick={() => setShowAllStamps((s) => !s)} style={{
-                  border: 'none', background: 'none', padding: 0, minHeight: '44px', display: 'flex', alignItems: 'center',
-                  cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--ink)',
-                  textDecoration: 'underline', textUnderlineOffset: '3px', textTransform: 'none', letterSpacing: 0,
-                }}>{showAllStamps ? 'Show fewer' : `See all ${stampsEarned}`}</button>
-              )}
-            </div>
-            {stampsEarned === 0 ? (
-              <p style={{ margin: '8px 0 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>
-                Empty for now. Every card you mail earns a stamp, someone came to mind, didn’t they?
-              </p>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '8px', marginTop: '6px' }}>
-                {Array.from({ length: stampsShown }).map((_, i) => (
-                  <img key={i} src={STAMP_CYCLE[i % 4].src} alt={STAMP_CYCLE[i % 4].alt} style={stampImg} />
-                ))}
-              </div>
-            )}
-          </StampSheet>
+          {/* Stamp collection: one big stamp album (Dec 17) */}
+          <StampAlbum title="Your stamp collection" earned={stampsEarned} showAll={showAllStamps} onToggle={() => setShowAllStamps((x) => !x)} />
 
           {/* Dec 13: Your address lives in Settings only now (her note) */}
 
@@ -597,24 +611,8 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Their stamp collection, one per card sent — this screen's torn sheet */}
-        <StampSheet>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '17px', lineHeight: 1.2, color: 'var(--ink)' }}>Stamp collection</h2>
-            <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--ink)' }}>{stampsTheyEarned} collected</span>
-          </div>
-          {stampsTheyEarned === 0 ? (
-            <p style={{ margin: '8px 0 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>
-              No stamps yet.
-            </p>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '8px', marginTop: '6px' }}>
-              {Array.from({ length: Math.min(stampsTheyEarned, 4) }).map((_, i) => (
-                <img key={i} src={STAMP_CYCLE[i % 4].src} alt={STAMP_CYCLE[i % 4].alt} style={stampImg} />
-              ))}
-            </div>
-          )}
-        </StampSheet>
+        {/* Their stamp collection, the same album (Dec 17) */}
+        <StampAlbum title="Stamp collection" earned={stampsTheyEarned} />
       </div>
       {bottomFade}
       <TabBar />
