@@ -13,7 +13,6 @@ import { penStyle } from '../lib/pens'
 import { encodeSecret, SECRET_FONT_FAMILY } from '../lib/secret'
 import FlowerText from '../components/FlowerText'
 import { trackFeature } from '../lib/analytics'
-import QIcon from '../components/QIcon'
 import { RING, ring } from '../lib/ring'
 
 // Profile tab — Black & White, Dec 2 (QuteNote-BlackAndWhite/screens/
@@ -87,11 +86,9 @@ function initialsOf(name: string): string {
 
 // Header circles (bell, settings, QR, back): paper buttons that float
 // (the design's #FFFFFF circles)
-const circleBtn: React.CSSProperties = {
-  flex: 'none', width: '44px', height: '44px', borderRadius: '50%', border: 'none',
-  background: '#FFFFFF', color: 'var(--ink)', cursor: 'pointer', padding: 0,
+const artBtn: React.CSSProperties = {
+  flex: 'none', width: '44px', height: '44px', border: 'none', background: 'none', padding: 0, cursor: 'pointer',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxShadow: '0 1px 2px rgba(17,17,17,.3), 0 6px 12px rgba(17,17,17,.18)',
 }
 // SEND A CARD on Profile is the GOLD RING (December 8 package, profile.html:
 // 56px tall, 13px text, 28px of padding). The star button is retired.
@@ -390,12 +387,13 @@ export default function ProfilePage() {
               these buttons and was swallowing the QR and Settings taps (her report). */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', position: 'relative', zIndex: 5 }}>
             {/* QR sits with notifications and settings now (Emerald, Oct 24) */}
-            <button onClick={() => setShowQR(true)} aria-label="Show my QR code" style={circleBtn}>
-              <QIcon name="qr" size={22} />
+            {/* Dec 18 night: her gold QR and gear art, standing on their own (no paper circle) */}
+            <button onClick={() => setShowQR(true)} aria-label="Show my QR code" style={artBtn}>
+              <img src="/tn/icon-qr-gold.png" alt="" style={{ width: '38px', height: '38px', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
             </button>
             {/* Dec 13: the bell moved to the nav bar (her pick: one bell only) */}
-            <button onClick={() => navigate('/settings')} aria-label="Settings" style={circleBtn}>
-              <QIcon name="gear" size={24} />
+            <button onClick={() => navigate('/settings')} aria-label="Settings" style={artBtn}>
+              <img src="/tn/icon-gear-gold.png" alt="" style={{ width: '40px', height: '40px', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
             </button>
           </div>
 

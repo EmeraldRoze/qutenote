@@ -28,10 +28,12 @@ export const HANDWRITING_PEN: Pen = {
 
 export const PENS: Pen[] = [
   // Drawn at one x-height (0.43em), so one size writes all four the same height
-  { value: 'PENJAMIN', label: 'Penjamin', family: "'QN Penjamin', cursive", size: 25 },
+  // Dec 18 night order (hers): your handwriting, All Write, Doodle Do,
+  // Letterally (was Wonky; the stored value stays WONKY), Penjamin.
   { value: 'ALL_WRITE', label: 'All Write', family: "'QN All Write', cursive", size: 25 },
   { value: 'DOODLE_DO', label: 'Doodle Do', family: "'QN Doodle Do', cursive", size: 25 },
-  { value: 'WONKY', label: 'Wonky', family: "'QN Wonky', cursive", size: 25 },
+  { value: 'WONKY', label: 'Letterally', family: "'QN Wonky', cursive", size: 25 },
+  { value: 'PENJAMIN', label: 'Penjamin', family: "'QN Penjamin', cursive", size: 25 },
   // Emerald's cipher — renders through encodeSecret() (lib/secret.ts)
   { value: 'SECRET', label: 'Inkognito 1', family: "'QuteNoteSecret'", size: 22 },
   // Emerald's Flower Language — words bloom into bouquets (components/FlowerText)

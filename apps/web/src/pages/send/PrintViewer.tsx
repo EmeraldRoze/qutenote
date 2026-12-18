@@ -108,11 +108,12 @@ export default function PrintViewer({ prints, start, cropStyle, onClose, onPick 
           margin: '2px 0 14px', color: 'rgba(245,240,227,.75)', fontFamily: 'var(--font-body)', fontSize: '13px',
           lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
         }}>{p?.title}</p>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        {/* the ten built-in pictures can't be mailed until they're in the database */}
+        {!p?.id.startsWith('starter-') && <div style={{ display: 'flex', justifyContent: 'center' }}>
           <InkButton chrome="white" h={52} fs={13} pad="0 28px" onClick={() => p && onPick(p)}>
             SEND IT
           </InkButton>
-        </div>
+        </div>}
       </div>
     </div>,
     document.body,

@@ -25,9 +25,12 @@ function project(velocity: number, decelerationRate = 0.998): number {
   return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate)
 }
 
-export default function DragSheet({ onClose, children }: {
+export default function DragSheet({ onClose, children, fit }: {
   onClose: () => void
   children: ReactNode
+  /** never taller than the visible screen (keyboard included); the content
+      gets a flex column so one part of it can scroll and the rest stays put */
+  fit?: boolean
 }) {
   // The iOS keyboard shrinks the VISUAL viewport but not the layout one, so
   // a bottom-anchored fixed sheet ends up behind the keys (or shoved out of
@@ -238,11 +241,12 @@ export default function DragSheet({ onClose, children }: {
           borderRadius: '16px 16px 0 0',
           padding: '10px 24px calc(28px + env(safe-area-inset-bottom))',
           touchAction: 'none', willChange: 'transform',
+          ...(fit ? { maxHeight: 'calc(100% - 24px)', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' } : {}),
         }}
       >
         {/* the little handle says "I'm a drawer, pull me" */}
-        <div aria-hidden style={{ width: '44px', height: '4px', borderRadius: '2px', background: 'var(--outline)', margin: '0 auto 14px' }} />
-        {children}
+        <div aria-hidden style={{ width: '44px', height: '4px', borderRadius: '2px', background: 'var(--outline)', margin: '0 auto 14px', flex: 'none' }} />
+        {fit ? <div style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>{children}</div> : children}
       </div>
     </div>
   )

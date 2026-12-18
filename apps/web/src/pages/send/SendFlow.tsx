@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
+import PinchZoom from '../../components/PinchZoom'
 import { PROMPTS, OCCASIONS } from '../../lib/prompts'
 import { ARTISTS, CARD_LOOKUP } from '../../lib/cards'
 import { uploadPhoto } from '../../lib/uploadPhoto'
@@ -889,16 +890,16 @@ function CardPicker({ note, update, onWrite }: {
               screen, and the space bar is down to Edit on Sent. */}
           {/* Dec 18 evening, her pick B (minus the second line): a torn
               paper scrap with the camera, the words and a black caret */}
-          {/* Dec 18 night (Emerald): a pill now, not a paper scrap */}
+          {/* Dec 18 night, later (Emerald): no pill. Camera, words and the
+              caret sit together in the middle; the whole row is the button. */}
           <button disabled={uploading} onClick={() => fileRef.current?.click()} aria-label="Use your own photo" style={{
-            width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '64px', padding: '6px 22px 6px 10px', boxSizing: 'border-box',
-            border: '1.5px solid #111111', borderRadius: '999px', background: '#FFFFFF', cursor: 'pointer',
-            boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 6px 14px rgba(17,17,17,.12)',
-            fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)', textAlign: 'left', textTransform: 'none', letterSpacing: 0,
+            width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', minHeight: '64px', padding: '6px 0', boxSizing: 'border-box',
+            border: 0, background: 'none', cursor: 'pointer',
+            fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)', textTransform: 'none', letterSpacing: 0,
             opacity: uploading ? 0.7 : 1,
           }}>
             <img src="/tn/camera.png" alt="" style={{ width: '58px', height: 'auto', margin: '-10px 0 -6px', flex: 'none', filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.25))' }} />
-            <span style={{ flex: 1 }}>{uploading ? 'Uploading…' : 'Use your own photo'}</span>
+            <span>{uploading ? 'Uploading…' : 'Use your own photo'}</span>
             <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
@@ -1087,12 +1088,12 @@ function PenCarousel({ hasHandwriting, value, onPick }: { hasHandwriting: boolea
             // name is readable and nothing gets cut off.
             <span key={cur.value} ref={nameRef} className="qn-pen-in" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', whiteSpace: 'nowrap', padding: '10px 0' }}>
               {cur.value === 'SECRET'
-                ? <span aria-hidden style={{ fontFamily: cur.family, fontSize: '22px', lineHeight: 2, WebkitTextStroke: '0.6px currentColor', color: 'var(--ink)' }}>{encodeSecret('qt')}</span>
-                : <span aria-hidden style={{ display: 'inline-flex' }}><FlowerText text="qt" size={34} /></span>}
+                ? <span aria-hidden style={{ fontFamily: cur.family, fontSize: `${Math.round(44 * fit)}px`, lineHeight: 1.3, WebkitTextStroke: '0.8px currentColor', color: 'var(--ink)' }}>{encodeSecret('qt')}</span>
+                : <span aria-hidden style={{ display: 'inline-flex' }}><FlowerText text="qt" size={Math.round(44 * fit)} /></span>}
               <span style={{ fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, letterSpacing: '.04em', color: 'var(--ink)' }}>{cur.label}</span>
               {cur.value === 'SECRET'
-                ? <span aria-hidden style={{ fontFamily: cur.family, fontSize: '22px', lineHeight: 2, WebkitTextStroke: '0.6px currentColor', color: 'var(--ink)' }}>{encodeSecret('qt')}</span>
-                : <span aria-hidden style={{ display: 'inline-flex' }}><FlowerText text="qt" size={34} /></span>}
+                ? <span aria-hidden style={{ fontFamily: cur.family, fontSize: `${Math.round(44 * fit)}px`, lineHeight: 1.3, WebkitTextStroke: '0.8px currentColor', color: 'var(--ink)' }}>{encodeSecret('qt')}</span>
+                : <span aria-hidden style={{ display: 'inline-flex' }}><FlowerText text="qt" size={Math.round(44 * fit)} /></span>}
             </span>
           ) : (
             <span key={cur.value} ref={nameRef} className="qn-pen-in" style={{
@@ -1616,6 +1617,8 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           BLEED, the back is Ryan's 8 x 6 template. Both sides share one width
           so the folder tab never jumps. */}
       <div style={{ width: CARD_STAGE_W, margin: '0 auto', minHeight: '250px' }}>
+        {/* Dec 18 night: pinch to zoom into the card to see the detail (hers) */}
+        <PinchZoom key={side} style={{ borderRadius: '0 4px 4px 4px' }}>
         {side === 'front' ? (
           <div style={{
             position: 'relative', width: '100%', aspectRatio: '3 / 4', overflow: 'hidden',
@@ -1663,6 +1666,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
             />
           </div>
         )}
+        </PinchZoom>
         <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end' }}>
           <button onClick={onEditNote} style={{
             minHeight: '32px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',

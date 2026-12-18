@@ -9,6 +9,7 @@ import { Geolocation } from '@capacitor/geolocation'
 import PrintViewer from './PrintViewer'
 import ArchiveRotator from './ArchiveRotator'
 import CardArt from '../../components/CardArt'
+import ArtistCardSheet from '../../components/ArtistCardSheet'
 
 /* ── The map at the bottom of Send a card ───────────────────────────
    Emerald's answer 13 was "build the map with BOTH", so one map carries
@@ -150,6 +151,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
   const [cities, setCities] = useState<MapCity[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [artists, setArtists] = useState<Artist[] | null>(null)
+  // tapping a town artist's card opens it big, swipe for their others (like Home)
+  const [bigCard, setBigCard] = useState<{ artist: Artist; cardId: string } | null>(null)
   const [prints, setPrints] = useState<ArchivalPrint[] | null>(null)
   const [loadingTown, setLoadingTown] = useState(false)
 
@@ -213,7 +216,13 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
     const jobs: Promise<unknown>[] = []
     jobs.push(
       api.get('/artists', { params: { city } })
-        .then((r) => setArtists(r.data?.data ?? []))
+        // Dec 18 night: the server tucks the username inside .user, which
+        // left Bobby showing a bare "@" (her report). Flatten it here.
+        .then((r) => setArtists((r.data?.data ?? []).map((a: any) => ({
+          ...a,
+          username: a.username ?? a.user?.username ?? '',
+          displayName: a.artistName || a.user?.displayName || a.displayName || null,
+        }))))
         .catch(() => setArtists([])),
     )
     if (row?.slug) {
@@ -566,7 +575,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
                     <div style={{ margin: '0 -16px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '2px' }}>
                       {a.cards.map((c) => (
                         <button key={c.id} aria-label={`${c.title} by @${a.username}, write on it`}
-                          onClick={() => onPickArtistCard(c.id)}
+                          onClick={() => { feelSnap(); setBigCard({ artist: a, cardId: c.id }) }}
                           style={{ padding: 0, border: 0, background: 'transparent', cursor: 'pointer', display: 'block', width: '100%' }}>
                           <CardArt src={c.uploadId} />
                         </button>
@@ -574,6 +583,17 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
                     </div>
                   </div>
                 ))}
+                {bigCard && (
+                  <ArtistCardSheet
+                    artist={{
+                      key: bigCard.artist.username, name: bigCard.artist.displayName || `@${bigCard.artist.username}`,
+                      handle: bigCard.artist.username ? `@${bigCard.artist.username}` : undefined,
+                      cards: bigCard.artist.cards.map((c) => ({ id: c.id, title: c.title, art: c.uploadId, bg: '#FFFFFF' })),
+                    }}
+                    startCardId={bigCard.cardId}
+                    onClose={() => setBigCard(null)}
+                    onPick={(id) => { setBigCard(null); onPickArtistCard(id) }} />
+                )}
               </>
             )}
 

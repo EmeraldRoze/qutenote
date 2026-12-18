@@ -56,12 +56,15 @@ export default function FriendsRow() {
       {sorted.length === 0 ? (
         <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink)' }}>No friends yet. Tap ADD FRIENDS to find your people.</p>
       ) : (
-        <div style={{ display: 'flex', gap: '14px', overflowX: 'auto', margin: '0 -16px', padding: '0 16px 6px', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+        <div style={{ display: 'flex', gap: '14px', overflowX: 'auto', margin: '-6px -16px 0', padding: '6px 16px 6px', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
           {groups.map((g) => (
             <GroupBubble key={g.id} group={g} friends={friends} onClick={() => { feelSnap(); setSheet({ mode: 'view', group: g }) }} />
           ))}
           <button onClick={() => { feelSnap(); setSheet({ mode: 'edit', group: null }) }} aria-label="New group" style={bubbleBtn}>
-            <RingButton h={61} pad={0} tabIndex={-1} aria-hidden pillStyle={{ width: '61px', padding: 0, fontSize: '30px', fontWeight: 300 }} style={{ pointerEvents: 'none' }}>+</RingButton>
+            <RingButton h={61} pad={0} tabIndex={-1} aria-hidden pillStyle={{ width: '61px', padding: 0 }} style={{ pointerEvents: 'none' }}>
+              {/* drawn the way the black caret is: same stroke, round ends (hers, Dec 18 night) */}
+              <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3" strokeLinecap="round" style={{ margin: '0 -12px' }}><path d="M12 4.5v15M4.5 12h15" /></svg>
+            </RingButton>
             <b style={bubbleName}>New<br />group</b>
           </button>
           {sorted.map((f) => (
@@ -84,7 +87,7 @@ export default function FriendsRow() {
         </div>
       )}
       {sheet && (
-        <DragSheet onClose={() => setSheet(null)}>
+        <DragSheet onClose={() => setSheet(null)} fit>
           {sheet.mode === 'view' && sheet.group ? (
             <GroupView group={sheet.group} friends={friends}
               onSend={() => { setSheet(null); navigate(`/send?group=${sheet.group!.id}`) }}
@@ -112,7 +115,11 @@ function GroupBubble({ group, friends, onClick }: { group: Group; friends: Frien
   const spots = [{ left: '6px', top: '8px' }, { right: '6px', top: '8px' }, { left: '15.5px', bottom: '5px' }]
   return (
     <button onClick={onClick} aria-label={`${group.name}, ${group.memberIds.length} people`} style={bubbleBtn}>
-      <span style={{ position: 'relative', width: '61px', height: '61px', borderRadius: '50%', background: '#FFFFFF', boxShadow: '0 0 0 1.5px #111111, 0 4px 10px rgba(17,17,17,.14)', display: 'block' }}>
+      <span style={{ position: 'relative', width: '61px', height: '61px', borderRadius: '50%', display: 'block', boxSizing: 'border-box',
+        // Dec 18 night (hers): a thin GOLD ring, not black
+        border: '2px solid transparent',
+        background: 'linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, #F3DA8A, #B8862B 35%, #F6E3A1 60%, #A87A22) border-box',
+        boxShadow: '0 4px 10px rgba(17,17,17,.14)' }}>
         {(who.length ? who : [null]).map((f, i) => (
           <img key={i} src={gemForMonth(f?.birthdayMonth)} alt="" style={{ position: 'absolute', width: '29px', height: '29px', objectFit: 'contain', ...spots[i] }} />
         ))}
@@ -170,12 +177,15 @@ function GroupEditor({ group, friends, onSaved, onDeleted }: { group: Group | nu
     try { await api.delete(`/groups/${group.id}`); onDeleted(group.id) } catch { setBusy(false) }
   }
   return (
-    <div>
-      <h2 style={{ margin: '0 0 14px', fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 300, color: 'var(--ink)' }}>{group ? 'Edit group' : 'New group'}</h2>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: '1 1 auto' }}>
+      <h2 style={{ flex: 'none', margin: '0 0 14px', fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 300, color: 'var(--ink)' }}>{group ? 'Edit group' : 'New group'}</h2>
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name it (Family, Book club…)" aria-label="Group name" maxLength={40}
-        style={{ width: '100%', boxSizing: 'border-box', height: '48px', padding: '0 18px', borderRadius: '999px', border: '1.5px solid var(--outline)', background: 'var(--card)', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', outline: 'none' }} />
-      <p style={{ margin: '16px 0 6px', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)' }}>WHO’S IN IT{ids.length ? ` (${ids.length})` : ''}</p>
-      <div style={{ maxHeight: '42vh', overflowY: 'auto', margin: '0 -4px' }}>
+        enterKeyHint="done" autoComplete="off" autoCorrect="off" onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+        style={{ flex: 'none', width: '100%', boxSizing: 'border-box', height: '48px', padding: '0 18px', borderRadius: '999px', border: '1.5px solid var(--outline)', background: 'var(--card)', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', outline: 'none' }} />
+      <p style={{ flex: 'none', margin: '16px 0 6px', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)' }}>WHO’S IN IT{ids.length ? ` (${ids.length})` : ''}</p>
+      {/* the list scrolls under a finger (the drawer itself ignores drags
+          here) and shrinks so SAVE below it is always on screen */}
+      <div data-no-drag style={{ flex: '1 1 auto', minHeight: '60px', overflowY: 'auto', touchAction: 'pan-y', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', margin: '0 -4px' }}>
         {friends.map((f) => {
           const on = ids.includes(f.id)
           return (
@@ -193,8 +203,10 @@ function GroupEditor({ group, friends, onSaved, onDeleted }: { group: Group | nu
         })}
       </div>
       {error && <p style={{ margin: '10px 0 0', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--error)' }}>{error}</p>}
-      <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'center' }}>
-        <InkButton chrome="black" h={52} fs={13} pad="0 22px" disabled={busy || !name.trim()} onClick={save}>{busy ? 'SAVING…' : 'SAVE'}</InkButton>
+      <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', flex: 'none' }}>
+        <InkButton chrome="black" h={52} fs={13} pad="0 22px" disabled={busy || !name.trim()} onClick={save}>
+          {busy ? 'SAVING…' : !name.trim() ? 'NAME YOUR GROUP' : ids.length ? `SAVE WITH ${ids.length}` : 'SAVE'}
+        </InkButton>
       </div>
       {group && (
         <button onClick={remove} disabled={busy} style={{ display: 'block', margin: '14px auto 0', minHeight: '44px', border: 0, background: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>

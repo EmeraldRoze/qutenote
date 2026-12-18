@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { api } from '../../lib/api'
 import type { ArchivalPrint } from './LocalMap'
+import { STARTER_PRINTS } from './starterPrints'
 
 /* ── The rotating archive card under the map (her Dec 17 spec) ──────
    One taped-up print, like the admin home's Old mail, that changes every
@@ -27,24 +27,15 @@ export default function ArchiveRotator({ towns, town, townPrints, cropStyle, onO
   /** open the big viewer on this list at this spot */
   onOpen: (list: ArchivalPrint[], at: number) => void
 }) {
-  const [mix, setMix] = useState<ArchivalPrint[]>([])
   const [at, setAt] = useState(0)
   const [gridOpen, setGridOpen] = useState(false)
   const [gridShown, setGridShown] = useState(10)
   const timer = useRef<number | undefined>(undefined)
 
-  // The everywhere mix: the three towns with the most prints, taken in turn
-  useEffect(() => {
-    const top = towns.filter((t) => t.slug && t.prints > 0).sort((a, b) => b.prints - a.prints).slice(0, 3)
-    if (!top.length) return
-    Promise.all(top.map((t) => api.get(`/archives/places/${t.slug}`).then((r) => (r.data?.data?.prints ?? []) as ArchivalPrint[]).catch(() => [] as ArchivalPrint[])))
-      .then((lists) => {
-        const out: ArchivalPrint[] = []
-        for (let i = 0; out.length < 40 && lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) out.push(l[i])
-        setMix(out)
-      })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [towns.length])
+  // Dec 18 night (hers): until a picked town has prints, the ten iconic
+  // pictures that ship inside the app rotate (no waiting on the network).
+  const mix = STARTER_PRINTS
+  void towns
 
   const useTown = !!town && !!townPrints?.length
   const all = useTown ? townPrints! : mix
