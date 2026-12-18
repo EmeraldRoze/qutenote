@@ -39,12 +39,21 @@ function countdownLabel(days: number): string {
   return `In ${days} days`
 }
 
-export default function StepRecipient({ note, onChangeCard, onNext, initialQuery }: {
+export default function StepRecipient({ note, onChangeCard, onNext, initialQuery, startMulti = false, groups = [], onSaveGroup }: {
   note: Partial<NoteData>
   onChangeCard: () => void
-  onNext: (data: Partial<NoteData>) => void
+  onNext: (data: Partial<NoteData>, many?: { id: string; name: string }[]) => void
   initialQuery?: string
+  startMulti?: boolean
+  // Friend groups (Emerald, Dec 17, like Instagram's Close Friends):
+  // tapping one ticks everyone in it.
+  groups?: { id: string; name: string; memberIds: string[] }[]
+  onSaveGroup?: (memberIds: string[]) => void
 }) {
+  // Several QTs at once (Emerald, Dec 17). One tap no longer moves on;
+  // each row ticks, and CONTINUE WITH N carries them all.
+  const [multi, setMulti] = useState(startMulti)
+  const [picked, setPicked] = useState<string[]>([])
   const [connections, setConnections] = useState<Connection[]>([])
   const [dates, setDates] = useState<ImportantDate[]>([])
   const [loading, setLoading] = useState(true)
@@ -113,7 +122,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
   // Dec 10: the gem is the person's BIRTHSTONE, so pass their birth month.
   // No date on file means no stone yet, and they wear the rose quartz.
   function row(c: Connection, subtitle: string, pill: string | undefined, last: boolean, month?: number | null) {
-    const isSelected = c.id === selectedId
+    const isSelected = multi ? picked.includes(c.id) : c.id === selectedId
     return (
       <button
         key={c.id}
@@ -125,7 +134,10 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         // Tap a person, go straight on (Emerald, Dec 17: "it should
         // automatically load the next screen"). The yellow flashes first so
         // the tap reads; Back still returns here.
-        onClick={() => { setSelectedId(c.id); setTimeout(() => onNext({ recipientId: c.id, recipientName: c.displayName }), 160) }}
+        onClick={() => {
+          if (multi) { setPicked((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id])); return }
+          setSelectedId(c.id); setTimeout(() => onNext({ recipientId: c.id, recipientName: c.displayName }), 160)
+        }}
         style={{
           width: 'calc(100% + 20px)', margin: '0 -10px', padding: '0 10px', boxSizing: 'border-box',
           border: 0, borderBottom: last ? 'none' : RULE,
@@ -141,7 +153,10 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           <span style={{ fontSize: '13px' }}>{subtitle}</span>
         </span>
         {/* The countdown sits on a neon yellow scrap now (Dec 2 evening) */}
-        {pill && !isSelected && (
+        {multi && !isSelected && (
+          <span aria-hidden style={{ width: '26px', height: '26px', flex: 'none', borderRadius: '50%', border: '1.5px solid var(--ink)', boxSizing: 'border-box' }} />
+        )}
+        {pill && !isSelected && !multi && (
           <span style={{ display: 'inline-flex', flex: 'none' }}>
             <span className="tn-scrap" style={{
               backgroundColor: 'var(--btn)', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em',
@@ -162,8 +177,32 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
     )
   }
 
+  // Her pick A (Dec 17): an underlined link under the heading
+  const multiLink = (
+    <button onClick={() => { setMulti((m) => !m); setPicked([]) }} style={{
+      alignSelf: 'flex-start', marginTop: '6px', minHeight: '36px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
+      fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
+      textDecoration: 'underline', textUnderlineOffset: '3px', textTransform: 'none', letterSpacing: 0,
+    }}>{multi ? 'Just one QT' : 'Choose multiple QTs'}</button>
+  )
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
+      {multiLink}
+      {groups.length > 0 && (
+        <div style={{ marginTop: '14px', display: 'flex', gap: '8px', overflowX: 'auto', margin: '14px -20px 0', padding: '2px 20px 4px', scrollbarWidth: 'none' }}>
+          {groups.map((g) => {
+            const on = multi && g.memberIds.length > 0 && g.memberIds.every((id) => picked.includes(id))
+            return (
+              <button key={g.id} onClick={() => { setMulti(true); setPicked((p) => (on ? p.filter((x) => !g.memberIds.includes(x)) : [...new Set([...p, ...g.memberIds])])) }} style={{
+                flex: 'none', height: '36px', padding: '0 14px', borderRadius: '18px', cursor: 'pointer',
+                border: '1.5px solid var(--ink)', background: on ? 'var(--btn)' : 'var(--card)',
+                fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', color: 'var(--ink)',
+                display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase',
+              }}>{g.name}<span style={{ fontWeight: 400 }}>{g.memberIds.length}</span></button>
+            )
+          })}
+        </div>
+      )}
 
       {/* Your card (the design drops this recap; it stays so CHANGE always
           has a home, dressed as a quiet dashed box) */}
@@ -185,8 +224,9 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
       </div>
 
       {/* Search: the white paper pill */}
+      <div style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '10px' }}>
       <label style={{
-        marginTop: '32px', height: '46px', borderRadius: '23px', background: 'var(--card)',
+        flex: 1, minWidth: 0, height: '46px', borderRadius: '23px', background: 'var(--card)',
         boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)',
         display: 'flex', alignItems: 'center', gap: '10px', padding: '0 16px', boxSizing: 'border-box',
       }}>
@@ -199,6 +239,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
           style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)' }}
         />
       </label>
+      </div>
 
       {loading ? (
         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-muted)', padding: '20px 0' }}>Fetching your people…</p>
@@ -293,14 +334,28 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         </p>
       )}
 
+      {multi && picked.length >= 2 && onSaveGroup && (
+        <button onClick={() => onSaveGroup(picked)} style={{
+          marginTop: '20px', alignSelf: 'center', minHeight: '36px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
+          fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: '3px',
+        }}>Save these {picked.length} as a group</button>
+      )}
+
       {/* CONTINUE: the black button (the main action), centered, text-width */}
       <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
         <InkButton
           chrome="black" h={56} fs={15}
-          disabled={!selected}
-          onClick={() => selected && onNext({ recipientId: selected.id, recipientName: selected.displayName })}
+          disabled={multi ? picked.length === 0 : !selected}
+          onClick={() => {
+            if (multi) {
+              const many = picked.map((id) => connections.find((c) => c.id === id)).filter((c): c is Connection => !!c).map((c) => ({ id: c.id, name: c.displayName }))
+              if (many.length) onNext({ recipientId: many[0].id, recipientName: many.map((m) => m.name.split(' ')[0]).join(', ') }, many)
+              return
+            }
+            if (selected) onNext({ recipientId: selected.id, recipientName: selected.displayName })
+          }}
         >
-          CONTINUE
+          {multi ? (picked.length ? `CONTINUE WITH ${picked.length}` : 'PICK YOUR QTS') : 'CONTINUE'}
         </InkButton>
       </div>
     </div>
