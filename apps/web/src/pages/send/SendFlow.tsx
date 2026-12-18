@@ -18,6 +18,8 @@ import { askForAddressByText } from '../../lib/inviteText'
 import { listDrafts, saveDraft, deleteDraft, getDraft, type CardDraft } from '../../lib/drafts'
 import VoiceNoteSheet, { formatSeconds } from '../../components/VoiceNoteSheet'
 import { useDictation, dictationSupported } from '../../lib/dictation'
+import SongSheet from '../../components/SongSheet'
+import CashSheet from '../../components/CashSheet'
 import FlowerText from '../../components/FlowerText'
 import { trackFunnel, trackFeature, trackError } from '../../lib/analytics'
 import { encodeSecret } from '../../lib/secret'
@@ -59,6 +61,11 @@ export interface NoteData {
   // A recorded voice note, held in memory until MAIL IT uploads it
   voiceDataUrl?: string
   voiceDuration?: number
+  // Dec 17: a Spotify song (same QR as the voice note) and cash (not live yet)
+  songUrl?: string
+  songTitle?: string
+  songArt?: string
+  cashAmount?: number
 }
 
 /* ── Torn-paper building blocks (shared with StepRecipient) ─────────
@@ -1083,6 +1090,8 @@ function WriteStep({ note, update, onNext }: {
   onNext: () => void
 }) {
   const [recording, setRecording] = useState(false)
+  const [songOpen, setSongOpen] = useState(false)
+  const [cashOpen, setCashOpen] = useState(false)
   const [promptsOpen, setPromptsOpen] = useState(false)
   const [promptTab, setPromptTab] = useState<PromptTab>('Occasion')
   const [hasHandwriting, setHasHandwriting] = useState(false)
@@ -1166,9 +1175,9 @@ function WriteStep({ note, update, onNext }: {
           ruled lines always line up with what's written on them. */}
       <div style={{ marginTop: '28px', position: 'relative', filter: SHEET_SHADOW }}>
         <div
-          className="tn-ruled tn-b"
+          className="tn-b"
           onClick={() => { if (document.activeElement !== editorRef.current) { editorRef.current?.focus(); placeCaretAtEnd(editorRef.current!) } }}
-          style={{ position: 'relative', boxSizing: 'border-box', minHeight: '240px', padding: '14px 18px 12px', cursor: 'text' }}
+          style={{ position: 'relative', boxSizing: 'border-box', minHeight: '240px', padding: '14px 18px 12px', cursor: 'text', backgroundColor: '#FFFFFF', backgroundImage: 'url(/tn/paper-texture-gray.png)', backgroundBlendMode: 'multiply' }}
         >
           {/* Dec 17, her pick C: the stamp corner IS the microphone. Tap it
               to talk (it pulses while it listens); tap anywhere else on
@@ -1229,6 +1238,32 @@ function WriteStep({ note, update, onNext }: {
                   : 'Talking to write is not available on this device.'}
             </p>
           )}
+          {/* Dec 17: the bottom of the card, three circles across: a voice
+              note (the recording they hear by scanning), a Spotify song,
+              and cash. A small black tick says it's on the card. */}
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '26px', margin: '14px 0 4px' }}>
+            {([
+              { key: 'voice', label: 'Add a voice note', on: !!note.voiceDataUrl, go: () => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) },
+                icon: <img src="/tn/mic.png" alt="" style={{ height: '26px', width: 'auto' }} /> },
+              { key: 'song', label: 'Add a song', on: !!note.songUrl, go: () => { trackFeature('song'); setSongOpen(true) },
+                icon: <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="#111"><path d="M9 17.5V5.2l11-2.2v12.3" fill="none" stroke="#111" strokeWidth="2" strokeLinejoin="round" /><ellipse cx="6.3" cy="17.6" rx="3.2" ry="2.5" /><ellipse cx="17.3" cy="15.4" rx="3.2" ry="2.5" /></svg> },
+              { key: 'cash', label: 'Give cash', on: !!note.cashAmount, go: () => { trackFeature('cash'); setCashOpen(true) },
+                icon: <span aria-hidden style={{ fontFamily: 'var(--font-display)', fontSize: '26px', lineHeight: 1, color: '#111' }}>$</span> },
+            ]).map((b) => (
+              <button key={b.key} aria-label={b.label} onClick={(e) => { e.stopPropagation(); b.go() }} style={{
+                position: 'relative', width: '56px', height: '56px', borderRadius: '50%', padding: 0, cursor: 'pointer', flex: 'none',
+                background: '#FAEAD3', border: '2px solid var(--ink)', boxSizing: 'border-box', boxShadow: '0 4px 10px rgba(17,17,17,.25)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                {b.icon}
+                {b.on && (
+                  <span aria-label="Added" style={{ position: 'absolute', right: '-4px', top: '-4px', width: '22px', height: '22px', borderRadius: '50%', background: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       {(isSecretPen || isFlowerPen) && (
@@ -1353,16 +1388,35 @@ function WriteStep({ note, update, onNext }: {
           }}>✕</button>
         </div>
       )}
+      {note.songUrl && (
+        <button onClick={() => setSongOpen(true)} style={{
+          marginTop: '12px', width: '100%', display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box', cursor: 'pointer', textAlign: 'left',
+          background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '10px 14px', textTransform: 'none', letterSpacing: 0,
+        }}>
+          {note.songArt ? <img src={note.songArt} alt="" style={{ width: '34px', height: '34px', borderRadius: '4px', flex: 'none' }} /> : <span style={{ fontSize: '22px' }}>♫</span>}
+          <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>
+            {note.songTitle ?? 'Spotify song'}
+            <span style={{ display: 'block', fontSize: '12px', fontWeight: 400, color: 'var(--ink-mid)' }}>They scan the card to play it</span>
+          </span>
+        </button>
+      )}
+      {note.cashAmount && (
+        <button onClick={() => setCashOpen(true)} style={{
+          marginTop: '12px', width: '100%', display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box', cursor: 'pointer', textAlign: 'left',
+          background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '10px 14px', textTransform: 'none', letterSpacing: 0,
+        }}>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: '24px', width: '34px', textAlign: 'center' }}>$</span>
+          <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>
+            ${note.cashAmount} cash gift
+            <span style={{ display: 'block', fontSize: '12px', fontWeight: 400, color: 'var(--ink-mid)' }}>Coming soon, not charged and not sent yet</span>
+          </span>
+        </button>
+      )}
 
       {/* The two ways forward, side by side and only as wide as their
           words: the white button to say it out loud, the black button
           (the main action) to see the card. */}
       <div style={{ marginTop: '32px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
-        <InkButton chrome="white" h={56} fs={13}
-          onClick={() => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) }}>
-          <img src="/tn/mic.png" alt="" style={{ width: '20px', height: '26px', objectFit: 'contain', flex: 'none' }} />
-          &nbsp;VOICE NOTE
-        </InkButton>
         <InkButton chrome="black" h={56} fs={13}
           disabled={(note.noteText ?? '').trim().length < 3}
           onClick={onNext}>
@@ -1370,6 +1424,16 @@ function WriteStep({ note, update, onNext }: {
         </InkButton>
       </div>
 
+      {songOpen && (
+        <SongSheet initial={note.songUrl ? { url: note.songUrl, title: note.songTitle, art: note.songArt } : undefined}
+          onClose={() => setSongOpen(false)}
+          onDone={(sg) => { update({ songUrl: sg?.url, songTitle: sg?.title, songArt: sg?.art }); setSongOpen(false) }} />
+      )}
+      {cashOpen && (
+        <CashSheet initial={note.cashAmount} firstName={note.recipientName?.split(' ')[0]}
+          onClose={() => setCashOpen(false)}
+          onDone={(n) => { update({ cashAmount: n ?? undefined }); setCashOpen(false) }} />
+      )}
       {recording && (
         <VoiceNoteSheet
           onClose={() => setRecording(false)}
@@ -1489,6 +1553,7 @@ function ReviewStep({ note, onSent, onEditNote, onEditRecipient, onSaveDraft, ed
           cardImageUrl: note.cardImageUrl,
           ...(note.archivalPrintId ? { archivalPrintId: note.archivalPrintId } : {}),
           ...(voiceUploadId ? { voiceUploadId } : {}),
+          ...(note.songUrl ? { songUrl: note.songUrl, songTitle: note.songTitle?.slice(0, 200), songArt: note.songArt } : {}),
           ...(mailWhen === 'schedule' && scheduleDate
             ? { scheduledFor: new Date(scheduleDate + 'T12:00:00').toISOString() }
             : {}),

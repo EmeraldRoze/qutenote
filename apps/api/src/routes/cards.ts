@@ -43,6 +43,9 @@ cardsRouter.get('/scan/:code', requireAuth, async (req: AuthRequest, res) => {
         ? { title: note.archivalPrint.title, year: note.archivalPrint.year, creditLine: note.archivalPrint.creditLine }
         : null,
       voiceUploadId: note.voiceUploadId,
+      songUrl: note.songUrl,
+      songTitle: note.songTitle,
+      songArt: note.songArt,
       createdAt: note.createdAt,
       sender: note.sender,
       isOwn: note.senderId === req.userId,

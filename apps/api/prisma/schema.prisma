@@ -200,6 +200,11 @@ model Note {
   scanCode        String?        @unique
   // Upload id of the sender's recorded voice note (audio), if they added one
   voiceUploadId   String?
+  // A Spotify song the sender attached (Dec 17). Heard through the same
+  // QR code as the voice note. Title and cover come from Spotify's oEmbed.
+  songUrl         String?
+  songTitle       String?
+  songArt         String?
   // Set when the front is a "From the Archives" print. Kept separate from
   // cardDesignId, which carries a foreign key into CardDesign.
   archivalPrintId String?

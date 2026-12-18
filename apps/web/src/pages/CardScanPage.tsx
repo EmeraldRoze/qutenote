@@ -1,3 +1,4 @@
+import { Browser } from '@capacitor/browser'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -29,6 +30,9 @@ interface ScannedCard {
   // Set only for a "From the Archives" card
   archive: { title: string; year: number | null; creditLine: string } | null
   voiceUploadId: string | null
+  songUrl?: string | null
+  songTitle?: string | null
+  songArt?: string | null
   createdAt: string
   sender: { id: string; displayName: string; username: string }
   isOwn: boolean
@@ -213,6 +217,15 @@ export default function CardScanPage() {
           <button style={bigButton(hasVoice, false)} disabled={!hasVoice} onClick={toggleVoice}>
             {playing ? '❚❚ PAUSE' : 'LISTEN TO VOICE NOTE'}
           </button>
+
+          {/* Dec 17: a Spotify song rides on the same QR code */}
+          {card.songUrl && (
+            <button style={{ ...bigButton(true, false), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
+              onClick={() => { trackFeature('song-listen'); Browser.open({ url: card.songUrl! }).catch(() => window.open(card.songUrl!, '_blank')) }}>
+              {card.songArt && <img src={card.songArt} alt="" style={{ width: '32px', height: '32px', borderRadius: '4px' }} />}
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>♫ {card.songTitle ? card.songTitle.toUpperCase() : 'PLAY THE SONG'}</span>
+            </button>
+          )}
         </div>
 
         {decoded && hasSecret && (

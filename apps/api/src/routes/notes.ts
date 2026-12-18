@@ -31,6 +31,10 @@ const createNoteSchema = z.object({
   scheduledFor: z.string().datetime().optional(),
   // A recorded voice note (Upload id) the recipient hears by scanning the card
   voiceUploadId: z.string().uuid().optional(),
+  // A Spotify song (Dec 17): only open.spotify.com track/album/playlist links
+  songUrl: z.string().max(300).regex(/^https:\/\/open\.spotify\.com\/(intl-[a-z-]+\/)?(track|album|playlist|episode)\/[A-Za-z0-9]+(\?[^\s]*)?$/).optional(),
+  songTitle: z.string().max(200).optional(),
+  songArt: z.string().max(400).regex(/^https:\/\/[a-z0-9.-]+\.(spotifycdn|scdn)\.(com|co)\//).optional(),
 })
 
 // The code behind the QR on the card back — short, unguessable, URL-safe
@@ -61,6 +65,9 @@ notesRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
     cardImageUrl,
     scheduledFor,
     voiceUploadId,
+    songUrl,
+    songTitle,
+    songArt,
     archivalPrintId,
   } = parsed.data
 
@@ -178,6 +185,9 @@ notesRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
       scheduledFor: eventDate,
       mailAt,
       voiceUploadId: voiceUploadId ?? null,
+      songUrl: songUrl ?? null,
+      songTitle: songUrl ? songTitle ?? null : null,
+      songArt: songUrl ? songArt ?? null : null,
       scanCode: makeScanCode(),
     },
   })
