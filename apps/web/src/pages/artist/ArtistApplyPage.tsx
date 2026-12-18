@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { uploadPhoto } from '../../lib/uploadPhoto'
 import { trackFunnel } from '../../lib/analytics'
-import QIcon from '../../components/QIcon'
 
 // Become a QuteNote artist, step 1 of 3. Torn Paper round, December 1
 // revision: structure, spacing and copy come from
@@ -225,39 +224,8 @@ export default function ArtistApplyPage() {
           </div>
         )}
 
-        {/* Photo ID: the design's "Verify your phone or ID" white card with the
-            slate shadow. Ours actually takes the ID picture, so the added and
-            adding states keep their words (Emerald, Oct 26: deleted once she
-            reviews you, and that promise stays on the screen). */}
-        <div className="tn-flat" style={{ position: 'relative', padding: '12px 14px', boxShadow: '5px 5px 0 #111111' }}>
-          <button
-            onClick={() => { slotRef.current = -1; fileRef.current?.click() }}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', width: '100%',
-              background: 'transparent', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left',
-              color: 'var(--ink)', fontFamily: 'inherit', textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-            }}
-          >
-            {idPhoto
-              ? <img src={idPhoto} alt="" style={{ width: '54px', height: '36px', objectFit: 'cover', border: '1.5px solid var(--outline)', flex: 'none' }} />
-              : (
-                <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
-                  <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                </svg>
-              )}
-            <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <b style={{ fontSize: '15px' }}>
-                {idPhoto ? 'ID added. Tap to swap.' : uploadingAt === -1 ? 'Adding…' : 'Verify your phone or ID'}
-              </b>
-              <span style={{ fontSize: '13px' }}>
-                So we know every artist is real. Deleted once we review you.
-              </span>
-            </span>
-            <QIcon name="chevron-right" size={16} />
-          </button>
-        </div>
-
-        <div style={{ height: '30px', flex: 'none' }} />
+        {/* Photo ID step taken out Dec 18 (Emerald: not doing photo ID now,
+            add it back later). The upload plumbing below is kept for that. */}
 
         <div style={{ padding: '10px 14px', background: 'rgba(255,255,255,.7)' }}>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', lineHeight: 1.45, fontFamily: 'var(--font-body)' }}>

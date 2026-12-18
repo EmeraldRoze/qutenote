@@ -301,7 +301,7 @@ export function SupportPage() {
 
       <p style={{ ...p, fontWeight: 700, marginBottom: '2px' }}>Becoming an artist</p>
       <p style={p}>
-        Settings, then Become a QuteNote artist. You send samples and a photo ID, we review by hand, and you earn
+        Settings, then Become a QuteNote artist. You send samples, we review by hand, and you earn
         on every card sent with your art.
       </p>
 
