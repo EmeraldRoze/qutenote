@@ -39,9 +39,10 @@ function countdownLabel(days: number): string {
   return `In ${days} days`
 }
 
-export default function StepRecipient({ note, onChangeCard, onNext, initialQuery, groups = [], onSaveGroup }: {
+export default function StepRecipient({ note, onChangeCard, onNext, initialQuery, groups = [], onSaveGroup, onAddAddress }: {
   note: Partial<NoteData>
   onChangeCard: () => void
+  onAddAddress?: () => void
   onNext: (data: Partial<NoteData>, many?: { id: string; name: string }[]) => void
   initialQuery?: string
   startMulti?: boolean
@@ -226,8 +227,29 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         }}>CHANGE</button>
       </div>
 
+      {/* Her pick A (Dec 18 evening): two white pills right under the
+          card. ADD ADDRESS = type someone's address yourself (the form and
+          the send behind it are still to build). INVITE = text them for
+          their address (the old "Someone not on QuteNote yet?" box). */}
+      <div style={{ marginTop: '14px', display: 'flex', gap: '10px' }}>
+        {([
+          { key: 'address', label: 'ADD ADDRESS', aria: 'Add an address yourself', src: '/tn/icon-plus.png', go: () => onAddAddress?.() },
+          { key: 'invite', label: inviteState === 'working' ? 'ONE SEC…' : inviteState === 'sent' ? 'INVITE SENT' : 'INVITE', aria: 'Invite someone, we text them for their address', src: '/tn/mailbox-1.png', go: inviteThem },
+        ]).map((b) => (
+          <button key={b.key} aria-label={b.aria} onClick={b.go} disabled={b.key === 'invite' && inviteState === 'working'} style={{
+            flex: 1, minWidth: 0, height: '48px', borderRadius: '24px', border: 0, background: '#FFFFFF', cursor: 'pointer',
+            boxShadow: '0 1px 2px rgba(17,17,17,.22), 0 6px 12px rgba(17,17,17,.12)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '0 10px',
+            fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)', whiteSpace: 'nowrap',
+          }}>
+            <img src={b.src} alt="" style={{ height: '28px', width: 'auto', flex: 'none' }} />
+            {b.label}
+          </button>
+        ))}
+      </div>
+
       {/* Search: the white paper pill */}
-      <div style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div style={{ marginTop: '22px', display: 'flex', alignItems: 'center', gap: '10px' }}>
       <label style={{
         flex: 1, minWidth: 0, height: '46px', borderRadius: '23px', background: 'var(--card)',
         boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 12px rgba(17,17,17,.14)',
@@ -255,27 +277,10 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
               <img className="tn-obj" src="/tn/mailbox-1.png" alt="" style={{ width: '92px', height: 'auto' }} />
               <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: '20px', lineHeight: 1.25, color: 'var(--ink)' }}>No QTs yet.</h2>
               <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                Invite someone below and your card is the first thing in their mailbox.
+                Tap INVITE up top and your card is the first thing in their mailbox.
               </p>
             </div>
           </TornSheet>
-          <div style={{ height: '34px' }} />
-          <div style={{ position: 'relative', padding: '6px 14px', background: 'var(--card)', border: DASHED, borderRadius: '14px' }}>
-            <button onClick={inviteThem} disabled={inviteState === 'working'} style={{
-              display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '8px 0',
-              width: '100%', border: 0, background: 'transparent', cursor: 'pointer',
-              color: 'var(--ink)', fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
-              fontWeight: 400, textAlign: 'left', opacity: inviteState === 'working' ? 0.7 : 1,
-            }}>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
-                <b style={{ fontSize: '15px' }}>Someone not on QuteNote yet?</b>
-                <span style={{ fontSize: '13px', lineHeight: 1.4 }}>
-                  {inviteState === 'working' ? 'Getting your link…' : inviteState === 'sent' ? 'Link ready, sent!' : "We'll text them for their address."}
-                </span>
-              </span>
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d="M9 5l7 7-7 7" /></svg>
-            </button>
-          </div>
         </>
       ) : (
         <>
@@ -312,24 +317,6 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
             </p>
           )}
 
-          {/* Someone not on QuteNote yet? Text them for their address. */}
-          <div style={{ height: '28px' }} />
-          <button onClick={inviteThem} disabled={inviteState === 'working'} style={{
-            width: '100%', boxSizing: 'border-box', padding: '12px 14px',
-            background: 'var(--card)', border: DASHED, borderRadius: '14px', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', gap: '12px',
-            color: 'var(--ink)', fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
-            fontWeight: 400, textAlign: 'left', opacity: inviteState === 'working' ? 0.7 : 1,
-          }}>
-            {/* the letter flies in and out of the mailbox's own space (Dec 2) */}
-            <img src="/tn/mailbox-letter-animated.png" alt="" style={{ width: '46px', height: '46px', objectFit: 'contain', flex: 'none' }} />
-            <span style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '15px', lineHeight: 1.5, fontWeight: 700 }}>Someone not on QuteNote yet?</span>
-              <span style={{ fontSize: '13px', lineHeight: 1.5 }}>
-                {inviteState === 'working' ? 'Getting your link…' : inviteState === 'sent' ? 'Link ready, sent!' : "We'll text them for their address."}
-              </span>
-            </span>
-          </button>
         </>
       )}
       {inviteState === 'sent' && (
