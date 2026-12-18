@@ -1334,7 +1334,8 @@ function WriteStep({ note, update, onNext }: {
             </div>
             <div style={{ height: '8px' }} />
             {/* The prompts, in one quiet scroll so the pens stay in reach */}
-            <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+            {/* Dec 18 night (hers): four showing, scroll for the rest */}
+            <div style={{ maxHeight: '200px', overflowY: 'auto', overscrollBehavior: 'contain', WebkitMaskImage: 'linear-gradient(#000 82%, transparent)', maskImage: 'linear-gradient(#000 82%, transparent)' }}>
               {(PROMPTS[promptOcc] ?? PROMPTS['JUST_BECAUSE'] ?? []).map((text) => (
                 <button key={text} onClick={() => insertPrompt(text, promptOcc)} style={{
                   display: 'flex', alignItems: 'center', gap: '12px', width: '100%', textAlign: 'left',

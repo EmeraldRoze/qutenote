@@ -572,7 +572,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
                     <p style={{ margin: '0 0 6px', fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
                       @{a.username}
                     </p>
-                    <div style={{ margin: '0 -16px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '2px' }}>
+                    {/* Dec 18 night (hers): in from the edge, lined up with the @name */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '4px' }}>
                       {a.cards.map((c) => (
                         <button key={c.id} aria-label={`${c.title} by @${a.username}, write on it`}
                           onClick={() => { feelSnap(); setBigCard({ artist: a, cardId: c.id }) }}
