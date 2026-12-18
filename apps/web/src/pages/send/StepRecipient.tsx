@@ -39,7 +39,7 @@ function countdownLabel(days: number): string {
   return `In ${days} days`
 }
 
-export default function StepRecipient({ note, onChangeCard, onNext, initialQuery, startMulti = false, groups = [], onSaveGroup }: {
+export default function StepRecipient({ note, onChangeCard, onNext, initialQuery, groups = [], onSaveGroup }: {
   note: Partial<NoteData>
   onChangeCard: () => void
   onNext: (data: Partial<NoteData>, many?: { id: string; name: string }[]) => void
@@ -52,8 +52,8 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
 }) {
   // Several QTs at once (Emerald, Dec 17). One tap no longer moves on;
   // each row ticks, and CONTINUE WITH N carries them all.
-  const [multi, setMulti] = useState(startMulti)
   const [picked, setPicked] = useState<string[]>([])
+  const multi = picked.length >= 2
   const [connections, setConnections] = useState<Connection[]>([])
   const [dates, setDates] = useState<ImportantDate[]>([])
   const [loading, setLoading] = useState(true)
@@ -122,78 +122,81 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
   // Dec 10: the gem is the person's BIRTHSTONE, so pass their birth month.
   // No date on file means no stone yet, and they wear the rose quartz.
   function row(c: Connection, subtitle: string, pill: string | undefined, last: boolean, month?: number | null) {
-    const isSelected = multi ? picked.includes(c.id) : c.id === selectedId
+    // Her pick D (Dec 18): every row has a circle. Tap the NAME to send to
+    // just them (moves on by itself). Tap the CIRCLE to pick several. With
+    // exactly one circle picked, that circle turns into a black arrow you can
+    // press to go on with just them, so nobody gets stuck on one person.
+    // Two or more: yellow ticks, and CONTINUE WITH N shows at the bottom.
+    const isPicked = picked.includes(c.id)
+    const loneArrow = isPicked && picked.length === 1
+    const flash = c.id === selectedId && picked.length === 0
+    const goJust = () => { setSelectedId(c.id); setTimeout(() => onNext({ recipientId: c.id, recipientName: c.displayName }), 160) }
     return (
-      <button
-        key={c.id}
-        /* the visible text of this row is a person's name, so the crumb says
-           what was tapped instead (Emerald, Nov 18) */
-        data-crumb="pick a recipient"
-        role="radio"
-        aria-checked={isSelected}
-        // Tap a person, go straight on (Emerald, Dec 17: "it should
-        // automatically load the next screen"). The yellow flashes first so
-        // the tap reads; Back still returns here.
-        onClick={() => {
-          if (multi) { setPicked((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id])); return }
-          setSelectedId(c.id); setTimeout(() => onNext({ recipientId: c.id, recipientName: c.displayName }), 160)
-        }}
-        style={{
-          width: 'calc(100% + 20px)', margin: '0 -10px', padding: '0 10px', boxSizing: 'border-box',
-          border: 0, borderBottom: last ? 'none' : RULE,
-          backgroundColor: isSelected ? 'rgba(238,252,78,.3)' : 'transparent',
-          display: 'flex', alignItems: 'center', gap: '12px', minHeight: '60px',
-          fontFamily: 'var(--font-body)', textAlign: 'left', color: 'var(--ink)', cursor: 'pointer',
-          textTransform: 'none', letterSpacing: 0, fontWeight: 400,
-        }}
-      >
-        <img src={gemForMonth(month)} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
-        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <b style={{ fontSize: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.displayName}</b>
-          <span style={{ fontSize: '13px' }}>{subtitle}</span>
-        </span>
-        {/* The countdown sits on a neon yellow scrap now (Dec 2 evening) */}
-        {multi && !isSelected && (
-          <span aria-hidden style={{ width: '26px', height: '26px', flex: 'none', borderRadius: '50%', border: '1.5px solid var(--ink)', boxSizing: 'border-box' }} />
-        )}
-        {pill && !isSelected && !multi && (
-          <span style={{ display: 'inline-flex', flex: 'none' }}>
-            <span className="tn-scrap" style={{
-              backgroundColor: 'var(--btn)', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em',
-              textTransform: 'uppercase', lineHeight: 1.6, color: 'var(--ink)',
-            }}>{pill}</span>
+      <div key={c.id} style={{
+        width: 'calc(100% + 20px)', margin: '0 -10px', padding: '0 10px', boxSizing: 'border-box',
+        borderBottom: last ? 'none' : RULE, backgroundColor: isPicked || flash ? 'rgba(238,252,78,.3)' : 'transparent',
+        display: 'flex', alignItems: 'center', gap: '10px', minHeight: '60px',
+      }}>
+        <button
+          /* the visible text of this row is a person's name, so the crumb says
+             what was tapped instead (Emerald, Nov 18) */
+          data-crumb="pick a recipient"
+          onClick={goJust}
+          aria-label={`Send to ${c.displayName}`}
+          style={{
+            flex: 1, minWidth: 0, minHeight: '60px', padding: 0, border: 0, background: 'transparent',
+            display: 'flex', alignItems: 'center', gap: '12px',
+            fontFamily: 'var(--font-body)', textAlign: 'left', color: 'var(--ink)', cursor: 'pointer',
+            textTransform: 'none', letterSpacing: 0, fontWeight: 400,
+          }}
+        >
+          <img src={gemForMonth(month)} alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            <b style={{ fontSize: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.displayName}</b>
+            <span style={{ fontSize: '13px' }}>{subtitle}</span>
           </span>
-        )}
-        {isSelected && (
-          <span aria-label="Selected" style={{
-            width: '26px', height: '26px', flex: 'none', borderRadius: '50%',
-            background: 'var(--btn)', border: '1.5px solid var(--ink)', boxSizing: 'border-box',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          {/* The countdown sits on a neon yellow scrap (Dec 2 evening) */}
+          {pill && (
+            <span style={{ display: 'inline-flex', flex: 'none' }}>
+              <span className="tn-scrap" style={{
+                backgroundColor: 'var(--btn)', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em',
+                textTransform: 'uppercase', lineHeight: 1.6, color: 'var(--ink)',
+              }}>{pill}</span>
+            </span>
+          )}
+        </button>
+        <button
+          data-crumb={loneArrow ? 'send to just this one' : 'pick several'}
+          aria-label={loneArrow ? `Continue with just ${c.displayName}` : isPicked ? `Unpick ${c.displayName}` : `Pick ${c.displayName}, to send to several`}
+          aria-pressed={isPicked}
+          onClick={() => { if (loneArrow) { goJust(); return } setPicked((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : [...p, c.id])) }}
+          style={{ width: '44px', height: '44px', flex: 'none', padding: 0, border: 0, background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <span aria-hidden style={{
+            width: loneArrow ? '32px' : '26px', height: loneArrow ? '32px' : '26px', borderRadius: '50%', boxSizing: 'border-box',
+            border: loneArrow ? 0 : '1.5px solid var(--ink)',
+            background: loneArrow ? 'var(--ink)' : isPicked ? 'var(--btn)' : 'transparent',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s',
           }}>
-            <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            {loneArrow ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+            ) : isPicked ? (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            ) : null}
           </span>
-        )}
-      </button>
+        </button>
+      </div>
     )
   }
 
-  // Her pick A (Dec 17): an underlined link under the heading
-  const multiLink = (
-    <button onClick={() => { setMulti((m) => !m); setPicked([]) }} style={{
-      alignSelf: 'flex-start', marginTop: '6px', minHeight: '36px', padding: 0, background: 'none', border: 'none', cursor: 'pointer',
-      fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)',
-      textDecoration: 'underline', textUnderlineOffset: '3px', textTransform: 'none', letterSpacing: 0,
-    }}>{multi ? 'Just one QT' : 'Choose multiple QTs'}</button>
-  )
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {multiLink}
       {groups.length > 0 && (
         <div style={{ marginTop: '14px', display: 'flex', gap: '8px', overflowX: 'auto', margin: '14px -20px 0', padding: '2px 20px 4px', scrollbarWidth: 'none' }}>
           {groups.map((g) => {
-            const on = multi && g.memberIds.length > 0 && g.memberIds.every((id) => picked.includes(id))
+            const on = g.memberIds.length > 0 && g.memberIds.every((id) => picked.includes(id))
             return (
-              <button key={g.id} onClick={() => { setMulti(true); setPicked((p) => (on ? p.filter((x) => !g.memberIds.includes(x)) : [...new Set([...p, ...g.memberIds])])) }} style={{
+              <button key={g.id} onClick={() => { setPicked((p) => (on ? p.filter((x) => !g.memberIds.includes(x)) : [...new Set([...p, ...g.memberIds])])) }} style={{
                 flex: 'none', height: '36px', padding: '0 14px', borderRadius: '18px', cursor: 'pointer',
                 border: '1.5px solid var(--ink)', background: on ? 'var(--btn)' : 'var(--card)',
                 fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.08em', color: 'var(--ink)',
