@@ -41,9 +41,17 @@ export function drawFlowerText(doc: any, text: string, boxX: number, boxY: numbe
 
   const pieces: Array<{ w: number; isWord?: boolean; isMark?: boolean; isNumber?: boolean; baseMark?: boolean; draw: (px: number, py: number) => void }> = []
   let word = ''
+  // Hyphen between two words (Emerald, Dec 17): no mark of its own; her sprig
+  // stands up as one more stem in the bouquet on EACH side. Mirrors web.
+  const chunks: string[] = []
+  { let cur = ''; for (const ch of text) { if (/[a-zA-Z'’]/.test(ch)) { cur += ch; continue } if (cur) { chunks.push(cur); cur = '' } chunks.push(ch) } if (cur) chunks.push(cur) }
+  const isWordChunk = (c?: string) => !!c && /[a-zA-Z]/.test(c)
+  const linkBefore = new Set<number>(), linkAfter = new Set<number>(), dropHyphen = new Set<number>()
+  chunks.forEach((c, i) => { if (c === '-' && isWordChunk(chunks[i - 1]) && isWordChunk(chunks[i + 1])) { dropHyphen.add(i); linkAfter.add(i - 1); linkBefore.add(i + 1) } })
+  let sprigBefore = false, sprigAfter = false
   const flushWord = () => {
     if (!word) return
-    const chars = word.toLowerCase().split('').filter((c) => m.letters[c])
+    const chars = [...(sprigBefore ? ['-'] : []), ...word.toLowerCase().split('').filter((c) => m.letters[c]), ...(sprigAfter ? ['-'] : [])]
     word = ''
     const n = chars.length
     if (!n) return
@@ -56,23 +64,30 @@ export function drawFlowerText(doc: any, text: string, boxX: number, boxY: numbe
         const tieX = px + W / 2
         const tieY = py + size * 1.09
         chars.forEach((ch, i) => {
-          const g = m.letters[ch]
+          const g = ch === '-' ? { w: 29, h: 129 } : m.letters[ch]
           const angle = n <= 1 ? 0 : -maxA + (2 * maxA * i) / (n - 1)
-          const scale = 0.86 + 0.14 * (((i + n) * 2654435761) % 97) / 97
+          const scale = ch === '-' ? 0.78 : 0.86 + 0.14 * (((i + n) * 2654435761) % 97) / 97
           const gh = scale * size
           const gw = (g.w / g.h) * gh
           doc.save()
           doc.translate(tieX, tieY).rotate(angle)
-          doc.image(path.join(ASSETS, `${ch}.png`), -gw / 2, -gh, { width: gw, height: gh })
+          doc.image(path.join(ASSETS, ch === '-' ? 'hyphen-up.png' : `${ch}.png`), -gw / 2, -gh, { width: gw, height: gh })
           doc.restore()
         })
       },
     })
   }
 
-  for (const ch of text) {
-    if (/[a-zA-Z'’]/.test(ch)) { if (ch !== "'" && ch !== '’') word += ch; continue }
-    flushWord()
+  for (let ci = 0; ci < chunks.length; ci++) {
+    const c = chunks[ci]
+    if (/[a-zA-Z'’]/.test(c[0]!)) {
+      for (const ch of c) if (ch !== "'" && ch !== '’') word += ch
+      sprigBefore = linkBefore.has(ci); sprigAfter = linkAfter.has(ci)
+      flushWord()
+      continue
+    }
+    if (dropHyphen.has(ci)) continue
+    const ch = c
     if (ch === ' ' || ch === '\n') continue
     const num = m.numbers?.[ch]
     if (num) {

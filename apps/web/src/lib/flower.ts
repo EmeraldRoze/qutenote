@@ -10,7 +10,7 @@ export interface BouquetStem extends FlowerSprite {
   angle: number   // degrees, rotation about the stem's bottom-center
   scale: number   // multiply natural size
 }
-export interface BouquetWord { kind: 'word'; stems: BouquetStem[]; width: number; height: number; tieX: number }
+export interface BouquetWord { kind: 'word'; stems: BouquetStem[]; width: number; height: number; tieX: number; word?: string }
 export interface MarkPiece { kind: 'mark'; sprite: FlowerSprite; heightFactor: number; raise: boolean; name?: string }
 export interface PlainPiece { kind: 'plain'; text: string }
 export type FlowerPiece = BouquetWord | MarkPiece | PlainPiece
@@ -39,13 +39,18 @@ export function spriteFor(name: string): FlowerSprite | null {
   return null
 }
 
-function bouquet(word: string): BouquetWord {
-  const chars = word.toLowerCase().split('').filter((c) => letters[c])
+// A hyphen between two words is no longer its own mark (Emerald, Dec 17):
+// her sprig stands up as one more stem, tied into the bouquet on EACH side,
+// so hyphenated words read as linked. '-' is a sprig slot in `chars`.
+const SPRIG = { src: '/flower/hyphen-up.png', w: 29, h: 129 }
+function bouquet(word: string, sprigBefore = false, sprigAfter = false): BouquetWord {
+  const chars = [...(sprigBefore ? ['-'] : []), ...word.toLowerCase().split('').filter((c) => letters[c]), ...(sprigAfter ? ['-'] : [])]
   const n = chars.length
   // short words sit like a little bud vase: stems nearly parallel, blooms
   // close but not overlapping (Emerald, build 45)
   const maxA = n <= 1 ? 0 : n === 2 ? 10 : n === 3 ? 15 : Math.min(46, 10 + n * 7)
   const stems: BouquetStem[] = chars.map((ch, i) => {
+    if (ch === '-') return { ...SPRIG, angle: n <= 1 ? 0 : -maxA + (2 * maxA * i) / (n - 1), scale: 0.78 }
     const g = letters[ch]
     const angle = n <= 1 ? 0 : -maxA + (2 * maxA * i) / (n - 1)
     const scale = 0.86 + 0.14 * (((i + word.length) * 2654435761) % 97) / 97
@@ -53,7 +58,7 @@ function bouquet(word: string): BouquetWord {
   })
   // width scales with the fan; height is the unit bouquet box
   const width = Math.max(0.6, 0.55 + 0.34 * (n - 1) * Math.sin((maxA * Math.PI) / 180 + 0.2))
-  return { kind: 'word', stems, width: Math.min(width, 2.2), height: 1.12, tieX: 0.5 }
+  return { kind: 'word', stems, width: Math.min(width, 2.2), height: 1.12, tieX: 0.5, word }
 }
 
 // Break text into renderable pieces: word bouquets, flower punctuation, and
@@ -90,5 +95,19 @@ export function flowerPieces(text: string): FlowerPiece[] {
     }
   }
   flush()
-  return out
+  // tie each between-words hyphen into the bouquets on both sides
+  const linked: FlowerPiece[] = []
+  for (let i = 0; i < out.length; i++) {
+    const p = out[i]
+    const isHy = (q?: FlowerPiece) => q?.kind === 'mark' && q.name === 'hyphen'
+    if (isHy(p) && out[i - 1]?.kind === 'word' && out[i + 1]?.kind === 'word') continue
+    if (p.kind === 'word' && p.word) {
+      const before = isHy(out[i - 1]) && out[i - 2]?.kind === 'word'
+      const after = isHy(out[i + 1]) && out[i + 2]?.kind === 'word'
+      linked.push(before || after ? bouquet(p.word, before, after) : p)
+      continue
+    }
+    linked.push(p)
+  }
+  return linked
 }
