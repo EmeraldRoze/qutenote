@@ -20,6 +20,7 @@ import VoiceNoteSheet, { formatSeconds } from '../../components/VoiceNoteSheet'
 import { useDictation, dictationSupported } from '../../lib/dictation'
 import SongSheet from '../../components/SongSheet'
 import CashSheet from '../../components/CashSheet'
+import TalkBubble from '../../components/TalkBubble'
 import FlowerText from '../../components/FlowerText'
 import { trackFunnel, trackFeature, trackError } from '../../lib/analytics'
 import { encodeSecret } from '../../lib/secret'
@@ -380,47 +381,6 @@ function FlowHeader({ onBack, label }: { onBack: () => void; label: string }) {
   )
 }
 
-// The postage stamp that floats top-right on the note so the writing wraps
-// around it. Emerald, Oct 24: it IS the tab bar's SEND stamp, just without the
-// word and with the heart centered. Built at the tab bar's exact 84x94 and
-// scaled down as one piece, so the perforations keep the same proportions
-// instead of turning into chunky bites at small sizes. Torn paper round:
-// it sits perfectly straight now — nothing tilts in this design.
-const NAV_STAMP_W = 84
-const NAV_STAMP_H = 94
-
-function StampSvg({ width = 56, style }: { width?: number; height?: number; style?: React.CSSProperties }) {
-  const k = width / NAV_STAMP_W
-  const { transform, ...boxStyle } = (style ?? {}) as React.CSSProperties
-  return (
-    <span aria-hidden style={{
-      display: 'inline-block', width: `${width}px`, height: `${Math.round(NAV_STAMP_H * k)}px`,
-      flex: 'none', ...boxStyle,
-    }}>
-      <span className="qn-stamp qn-stamp-tight" style={{
-        display: 'flex', position: 'relative', boxSizing: 'border-box',
-        width: `${NAV_STAMP_W}px`, height: `${NAV_STAMP_H}px`,
-        transform: `scale(${k})${transform ? ` ${transform}` : ''}`, transformOrigin: 'top left',
-        ['--qn-panel' as string]: '#BADAFF',
-        // The scale shrinks .qn-stamp's edge shadow along with everything else,
-        // which left this little stamp with no contrast against the paper
-        // (Emerald, Oct 24). Blow the radii up by 1/k so what lands on screen
-        // matches every other stamp in the app.
-        filter: [
-          `drop-shadow(0 0 ${(1.5 / k).toFixed(2)}px rgba(17,17,17,0.55))`,
-          `drop-shadow(0 0 ${(4 / k).toFixed(2)}px rgba(17,17,17,0.3))`,
-          `drop-shadow(0 0 ${(10 / k).toFixed(2)}px rgba(17,17,17,0.16))`,
-        ].join(' '),
-      }}>
-        {/* the same wax heart and postmark waves the tab bar wears, centered */}
-        <svg aria-hidden width="48" height="33" viewBox="0 0 44 30" style={{ margin: 'auto' }}>
-          <image href="/brand/send_stamp_heart.png" x="-1" y="2.5" width="29" height="25.6" />
-          <path d="M23 9c3-2 5-2 8 0s5 2 8 0M23 15c3-2 5-2 8 0s5 2 8 0M23 21c3-2 5-2 8 0s5 2 8 0" fill="none" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      </span>
-    </span>
-  )
-}
 
 /* ── The flow ───────────────────────────────────────────────────── */
 
@@ -627,11 +587,6 @@ export default function SendFlow() {
             </span>
           </div>
           <div style={{ height: '26px' }} />
-          <div style={{ position: 'relative', paddingRight: '78px' }}>
-            <h1 style={{ ...H1, fontSize: '30px' }}>Say the <Scrap>thing</Scrap>.</h1>
-            <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Put it in writing, QT</p>
-            <img className="tn-obj" src="/tn/pen-2.png" alt="" style={{ position: 'absolute', width: '70px', height: 'auto', zIndex: 3, right: '4px', top: '-6px' }} />
-          </div>
           <WriteStep note={note} update={update} onNext={() => setStep(note.recipientId || skipRecipient ? 'review' : 'recipient')} />
         </div>
       )}
@@ -1177,8 +1132,32 @@ function WriteStep({ note, update, onNext }: {
     color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: '18px',
   })
 
+  const talk = () => {
+    if (dictation.listening) { dictation.stop(); return }
+    trackFeature('talk-to-type'); editorRef.current?.blur(); dictation.start(note.noteText ?? '')
+  }
+
   return (
     <>
+      {/* Heading, with her gold bubble top right (Dec 18): TAP TO RECORD.
+          While it listens its bars move and the words write themselves on
+          the card below; tap the card to fix them. */}
+      <div style={{ position: 'relative', paddingRight: '92px', minHeight: '86px' }}>
+        <h1 style={{ ...H1, fontSize: '30px' }}>Say the <Scrap>thing</Scrap>.</h1>
+        <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>Put it in writing, QT</p>
+        {dictationSupported() && (
+          <button aria-label={dictation.listening ? 'Stop recording' : 'Tap to record, your words appear on the card'} onClick={talk} style={{
+            position: 'absolute', right: '-4px', top: '-10px', width: '92px', padding: 0, border: 0, background: 'none', cursor: 'pointer',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', textTransform: 'none',
+          }}>
+            <TalkBubble width={70} listening={dictation.listening} />
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: '10px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)', whiteSpace: 'nowrap' }}>
+              {dictation.listening ? 'TAP TO STOP' : 'TAP TO RECORD'}
+            </span>
+          </button>
+        )}
+      </div>
+
       {/* The note: a torn ruled sheet; the stamp floats top-right and the
           writing wraps around it. The sheet grows with the note so the
           ruled lines always line up with what's written on them. */}
@@ -1188,28 +1167,6 @@ function WriteStep({ note, update, onNext }: {
           onClick={() => { if (document.activeElement !== editorRef.current) { editorRef.current?.focus(); placeCaretAtEnd(editorRef.current!) } }}
           style={{ position: 'relative', boxSizing: 'border-box', minHeight: '240px', padding: '14px 18px 12px', cursor: 'text', backgroundColor: '#FFFFFF', backgroundImage: 'url(/tn/paper-texture-gray.png)', backgroundBlendMode: 'multiply' }}
         >
-          {/* Dec 17, her pick C: the stamp corner IS the microphone. Tap it
-              to talk (it pulses while it listens); tap anywhere else on
-              the card to type. No microphone engine, the stamp stays. */}
-          {dictationSupported() ? (
-            <button
-              aria-label={dictation.listening ? 'Stop talking' : 'Talk to write'}
-              onClick={(e) => {
-                e.stopPropagation()
-                if (dictation.listening) dictation.stop()
-                else { trackFeature('talk-to-type'); editorRef.current?.blur(); dictation.start(note.noteText ?? '') }
-              }}
-              className={dictation.listening ? 'qn-listening' : undefined}
-              style={{
-                float: 'right', margin: '0 -4px 8px 12px', width: '64px', height: '60px', padding: 0, cursor: 'pointer',
-                background: 'none', border: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-              {/* her gold speech-bubble button (Dec 18) */}
-              <img src="/tn/talk-bubble.png" alt="" style={{ width: '64px', height: 'auto', filter: 'drop-shadow(0 3px 5px rgba(17,17,17,.3))' }} />
-            </button>
-          ) : (
-            <StampSvg width={52} style={{ float: 'right', margin: '2px 0 8px 14px' }} />
-          )}
           <div
             ref={editorRef}
             contentEditable
@@ -1232,11 +1189,11 @@ function WriteStep({ note, update, onNext }: {
               position: 'absolute', top: '14px', left: '18px', right: '86px', pointerEvents: 'none',
               ...penFont, lineHeight: '32px', color: 'var(--placeholder)', opacity: 0.45,
             }}>
-              {dictationSupported() ? 'Write from the heart, or tap the bubble and talk.' : 'Write from the heart. Or open a prompt below.'}
+              {dictationSupported() ? 'Write from the heart, or tap the bubble up top and talk.' : 'Write from the heart. Or open a prompt below.'}
             </span>
           )}
           <p style={{ margin: 0, clear: 'both', textAlign: 'right', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--ink)' }}>
-            {dictation.listening ? 'Listening… tap the bubble to stop · ' : ''}{count}/{NOTE_LIMIT}
+            {dictation.listening ? 'Listening… ' : ''}{count}/{NOTE_LIMIT}
           </p>
           {dictation.problem && (
             <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: 'var(--ink)' }}>
@@ -1337,7 +1294,7 @@ function WriteStep({ note, update, onNext }: {
             flex: 'none', display: 'flex', alignItems: 'center', gap: '6px', minHeight: '44px', padding: '0 12px 0 2px',
             fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, lineHeight: 1.25, color: 'var(--ink)', textDecoration: 'none',
           }}>
-            <span aria-hidden style={{ width: '26px', height: '26px', borderRadius: '50%', border: '1.5px dashed var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px', fontWeight: 400, flex: 'none' }}>+</span>
+            <img src="/tn/icon-plus.png" alt="" style={{ width: '34px', height: 'auto', flex: 'none', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
             <span>Add your<br />handwriting</span>
           </a>
         )}
@@ -1359,14 +1316,14 @@ function WriteStep({ note, update, onNext }: {
       {/* Dec 17/18: three icons across, under the pens: VOICE NOTE (the
           recording they hear by scanning), TUNES (a Spotify song) and
           CASH. Her gold art, labels under. A small black tick = added. */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '18px', margin: '28px 0 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', margin: '28px 0 0' }}>
         {([
           { key: 'voice', label: 'Add a voice note', name: 'VOICE NOTE', on: !!note.voiceDataUrl, go: () => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) }, src: '/tn/icon-voice-note.png', h: 60 },
           { key: 'song', label: 'Add a song', name: 'TUNES', on: !!note.songUrl, go: () => { trackFeature('song'); setSongOpen(true) }, src: '/tn/icon-tunes.png', h: 46 },
           { key: 'cash', label: 'Give cash', name: 'CASH', on: !!note.cashAmount, go: () => { trackFeature('cash'); setCashOpen(true) }, src: '/tn/icon-cash.png', h: 60 },
         ]).map((b) => (
           <button key={b.key} aria-label={b.label} onClick={(e) => { e.stopPropagation(); b.go() }} style={{
-            position: 'relative', width: '84px', padding: 0, cursor: 'pointer', flex: 'none', background: 'none', border: 0,
+            position: 'relative', width: '100%', padding: 0, cursor: 'pointer', background: 'none', border: 0,
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', textTransform: 'none',
           }}>
             {/* her gold icons (Dec 18): mic, cassette, money bag */}
@@ -1375,7 +1332,7 @@ function WriteStep({ note, update, onNext }: {
             </span>
             <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)' }}>{b.name}</span>
             {b.on && (
-              <span aria-label="Added" style={{ position: 'absolute', right: '6px', top: '-4px', width: '22px', height: '22px', borderRadius: '50%', background: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span aria-label="Added" style={{ position: 'absolute', left: 'calc(50% + 20px)', top: '-4px', width: '22px', height: '22px', borderRadius: '50%', background: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
               </span>
             )}
@@ -1389,7 +1346,7 @@ function WriteStep({ note, update, onNext }: {
           marginTop: '32px', display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box',
           background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '12px 14px',
         }}>
-          <img src="/tn/mic.png" alt="" style={{ width: '24px', height: '30px', objectFit: 'contain', flex: 'none' }} />
+          <img src="/tn/icon-voice-note.png" alt="" style={{ width: '34px', height: '34px', objectFit: 'contain', flex: 'none' }} />
           <span style={{ flex: 1, textAlign: 'left', fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>
             Voice note on the card · {formatSeconds(note.voiceDuration ?? 0)}
             <span style={{ display: 'block', fontSize: '12px', fontWeight: 400, color: 'var(--ink-mid)' }}>They scan the card to hear you</span>
@@ -1416,7 +1373,7 @@ function WriteStep({ note, update, onNext }: {
           marginTop: '12px', width: '100%', display: 'flex', alignItems: 'center', gap: '12px', boxSizing: 'border-box', cursor: 'pointer', textAlign: 'left',
           background: 'var(--card)', border: DASHED, borderRadius: '14px', padding: '10px 14px', textTransform: 'none', letterSpacing: 0,
         }}>
-          <span style={{ fontFamily: 'var(--font-display)', fontSize: '24px', width: '34px', textAlign: 'center' }}>$</span>
+          <img src="/tn/icon-cash.png" alt="" style={{ width: '34px', height: '34px', objectFit: 'contain', flex: 'none' }} />
           <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--ink)' }}>
             ${note.cashAmount} cash gift
             <span style={{ display: 'block', fontSize: '12px', fontWeight: 400, color: 'var(--ink-mid)' }}>Coming soon, not charged and not sent yet</span>

@@ -461,3 +461,7 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 @keyframes qnListen{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .qn-listening{animation:qnListen 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.qn-listening{animation:none}}
+/* Her bubble's bars move while it listens (Dec 18) */
+@keyframes qnBar{0%,100%{transform:scaleY(1)}30%{transform:scaleY(.35)}60%{transform:scaleY(1.18)}80%{transform:scaleY(.6)}}
+.qn-bar{animation-name:qnBar;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+@media (prefers-reduced-motion: reduce){.qn-bar{animation:none}}
