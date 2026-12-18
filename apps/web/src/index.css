@@ -470,3 +470,8 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 @keyframes qnPenIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
 .qn-pen-in { animation: qnPenIn .22s ease-out }
 @media (prefers-reduced-motion: reduce) { .qn-pen-in { animation: none } }
+
+/* group name nudge (Dec 18): a little shake when MAKE GROUP is tapped with no name */
+.qn-shake { animation: qn-shake .35s; }
+@keyframes qn-shake { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+@media (prefers-reduced-motion: reduce) { .qn-shake { animation: none } }

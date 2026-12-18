@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { gemForMonth } from '../lib/hearts'
@@ -160,7 +160,17 @@ function GroupEditor({ group, friends, onSaved, onDeleted }: { group: Group | nu
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sure, setSure] = useState(false)
+  const nameRef = useRef<HTMLInputElement>(null)
   async function save() {
+    // The button always answers (Emerald, Dec 18: "no way to continue once
+    // I've selected the people"). It used to sit greyed out until a name was
+    // typed, with nothing saying why; now it points at what is missing.
+    if (!name.trim()) { setError('Name it first')
+      const el = nameRef.current
+      if (el) { el.classList.remove('qn-shake'); void el.offsetWidth; el.classList.add('qn-shake'); el.focus() }
+      return
+    }
+    if (!group && !ids.length) { setError('Tick at least one friend'); return }
     setBusy(true); setError('')
     try {
       const body = { name: name.trim(), memberIds: ids }
@@ -179,17 +189,18 @@ function GroupEditor({ group, friends, onSaved, onDeleted }: { group: Group | nu
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: '1 1 auto' }}>
       <h2 style={{ flex: 'none', margin: '0 0 14px', fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 300, color: 'var(--ink)' }}>{group ? 'Edit group' : 'New group'}</h2>
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name it (Family, Book club…)" aria-label="Group name" maxLength={40}
+      <input ref={nameRef} value={name} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Name it (Family, Book club…)" aria-label="Group name" maxLength={40}
         enterKeyHint="done" autoComplete="off" autoCorrect="off" onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
         style={{ flex: 'none', width: '100%', boxSizing: 'border-box', height: '48px', padding: '0 18px', borderRadius: '999px', border: '1.5px solid var(--outline)', background: 'var(--card)', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', outline: 'none' }} />
-      <p style={{ flex: 'none', margin: '16px 0 6px', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)' }}>WHO’S IN IT{ids.length ? ` (${ids.length})` : ''}</p>
+      {error && <p role="alert" style={{ flex: 'none', margin: '8px 4px 0', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--error)' }}>{error}</p>}
+      <p style={{ flex: 'none', margin: '16px 0 6px', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)' }}>PICK FRIENDS{ids.length ? ` (${ids.length})` : ''}</p>
       {/* the list scrolls under a finger (the drawer itself ignores drags
           here) and shrinks so SAVE below it is always on screen */}
       <div data-no-drag style={{ flex: '1 1 auto', minHeight: '60px', overflowY: 'auto', touchAction: 'pan-y', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', margin: '0 -4px' }}>
         {friends.map((f) => {
           const on = ids.includes(f.id)
           return (
-            <button key={f.id} onClick={() => { feelSnap(); setIds((x) => (on ? x.filter((i) => i !== f.id) : [...x, f.id])) }} aria-pressed={on} style={{
+            <button key={f.id} onClick={() => { feelSnap(); setError(''); setIds((x) => (on ? x.filter((i) => i !== f.id) : [...x, f.id])) }} aria-pressed={on} style={{
               width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '4px', border: 0, borderBottom: '1px solid #E4E4E4',
               background: 'none', cursor: 'pointer', textAlign: 'left', textTransform: 'none', letterSpacing: 0,
             }}>
@@ -202,10 +213,9 @@ function GroupEditor({ group, friends, onSaved, onDeleted }: { group: Group | nu
           )
         })}
       </div>
-      {error && <p style={{ margin: '10px 0 0', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--error)' }}>{error}</p>}
       <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', flex: 'none' }}>
-        <InkButton chrome="black" h={52} fs={13} pad="0 22px" disabled={busy || !name.trim()} onClick={save}>
-          {busy ? 'SAVING…' : !name.trim() ? 'NAME YOUR GROUP' : ids.length ? `SAVE WITH ${ids.length}` : 'SAVE'}
+        <InkButton chrome="black" h={52} fs={13} pad="0 22px" disabled={busy} onClick={save}>
+          {busy ? 'SAVING…' : group ? 'SAVE' : `MAKE GROUP${ids.length ? ` · ${ids.length}` : ''}`}
         </InkButton>
       </div>
       {group && (
