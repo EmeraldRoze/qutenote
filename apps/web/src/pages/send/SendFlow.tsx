@@ -1173,12 +1173,12 @@ function WriteStep({ note, update, onNext }: {
           }}>
             {/* Dec 18 evening: the words curve over the top of the bubble */}
             <svg aria-hidden width="92" height="26" viewBox="0 0 92 26" style={{ display: 'block', overflow: 'visible' }}>
-              <path id="qnTalkArc" d="M 9 25 A 40 30 0 0 1 83 25" fill="none" />
+              <path id="qnTalkArc" d="M 12 25 A 36 25 0 0 1 80 25" fill="none" />
               <text style={{ fontFamily: 'var(--font-body)', fontSize: '9.5px', fontWeight: 700, letterSpacing: '.1em', fill: 'var(--ink)' }}>
                 <textPath href="#qnTalkArc" startOffset="50%" textAnchor="middle">{dictation.listening ? 'TAP TO STOP' : 'TAP TO RECORD'}</textPath>
               </text>
             </svg>
-            <span style={{ marginTop: '-2px' }}><TalkBubble width={70} listening={dictation.listening} /></span>
+            <span style={{ marginTop: '-11px' }}><TalkBubble width={70} listening={dictation.listening} /></span>
           </button>
         )}
       </div>
