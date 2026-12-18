@@ -465,3 +465,8 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 @keyframes qnBar{0%,100%{transform:scaleY(1)}30%{transform:scaleY(.35)}60%{transform:scaleY(1.18)}80%{transform:scaleY(.6)}}
 .qn-bar{animation-name:qnBar;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
 @media (prefers-reduced-motion: reduce){.qn-bar{animation:none}}
+
+/* Pen carousel (Dec 18 evening): the new pen name eases in */
+@keyframes qnPenIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+.qn-pen-in { animation: qnPenIn .22s ease-out }
+@media (prefers-reduced-motion: reduce) { .qn-pen-in { animation: none } }

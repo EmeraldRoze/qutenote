@@ -267,7 +267,6 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
               color: 'var(--ink)', fontFamily: 'var(--font-body)', textTransform: 'none', letterSpacing: 0,
               fontWeight: 400, textAlign: 'left', opacity: inviteState === 'working' ? 0.7 : 1,
             }}>
-              <img src="/tn/emoji-bunny-friends.png" alt="" style={{ width: '40px', height: '40px', objectFit: 'contain', flex: 'none' }} />
               <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, minWidth: 0 }}>
                 <b style={{ fontSize: '15px' }}>Someone not on QuteNote yet?</b>
                 <span style={{ fontSize: '13px', lineHeight: 1.4 }}>

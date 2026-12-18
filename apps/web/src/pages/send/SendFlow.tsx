@@ -1001,6 +1001,66 @@ const PEN_PREVIEW_SIZE: Record<string, number> = {
   [HANDWRITING_PEN.value]: 21, PENJAMIN: 28, ALL_WRITE: 28, DOODLE_DO: 28, PEN_PAL: 20, WONKY: 28, SECRET: 30, FLOWER: 20,
 }
 
+function PenCarousel({ hasHandwriting, value, onPick }: { hasHandwriting: boolean; value?: string; onPick: (v: string) => void }) {
+  type Stop = { value: string; label: string; family: string; italic?: boolean; size: number; build?: boolean }
+  const stops: Stop[] = [
+    hasHandwriting
+      ? { value: HANDWRITING_PEN.value, label: 'Your handwriting', family: HANDWRITING_PEN.family, size: 30 }
+      : { value: '', label: 'Your handwriting', family: 'var(--font-body)', size: 15, build: true },
+    ...PENS.map((p) => ({ value: p.value, label: p.label, family: p.family, italic: p.italic, size: Math.round((PEN_PREVIEW_SIZE[p.value] ?? 16) * 1.6) })),
+  ]
+  const fromValue = Math.max(0, stops.findIndex((s) => s.value && s.value === value))
+  const [idx, setIdx] = useState(fromValue)
+  useEffect(() => { if (stops[idx]?.value !== value && value) { const f = stops.findIndex((s) => s.value === value); if (f >= 0) setIdx(f) } }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (d: number) => {
+    const n = (idx + d + stops.length) % stops.length
+    setIdx(n)
+    if (stops[n].value) onPick(stops[n].value)
+  }
+  const touch = useRef<number | null>(null)
+  const cur = stops[idx]
+  const caret = (d: number) => (
+    <button aria-label={d < 0 ? 'Previous pen' : 'Next pen'} onClick={() => go(d)} style={{
+      width: '44px', height: '44px', flex: 'none', padding: 0, border: 0, background: 'none', cursor: 'pointer',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)',
+    }}>
+      <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
+    </button>
+  )
+  return (
+    <div role="group" aria-label="Pick your pen" style={{ marginTop: '26px' }}
+      onTouchStart={(e) => { touch.current = e.touches[0].clientX }}
+      onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1) }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', margin: '0 -10px' }}>
+        {caret(-1)}
+        <div aria-live="polite" style={{ flex: 1, minWidth: 0, height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {cur.build ? (
+            <a href="/handwriting" onClick={() => trackFeature('handwriting-from-pens')} style={{
+              display: 'flex', alignItems: 'center', gap: '10px', minHeight: '44px', textDecoration: 'none',
+              fontFamily: 'var(--font-body)', fontSize: '15px', fontWeight: 700, color: 'var(--ink)',
+            }}>
+              <img src="/tn/icon-plus.png" alt="" style={{ width: '38px', height: 'auto', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
+              Your handwriting
+            </a>
+          ) : (
+            <span key={cur.value} className="qn-pen-in" style={{
+              fontFamily: cur.family, fontStyle: cur.italic ? 'italic' : 'normal', fontSize: `${cur.size}px`, lineHeight: 1.1,
+              color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+              ...(cur.value === 'SECRET' ? { WebkitTextStroke: '0.8px currentColor' } : {}),
+            }}>{cur.label}</span>
+          )}
+        </div>
+        {caret(1)}
+      </div>
+      <div aria-hidden style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '4px' }}>
+        {stops.map((_, i) => (
+          <span key={i} style={{ width: '7px', height: '7px', borderRadius: '50%', background: i === idx ? 'var(--ink)' : 'rgba(17,17,17,.22)', transition: 'background .2s' }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function WriteStep({ note, update, onNext }: {
   note: Partial<NoteData>
   update: (d: Partial<NoteData>) => void
@@ -1009,17 +1069,7 @@ function WriteStep({ note, update, onNext }: {
   const [recording, setRecording] = useState(false)
   const [songOpen, setSongOpen] = useState(false)
   // keep the picked pen in view in the sideways pen row
-  const penRowRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const row = penRowRef.current
-    const on = row?.querySelector<HTMLElement>('[aria-checked="true"]')
-    if (!row || !on) return
-    // only move when the picked pen is (partly) out of view, so the row
-    // starts at "Your handwriting" whenever everything already fits
-    const l = on.offsetLeft - row.scrollLeft, r = l + on.offsetWidth
-    if (l < 0) row.scrollTo({ left: Math.max(0, on.offsetLeft - 20), behavior: 'smooth' })
-    else if (r > row.clientWidth) row.scrollTo({ left: on.offsetLeft + on.offsetWidth - row.clientWidth + 20, behavior: 'smooth' })
-  }, [note.fontChoice])
+  const chipRowRef = useRef<HTMLDivElement>(null)
   const [cashOpen, setCashOpen] = useState(false)
   const [promptsOpen, setPromptsOpen] = useState(false)
   const promptOcc = note.occasionType && PROMPTS[note.occasionType] ? note.occasionType : 'JUST_BECAUSE'
@@ -1086,18 +1136,6 @@ function WriteStep({ note, update, onNext }: {
   const penFont = isSecretPen || isFlowerPen
     ? { fontFamily: "'Fraunces', serif", fontStyle: 'italic' as const, fontSize: '20px' }
     : penStyle(note.fontChoice)
-
-  // Pen pills, straight from the package (Dec 1): little paper tiles with
-  // soft corners; the picked one sits on a wash of neon yellow.
-  // Dec 18: only the picked pen gets a pill (white, soft shadow); the rest
-  // are just their names, no box.
-  const penPill = (selected: boolean): React.CSSProperties => ({
-    flex: 'none', minHeight: '44px', padding: '6px 14px', borderRadius: '22px', whiteSpace: 'nowrap',
-    border: 0, cursor: 'pointer',
-    background: selected ? '#FFFFFF' : 'transparent',
-    boxShadow: selected ? '0 1px 2px rgba(17,17,17,.22), 0 6px 12px rgba(17,17,17,.12)' : 'none',
-    color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: 1.15,
-  })
 
   const talk = () => {
     if (dictation.listening) { dictation.stop(); return }
@@ -1216,14 +1254,24 @@ function WriteStep({ note, update, onNext }: {
             <div style={{ height: '12px' }} />
             {/* Back to the occasion chips (Emerald, Dec 18: "switch it back to
                 how it was"), in place of the Dec 2 tabs. */}
-            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>What's the occasion?</p>
-            <div style={{ height: '10px' }} />
-            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -16px', padding: '4px 16px 6px' }}>
-              {OCCASIONS.map((o) => (
-                <TornChip key={o.value} selected={promptOcc === o.value} aria-pressed={promptOcc === o.value} onClick={() => update({ occasionType: o.value })}>
-                  {o.label}
-                </TornChip>
-              ))}
+            {/* Dec 18 evening: no "What's the occasion?" line; a black caret
+                at the end of the row says there's more to scroll to (a tap
+                scrolls it along). */}
+            <div style={{ position: 'relative', margin: '0 -16px' }}>
+              <div ref={chipRowRef} style={{ display: 'flex', flexWrap: 'nowrap', gap: '8px', overflowX: 'auto', scrollbarWidth: 'none', padding: '4px 52px 6px 16px' }}>
+                {OCCASIONS.map((o) => (
+                  <TornChip key={o.value} selected={promptOcc === o.value} aria-pressed={promptOcc === o.value} onClick={() => update({ occasionType: o.value })}>
+                    {o.label}
+                  </TornChip>
+                ))}
+              </div>
+              <button aria-label="More occasions" onClick={() => chipRowRef.current?.scrollBy({ left: 160, behavior: 'smooth' })} style={{
+                position: 'absolute', right: 0, top: 0, bottom: 0, width: '48px', padding: 0, border: 0, cursor: 'pointer',
+                background: 'linear-gradient(90deg, rgba(255,255,255,0), var(--card) 45%)', borderRadius: '0 14px 14px 0',
+                display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: '14px', color: 'var(--ink)',
+              }}>
+                <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+              </button>
             </div>
             <div style={{ height: '8px' }} />
             {/* The prompts, in one quiet scroll so the pens stay in reach */}
@@ -1244,40 +1292,12 @@ function WriteStep({ note, update, onNext }: {
         )}
       </div>
 
-      {/* Pick your pen (her Dec 18 pick F, minus the bar): no tape, no
-          boxes. The pens sit in a row in their own handwriting; the picked
-          one is in a white pill. First comes "Your handwriting" (with her gold plus), which
-          opens the handwriting builder (or, once she has one, her own pen). */}
-      <div ref={penRowRef} role="radiogroup" aria-label="Pick your pen" style={{ display: 'flex', alignItems: 'center', gap: '4px', overflowX: 'auto', scrollbarWidth: 'none', margin: '28px -20px 0', padding: '6px 20px 8px' }}>
-        {hasHandwriting ? (
-          <button role="radio" aria-checked={note.fontChoice === HANDWRITING_PEN.value}
-            onClick={() => update({ fontChoice: HANDWRITING_PEN.value })}
-            style={{ ...penPill(note.fontChoice === HANDWRITING_PEN.value), fontFamily: HANDWRITING_PEN.family, fontSize: `${PEN_PREVIEW_SIZE[HANDWRITING_PEN.value]}px` }}>
-            Your handwriting
-          </button>
-        ) : (
-          <a href="/handwriting" onClick={() => trackFeature('handwriting-from-pens')} style={{
-            flex: 'none', display: 'flex', alignItems: 'center', gap: '6px', minHeight: '44px', padding: '0 12px 0 2px',
-            fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, lineHeight: 1.25, color: 'var(--ink)', textDecoration: 'none',
-          }}>
-            <img src="/tn/icon-plus.png" alt="" style={{ width: '34px', height: 'auto', flex: 'none', filter: 'drop-shadow(0 2px 3px rgba(17,17,17,.25))' }} />
-            <span>Your<br />handwriting</span>
-          </a>
-        )}
-        {PENS.map((p) => {
-          const selected = note.fontChoice === p.value
-          return (
-            <button key={p.value} role="radio" aria-checked={selected} onClick={() => update({ fontChoice: p.value })} style={{
-              ...penPill(selected),
-              fontFamily: p.family, fontStyle: p.italic ? 'italic' : 'normal', fontSize: `${PEN_PREVIEW_SIZE[p.value] ?? 16}px`,
-              // the cipher strokes are hairline-thin at chip size — fatten them
-              ...(p.value === 'SECRET' ? { WebkitTextStroke: '0.8px currentColor' } : {}),
-            }}>
-              {p.label}
-            </button>
-          )
-        })}
-      </div>
+      {/* Pick your pen (Dec 18 evening, her sketch): one pen at a time,
+          big, in its own handwriting, with black carets either side and
+          dots underneath. Swipe or tap a caret to cycle. The first stop is
+          "Your handwriting" (her gold plus, opens the builder until she
+          has one, then it is her own pen). */}
+      <PenCarousel hasHandwriting={hasHandwriting} value={note.fontChoice} onPick={(v) => update({ fontChoice: v })} />
 
       {/* Dec 17/18: three icons across, under the pens: VOICE NOTE (the
           recording they hear by scanning), TUNES (a Spotify song) and
