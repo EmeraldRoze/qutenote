@@ -1091,6 +1091,13 @@ function WriteStep({ note, update, onNext }: {
 }) {
   const [recording, setRecording] = useState(false)
   const [songOpen, setSongOpen] = useState(false)
+  // keep the picked pen in view in the sideways pen row
+  const penRowRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = penRowRef.current
+    const on = row?.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (row && on) row.scrollTo({ left: Math.max(0, on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2), behavior: 'smooth' })
+  }, [note.fontChoice])
   const [cashOpen, setCashOpen] = useState(false)
   const [promptsOpen, setPromptsOpen] = useState(false)
   const [promptTab, setPromptTab] = useState<PromptTab>('Occasion')
@@ -1160,11 +1167,13 @@ function WriteStep({ note, update, onNext }: {
 
   // Pen pills, straight from the package (Dec 1): little paper tiles with
   // soft corners; the picked one sits on a wash of neon yellow.
+  // Dec 18: only the picked pen gets a pill (white, soft shadow); the rest
+  // are just their names, no box.
   const penPill = (selected: boolean): React.CSSProperties => ({
-    flex: 'none', minWidth: '96px', minHeight: '44px', padding: '6px 16px', borderRadius: '12px',
+    flex: 'none', minHeight: '44px', padding: '6px 14px', borderRadius: '22px', whiteSpace: 'nowrap',
     border: 0, cursor: 'pointer',
-    background: selected ? 'rgba(238,252,78,.6)' : 'rgba(255,255,255,.55)',
-    boxShadow: '0 1px 2px rgba(17,17,17,.25), 0 6px 10px rgba(17,17,17,.12)',
+    background: selected ? '#FFFFFF' : 'transparent',
+    boxShadow: selected ? '0 1px 2px rgba(17,17,17,.22), 0 6px 12px rgba(17,17,17,.12)' : 'none',
     color: 'var(--ink)', textTransform: 'none', letterSpacing: 0, fontWeight: 400, lineHeight: '18px',
   })
 
@@ -1312,24 +1321,25 @@ function WriteStep({ note, update, onNext }: {
         )}
       </div>
 
-      {/* Pick your pen */}
-      <div style={{ marginTop: '32px' }}>
-        <Tape bg={TAPE_BLUE} h={26} fs={11}>PICK YOUR PEN</Tape>
-      </div>
-      {!hasHandwriting && (
-        <a href="/handwriting" style={{ display: 'block', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--stamp-center)', margin: '8px 0 0', textDecoration: 'underline' }}>Teach QuteNote your own handwriting →</a>
-      )}
-      <div role="radiogroup" aria-label="Pick your pen" style={{ marginTop: '4px', display: 'flex', gap: '10px', overflowX: 'auto', scrollbarWidth: 'none', padding: '6px 2px 8px' }}>
-        {hasHandwriting && (
+      {/* Pick your pen (her Dec 18 pick F, minus the bar): no tape, no
+          boxes. The pens sit in a row in their own handwriting; the picked
+          one is in a white pill. First comes "Add your handwriting", which
+          opens the handwriting builder (or, once she has one, her own pen). */}
+      <div ref={penRowRef} role="radiogroup" aria-label="Pick your pen" style={{ display: 'flex', alignItems: 'center', gap: '4px', overflowX: 'auto', scrollbarWidth: 'none', margin: '28px -20px 0', padding: '6px 20px 8px' }}>
+        {hasHandwriting ? (
           <button role="radio" aria-checked={note.fontChoice === HANDWRITING_PEN.value}
             onClick={() => update({ fontChoice: HANDWRITING_PEN.value })}
-            style={{
-              ...penPill(note.fontChoice === HANDWRITING_PEN.value),
-              fontFamily: HANDWRITING_PEN.family, fontSize: `${PEN_PREVIEW_SIZE[HANDWRITING_PEN.value]}px`,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            }}>
-            <span>Your</span><span>handwriting</span>
+            style={{ ...penPill(note.fontChoice === HANDWRITING_PEN.value), fontFamily: HANDWRITING_PEN.family, fontSize: `${PEN_PREVIEW_SIZE[HANDWRITING_PEN.value]}px` }}>
+            Your handwriting
           </button>
+        ) : (
+          <a href="/handwriting" onClick={() => trackFeature('handwriting-from-pens')} style={{
+            flex: 'none', display: 'flex', alignItems: 'center', gap: '6px', minHeight: '44px', padding: '0 12px 0 2px',
+            fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, lineHeight: 1.25, color: 'var(--ink)', textDecoration: 'none',
+          }}>
+            <span aria-hidden style={{ width: '26px', height: '26px', borderRadius: '50%', border: '1.5px dashed var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px', fontWeight: 400, flex: 'none' }}>+</span>
+            <span>Add your<br />handwriting</span>
+          </a>
         )}
         {PENS.map((p) => {
           const selected = note.fontChoice === p.value
