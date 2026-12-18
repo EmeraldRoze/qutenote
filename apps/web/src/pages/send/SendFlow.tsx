@@ -1346,26 +1346,26 @@ function WriteStep({ note, update, onNext }: {
         })}
       </div>
 
-      {/* Dec 17/18: three circles across, under the pens (her Dec 18
-          move): a voice note (the recording they hear by scanning), a
-          Spotify song, and cash. A small black tick says it's added. */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '26px', margin: '28px 0 0' }}>
+      {/* Dec 17/18: three icons across, under the pens: VOICE NOTE (the
+          recording they hear by scanning), TUNES (a Spotify song) and
+          CASH. Her gold art, labels under. A small black tick = added. */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '18px', margin: '28px 0 0' }}>
         {([
-          { key: 'voice', label: 'Add a voice note', on: !!note.voiceDataUrl, go: () => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) },
-            icon: <img src="/tn/mic.png" alt="" style={{ height: '26px', width: 'auto' }} /> },
-          { key: 'song', label: 'Add a song', on: !!note.songUrl, go: () => { trackFeature('song'); setSongOpen(true) },
-            icon: <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="#111"><path d="M9 17.5V5.2l11-2.2v12.3" fill="none" stroke="#111" strokeWidth="2" strokeLinejoin="round" /><ellipse cx="6.3" cy="17.6" rx="3.2" ry="2.5" /><ellipse cx="17.3" cy="15.4" rx="3.2" ry="2.5" /></svg> },
-          { key: 'cash', label: 'Give cash', on: !!note.cashAmount, go: () => { trackFeature('cash'); setCashOpen(true) },
-            icon: <span aria-hidden style={{ fontFamily: 'var(--font-display)', fontSize: '26px', lineHeight: 1, color: '#111' }}>$</span> },
+          { key: 'voice', label: 'Add a voice note', name: 'VOICE NOTE', on: !!note.voiceDataUrl, go: () => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) }, src: '/tn/icon-voice-note.png', h: 60 },
+          { key: 'song', label: 'Add a song', name: 'TUNES', on: !!note.songUrl, go: () => { trackFeature('song'); setSongOpen(true) }, src: '/tn/icon-tunes.png', h: 46 },
+          { key: 'cash', label: 'Give cash', name: 'CASH', on: !!note.cashAmount, go: () => { trackFeature('cash'); setCashOpen(true) }, src: '/tn/icon-cash.png', h: 60 },
         ]).map((b) => (
           <button key={b.key} aria-label={b.label} onClick={(e) => { e.stopPropagation(); b.go() }} style={{
-            position: 'relative', width: '56px', height: '56px', borderRadius: '50%', padding: 0, cursor: 'pointer', flex: 'none',
-            background: '#FAEAD3', border: '2px solid var(--ink)', boxSizing: 'border-box', boxShadow: '0 4px 10px rgba(17,17,17,.25)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            position: 'relative', width: '84px', padding: 0, cursor: 'pointer', flex: 'none', background: 'none', border: 0,
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', textTransform: 'none',
           }}>
-            {b.icon}
+            {/* her gold icons (Dec 18): mic, cassette, money bag */}
+            <span style={{ height: '62px', display: 'flex', alignItems: 'center' }}>
+              <img src={b.src} alt="" style={{ height: `${b.h}px`, width: 'auto', filter: 'drop-shadow(0 3px 5px rgba(17,17,17,.25))' }} />
+            </span>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, letterSpacing: '.12em', color: 'var(--ink)' }}>{b.name}</span>
             {b.on && (
-              <span aria-label="Added" style={{ position: 'absolute', right: '-4px', top: '-4px', width: '22px', height: '22px', borderRadius: '50%', background: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span aria-label="Added" style={{ position: 'absolute', right: '6px', top: '-4px', width: '22px', height: '22px', borderRadius: '50%', background: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
               </span>
             )}
