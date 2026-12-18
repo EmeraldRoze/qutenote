@@ -78,6 +78,27 @@ const PINS: Record<string, { x: number; y: number }> = {
   brooklyn:      at(1393, 350),
 }
 
+// Dec 18 (Emerald): "every time you search a city it adds a new heart to
+// your map and then you can just click that heart". Every US town of 500+
+// people, already placed on HER map (scripts/map/build-us-towns.py, from
+// GeoNames). Rows are [name, state, x, y, population], biggest first.
+// Loaded once, only when the map is on screen; nothing leaves the phone.
+type Town = [string, string, number, number, number]
+type Heart = { name: string; state: string; x: number; y: number }
+let townsP: Promise<Town[]> | null = null
+const loadTowns = () => (townsP ??= fetch('/data/us-towns.json').then((r) => r.json()).catch(() => { townsP = null; return [] }))
+const HEARTS_KEY = 'qn.mapHearts'
+const readHearts = (): Heart[] => { try { return JSON.parse(localStorage.getItem(HEARTS_KEY) || '[]') } catch { return [] } }
+const ST = /[,\s]+(al|ak|az|ar|ca|co|ct|de|dc|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy)\.?$/i
+/** "Boise", "boise, id" or "Boise ID" -> the biggest matching town */
+function findTown(towns: Town[], typed: string, state?: string | null): Town | null {
+  const m = typed.trim().match(ST)
+  const st = (state || (m ? m[1] : '') || '').toUpperCase()
+  const name = key(typed)
+  return towns.find((t) => key(t[0]) === name && (!st || t[1] === st))
+    ?? (st ? null : towns.find((t) => key(t[0]).startsWith(name) && name.length >= 4) ?? null)
+}
+
 // Same rule as the server: artists type their own town, so "Santa Fe, NM"
 // must still find the Santa Fe pin. Dec 11: it did not, and with no pin
 // matched the whole map hid itself.
@@ -136,6 +157,24 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
   const [search, setSearch] = useState('')
   const [missTown, setMissTown] = useState<string | null>(null)
   const [digState, setDigState] = useState<'idle' | 'asking' | 'asked'>('idle')
+  const [towns, setTowns] = useState<Town[]>([])
+  const [hearts, setHearts] = useState<Heart[]>(readHearts)
+  useEffect(() => { loadTowns().then(setTowns) }, [])
+  function addHeart(t: Town) {
+    setHearts((h) => {
+      if (h.some((x) => key(x.name) === key(t[0]) && x.state === t[1])) return h
+      const next = [...h, { name: t[0], state: t[1], x: t[2], y: t[3] }].slice(-60)
+      try { localStorage.setItem(HEARTS_KEY, JSON.stringify(next)) } catch { /* private mode */ }
+      return next
+    })
+  }
+  /** her hand-placed spot first, else the town list's */
+  const pinFor = (c: MapCity) => {
+    const hand = PINS[key(c.city)]
+    if (hand) return hand
+    const t = findTown(towns, c.city, c.state)
+    return t ? { x: t[2], y: t[3] } : null
+  }
 
   // the location half
   const [locating, setLocating] = useState(false)
@@ -207,8 +246,11 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
     // "Santa Fe, NM" and "santa fe" both find Santa Fe
     const bare = key(typed.replace(/,\s*[A-Za-z]{2}\.?$/, ''))
     const hit = shown.find((c) => key(c.city) === bare || key(c.city).startsWith(bare) || bare.startsWith(key(c.city)))
+    const town = findTown(towns, typed, hit?.state)
+    if (town) addHeart(town)
     if (hit) { pick(hit.city); setSearch(''); return }
-    setMissTown(typed)
+    setSearch('')
+    setMissTown(town ? `${town[0]}, ${town[1]}` : typed)
     setSelected(null)
     setDigState('idle')
     trackFeature('map_city_missing')
@@ -345,10 +387,26 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
         <div style={{ marginTop: '16px' }}>
           <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width="100%" role="img"
             aria-label="Map of QuteNote cities. Tap a city to see its artists and archive prints."
-            style={{ display: 'block' }}>
+            style={{ display: 'block', overflow: 'visible' }}>
             <image href="/tn/us-map-cut.webp" x="0" y="0" width={MAP_W} height={MAP_H} />
+            {/* hearts from her searches: tap one to go back to that town */}
+            {hearts.filter((h) => !shown.some((c) => key(c.city) === key(h.name))).map((h) => {
+              const label = `${h.name}, ${h.state}`
+              const on = missTown === label
+              const open = () => { feelSnap(); trackFeature('map_search_heart_opened'); setSelected(null); setArtists(null); setPrints(null); setDigState('idle'); setMissTown(label) }
+              return (
+                <g key={label} role="button" tabIndex={0} style={{ cursor: 'pointer' }} aria-label={label} aria-pressed={on}
+                  onClick={open} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') open() }}>
+                  <title>{label}</title>
+                  <circle cx={h.x} cy={h.y} r="14" fill="transparent" />
+                  <image href="/tn/send-stamp-heart.png"
+                    x={h.x - (on ? 12 : 9)} y={h.y - (on ? 11 : 8)} width={on ? 24 : 18} height={on ? 21 : 16}
+                    style={{ filter: on ? 'drop-shadow(0 2px 2px rgba(17,17,17,.45))' : 'drop-shadow(0 1px 1px rgba(17,17,17,.3))' }} />
+                </g>
+              )
+            })}
             {shown.map((c) => {
-              const pin = PINS[key(c.city)]
+              const pin = pinFor(c)
               if (!pin) return null
               const on = !!selected && key(selected) === key(c.city)
               return (
