@@ -4,7 +4,7 @@ import { api } from '../../lib/api'
 import { inviteRecipientByText } from '../../lib/inviteText'
 import { CARD_LOOKUP } from '../../lib/cards'
 import type { NoteData } from './SendFlow'
-import { Tape, InkButton, TornSheet, TAPE_BLUE, SLATE_SHADOW, DASHED, RULE } from './SendFlow'
+import { Tape, InkButton, TornSheet, TAPE_BLUE, DASHED, RULE } from './SendFlow'
 import QIcon from '../../components/QIcon'
 
 // Send step 2 ("Who's it for?"), restyled to the Torn Paper package:
@@ -257,7 +257,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
             </div>
           </TornSheet>
           <div style={{ height: '34px' }} />
-          <div className="tn-flat" style={{ position: 'relative', padding: '6px 14px', boxShadow: SLATE_SHADOW }}>
+          <div style={{ position: 'relative', padding: '6px 14px', background: 'var(--card)', border: DASHED, borderRadius: '14px' }}>
             <button onClick={inviteThem} disabled={inviteState === 'working'} style={{
               display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '8px 0',
               width: '100%', border: 0, background: 'transparent', cursor: 'pointer',
@@ -279,8 +279,10 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         <>
           {(shown.upcoming.length > 0 || shown.rest.length > 0) ? (
             <>
-              <div style={{ height: '28px' }} />
-              <div className="tn-flat" style={{ position: 'relative', padding: '20px 20px 22px', boxShadow: SLATE_SHADOW, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+              {/* Dec 18 (Emerald): no black box. The names sit on one torn
+                  sheet of paper, edge to edge, right under the search. */}
+              <div style={{ height: '18px' }} />
+              <TornSheet tear="b" fullBleed pad="22px 28px 24px" innerStyle={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                 {shown.upcoming.length > 0 && (
                   <>
                     <Tape bg={TAPE_BLUE} h={26} fs={11}>BIRTHDAYS COMING UP</Tape>
@@ -300,7 +302,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
                     </div>
                   </>
                 )}
-              </div>
+              </TornSheet>
             </>
           ) : (
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: 'var(--ink-muted)', padding: '20px 0 4px' }}>
@@ -341,8 +343,8 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         }}>Save these {picked.length} as a group</button>
       )}
 
-      {/* CONTINUE: the black button (the main action), centered, text-width */}
-      <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
+      {/* CONTINUE only when picking several: one person moves on by itself */}
+      {multi && <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
         <InkButton
           chrome="black" h={56} fs={15}
           disabled={multi ? picked.length === 0 : !selected}
@@ -357,7 +359,7 @@ export default function StepRecipient({ note, onChangeCard, onNext, initialQuery
         >
           {multi ? (picked.length ? `CONTINUE WITH ${picked.length}` : 'PICK YOUR QTS') : 'CONTINUE'}
         </InkButton>
-      </div>
+      </div>}
     </div>
   )
 }
