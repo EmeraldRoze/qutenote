@@ -142,10 +142,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
       .then((r) => {
         const rows: MapCity[] = r.data?.data ?? []
         setCities(rows)
-        // Open on a town that actually has artists, since that is the tab
-        // this starts on.
-        const first = rows.find((c) => c.artists > 0)
-        if (first && !selected) setSelected(first.city)
+        // Dec 18 evening (Emerald): nothing opens by itself. A town's
+        // artists show only once you tap its heart.
       })
       .catch(() => setCities([]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -318,7 +316,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
                 setLocateNote('')
                 const keep = selected && cities.find((c) => key(c.city) === key(selected))
                 const stillGood = keep && (t === 'artists' ? keep.artists : keep.prints) > 0
-                const next = stillGood ? keep.city : cities.find((c) => (t === 'artists' ? c.artists : c.prints) > 0)?.city ?? null
+                const next = stillGood ? keep.city : null
                 setSelected(next)
                 if (next) openTown(next)
                 else { setArtists(null); setPrints(null) }
@@ -359,10 +357,6 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
           </svg>
         </div>
 
-        {/* Dec 18 (her Dec 17 spec): the rotating archive print, under the map */}
-        <ArchiveRotator towns={cities} town={selected} townPrints={prints} cropStyle={cropStyle}
-          onOpen={(list, at) => { trackFeature('archive_rotator_opened'); setRotView({ list, at }) }} />
-
         {/* Find any town: her answer 1, both halves */}
         <div style={{ marginTop: '14px', display: 'flex', gap: '8px', alignItems: 'stretch' }}>
           <input
@@ -387,6 +381,11 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
         {locateNote && (
           <p style={{ margin: '8px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{locateNote}</p>
         )}
+
+        {/* Dec 18 evening (Emerald): Find a town sits ABOVE the rotating
+            archive print, which comes right after it. */}
+        <ArchiveRotator towns={cities} town={selected} townPrints={prints} cropStyle={cropStyle}
+          onOpen={(list, at) => { trackFeature('archive_rotator_opened'); setRotView({ list, at }) }} />
 
         {/* A town we have nothing for: offer to dig it */}
         {missTown && (

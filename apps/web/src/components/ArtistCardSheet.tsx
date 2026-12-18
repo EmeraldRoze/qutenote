@@ -10,9 +10,17 @@ import { RingButton } from '../pages/send/SendFlow'
 import type { Artist } from '../lib/cards'
 import { feelSnap } from '../lib/touchFeel'
 
-export default function ArtistCardSheet({ artist, onClose }: { artist: Artist; onClose: () => void }) {
+export default function ArtistCardSheet({ artist, onClose, startCardId, onPick }: {
+  artist: Artist
+  onClose: () => void
+  /** open on this card (Send's grid, Dec 18) */
+  startCardId?: string
+  /** Send picks the card in place; Home opens Send with it */
+  onPick?: (cardId: string) => void
+}) {
   const navigate = useNavigate()
   const cards = artist.cards.filter((c) => c.art && !c.placeholder)
+  const start = Math.max(0, cards.findIndex((c) => c.id === startCardId))
   useEffect(() => {
     feelSnap()
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -32,10 +40,11 @@ export default function ArtistCardSheet({ artist, onClose }: { artist: Artist; o
           handle={artist.handle}
           scenes={cards.map((c) => ({ src: c.art!, alt: `${c.title} by ${artist.name}` }))}
           width="100%"
+          start={start}
           onClose={onClose}
           button={(i) => (
-            <RingButton h={44} fs={12} pad={18} pillStyle={{ background: '#FAF8F1' }} onClick={() => navigate(`/send?card=${encodeURIComponent(cards[i]?.id ?? cards[0].id)}`)}>
-              <span>WRITE ON IT</span>
+            <RingButton h={44} fs={12} pad={18} pillStyle={{ background: '#FAF8F1' }} onClick={() => { const id = cards[i]?.id ?? cards[0].id; if (onPick) onPick(id); else navigate(`/send?card=${encodeURIComponent(id)}`) }}>
+              <span>SEND IT</span>
             </RingButton>
           )}
         />

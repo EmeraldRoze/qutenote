@@ -6,8 +6,10 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { feelSnap } from '../lib/touchFeel'
 
-export default function ArtistCarousel({ name, handle, scenes, button, width = 'min(360px, calc(100vw - 32px))', onClose, buttonInCard }: {
+export default function ArtistCarousel({ name, handle, scenes, button, width = 'min(360px, calc(100vw - 32px))', onClose, buttonInCard, start = 0 }: {
   name: string
+  /** which card shows first */
+  start?: number
   /** Send (her Dec 18 ask): the button sits in the card's bottom right
    *  corner, in the white panel with the name, instead of under the card. */
   buttonInCard?: boolean
@@ -21,7 +23,7 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
   button: (index: number) => ReactNode
   width?: string
 }) {
-  const [i, setI] = useState(0)
+  const [i, setI] = useState(start)
   const n = Math.max(scenes.length, 1)
   const go = (d: number) => { setI((v) => (v + d + n) % n); feelSnap() }
   const startX = useRef<number | null>(null)

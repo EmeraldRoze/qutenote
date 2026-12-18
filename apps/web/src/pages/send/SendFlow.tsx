@@ -11,9 +11,9 @@ import { fetchHandwritingProgress } from '../../lib/handwriting/api'
 import { varyHandwrittenText, renderAltCounts } from '../../lib/handwriting/variants'
 import { useAuth } from '../../context/AuthContext'
 import TabBar from '../../components/TabBar'
-import ArtistCarousel from '../../components/ArtistCarousel'
 import StepRecipient from './StepRecipient'
 import LocalMap from './LocalMap'
+import ArtistCardSheet from '../../components/ArtistCardSheet'
 import { askForAddressByText } from '../../lib/inviteText'
 import { listDrafts, saveDraft, deleteDraft, getDraft, type CardDraft } from '../../lib/drafts'
 import VoiceNoteSheet, { formatSeconds } from '../../components/VoiceNoteSheet'
@@ -755,9 +755,8 @@ function CardPicker({ note, update, onWrite }: {
   const [painting, setPainting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const pickerRef = useRef<HTMLDivElement>(null)
+  const [sheetFor, setSheetFor] = useState<{ artist: (typeof ARTISTS)[number]; cardId: string } | null>(null)
 
-  const shownArtist = ARTISTS[artistIdx] ?? ARTISTS[0]
-  const shownCards = shownArtist.cards.filter((c) => c.art && !c.placeholder)
 
   function pickArtistCard(cardId: string) {
     // Choosing an artist card always drops an archive pick (Dec 5), or the
@@ -769,7 +768,9 @@ function CardPicker({ note, update, onWrite }: {
   function selectArtist(i: number) {
     setArtistIdx(i)
     feelSnap()
-    pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const a = ARTISTS[i]
+    const first = a?.cards.find((c) => c.art && !c.placeholder)
+    if (a && first) setSheetFor({ artist: a, cardId: first.id })
   }
 
   // On load: if nothing is picked yet, the first artist's first card is.
@@ -845,24 +846,15 @@ function CardPicker({ note, update, onWrite }: {
 
   return (
     <>
-      {/* The morph card picker (Dec 11): one artist's cards, big */}
-      <div ref={pickerRef} style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', scrollMarginTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
-        {shownCards.length > 0 && (
-          <ArtistCarousel
-            key={shownArtist.key}
-            name={shownArtist.name}
-            handle={shownArtist.handle}
-            scenes={shownCards.map((c) => ({ src: c.art!, alt: `${c.title} by ${shownArtist.name}` }))}
-            buttonInCard
-            width="min(360px, calc(100vw - 52px))"
-            button={(i) => (
-              <RingButton h={46} fs={11} pad={18} onClick={() => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}>
-                <span>SEND IT</span>
-              </RingButton>
-            )}
-          />
-        )}
-      </div>
+      {/* Dec 18 evening (Emerald): no featured card up top any more. Use
+          your own photo comes first; the artists are below, and tapping one
+          of their cards opens the big pop-out, like Home. */}
+      <div ref={pickerRef} />
+      {sheetFor && (
+        <ArtistCardSheet artist={sheetFor.artist} startCardId={sheetFor.cardId}
+          onClose={() => setSheetFor(null)}
+          onPick={(id) => { setSheetFor(null); pickArtistCard(id); onWrite() }} />
+      )}
 
       {/* Upload your own photo */}
       <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onFilePicked} />
@@ -887,7 +879,7 @@ function CardPicker({ note, update, onWrite }: {
           }}>WRITE ON IT</button>
         </div>
       ) : (
-        <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center' }}>
           {/* UPLOAD PHOTO is the gold ring now (December 8, cards.html:
               h 56, gap 12, padding 0 28) — it sits in the middle of the
               screen, and the space bar is down to Edit on Sent. */}
@@ -940,9 +932,9 @@ function CardPicker({ note, update, onWrite }: {
                     key={c.id}
                     aria-label={`${c.title} card by ${a.handle ?? a.name}, write on it`}
                     onClick={() => {
-                      // Tap a card, go write on it (Emerald, Oct 18)
-                      update({ cardDesignType: 'ARTIST', cardDesignId: c.id, cardImageUrl: undefined, archivalPrintId: undefined, archiveImageUrl: undefined, archiveTitle: undefined, archiveCredit: undefined })
-                      onWrite()
+                      // Dec 18 evening: tap a card, it opens big (SEND IT there)
+                      if (!c.art || c.placeholder) return
+                      feelSnap(); setSheetFor({ artist: a, cardId: c.id })
                     }}
                     style={{
                       position: 'relative', boxSizing: 'border-box', padding: 0, border: 0,
