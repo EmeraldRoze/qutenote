@@ -110,7 +110,7 @@ export default function PrintViewer({ prints, start, cropStyle, onClose, onPick 
         }}>{p?.title}</p>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <InkButton chrome="white" h={52} fs={13} pad="0 28px" onClick={() => p && onPick(p)}>
-            WRITE ON THIS ONE
+            SEND IT
           </InkButton>
         </div>
       </div>

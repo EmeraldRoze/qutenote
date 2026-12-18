@@ -29,7 +29,7 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
   const sheet = !!onClose
   const caretBtn = (dir: -1 | 1) => (
     <button type="button" aria-label={dir < 0 ? 'Previous card' : 'Next card'} onClick={() => go(dir)} style={{
-      position: 'absolute', top: '50%', [dir < 0 ? 'left' : 'right']: sheet ? '-19px' : '10px', transform: 'translateY(-50%)', zIndex: 2,
+      position: 'absolute', top: '50%', [dir < 0 ? 'left' : 'right']: '-19px', transform: 'translateY(-50%)', zIndex: 2,
       width: '38px', height: '38px', borderRadius: '50%', border: 'none', padding: 0, cursor: 'pointer',
       background: 'rgba(250,248,241,.92)', boxShadow: '0 2px 8px rgba(17,17,17,.18)',
       display: 'grid', placeItems: 'center',
@@ -40,7 +40,7 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
 
   return (
     <div style={{ width, maxWidth: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <div style={{ width: '100%', background: '#FFFFFF', borderRadius: '22px', overflow: sheet ? 'visible' : 'hidden', boxShadow: '0 22px 48px -24px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.06)' }}>
+      <div style={{ width: '100%', background: '#FFFFFF', borderRadius: '22px', overflow: 'visible', boxShadow: '0 22px 48px -24px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.06)' }}>
         {/* "1 of 3" on a tan strip above the picture, changing as you flip (her Dec 14 ask; it replaced the dots) */}
         {sheet && (
           <div style={{ position: 'relative', background: '#F3F0E8', height: '44px', borderRadius: '22px 22px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -53,12 +53,15 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
           </div>
         )}
         {!sheet && n > 1 && (
-          <div aria-live="polite" style={{ background: '#F3F0E8', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: '#111111' }}>
+          <div aria-live="polite" style={{ background: '#F3F0E8', height: '32px', borderRadius: '22px 22px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: '#111111' }}>
             {i + 1} OF {n}
           </div>
         )}
+        {/* Dec 18 (Emerald): the carets sit half off the card's edges on
+            Send too, so they ride outside the picture's clipping box */}
+        <div style={{ position: 'relative' }}>
         <div
-          style={{ position: 'relative', width: '100%', ...(sheet ? {} : { aspectRatio: '3 / 4', overflow: 'hidden' }), background: '#F3F0E8', touchAction: 'pan-y' }}
+          style={{ position: 'relative', width: '100%', ...(sheet ? {} : { aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: n > 1 ? 0 : '22px 22px 0 0' }), background: '#F3F0E8', touchAction: 'pan-y' }}
           onPointerDown={(e) => { startX.current = e.clientX }}
           onPointerUp={(e) => {
             if (startX.current === null) return
@@ -76,6 +79,7 @@ export default function ArtistCarousel({ name, handle, scenes, button, width = '
               opacity: j === i ? 1 : 0, transition: 'opacity .28s ease', userSelect: 'none',
             }} />
           ))}
+        </div>
           {n > 1 && caretBtn(-1)}
           {n > 1 && caretBtn(1)}
         </div>

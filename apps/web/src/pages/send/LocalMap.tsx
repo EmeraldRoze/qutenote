@@ -7,6 +7,7 @@ import { trackFeature } from '../../lib/analytics'
 import { Capacitor } from '@capacitor/core'
 import { Geolocation } from '@capacitor/geolocation'
 import PrintViewer from './PrintViewer'
+import ArchiveRotator from './ArchiveRotator'
 import CardArt from '../../components/CardArt'
 
 /* ── The map at the bottom of Send a card ───────────────────────────
@@ -133,6 +134,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
   const seenRef = useRef(false)
   // Dec 11: tapping a print opens it big (PrintViewer); null = closed
   const [viewAt, setViewAt] = useState<number | null>(null)
+  // the rotating archive card / SEE MORE grid open their own list big
+  const [rotView, setRotView] = useState<{ list: ArchivalPrint[]; at: number } | null>(null)
 
   useEffect(() => {
     api.get('/archives/map')
@@ -356,6 +359,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
           </svg>
         </div>
 
+        {/* Dec 18 (her Dec 17 spec): the rotating archive print, under the map */}
+        <ArchiveRotator towns={cities} town={selected} townPrints={prints} cropStyle={cropStyle}
+          onOpen={(list, at) => { trackFeature('archive_rotator_opened'); setRotView({ list, at }) }} />
+
         {/* Find any town: her answer 1, both halves */}
         <div style={{ marginTop: '14px', display: 'flex', gap: '8px', alignItems: 'stretch' }}>
           <input
@@ -496,6 +503,11 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
           </div>
         )}
       </TornSheet>
+      {rotView && (
+        <PrintViewer prints={rotView.list} start={Math.min(rotView.at, rotView.list.length - 1)} cropStyle={cropStyle}
+          onClose={() => setRotView(null)}
+          onPick={(p) => { setRotView(null); onPickPrint(p) }} />
+      )}
       {viewAt !== null && prints && prints.length > 0 && (
         <PrintViewer prints={prints} start={Math.min(viewAt, prints.length - 1)} cropStyle={cropStyle}
           onClose={() => setViewAt(null)}

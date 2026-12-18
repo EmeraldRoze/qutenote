@@ -854,9 +854,10 @@ function CardPicker({ note, update, onWrite }: {
             handle={shownArtist.handle}
             scenes={shownCards.map((c) => ({ src: c.art!, alt: `${c.title} by ${shownArtist.name}` }))}
             buttonInCard
+            width="min(360px, calc(100vw - 52px))"
             button={(i) => (
               <RingButton h={46} fs={11} pad={18} onClick={() => { pickArtistCard((shownCards[i] ?? shownCards[0]).id); onWrite() }}>
-                <span>WRITE ON THIS ONE</span>
+                <span>SEND IT</span>
               </RingButton>
             )}
           />
