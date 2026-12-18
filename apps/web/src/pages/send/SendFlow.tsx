@@ -755,6 +755,7 @@ function CardPicker({ note, update, onWrite }: {
   const [painting, setPainting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const pickerRef = useRef<HTMLDivElement>(null)
+  const [pickTab, setPickTab] = useState<'artists' | 'near' | 'archives'>('artists')
   const [sheetFor, setSheetFor] = useState<{ artist: (typeof ARTISTS)[number]; cardId: string } | null>(null)
 
 
@@ -902,15 +903,22 @@ function CardPicker({ note, update, onWrite }: {
         <p style={{ fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--error)', margin: '8px 0 0' }}>{uploadError}</p>
       )}
 
-      {/* Artist sheet: the screen's one torn sheet, run off both sides */}
-      <div style={{ height: '32px' }} />
-      <TornSheet tear="a" fullBleed pad="24px 40px 26px">
-        <Tape bg={TAPE_BLUE} h={26} fs={12}>OCTOBER ARTISTS</Tape>
-        <div style={{ height: '10px' }} />
-        <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-          5 artists, 3 cards each. New ones every month :)
-        </p>
-        {ARTISTS.map((a, i) => {
+      {/* Dec 18 evening, her pick A: ONE torn sheet with three tabs.
+          ARTISTS = this month's grid, NEAR YOU = the map and a town's
+          artists, ARCHIVES = town search and the rotating print. Only one
+          shows at a time, so the page stays short. */}
+      <div style={{ height: '24px' }} />
+      <TornSheet tear="a" fullBleed pad="14px 40px 26px">
+        <div role="tablist" aria-label="Where to find a card" style={{ display: 'flex', gap: '22px', margin: '0 -40px 6px', padding: '0 40px', borderBottom: '1.5px solid var(--ink)' }}>
+          {(['artists', 'near', 'archives'] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={pickTab === t} onClick={() => { if (t !== pickTab) { feelSnap(); trackFeature(`send_tab_${t}`); setPickTab(t) } }} style={{
+              minHeight: '44px', padding: 0, border: 0, background: 'none', cursor: 'pointer', marginBottom: '-1.5px',
+              borderBottom: pickTab === t ? '3px solid var(--ink)' : '3px solid transparent',
+              fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.14em', color: 'var(--ink)',
+            }}>{t === 'artists' ? 'ARTISTS' : t === 'near' ? 'NEAR YOU' : 'ARCHIVES'}</button>
+          ))}
+        </div>
+        {pickTab === 'artists' && ARTISTS.map((a, i) => {
           const active = i === artistIdx && !note.cardImageUrl
           return (
             <div key={a.key}>
@@ -952,10 +960,10 @@ function CardPicker({ note, update, onWrite }: {
             </div>
           )
         })}
-      </TornSheet>
-
+        <div style={{ display: pickTab === 'artists' ? 'none' : 'block', marginTop: '14px' }}>
       {/* The map: her artists and her archives, by town (answer 13) */}
       <LocalMap
+        view={pickTab === 'archives' ? 'archives' : 'near'}
         onPickPrint={(p) => {
           // Her FIREFLY round: an approved print behaves exactly like an
           // artist card. Pick it, go write on it.
@@ -979,6 +987,8 @@ function CardPicker({ note, update, onWrite }: {
           onWrite()
         }}
       />
+        </div>
+      </TornSheet>
     </>
   )
 }

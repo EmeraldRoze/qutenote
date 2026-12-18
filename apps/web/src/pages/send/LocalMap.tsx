@@ -95,6 +95,10 @@ function cropStyle(cropBox: string | null): React.CSSProperties {
   return { clipPath: `inset(${t} ${r} ${b} ${l})` }
 }
 
+function Wrap({ bare, children }: { bare: boolean; children: React.ReactNode }) {
+  return bare ? <>{children}</> : <TornSheet tear="c" fullBleed pad="24px 40px 26px">{children}</TornSheet>
+}
+
 /** Straight-line miles, for matching a phone's position to the nearest town. */
 function milesBetween(aLat: number, aLon: number, bLat: number, bLon: number) {
   const toRad = (d: number) => (d * Math.PI) / 180
@@ -106,16 +110,22 @@ function milesBetween(aLat: number, aLon: number, bLat: number, bLon: number) {
   return 7917.5 * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-export default function LocalMap({ onPickPrint, onPickArtistCard }: {
+export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
   onPickPrint: (print: ArchivalPrint) => void
   onPickArtistCard: (cardId: string) => void
+  /** Dec 18 evening, her pick A: the Send page's one sheet has tabs, and
+   *  this draws just one of them with no sheet of its own. NEAR YOU = the
+   *  map, town search and a tapped town's artists. ARCHIVES = town search
+   *  and the rotating print. */
+  view?: 'near' | 'archives'
 }) {
   // Her Dec 5 ruling: archival prints and local artists are TWO TABS, not one
   // mixed list. The tab picks what you are looking for, and everything under
   // it follows: which towns get a pin, what the counts on the chips mean, and
   // what the panel shows. One number on a chip, never a sum of two unlike
   // things.
-  const [tab, setTab] = useState<'artists' | 'archives'>('artists')
+  const [tabState, setTab] = useState<'artists' | 'archives'>('artists')
+  const tab = view ? (view === 'near' ? 'artists' : 'archives') : tabState
   const [cities, setCities] = useState<MapCity[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [artists, setArtists] = useState<Artist[] | null>(null)
@@ -282,8 +292,9 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
 
   return (
     <>
-      <div style={{ height: '32px' }} />
-      <TornSheet tear="c" fullBleed pad="24px 40px 26px">
+      {!view && <div style={{ height: '32px' }} />}
+      <Wrap bare={!!view}>
+        {!view && <>
         <Tape bg={tab === 'artists' ? TAPE_BLUE : TAPE_YELLOW} h={26} fs={12}>
           {tab === 'artists' ? 'LOCAL ARTISTS' : 'FROM THE ARCHIVES'}
         </Tape>
@@ -326,7 +337,9 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
             </TornChip>
           ))}
         </div>
+        </>}
 
+        {view !== 'archives' && <>
         {/* The decorative map, her silhouette and her stamp pins */}
         {/* Dec 11: always shown, no outline round it (her note). */}
         <div style={{ marginTop: '16px' }}>
@@ -356,9 +369,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
             })}
           </svg>
         </div>
+        </>}
 
         {/* Find any town: her answer 1, both halves */}
-        <div style={{ marginTop: '14px', display: 'flex', gap: '8px', alignItems: 'stretch' }}>
+        <div style={{ marginTop: view === 'archives' ? 0 : '14px', display: 'flex', gap: '8px', alignItems: 'stretch' }}>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -384,8 +398,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
 
         {/* Dec 18 evening (Emerald): Find a town sits ABOVE the rotating
             archive print, which comes right after it. */}
-        <ArchiveRotator towns={cities} town={selected} townPrints={prints} cropStyle={cropStyle}
-          onOpen={(list, at) => { trackFeature('archive_rotator_opened'); setRotView({ list, at }) }} />
+        {view !== 'near' && <ArchiveRotator towns={cities} town={selected} townPrints={prints} cropStyle={cropStyle}
+          onOpen={(list, at) => { trackFeature('archive_rotator_opened'); setRotView({ list, at }) }} />}
 
         {/* A town we have nothing for: offer to dig it */}
         {missTown && (
@@ -448,7 +462,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
               </>
             )}
 
-            {tab === 'archives' && !!prints?.length && (
+            {tab === 'archives' && !view && !!prints?.length && (
               <>
                 <p style={{ margin: '0 0 12px', fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
                   {selected} as it was
@@ -501,7 +515,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard }: {
             )}
           </div>
         )}
-      </TornSheet>
+      </Wrap>
       {rotView && (
         <PrintViewer prints={rotView.list} start={Math.min(rotView.at, rotView.list.length - 1)} cropStyle={cropStyle}
           onClose={() => setRotView(null)}
