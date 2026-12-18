@@ -7,6 +7,7 @@ export type NotificationKind =
   | 'friendRequestAccepted'
   | 'inviteUsed'
   | 'friendStatusUpdate'
+  | 'archivesReady' // a town they searched has its archive prints (Dec 18)
 
 async function userAllows(userId: string, kind: NotificationKind): Promise<boolean> {
   const u = await prisma.user.findUnique({
@@ -20,12 +21,14 @@ async function userAllows(userId: string, kind: NotificationKind): Promise<boole
     },
   })
   if (!u) return false
+  if (kind === 'archivesReady') return true // they asked for it, by searching
   switch (kind) {
     case 'birthdayReminders': return u.notifyBirthdays
     case 'friendSentCard': return u.notifyFriendSentCard
     case 'friendRequestAccepted': return u.notifyFriendRequestAccepted
     case 'inviteUsed': return u.notifyInviteUsed
     case 'friendStatusUpdate': return u.notifyFriendStatusUpdate
+    default: return true
   }
 }
 

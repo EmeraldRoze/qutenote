@@ -414,6 +414,8 @@ enum NotificationType {
   ARTIST_CARD_SENT
   // a QT shared a status (Emerald, Dec 13: friend updates show in the bell)
   FRIEND_STATUS
+  // a town they searched has archive prints ready (Emerald, Dec 18)
+  ARCHIVES_READY
 }
 
 // ─── STATUSES & HEARTS (Home feed, Oct 2026 redesign) ───────────────────────

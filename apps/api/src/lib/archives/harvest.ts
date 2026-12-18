@@ -35,11 +35,19 @@ const SAME_PICTURE = 8
 const MAX_ASPECT = 3.0
 
 // The Library writes states out in full, so a two-letter code has to be
-// turned back into a name before it can be matched. Only the states her towns
-// are in; anything missing simply skips the state check.
+// turned back into a name before it can be matched. Every state now (Dec 18:
+// any town anyone searches gets pulled).
 const STATE_NAMES: Record<string, string> = {
-  NM: 'new mexico', OR: 'oregon', CA: 'california',
-  TX: 'texas', IL: 'illinois', NY: 'new york',
+  AL: 'alabama', AK: 'alaska', AZ: 'arizona', AR: 'arkansas', CA: 'california', CO: 'colorado',
+  CT: 'connecticut', DE: 'delaware', DC: 'district of columbia', FL: 'florida', GA: 'georgia',
+  HI: 'hawaii', ID: 'idaho', IL: 'illinois', IN: 'indiana', IA: 'iowa', KS: 'kansas',
+  KY: 'kentucky', LA: 'louisiana', ME: 'maine', MD: 'maryland', MA: 'massachusetts',
+  MI: 'michigan', MN: 'minnesota', MS: 'mississippi', MO: 'missouri', MT: 'montana',
+  NE: 'nebraska', NV: 'nevada', NH: 'new hampshire', NJ: 'new jersey', NM: 'new mexico',
+  NY: 'new york', NC: 'north carolina', ND: 'north dakota', OH: 'ohio', OK: 'oklahoma',
+  OR: 'oregon', PA: 'pennsylvania', RI: 'rhode island', SC: 'south carolina', SD: 'south dakota',
+  TN: 'tennessee', TX: 'texas', UT: 'utah', VT: 'vermont', VA: 'virginia', WA: 'washington',
+  WV: 'west virginia', WI: 'wisconsin', WY: 'wyoming',
 }
 
 /**
@@ -270,7 +278,10 @@ export async function reviewPrint(
  * move it.
  */
 export async function refreshPlaceStatus(placeId: string): Promise<string> {
-  const need = await getNumberSetting('archival.minApprovedForLive')
+  // Dec 18 (Emerald): no curation any more, "show what you can find". A
+  // town is live from its first finished print; the old bar of three was
+  // for when she picked each one by hand.
+  const need = 1
   const ready = await prisma.archivalPrint.count({
     where: { placeId, status: 'APPROVED', uploadId: { not: null } },
   })

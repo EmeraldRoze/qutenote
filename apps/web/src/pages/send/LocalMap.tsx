@@ -156,7 +156,9 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
   // the manual search half of her answer 1
   const [search, setSearch] = useState('')
   const [missTown, setMissTown] = useState<string | null>(null)
-  const [digState, setDigState] = useState<'idle' | 'asking' | 'asked'>('idle')
+  // Dec 18 (Emerald): no digging. A searched town is pulled automatically;
+  // until its prints are ready the nearest town's show, and she is told.
+  const [pending, setPending] = useState<{ label: string; slug: string; nearby: string | null } | null>(null)
   const [towns, setTowns] = useState<Town[]>([])
   const [hearts, setHearts] = useState<Heart[]>(readHearts)
   useEffect(() => { loadTowns().then(setTowns) }, [])
@@ -200,14 +202,14 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
 
   // Loads one town's two halves. Either half may be empty and the panel
   // still reads correctly, which is what makes a half-curated town safe.
-  const openTown = useCallback(async (city: string) => {
+  const openTown = useCallback(async (city: string, slugOverride?: string) => {
     setSelected(city)
     setMissTown(null)
-    setDigState('idle')
     setLoadingTown(true)
     setArtists(null)
     setPrints(null)
-    const row = cities.find((c) => key(c.city) === key(city))
+    const found = cities.find((c) => key(c.city) === key(city))
+    const row = slugOverride ? { slug: slugOverride } : found
     const jobs: Promise<unknown>[] = []
     jobs.push(
       api.get('/artists', { params: { city } })
@@ -240,6 +242,74 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
     openTown(city)
   }
 
+  /** the closest town on the map that has prints, to show while one loads */
+  function nearestWithPrints(x: number, y: number): MapCity | null {
+    let best: MapCity | null = null, bd = Infinity
+    for (const c of cities) {
+      if (!c.prints) continue
+      const p = pinFor(c)
+      if (!p) continue
+      const d = (p.x - x) ** 2 + (p.y - y) ** 2
+      if (d < bd) { bd = d; best = c }
+    }
+    return best
+  }
+
+  /** Archives: any town. Ask the server for it (it pulls the town if it is
+   *  new), show its prints if they exist, else the nearest town's. */
+  async function findArchives(t: Town, quiet = false) {
+    const label = `${t[0]}, ${t[1]}`
+    try {
+      const r = await api.post('/archives/find', { city: t[0], state: t[1] })
+      const d = r.data?.data
+      if (d?.ready > 0) { setPending(null); openTown(t[0], d.slug); return }
+      const near = nearestWithPrints(t[2], t[3])
+      setPending({ label, slug: d.slug, nearby: near?.city ?? null })
+      if (near) openTown(near.city)
+      if (!quiet) trackFeature('archives_town_pulling')
+    } catch {
+      const near = nearestWithPrints(t[2], t[3])
+      if (near) openTown(near.city)
+    }
+  }
+
+  // while a town is being pulled, look again every 20 seconds (10 minutes
+  // at most; after that the notification does the telling)
+  useEffect(() => {
+    if (!pending) return
+    let tries = 0
+    const id = setInterval(async () => {
+      if (++tries > 30) { clearInterval(id); return }
+      try {
+        const r = await api.get(`/archives/places/${pending.slug}`)
+        const got: ArchivalPrint[] = r.data?.data?.prints ?? []
+        if (got.length) {
+          clearInterval(id)
+          const city = r.data.data.place.city as string
+          setPending(null)
+          api.get('/archives/map').then((m) => setCities(m.data?.data ?? [])).catch(() => {})
+          setSelected(city); setPrints(got); setArtists(null)
+        }
+      } catch { /* try again next tick */ }
+    }, 20_000)
+    return () => clearInterval(id)
+  }, [pending])
+
+  // Dec 18 (Emerald): the archives open on the town in your own address,
+  // or the closest one with prints while yours is pulled.
+  const homeRef = useRef(false)
+  useEffect(() => {
+    if (tab !== 'archives' || homeRef.current || selected || !towns.length || !cities.length) return
+    homeRef.current = true
+    api.get('/address/me').then((r) => {
+      const a = r.data?.data
+      if (!a?.city) return
+      const t = findTown(towns, a.city, a.state)
+      if (t) findArchives(t, true)
+    }).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, towns.length, cities.length])
+
   function runSearch(raw?: string) {
     const typed = (raw ?? search).trim()
     if (!typed) return
@@ -248,25 +318,13 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
     const hit = shown.find((c) => key(c.city) === bare || key(c.city).startsWith(bare) || bare.startsWith(key(c.city)))
     const town = findTown(towns, typed, hit?.state)
     if (town) addHeart(town)
-    if (hit) { pick(hit.city); setSearch(''); return }
     setSearch('')
+    if (tab === 'archives' && town) { setMissTown(null); findArchives(town); return }
+    if (hit) { pick(hit.city); return }
+    setPending(null)
     setMissTown(town ? `${town[0]}, ${town[1]}` : typed)
     setSelected(null)
-    setDigState('idle')
     trackFeature('map_city_missing')
-  }
-
-  // Her answer 15: a dead end becomes a request.
-  async function askUsToDig() {
-    if (!missTown) return
-    setDigState('asking')
-    try {
-      await api.post('/archives/request', { city: missTown })
-      setDigState('asked')
-      trackFeature('archives_dig_requested')
-    } catch {
-      setDigState('idle')
-    }
   }
 
   // Dec 11: on the phone this asks iOS itself (the Geolocation plugin), not
@@ -311,7 +369,6 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
     if (bestMiles > 250) {
       // Nothing near them. Offer to dig their actual town instead of
       // pretending the closest pin 900 miles away is "local".
-      setMissTown('my town')
       setSelected(null)
       setLocateNote(`Nothing near you yet. ${best.city} is the closest at about ${Math.round(bestMiles)} miles.`)
       return
@@ -398,7 +455,7 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
             {hearts.filter((h) => !shown.some((c) => key(c.city) === key(h.name))).map((h) => {
               const label = `${h.name}, ${h.state}`
               const on = missTown === label
-              const open = () => { feelSnap(); trackFeature('map_search_heart_opened'); setSelected(null); setArtists(null); setPrints(null); setDigState('idle'); setMissTown(label) }
+              const open = () => { feelSnap(); trackFeature('map_search_heart_opened'); setSelected(null); setArtists(null); setPrints(null); setMissTown(label) }
               return (
                 <g key={label} role="button" tabIndex={0} style={{ cursor: 'pointer' }} aria-label={label} aria-pressed={on}
                   onClick={open} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') open() }}>
@@ -469,27 +526,17 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
           <p style={{ margin: '8px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{locateNote}</p>
         )}
 
-        {/* A town we have nothing for: offer to dig it */}
+        {/* Dec 18 (Emerald): no digging. A town still being pulled says so,
+            with the nearest town's prints showing meanwhile. */}
+        {pending && tab === 'archives' && (
+          <p style={{ margin: '14px 0 0', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+            Finding {pending.label.split(',')[0]}’s archives. We’ll let you know when they’re ready{pending.nearby ? `. Meanwhile, here’s ${pending.nearby}.` : '.'}
+          </p>
+        )}
         {missTown && (
-          <div style={{ marginTop: '16px', border: '1.5px dashed var(--outline)', padding: '14px', background: 'var(--card)' }}>
-            {digState === 'asked' ? (
-              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                On the list. We are digging through the archives for {missTown} and will tell you when there is something to send.
-              </p>
-            ) : (
-              <>
-                <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-                  Nothing from {missTown} yet. Want us to dig?
-                </p>
-                <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center' }}>
-                  <InkButton chrome="black" h={44} fs={12} pad="0 16px"
-                    disabled={digState === 'asking'} onClick={askUsToDig}>
-                    {digState === 'asking' ? 'ADDING…' : 'YES, DIG FOR IT'}
-                  </InkButton>
-                </div>
-              </>
-            )}
-          </div>
+          <p style={{ margin: '14px 0 0', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+            {tab === 'artists' ? `No artists in ${missTown.split(',')[0]} yet.` : `We couldn’t find a town called ${missTown}.`}
+          </p>
         )}
 
         {/* Nothing at all on this tab yet: say so plainly (Dec 11) */}

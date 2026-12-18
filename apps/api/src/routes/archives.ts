@@ -4,6 +4,9 @@ import { requireAdmin, requireAuth, AuthRequest } from '../middleware/auth'
 import { harvestPlace, reviewPrint, refreshPlaceStatus, placeSlug, tidyCity } from '../lib/archives/harvest'
 import { hideDemoArtistsFor, cityKey } from '../lib/demoArtists'
 import { allArchivalSettings, setSetting, getNumberSetting } from '../lib/archives/settings'
+import { queuePlace, isQueued } from '../lib/archives/auto'
+import { planStereoCut } from '../lib/archives/stereo'
+import { buildPrintFile } from '../lib/archives/build'
 
 // "From the Archives" — geolocated public-domain prints (Emerald, Dec 4 2026).
 //
@@ -86,7 +89,7 @@ archivesRouter.get('/places/:slug', async (req, res: Response) => {
 
   return res.json({
     data: {
-      place: { id: place.id, slug: place.slug, city: place.city, state: place.state, lat: place.lat, lon: place.lon },
+      place: { id: place.id, slug: place.slug, city: place.city, state: place.state, lat: place.lat, lon: place.lon, status: place.status, working: isQueued(place.id) },
       prints: prints.map((p) => ({ ...p, imageUrl: printImageUrl(p.uploadId) })),
     },
   })
@@ -174,6 +177,37 @@ archivesRouter.post('/request', requireAuth, async (req: AuthRequest, res: Respo
   })
 
   return res.json({ data: { ok: true, place: { slug: place.slug, city: place.city, status: place.status } } })
+})
+
+// POST /archives/find — any town, no digging (Emerald, Dec 18: "you just
+// show what you can find as long as it doesn't violate content policy").
+// Makes the place if it is new, remembers who asked (they get a
+// notification when its prints are ready), and starts pulling it. Answers
+// straight away; the app shows the nearest town's prints meanwhile and
+// checks back on /places/:slug.
+archivesRouter.post('/find', requireAuth, async (req: AuthRequest, res: Response) => {
+  const cityText = tidyCity(String(req.body?.city ?? '').slice(0, 120))
+  const state = req.body?.state ? String(req.body.state).trim().toUpperCase().slice(0, 2) : null
+  const lat = Number.isFinite(Number(req.body?.lat)) ? Number(req.body.lat) : null
+  const lon = Number.isFinite(Number(req.body?.lon)) ? Number(req.body.lon) : null
+  if (!cityText) return res.status(400).json({ error: 'Tell us which town.' })
+  const slug = placeSlug(cityText, state)
+  let place
+  try {
+    place = await prisma.archivalPlace.upsert({
+      where: { slug },
+      create: { slug, city: cityText, state, lat, lon, requestCount: 1, status: 'REQUESTED' },
+      update: { requestCount: { increment: 1 } },
+    })
+  } catch {
+    return res.status(503).json({ error: 'The archive is not switched on yet.' })
+  }
+  const ready = await prisma.archivalPrint.count({ where: { placeId: place.id, status: 'APPROVED', uploadId: { not: null } } })
+  // only ask to be told if there is something still to wait for
+  if (!ready) await prisma.archivalRequest.create({ data: { userId: req.userId ?? null, placeId: place.id, cityText } })
+  const fresh = !place.harvestedAt || Date.now() - +place.harvestedAt > 7 * 86_400_000
+  if (fresh || place.status !== 'LIVE') queuePlace(place.id)
+  return res.json({ data: { slug: place.slug, city: place.city, state: place.state, status: place.status, ready, working: isQueued(place.id) } })
 })
 
 // ─── Her swipe deck ──────────────────────────────────────────────────────────
@@ -361,6 +395,32 @@ archivesAdminRouter.post('/places/:id/harvest', async (req: AuthRequest, res: Re
     .finally(() => running.delete(id))
 
   return res.json({ data: { started: true, city: place.city } })
+})
+
+// POST /admin/archives/catch-up — the one-time switch to "no curation"
+// (Dec 18). 1) every live print that is still a double stereo picture is
+// rebuilt from its master as ONE photo; 2) every town with prints still
+// waiting in the old swipe deck is run through the automatic check.
+// Answers at once and works in the background; progress is in the logs.
+let catchingUp = false
+archivesAdminRouter.post('/catch-up', async (_req: AuthRequest, res: Response) => {
+  if (catchingUp) return res.json({ data: { started: false, alreadyRunning: true } })
+  catchingUp = true
+  ;(async () => {
+    const live = await prisma.archivalPrint.findMany({ where: { status: 'APPROVED', uploadId: { not: null } }, select: { id: true, title: true, uploadId: true } })
+    let recut = 0
+    for (const p of live) {
+      try {
+        const up = await prisma.upload.findUnique({ where: { id: p.uploadId! }, select: { data: true } })
+        if (!up || !(await planStereoCut(Buffer.from(up.data)))) continue
+        if ((await buildPrintFile(p.id)) === 'built') { recut++; console.log(`[archives:catch-up] cut to one: ${p.title.slice(0, 60)}`) }
+      } catch (e: any) { console.log(`[archives:catch-up] ${p.id}: ${e?.message}`) }
+    }
+    const places = await prisma.archivalPrint.groupBy({ by: ['placeId'], where: { status: 'IN_REVIEW' } })
+    for (const pl of places) queuePlace(pl.placeId)
+    console.log(`[archives:catch-up] re-cut ${recut} stereo prints, queued ${places.length} towns`)
+  })().catch((e) => console.error('[archives:catch-up]', e?.message)).finally(() => { catchingUp = false })
+  return res.json({ data: { started: true } })
 })
 
 // GET/POST /admin/archives/settings — the cutoff year lives here, because she
