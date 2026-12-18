@@ -458,6 +458,6 @@ body{margin:0}input::placeholder,textarea::placeholder{color:#6E6E6E;opacity:1}a
 @media (prefers-reduced-motion: reduce){.qn-stamp-gold::after{animation:none}}
 
 /* Talk-to-type: the button breathes while it listens (Dec 17) */
-@keyframes qnListen{0%{box-shadow:0 0 0 0 rgba(17,17,17,.4),0 0 0 0 rgba(17,17,17,.25)}100%{box-shadow:0 0 0 10px rgba(17,17,17,0),0 0 0 20px rgba(17,17,17,0)}}
+@keyframes qnListen{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .qn-listening{animation:qnListen 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.qn-listening{animation:none}}

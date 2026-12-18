@@ -1192,11 +1192,11 @@ function WriteStep({ note, update, onNext }: {
               }}
               className={dictation.listening ? 'qn-listening' : undefined}
               style={{
-                float: 'right', margin: '2px 0 8px 14px', width: '56px', height: '56px', borderRadius: '50%', padding: 0, cursor: 'pointer',
-                background: '#FAEAD3', border: '2px solid var(--ink)', boxSizing: 'border-box', boxShadow: '0 4px 10px rgba(17,17,17,.25)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                float: 'right', margin: '0 -4px 8px 12px', width: '64px', height: '60px', padding: 0, cursor: 'pointer',
+                background: 'none', border: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
-              <img src="/tn/mic.png" alt="" style={{ height: '26px', width: 'auto', filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.3))' }} />
+              {/* her gold speech-bubble button (Dec 18) */}
+              <img src="/tn/talk-bubble.png" alt="" style={{ width: '64px', height: 'auto', filter: 'drop-shadow(0 3px 5px rgba(17,17,17,.3))' }} />
             </button>
           ) : (
             <StampSvg width={52} style={{ float: 'right', margin: '2px 0 8px 14px' }} />
@@ -1223,11 +1223,11 @@ function WriteStep({ note, update, onNext }: {
               position: 'absolute', top: '14px', left: '18px', right: '86px', pointerEvents: 'none',
               ...penFont, lineHeight: '32px', color: 'var(--placeholder)', opacity: 0.45,
             }}>
-              {dictationSupported() ? 'Write from the heart, or tap the mic and talk.' : 'Write from the heart. Or open a prompt below.'}
+              {dictationSupported() ? 'Write from the heart, or tap the bubble and talk.' : 'Write from the heart. Or open a prompt below.'}
             </span>
           )}
           <p style={{ margin: 0, clear: 'both', textAlign: 'right', fontFamily: 'var(--font-body)', fontSize: '12px', lineHeight: 1.4, color: 'var(--ink)' }}>
-            {dictation.listening ? 'Listening… tap the mic to stop · ' : ''}{count}/{NOTE_LIMIT}
+            {dictation.listening ? 'Listening… tap the bubble to stop · ' : ''}{count}/{NOTE_LIMIT}
           </p>
           {dictation.problem && (
             <p style={{ margin: '6px 0 0', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.4, color: 'var(--ink)' }}>
@@ -1238,32 +1238,6 @@ function WriteStep({ note, update, onNext }: {
                   : 'Talking to write is not available on this device.'}
             </p>
           )}
-          {/* Dec 17: the bottom of the card, three circles across: a voice
-              note (the recording they hear by scanning), a Spotify song,
-              and cash. A small black tick says it's on the card. */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '26px', margin: '14px 0 4px' }}>
-            {([
-              { key: 'voice', label: 'Add a voice note', on: !!note.voiceDataUrl, go: () => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) },
-                icon: <img src="/tn/mic.png" alt="" style={{ height: '26px', width: 'auto' }} /> },
-              { key: 'song', label: 'Add a song', on: !!note.songUrl, go: () => { trackFeature('song'); setSongOpen(true) },
-                icon: <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="#111"><path d="M9 17.5V5.2l11-2.2v12.3" fill="none" stroke="#111" strokeWidth="2" strokeLinejoin="round" /><ellipse cx="6.3" cy="17.6" rx="3.2" ry="2.5" /><ellipse cx="17.3" cy="15.4" rx="3.2" ry="2.5" /></svg> },
-              { key: 'cash', label: 'Give cash', on: !!note.cashAmount, go: () => { trackFeature('cash'); setCashOpen(true) },
-                icon: <span aria-hidden style={{ fontFamily: 'var(--font-display)', fontSize: '26px', lineHeight: 1, color: '#111' }}>$</span> },
-            ]).map((b) => (
-              <button key={b.key} aria-label={b.label} onClick={(e) => { e.stopPropagation(); b.go() }} style={{
-                position: 'relative', width: '56px', height: '56px', borderRadius: '50%', padding: 0, cursor: 'pointer', flex: 'none',
-                background: '#FAEAD3', border: '2px solid var(--ink)', boxSizing: 'border-box', boxShadow: '0 4px 10px rgba(17,17,17,.25)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                {b.icon}
-                {b.on && (
-                  <span aria-label="Added" style={{ position: 'absolute', right: '-4px', top: '-4px', width: '22px', height: '22px', borderRadius: '50%', background: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
       {(isSecretPen || isFlowerPen) && (
@@ -1370,6 +1344,33 @@ function WriteStep({ note, update, onNext }: {
             </button>
           )
         })}
+      </div>
+
+      {/* Dec 17/18: three circles across, under the pens (her Dec 18
+          move): a voice note (the recording they hear by scanning), a
+          Spotify song, and cash. A small black tick says it's added. */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '26px', margin: '28px 0 0' }}>
+        {([
+          { key: 'voice', label: 'Add a voice note', on: !!note.voiceDataUrl, go: () => { if (!note.voiceDataUrl) trackFeature('voice-note'); setRecording(true) },
+            icon: <img src="/tn/mic.png" alt="" style={{ height: '26px', width: 'auto' }} /> },
+          { key: 'song', label: 'Add a song', on: !!note.songUrl, go: () => { trackFeature('song'); setSongOpen(true) },
+            icon: <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" fill="#111"><path d="M9 17.5V5.2l11-2.2v12.3" fill="none" stroke="#111" strokeWidth="2" strokeLinejoin="round" /><ellipse cx="6.3" cy="17.6" rx="3.2" ry="2.5" /><ellipse cx="17.3" cy="15.4" rx="3.2" ry="2.5" /></svg> },
+          { key: 'cash', label: 'Give cash', on: !!note.cashAmount, go: () => { trackFeature('cash'); setCashOpen(true) },
+            icon: <span aria-hidden style={{ fontFamily: 'var(--font-display)', fontSize: '26px', lineHeight: 1, color: '#111' }}>$</span> },
+        ]).map((b) => (
+          <button key={b.key} aria-label={b.label} onClick={(e) => { e.stopPropagation(); b.go() }} style={{
+            position: 'relative', width: '56px', height: '56px', borderRadius: '50%', padding: 0, cursor: 'pointer', flex: 'none',
+            background: '#FAEAD3', border: '2px solid var(--ink)', boxSizing: 'border-box', boxShadow: '0 4px 10px rgba(17,17,17,.25)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            {b.icon}
+            {b.on && (
+              <span aria-label="Added" style={{ position: 'absolute', right: '-4px', top: '-4px', width: '22px', height: '22px', borderRadius: '50%', background: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+            )}
+          </button>
+        ))}
       </div>
 
       {/* Voice note on the card — they scan the QR on the printed card to hear it */}
