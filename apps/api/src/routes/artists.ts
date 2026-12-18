@@ -429,6 +429,36 @@ artistsRouter.get('/cities', requireAuth, async (req: AuthRequest, res: Response
 
 // GET /artists?city=Austin — approved artists in a city (city match is loose
 // so "austin" and "Austin " both land)
+// POST /artists/recommend { handle, city, state } — "Know one?" on a town
+// with no artists (Emerald, Dec 18 night). Saved for the team to reach out;
+// the admins get an in-app heads-up.
+artistsRouter.post('/recommend', requireAuth, async (req: AuthRequest, res: Response) => {
+  const handle = String(req.body?.handle ?? '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '')
+  const city = String(req.body?.city ?? '').trim().slice(0, 80)
+  const state = req.body?.state ? String(req.body.state).trim().slice(0, 20) : null
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) return res.status(400).json({ error: 'That doesn’t look like an Instagram handle.' })
+  if (!city) return res.status(400).json({ error: 'Which town?' })
+  const dupe = await prisma.artistRecommendation.findFirst({ where: { userId: req.userId!, handle: { equals: handle, mode: 'insensitive' } } })
+  if (!dupe) {
+    await prisma.artistRecommendation.create({ data: { userId: req.userId!, handle, city, state } })
+    const admins = await prisma.user.findMany({ where: { isAdmin: true }, select: { id: true } })
+    for (const a of admins) {
+      await prisma.notification.create({
+        data: { userId: a.id, type: 'ARTIST_APPLICATION', title: 'Artist recommended', body: `@${handle} in ${city}${state ? `, ${state}` : ''}. Reach out on Instagram.` },
+      }).catch(() => {})
+    }
+  }
+  return res.json({ data: { handle } })
+})
+
+// GET /artists/recommendations (admins) — the reach-out list, newest first
+artistsRouter.get('/recommendations', requireAuth, async (req: AuthRequest, res: Response) => {
+  const me = await prisma.user.findUnique({ where: { id: req.userId! }, select: { isAdmin: true } })
+  if (!me?.isAdmin) return res.status(403).json({ error: 'Admins only.' })
+  const rows = await prisma.artistRecommendation.findMany({ orderBy: { createdAt: 'desc' }, take: 300, select: { id: true, handle: true, city: true, state: true, createdAt: true, contactedAt: true, user: { select: { username: true } } } })
+  return res.json({ data: rows })
+})
+
 artistsRouter.get('/', requireAuth, async (req: AuthRequest, res: Response) => {
   const city = String(req.query.city ?? '').trim()
   // Dec 11: matched loosely by town, so the map's "Santa Fe" finds an artist

@@ -322,6 +322,8 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
   function runSearch(raw?: string) {
     const typed = (raw ?? search).trim()
     if (!typed) return
+    // drop the keyboard so the answer under the map can be seen
+    ;(document.activeElement as HTMLElement | null)?.blur?.()
     // "Santa Fe, NM" and "santa fe" both find Santa Fe
     const bare = key(typed.replace(/,\s*[A-Za-z]{2}\.?$/, ''))
     const hit = shown.find((c) => key(c.city) === bare || key(c.city).startsWith(bare) || bare.startsWith(key(c.city)))
@@ -542,9 +544,10 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
             Finding {pending.label.split(',')[0]}’s archives. We’ll let you know when they’re ready{pending.nearby ? `. Meanwhile, here’s ${pending.nearby}.` : '.'}
           </p>
         )}
-        {missTown && (
+        {missTown && tab === 'artists' && <RecommendArtist key={missTown} town={missTown} />}
+        {missTown && tab !== 'artists' && (
           <p style={{ margin: '14px 0 0', fontSize: '14px', lineHeight: 1.5, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-            {tab === 'artists' ? `No artists in ${missTown.split(',')[0]} yet.` : `We couldn’t find a town called ${missTown}.`}
+            We couldn’t find a town called {missTown}.
           </p>
         )}
 
@@ -663,5 +666,51 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
           onPick={(p) => { setViewAt(null); onPickPrint(p) }} />
       )}
     </>
+  )
+}
+
+// A town with no artists (Emerald, Dec 18 night): say so plainly, and let
+// them name one. They type the artist's Instagram; we reach out.
+function RecommendArtist({ town }: { town: string }) {
+  const [city, state] = town.split(',').map((x) => x.trim())
+  const [handle, setHandle] = useState('')
+  const [state2, setState2] = useState<'idle' | 'busy' | 'done'>('idle')
+  const [err, setErr] = useState('')
+  // the message sits under the map: bring it into view so a search never
+  // looks like nothing happened (her Albuquerque report)
+  const boxRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { const t = window.setTimeout(() => boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120); return () => window.clearTimeout(t) }, [])
+  async function send() {
+    const h = handle.trim().replace(/^@+/, '')
+    if (!h) return
+    setState2('busy'); setErr('')
+    try {
+      await api.post('/artists/recommend', { handle: h, city, state: state || null })
+      trackFeature('artist_recommended'); feelSnap(); setState2('done')
+    } catch (e: any) { setErr(e?.response?.data?.error ?? 'That didn’t send. Try again.'); setState2('idle') }
+  }
+  return (
+    <div ref={boxRef} style={{ marginTop: '18px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
+      <p style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>No artists in {city} yet.</p>
+      {state2 === 'done' ? (
+        <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.5 }}>Thank you! We’ll reach out to @{handle.trim().replace(/^@+/, '')}.</p>
+      ) : (
+        <>
+          <p style={{ margin: '6px 0 12px', fontSize: '14px', lineHeight: 1.5 }}>Know one? Add their Instagram and we’ll reach out.</p>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', height: '48px', padding: '0 18px', boxSizing: 'border-box', border: '1.5px solid var(--outline)', borderRadius: '999px', background: 'var(--card)' }}>
+              <span aria-hidden style={{ fontSize: '16px', fontWeight: 700, marginRight: '2px' }}>@</span>
+              <input value={handle} onChange={(e) => setHandle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send() } }}
+                placeholder="their.instagram" aria-label="Artist's Instagram handle" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send"
+                style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontFamily: 'var(--font-body)', fontSize: '16px', color: 'var(--ink)', padding: 0 }} />
+            </div>
+            <InkButton chrome="black" h={48} fs={12} pad="0 18px" disabled={!handle.trim() || state2 === 'busy'} onClick={send}>
+              {state2 === 'busy' ? 'SENDING…' : 'SEND'}
+            </InkButton>
+          </div>
+          {err && <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'var(--error)' }}>{err}</p>}
+        </>
+      )}
+    </div>
   )
 }

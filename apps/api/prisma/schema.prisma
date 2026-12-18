@@ -71,6 +71,7 @@ model User {
   invitesSent     Invite[]
   receivedCards   ReceivedCard[]
   friendGroups FriendGroup[]
+  artistRecommendations ArtistRecommendation[]
 }
 
 // ─── ADDRESSES ───────────────────────────────────────────────────────────────
@@ -795,4 +796,20 @@ model FriendGroup {
   updatedAt DateTime @updatedAt
 
   @@index([ownerId])
+}
+
+// ─── ARTIST RECOMMENDATIONS (Emerald, Dec 18 night) ─────────────────────────
+// A town with no artists yet asks "know one?"; the member gives an Instagram
+// handle and the team reaches out. One row per suggestion.
+model ArtistRecommendation {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle      String
+  city        String
+  state       String?
+  createdAt   DateTime  @default(now())
+  contactedAt DateTime?
+
+  @@index([createdAt])
 }
