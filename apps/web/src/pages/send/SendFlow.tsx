@@ -743,10 +743,6 @@ function CardPicker({ note, update, onWrite }: {
   // panel here too. It shows one artist at a time; the artist list below
   // switches which artist it shows, and WRITE ON THIS ONE picks the card
   // that is showing and goes to writing.
-  const [artistIdx, setArtistIdx] = useState(() => {
-    const i = ARTISTS.findIndex((a) => a.cards.some((c) => c.id === note.cardDesignId))
-    return i < 0 ? 0 : i
-  })
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   // which stored photo the paint step should work from, and whether its
@@ -767,7 +763,6 @@ function CardPicker({ note, update, onWrite }: {
 
   // Tapping an artist below brings their cards up in the picker.
   function selectArtist(i: number) {
-    setArtistIdx(i)
     feelSnap()
     const a = ARTISTS[i]
     const first = a?.cards.find((c) => c.art && !c.placeholder)
@@ -886,14 +881,15 @@ function CardPicker({ note, update, onWrite }: {
               screen, and the space bar is down to Edit on Sent. */}
           {/* Dec 18 evening, her pick B (minus the second line): a torn
               paper scrap with the camera, the words and a black caret */}
+          {/* Dec 18 night (Emerald): a pill now, not a paper scrap */}
           <button disabled={uploading} onClick={() => fileRef.current?.click()} aria-label="Use your own photo" style={{
-            width: '100%', display: 'flex', alignItems: 'center', gap: '14px', padding: '16px 18px', boxSizing: 'border-box', border: 0, cursor: 'pointer',
-            backgroundColor: '#FFFFFF', backgroundImage: 'url(/tn/paper-texture-gray.png)', backgroundBlendMode: 'multiply',
-            clipPath: 'polygon(0 4%,10% 0,25% 4%,40% 1%,55% 4%,70% 0,85% 3%,100% 1%,100% 96%,85% 100%,70% 97%,55% 100%,40% 96%,25% 100%,10% 97%,0 100%)',
+            width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '64px', padding: '6px 22px 6px 10px', boxSizing: 'border-box',
+            border: '1.5px solid #111111', borderRadius: '999px', background: '#FFFFFF', cursor: 'pointer',
+            boxShadow: '0 1px 2px rgba(17,17,17,.18), 0 6px 14px rgba(17,17,17,.12)',
             fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 700, color: 'var(--ink)', textAlign: 'left', textTransform: 'none', letterSpacing: 0,
             opacity: uploading ? 0.7 : 1,
           }}>
-            <img src="/tn/camera.png" alt="" style={{ width: '78px', height: 'auto', flex: 'none', filter: 'drop-shadow(0 4px 6px rgba(17,17,17,.25))' }} />
+            <img src="/tn/camera.png" alt="" style={{ width: '58px', height: 'auto', margin: '-10px 0 -6px', flex: 'none', filter: 'drop-shadow(0 3px 4px rgba(17,17,17,.25))' }} />
             <span style={{ flex: 1 }}>{uploading ? 'Uploading…' : 'Use your own photo'}</span>
             <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d="M9 5l7 7-7 7" /></svg>
           </button>
@@ -907,19 +903,26 @@ function CardPicker({ note, update, onWrite }: {
           ARTISTS = this month's grid, NEAR YOU = the map and a town's
           artists, ARCHIVES = town search and the rotating print. Only one
           shows at a time, so the page stays short. */}
-      <div style={{ height: '24px' }} />
-      <TornSheet tear="a" fullBleed pad="14px 40px 26px">
-        <div role="tablist" aria-label="Where to find a card" style={{ display: 'flex', gap: '22px', margin: '0 -40px 6px', padding: '0 40px', borderBottom: '1.5px solid var(--ink)' }}>
-          {(['artists', 'near', 'archives'] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={pickTab === t} onClick={() => { if (t !== pickTab) { feelSnap(); trackFeature(`send_tab_${t}`); setPickTab(t) } }} style={{
-              minHeight: '44px', padding: 0, border: 0, background: 'none', cursor: 'pointer', marginBottom: '-1.5px',
-              borderBottom: pickTab === t ? '3px solid var(--ink)' : '3px solid transparent',
-              fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '.14em', color: 'var(--ink)',
-            }}>{t === 'artists' ? 'ARTISTS' : t === 'near' ? 'NEAR YOU' : 'ARCHIVES'}</button>
-          ))}
-        </div>
+      {/* Dec 18 night (Emerald): the three tabs are our FOLDER tabs (the
+          Your QTs recipe): open tab white and tall, sleeping ones black,
+          the white card with the hard ink shadow under them. */}
+      <div role="tablist" aria-label="Where to find a card" style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', marginTop: '28px', position: 'relative', zIndex: 1 }}>
+        {(['artists', 'near', 'archives'] as const).map((t) => {
+          const on = pickTab === t
+          return (
+            <button key={t} role="tab" aria-selected={on} onClick={() => { if (!on) { feelSnap(); trackFeature(`send_tab_${t}`); setPickTab(t) } }} style={{
+              border: 0, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700,
+              letterSpacing: '.12em', color: on ? 'var(--ink)' : '#FFFFFF', whiteSpace: 'nowrap',
+              padding: '0 11px', minWidth: '44px', height: on ? '45.5px' : '38px', borderRadius: '9px 9px 0 0',
+              backgroundColor: on ? '#FFFFFF' : '#111111',
+              // the open tab sits over the folder's top line, so they are one piece
+              marginBottom: on ? '-1.5px' : 0, boxShadow: on ? 'inset 1.5px 0 0 #111111, inset -1.5px 0 0 #111111, inset 0 1.5px 0 #111111' : 'none',
+            }}>{t === 'artists' ? `${MONTH_NAME} ARTISTS` : t === 'near' ? 'NEAR YOU' : 'ARCHIVES'}</button>
+          )
+        })}
+      </div>
+      <div style={{ background: '#FFFFFF', border: '1.5px solid #111111', boxShadow: '5px 5px 0 #111111', padding: '4px 16px 22px', position: 'relative' }}>
         {pickTab === 'artists' && ARTISTS.map((a, i) => {
-          const active = i === artistIdx && !note.cardImageUrl
           return (
             <div key={a.key}>
               <p style={{ margin: '16px 0 10px', fontWeight: 700, fontSize: '15px', fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
@@ -928,7 +931,8 @@ function CardPicker({ note, update, onWrite }: {
                   fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 700, color: 'var(--ink)',
                   textTransform: 'none', letterSpacing: 0,
                 }}>
-                  {active ? <Scrap>{a.handle ?? a.name}</Scrap> : (a.handle ?? a.name)}
+                  {/* Dec 18 night: no highlight on the picked artist's name */}
+                  {a.handle ?? a.name}
                 </button>
               </p>
               {/* Full bleed like an Instagram profile grid (B/W package):
@@ -988,10 +992,12 @@ function CardPicker({ note, update, onWrite }: {
         }}
       />
         </div>
-      </TornSheet>
+      </div>
     </>
   )
 }
+
+const MONTH_NAME = new Date().toLocaleString('en-US', { month: 'long' }).toUpperCase()
 
 /* ── Step 3: the ruled torn sheet with the stamp the text wraps around ──
    The writing area is a contentEditable div, so the floated stamp in the

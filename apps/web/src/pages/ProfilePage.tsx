@@ -198,11 +198,7 @@ function StampAlbum({ title, earned, showAll, onToggle }: { title: string; earne
           })}
         </div>
       </div>
-      {earned === 0 && (
-        <p style={{ margin: '12px 2px 0', fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'var(--ink)' }}>
-          Every card you mail earns a stamp. Someone came to mind, didn’t they?
-        </p>
-      )}
+      {/* Dec 18 (Emerald): the "Every card you mail earns a stamp" line is gone */}
       {onToggle && slots > 9 && (
         <button onClick={onToggle} style={{
           border: 'none', background: 'none', padding: 0, minHeight: '44px', display: 'flex', alignItems: 'center', margin: '0 auto',

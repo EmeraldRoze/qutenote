@@ -73,10 +73,11 @@ export default function ArchiveRotator({ towns, town, townPrints, cropStyle, onO
   const p = deck[Math.min(at, deck.length - 1)]
 
   return (
-    <div style={{ marginTop: '22px' }}>
-      <p style={{ margin: '0 0 16px', fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>
-        {useTown ? `${label} as it was` : 'From the archives, around the country'}
-      </p>
+    <div style={{ marginTop: '18px' }}>
+      {/* Dec 18 night (Emerald): "From the archives, around the country" is gone */}
+      {useTown && (
+        <p style={{ margin: '0 0 16px', fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-body)', color: 'var(--ink)' }}>{label} as it was</p>
+      )}
       <button onClick={() => onOpen(deck, at)} aria-label={`${p.title}${p.year ? `, ${p.year}` : ''}. Open it big.`} style={{
         display: 'block', width: '100%', maxWidth: '330px', margin: '0 auto', padding: 0, border: 0, background: 'transparent', cursor: 'pointer',
         textTransform: 'none', letterSpacing: 0, textAlign: 'left',

@@ -332,6 +332,11 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
   // No pins yet is NOT a reason to hide the section: the search box and the
   // dig request are the whole point when there is no coverage.
 
+  const rotator = (
+    <ArchiveRotator towns={cities} town={selected} townPrints={prints} cropStyle={cropStyle}
+      onOpen={(list, at) => { trackFeature('archive_rotator_opened'); setRotView({ list, at }) }} />
+  )
+
   return (
     <>
       {!view && <div style={{ height: '32px' }} />}
@@ -429,35 +434,40 @@ export default function LocalMap({ onPickPrint, onPickArtistCard, view }: {
         </div>
         </>}
 
-        {/* Find any town: her answer 1, both halves */}
-        <div style={{ marginTop: view === 'archives' ? 0 : '14px', display: 'flex', gap: '8px', alignItems: 'stretch' }}>
+        {/* Dec 18 night (Emerald): on ARCHIVES the rotating print is the
+            first thing, the search sits under it */}
+        {view === 'archives' && rotator}
+
+        {/* Find any town: her answer 1, both halves. Dec 18 night: the box is
+            a pill, FIND is a black magnifying-glass circle and USE MY
+            LOCATION is a gold-ring location-pin circle right beside it. */}
+        <div style={{ marginTop: view === 'archives' ? '18px' : '14px', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); runSearch() } }}
             placeholder="Find a town"
             aria-label="Find a town"
+            enterKeyHint="search"
             style={{
-              flex: 1, minWidth: 0, height: '44px', padding: '0 12px', boxSizing: 'border-box',
+              flex: 1, minWidth: 0, height: '48px', padding: '0 18px', boxSizing: 'border-box',
               border: '1.5px solid var(--outline)', background: 'var(--card)', color: 'var(--ink)',
-              fontFamily: 'var(--font-body)', fontSize: '15px', borderRadius: 0,
+              fontFamily: 'var(--font-body)', fontSize: '16px', borderRadius: '999px', outline: 'none',
             }}
           />
-          <InkButton chrome="black" h={44} fs={12} pad="0 14px" onClick={() => runSearch()}>FIND</InkButton>
-        </div>
-        <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'center' }}>
-          <RingButton h={44} fs={12} pad={20} disabled={locating} onClick={useMyLocation}>
-            {locating ? 'FINDING YOU…' : 'USE MY LOCATION'}
+          <InkButton chrome="black" h={48} pad="0" aria-label="Find" onClick={() => runSearch()} pillStyle={{ width: '48px', padding: 0 }}>
+            <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" style={{ flex: 'none', margin: '0 -10px' }} fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+          </InkButton>
+          <RingButton h={48} pad={0} disabled={locating} aria-label="Use my location" onClick={useMyLocation} pillStyle={{ width: '48px', padding: 0 }}>
+            <svg aria-hidden width="20" height="22" viewBox="0 0 24 26" fill="none" stroke="#111111" strokeWidth="2.4" strokeLinejoin="round" className={locating ? 'qn-pulse' : undefined}><path d="M12 24s-7.5-7.2-7.5-13a7.5 7.5 0 0115 0c0 5.8-7.5 13-7.5 13z" /><circle cx="12" cy="11" r="2.8" fill="#111111" stroke="none" /></svg>
           </RingButton>
         </div>
+        {locating && (
+          <p style={{ margin: '8px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>Finding you…</p>
+        )}
         {locateNote && (
           <p style={{ margin: '8px 0 0', fontSize: '13px', fontFamily: 'var(--font-body)', color: 'var(--ink-mid)' }}>{locateNote}</p>
         )}
-
-        {/* Dec 18 evening (Emerald): Find a town sits ABOVE the rotating
-            archive print, which comes right after it. */}
-        {view !== 'near' && <ArchiveRotator towns={cities} town={selected} townPrints={prints} cropStyle={cropStyle}
-          onOpen={(list, at) => { trackFeature('archive_rotator_opened'); setRotView({ list, at }) }} />}
 
         {/* A town we have nothing for: offer to dig it */}
         {missTown && (

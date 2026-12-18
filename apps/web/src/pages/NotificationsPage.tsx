@@ -96,20 +96,16 @@ export default function NotificationsPage() {
 
   return (
     <div style={{ minHeight: '100vh', paddingBottom: '140px' }}>
-      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '14px 20px 0' }}>
+      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '24px 20px 0' }}>
 
         {/* The header row from alerts.html: the yellow glass caret (no circle)
             sitting in line with the title. */}
-        <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: '12px' }}>
-          <button onClick={() => navigate(-1)} aria-label="Back" style={{ visibility: 'hidden',
-            flex: 'none', width: '44px', height: '44px', marginLeft: '-10px',
-            background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink)', padding: 0,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <img src="/tn/back-caret.png" alt="" style={{ width: '16px', height: '23px', display: 'block', filter: 'drop-shadow(0 1px 2px rgba(17,17,17,.3))' }} />
-          </button>
+        {/* Dec 18 (Emerald): "all headers should have the same alignment".
+            An invisible back button used to push this title 46px in; now it
+            starts at the page edge, 30px, like Your QTs and Important dates. */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-start', minWidth: 0 }}>
-            <h1 style={{ margin: 0, textAlign: 'left', fontSize: '26px', fontFamily: 'var(--font-display)', fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
+            <h1 style={{ margin: 0, textAlign: 'left', fontSize: '30px', fontFamily: 'var(--font-display)', fontWeight: 300, lineHeight: 1.2, letterSpacing: '-0.01em', color: 'var(--ink)' }}>
               {/* her Dec 13 rename */}<span className="tn-scrap" style={{ backgroundColor: 'var(--btn)' }}>Happenings</span>
             </h1>
           </div>
