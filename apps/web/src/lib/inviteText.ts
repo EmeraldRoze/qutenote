@@ -23,7 +23,7 @@ export function askForAddressByText(firstName?: string) {
 export async function inviteRecipientByText() {
   const r = await api.post('/invites', {})
   const link: string = r.data.data.link
-  const body = `Someone wants to send you a card 💌 Fill out your address and set up your free QuteNote profile, and it's on its way: ${link}`
+  const body = `Hi! I picked out a card for you and I'm SO excited about it 💌 Problem is, I don't have your address. Fill it out here, just takes a sec: ${link}`
   window.location.href = `sms:?&body=${encodeURIComponent(body)}`
   return link
 }
