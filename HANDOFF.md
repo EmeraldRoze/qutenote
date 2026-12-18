@@ -1063,3 +1063,4 @@ Her rulings (asked one at a time, multiple choice, at her request): see memory p
 - Dec 16 FIREFLY #2: deploy 72fa41f8 ACTIVE (8e44849); old mail live in 0.5s (171 items); addresses 8/8 GOOD; build 93 uploaded + distributed.
 
 - Dec 17: website matched to investor deck (local, NOT deployed): $14.95/mo, $8 extra card (also Stripe one-off 795->800 in api/src/routes/stripe.ts), launch April 2027 + first 1,000 on waitlist, Bobby picks 5 artists x3, $1 a card (homepage + terms). Open flags: Stripe membership price (test env is $7.95/mo), MOST POPULAR tag, free profile tier, Pass It Forward $3.49, support page photo ID line, no waitlist confirmation email exists.
+- Dec 17 FIREFLY #3: deploy 91934b6b ACTIVE (ea337e0), live site verified ($14.95, $8, April 2027, first 1,000, recipients-no-account FAQ, terms $1); addresses 8/8 GOOD; build 94 exported + testflight script run.
